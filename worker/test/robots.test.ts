@@ -122,11 +122,11 @@ test('a copy is kept for a day, and checks at the same time share one read', asy
   assert.equal(asked.length, 2);
 });
 
-test('no file (a 404) disallows nothing; a 429, a 500 or no answer disallows everything until it can be read', async () => {
+test('no file (a 404) disallows nothing; a 500 or no answer disallows everything until it can be read', async () => {
   assert.equal((await book([{ status: 404, text: '' }]).robots.check(at('/game'))).allowed, true);
   assert.equal((await book([{ status: 403, text: '' }]).robots.check(at('/game'))).allowed, true);
 
-  for (const answer of [{ status: 429, text: '' }, { status: 503, text: '' }, null, new Error('reset')]) {
+  for (const answer of [{ status: 503, text: '' }, null, new Error('reset')]) {
     const { robots } = book([answer]);
     const verdict = await robots.check(at('/game'));
     assert.equal(verdict.allowed, false);
@@ -135,6 +135,24 @@ test('no file (a 404) disallows nothing; a 429, a 500 or no answer disallows eve
 
   // The file itself may always be read.
   assert.equal((await book([null]).robots.check(at('/robots.txt'))).allowed, true);
+});
+
+test('a 429 is no file, as RFC 9309 reads a 4xx, but only for a minute, and an earlier copy stands in', async () => {
+  const fresh = book([{ status: 429, text: 'No access' }, { status: 200, text: 'User-agent: *\nDisallow: /\n' }]);
+  assert.equal((await fresh.robots.check(at('/game'))).allowed, true, 'a 429 with no earlier copy disallows nothing');
+  fresh.pass(59_000);
+  await fresh.robots.check(at('/game'));
+  assert.equal(fresh.asked.length, 1, 'held for a minute');
+  fresh.pass(2_000);
+  assert.equal((await fresh.robots.check(at('/game'))).allowed, false, 'asked again after a minute, and the new file rules');
+  assert.equal(fresh.asked.length, 2);
+
+  const held = book([{ status: 200, text: 'User-agent: *\nDisallow: /secret\n' }, { status: 429, text: '' }]);
+  await held.robots.check(at('/game'));
+  held.pass(86_400_000);
+  assert.equal((await held.robots.check(at('/secret/1'))).allowed, false, 'the earlier copy stands in for a 429');
+  assert.equal((await held.robots.check(at('/game'))).allowed, true);
+  assert.equal(held.asked.length, 2);
 });
 
 test('when the file cannot be read again, the earlier copy stands in, and it is asked for again a minute later', async () => {

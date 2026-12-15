@@ -6,9 +6,11 @@
 // - A Content-Signal or Content-Usage line or header that says no to AI input refuses, and so does one that
 //   says no to search or to bots while saying nothing about AI input. A no to training alone does not:
 //   nothing read here is trained on.
-// - A file that cannot be had (a server error, a 429, no answer, a redirect off the host list) means nothing
-//   is read until it can be, unless an earlier copy is held (RFC 9309, 2.3.1.4). Any other 4xx means there
-//   is no file, and nothing is disallowed (2.3.1.3).
+// - A file that cannot be had (a server error, no answer, a redirect off the host list) means nothing is read
+//   until it can be, unless an earlier copy is held (RFC 9309, 2.3.1.4). A 4xx means there is no file, and
+//   nothing is disallowed (2.3.1.3). A 429 is a 4xx to the RFC, so it disallows nothing either, but it is
+//   asked for again after a minute rather than a day, and an earlier copy stands in when held. A 429 on the
+//   data itself is still a refusal (fetcher.ts).
 
 /** The product token robots.txt groups are matched against, lower case. */
 export const AGENT = 'shortstopbot';
@@ -326,7 +328,10 @@ export class RobotsBook {
     let entry: Entry;
     if (got && got.status >= 200 && got.status < 300) {
       entry = { text: hasDirectives(got.text) ? got.text : '', until: at + DAY_MS, why: '' };
-    } else if (got && got.status >= 400 && got.status < 500 && got.status !== 429) {
+    } else if (got && got.status === 429) {
+      // Some load balancers answer 429 for every path but the data (seen on a live odds API): no file, for now.
+      entry = { text: have && have.text !== null ? have.text : '', until: at + RETRY_MS, why: '' };
+    } else if (got && got.status >= 400 && got.status < 500) {
       entry = { text: '', until: at + DAY_MS, why: '' };
     } else {
       const why = got ? `robots.txt could not be read (it answered ${got.status})` : 'robots.txt could not be read (no answer)';
