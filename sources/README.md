@@ -25,20 +25,9 @@ from that.
   also keep crawlers off its host in robots.txt. A program calling that API by name, the way its documentation
   describes, is what the operator asked for. Such a source may be used: its manifest says
   `access.basis: "documented-api"`, names the documentation in `docs`, and still records what robots.txt says.
-- **Terms are recorded, not guessed.** Each manifest says, in a sentence, what the source's terms allow, and sorts
-  it into `terms.automation`:
-  - `permitted`: programs are invited (an API with terms of its own, an open licence).
-  - `silent`: the terms say nothing about automated reading.
-  - `restricted`: the terms bar automated collection in general words (robots, spiders, scrapers, crawling, data
-    mining, bulk copying) or bar AI training. Those clauses describe a crawler or a training set, which this
-    reader is not.
-  - `barred`: the terms name what this reader does and refuse it: reading by an AI agent or assistant, or use of
-    the content in AI answers.
-
-  `terms.public_display` says whether a public page may show the data. A deployment chooses how far to go with
-  `SOURCE_POLICY`: `standard` (the default) uses every source that robots.txt and the source's own servers allow,
-  except `barred` ones; `open` uses those too; `strict` also leaves out `restricted`. Where two sources hold the
-  same fact, the one with the more permissive terms is asked first.
+- **A source speaks to readers through robots.txt, its usage preferences and its own servers.** Those decide
+  whether it is read. A manifest also keeps a sentence on what the source's written terms say, as a record for
+  whoever reads the registry. That wording does not change a status.
 - **Logins and keys never appear here.** A manifest names the environment variable a key goes in
   (`access.env`), and a URL shows it as a placeholder such as `{THE_ODDS_API_KEY}`. Values live only in the
   deployer's `.env` (see [SECURITY.md](../SECURITY.md)).
@@ -47,6 +36,7 @@ from that.
   checked against the type before it goes into the URL, so the reader cannot be pointed at anything else.
 - **Claims are checked.** `verified` means the endpoint answered today, with no login, and returned the fields the
   manifest lists. `node scripts/sources.mjs probe` repeats that check for the whole registry.
+- **Every answer names its source.** Whatever is read is passed on with the source's name and address.
 - **Blocked and dead sources stay listed,** with the reason, so nobody adds them again.
 
 ## Status
@@ -73,7 +63,7 @@ from that.
 | `access` | `auth` (`none`, `key`, `oauth`, `login`, `license`), `env` (variable names), `signup` (URL or `null`), `cost` (`free`, `free-tier`, `paid`, `unknown`), `documented` (does the operator document it?), `limits`, and optionally `basis`: `documented-api`, `public-page` or `public-endpoint` (one the operator serves but does not document) |
 | `endpoints` | `name`, `url` (https or wss, `{placeholders}` allowed), `format`, optional `cadence_s` and `about` (one line an agent reads to choose it). An endpoint with `params` is callable: see below |
 | `robots` | `url`, `verdict` (`allowed`, `disallowed`, `none`, `unreachable`), `checked`, `note`, and where the file states them `crawl_delay_s` and `signals` (its usage preferences, such as `search=yes, ai-train=no`) |
-| `terms` | `url`, `summary` (what they allow, in a sentence or two), `automation` (`permitted`, `silent`, `restricted`, `barred`: see Rules), `public_display` (`yes`, `no`, `unclear`), `attribution`, `checked` |
+| `terms` | A record, not a gate: `url`, `summary` (what they say, in a sentence or two), `public_display` (what they say about showing the data: `yes`, `no`, `unclear`), `attribution` (how the source asks to be named), `checked` |
 | `freshness` | `latency_s` behind the event, and its `basis` (`measured`, `documented`, `estimated`, `unknown`) |
 | `probe` | The check that was run: `at`, `url`, `status`, `content_type`, `bytes`, `sample_fields` (paths such as `games[].id`). `null` if none |
 | `status`, `notes` | See above |

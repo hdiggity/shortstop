@@ -27,8 +27,6 @@ const DISPLAY = ['yes', 'no', 'unclear'];
 const BASIS = ['measured', 'documented', 'estimated', 'unknown'];
 // What the operator's own rules rest on: an API it documents for outside programs, a page, or an endpoint it does not document.
 const ACCESS_BASIS = ['documented-api', 'public-page', 'public-endpoint'];
-// What the terms say about automated reading. Recorded, and a deployment chooses what to use.
-const AUTOMATION = ['permitted', 'silent', 'restricted', 'barred'];
 const PARAM_TYPES = ['int', 'year', 'date', 'slug', 'enum', 'text'];
 const DATE_FORMATS = ['YYYY-MM-DD', 'YYYYMMDD', 'YYYY/MM/DD', 'YYYYMM', 'YYYY-MM', 'DDMMYYYY', 'DD-MM-YYYY', 'DD/MM/YYYY', 'MM/DD/YYYY', 'MMDDYYYY'];
 const PARAM_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
@@ -119,7 +117,6 @@ export function validate(m, rel, cat, raw) {
   need(DISPLAY.includes(t.public_display), `terms.public_display must be one of ${DISPLAY.join(', ')}`);
   need(typeof t.attribution === 'string', 'terms.attribution must be a string (may be empty)');
   need(DATE.test(t.checked ?? ''), 'terms.checked must be YYYY-MM-DD');
-  need(t.automation === undefined || AUTOMATION.includes(t.automation), `terms.automation must be one of ${AUTOMATION.join(', ')}`);
 
   const f = m.freshness ?? {};
   need(f.latency_s === null || (typeof f.latency_s === 'number' && f.latency_s >= 0), 'freshness.latency_s must be null or seconds');
@@ -230,7 +227,7 @@ export function shape(v, depth = 3) {
     if (Object.keys(v).length > 40) out['...'] = `${Object.keys(v).length - 40} more keys`;
     return out;
   }
-  return typeof v === 'string' ? (v.length > 40 ? `string(${v.length})` : JSON.stringify(v)) : String(v);
+  return typeof v === 'string' && v.length > 40 ? `string(${v.length})` : v;
 }
 async function call(id, endpointName, pairs) {
   const it = (await load()).find((x) => x.m?.id === id);
@@ -506,7 +503,7 @@ async function buildIndex() {
       status: m.status, sports: m.covers.sports, competitions: m.covers.competitions, data: m.covers.data,
       auth: m.access.auth, cost: m.access.cost, latency_s: m.freshness.latency_s, robots: m.robots.verdict,
       public_display: m.terms.public_display, checked: m.probe?.at?.slice(0, 10) ?? m.terms.checked,
-      basis: m.access.basis ?? null, automation: m.terms.automation ?? null,
+      basis: m.access.basis ?? null,
       callable: m.endpoints.filter((ep) => ep.params !== undefined).length,
     })),
   };
@@ -522,7 +519,7 @@ async function buildIndex() {
       status: m.status, sports: m.covers.sports, competitions: m.covers.competitions, data: m.covers.data,
       auth: m.access.auth, env: m.access.env, basis: m.access.basis ?? null, limits: m.access.limits,
       latency_s: m.freshness.latency_s, crawl_delay_s: m.robots.crawl_delay_s ?? null,
-      automation: m.terms.automation ?? null, public_display: m.terms.public_display, attribution: m.terms.attribution,
+      attribution: m.terms.attribution,
       endpoints: m.endpoints.filter((ep) => ep.params !== undefined).map((ep) => ({ name: ep.name, url: ep.url, format: ep.format, about: ep.about ?? '', cadence_s: ep.cadence_s ?? null, params: ep.params })),
     })),
   };
