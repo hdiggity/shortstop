@@ -2,7 +2,7 @@
 
 Sports web search.
 
-Early: there is nothing to install yet. What is planned is in [ROADMAP.md](ROADMAP.md).
+Early. [What it is meant to cover](docs/product.md), [how it is built](docs/architecture.md), [what already exists](docs/landscape.md), and [the sources it reads](sources/README.md).
 
 ## License
 

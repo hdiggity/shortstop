@@ -1,4 +1,22 @@
 .DS_Store
 .env
 .env.*
+!.env.example
 wip/
+
+# Personal to the owner: never committed
+ROADMAP.md
+NOTES.md
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+private/
+
+# Build and local state
+node_modules/
+.wrangler/
+.dev.vars
+dist/
+*.local.json
+*.log
