@@ -1,0 +1,315 @@
+#!/usr/bin/env node
+// The source registry's own tools. No dependencies.
+//   node scripts/sources.mjs validate            check every manifest against the schema
+//   node scripts/sources.mjs robots <url>        what robots.txt says about one URL
+//   node scripts/sources.mjs probe [id|category] re-fetch each manifest's probe and compare
+//   node scripts/sources.mjs index               write sources/index.json and site/data/sources.json
+import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
+import { join, dirname, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIR = join(ROOT, 'sources');
+export const UA = 'ShortstopBot/0.1 (+https://shortstop.sh/bot)';
+const AGENT = 'ShortstopBot';
+
+const KINDS = ['stream', 'poll', 'crawl', 'bulk', 'search'];
+const TIERS = ['official', 'licensed', 'market', 'aggregator', 'editorial', 'community', 'social', 'search'];
+const DATA = ['live', 'play-by-play', 'scores', 'schedule', 'stats', 'history', 'odds', 'markets', 'news', 'injuries',
+  'transactions', 'social', 'video', 'identity', 'venues', 'weather', 'officials', 'tickets', 'rankings', 'search'];
+const AUTH = ['none', 'key', 'oauth', 'login', 'license'];
+const COST = ['free', 'free-tier', 'paid', 'unknown'];
+const STATUS = ['verified', 'needs-key', 'candidate', 'blocked', 'dead'];
+const ROBOTS = ['allowed', 'disallowed', 'none', 'unreachable'];
+const DISPLAY = ['yes', 'no', 'unclear'];
+const BASIS = ['measured', 'documented', 'estimated', 'unknown'];
+const TOP = ['id', 'name', 'operator', 'homepage', 'docs', 'kind', 'tier', 'covers', 'access', 'endpoints', 'robots',
+  'terms', 'freshness', 'probe', 'status', 'notes'];
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const ENV = /^[A-Z][A-Z0-9_]*$/;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(\.\d+)?Z$/;
+// A credential written into a URL. A placeholder such as {THE_ODDS_API_KEY} is fine.
+const URL_SECRET = /[?&](api_?key|apikey|key|token|access_token|secret|password|auth|sig|signature)=(?![{<])[^&\s"]{6,}/i;
+const BEARER = /bearer\s+[a-z0-9._~+/-]{20,}/i;
+
+async function load() {
+  const out = [];
+  for (const cat of (await readdir(DIR, { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name).sort()) {
+    for (const f of (await readdir(join(DIR, cat))).filter((f) => f.endsWith('.json')).sort()) {
+      const file = join(DIR, cat, f);
+      const raw = await readFile(file, 'utf8');
+      let m = null, parseError = null;
+      try { m = JSON.parse(raw); } catch (e) { parseError = e.message; }
+      out.push({ file, rel: `sources/${cat}/${f}`, cat, raw, m, parseError });
+    }
+  }
+  return out;
+}
+
+const isUrl = (s, schemes = ['https:']) => { try { return schemes.includes(new URL(s).protocol); } catch { return false; } };
+const str = (v) => typeof v === 'string' && v.trim().length > 0;
+
+export function validate(m, rel, cat, raw) {
+  const e = [];
+  const need = (ok, msg) => { if (!ok) e.push(msg); };
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return ['not a JSON object'];
+  for (const k of Object.keys(m)) need(TOP.includes(k), `unknown field "${k}"`);
+  for (const k of TOP) need(k in m, `missing field "${k}"`);
+  if (e.length) return e;
+
+  need(SLUG.test(m.id), 'id must be kebab-case');
+  need(`${m.id}.json` === basename(rel), 'id must equal the file name');
+  need(SLUG.test(cat), 'category folder must be kebab-case');
+  need(str(m.name), 'name is empty');
+  need(str(m.operator), 'operator is empty');
+  need(isUrl(m.homepage), 'homepage must be an https URL');
+  need(m.docs === null || isUrl(m.docs), 'docs must be null or an https URL');
+  need(KINDS.includes(m.kind), `kind must be one of ${KINDS.join(', ')}`);
+  need(TIERS.includes(m.tier), `tier must be one of ${TIERS.join(', ')}`);
+
+  const c = m.covers ?? {};
+  need(Array.isArray(c.sports) && c.sports.length > 0 && c.sports.every((s) => SLUG.test(s)), 'covers.sports must be a non-empty list of kebab-case sports ("all" for every sport)');
+  need(Array.isArray(c.competitions) && c.competitions.every(str), 'covers.competitions must be a list of names (may be empty)');
+  need(Array.isArray(c.data) && c.data.length > 0 && c.data.every((d) => DATA.includes(d)), `covers.data must be a non-empty subset of ${DATA.join(', ')}`);
+
+  const a = m.access ?? {};
+  need(AUTH.includes(a.auth), `access.auth must be one of ${AUTH.join(', ')}`);
+  need(Array.isArray(a.env) && a.env.every((n) => ENV.test(n)), 'access.env must be a list of UPPER_SNAKE_CASE variable names');
+  need(a.auth === 'none' || (Array.isArray(a.env) && a.env.length > 0), 'a source that needs a login or key must name its variable in access.env');
+  need(a.signup === null || isUrl(a.signup), 'access.signup must be null or an https URL');
+  need(COST.includes(a.cost), `access.cost must be one of ${COST.join(', ')}`);
+  need(typeof a.documented === 'boolean', 'access.documented must be true or false');
+  need(typeof a.limits === 'string', 'access.limits must be a string (may be empty)');
+
+  need(Array.isArray(m.endpoints), 'endpoints must be a list');
+  for (const [i, ep] of (m.endpoints ?? []).entries()) {
+    need(str(ep?.name), `endpoints[${i}].name is empty`);
+    need(isUrl(ep?.url, ['https:', 'wss:']), `endpoints[${i}].url must be https or wss`);
+    need(str(ep?.format), `endpoints[${i}].format is empty`);
+    need(ep?.cadence_s === undefined || ep.cadence_s === null || (typeof ep.cadence_s === 'number' && ep.cadence_s >= 0), `endpoints[${i}].cadence_s must be a number of seconds`);
+  }
+  need(['blocked', 'dead', 'candidate'].includes(m.status) || (m.endpoints ?? []).length > 0, 'a usable source needs at least one endpoint');
+
+  const r = m.robots ?? {};
+  need(r.url === null || isUrl(r.url), 'robots.url must be null or an https URL');
+  need(ROBOTS.includes(r.verdict), `robots.verdict must be one of ${ROBOTS.join(', ')}`);
+  need(DATE.test(r.checked ?? ''), 'robots.checked must be YYYY-MM-DD');
+  need(typeof r.note === 'string', 'robots.note must be a string');
+
+  const t = m.terms ?? {};
+  need(t.url === null || isUrl(t.url), 'terms.url must be null or an https URL');
+  need(typeof t.summary === 'string', 'terms.summary must be a string');
+  need(DISPLAY.includes(t.public_display), `terms.public_display must be one of ${DISPLAY.join(', ')}`);
+  need(typeof t.attribution === 'string', 'terms.attribution must be a string (may be empty)');
+  need(DATE.test(t.checked ?? ''), 'terms.checked must be YYYY-MM-DD');
+
+  const f = m.freshness ?? {};
+  need(f.latency_s === null || (typeof f.latency_s === 'number' && f.latency_s >= 0), 'freshness.latency_s must be null or seconds');
+  need(BASIS.includes(f.basis), `freshness.basis must be one of ${BASIS.join(', ')}`);
+
+  const p = m.probe;
+  if (p !== null) {
+    need(ISO.test(p?.at ?? ''), 'probe.at must be an ISO UTC time ending in Z');
+    need(isUrl(p?.url, ['https:', 'wss:']), 'probe.url must be https or wss');
+    need(Number.isInteger(p?.status), 'probe.status must be an HTTP status');
+    need(typeof p?.content_type === 'string', 'probe.content_type must be a string');
+    need(Number.isInteger(p?.bytes) && p.bytes >= 0, 'probe.bytes must be a byte count');
+    need(Array.isArray(p?.sample_fields) && p.sample_fields.every(str), 'probe.sample_fields must be a list of field paths');
+  }
+
+  need(STATUS.includes(m.status), `status must be one of ${STATUS.join(', ')}`);
+  need(typeof m.notes === 'string', 'notes must be a string');
+  if (m.status === 'verified') {
+    need(a.auth === 'none', 'verified means answered today with no login; a keyed source is needs-key');
+    need(p !== null && p.status >= 200 && p.status < 300, 'verified needs a probe that returned 2xx');
+    need(['allowed', 'none'].includes(r.verdict), 'verified needs robots.txt to allow it (or no robots.txt)');
+  }
+  if (m.status === 'needs-key') need(a.auth !== 'none', 'needs-key means access.auth is not none');
+  if (m.status === 'blocked') need(str(m.notes), 'a blocked source says why in notes');
+  if (r.verdict === 'disallowed') need(m.status === 'blocked', 'robots.txt disallows it, so status must be blocked');
+
+  need(!URL_SECRET.test(raw), 'a credential is written into a URL: use a {VARIABLE_NAME} placeholder');
+  need(!BEARER.test(raw), 'a bearer token is written into the file');
+  need(!/[a-z0-9._%+-]+:[^@\s/"]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(raw.replace(/"[^"]*mailto:[^"]*"/g, '')), 'a user:password@host URL is written into the file');
+  return e;
+}
+
+// ---- robots.txt (RFC 9309) ----
+function parseRobots(text) {
+  const groups = [];
+  let cur = null, lastWasAgent = false;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.replace(/#.*$/, '').trim();
+    const i = line.indexOf(':');
+    if (!line || i < 0) continue;
+    const k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
+    if (k === 'user-agent') {
+      if (!lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
+      cur.agents.push(v.toLowerCase());
+      lastWasAgent = true;
+    } else if ((k === 'allow' || k === 'disallow') && cur) {
+      cur.rules.push({ allow: k === 'allow', pattern: v });
+      lastWasAgent = false;
+    } else lastWasAgent = false;
+  }
+  return groups;
+}
+function patternRegex(p) {
+  const anchored = p.endsWith('$');
+  const body = (anchored ? p.slice(0, -1) : p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '.*');
+  return new RegExp(`^${body}${anchored ? '$' : ''}`);
+}
+export function robotsAllows(text, path, agent = AGENT) {
+  const groups = parseRobots(text), a = agent.toLowerCase();
+  const own = groups.filter((g) => g.agents.includes(a));
+  const rules = (own.length ? own : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.rules).filter((r) => r.pattern);
+  let best = null;
+  for (const r of rules) {
+    if (!patternRegex(r.pattern).test(path)) continue;
+    if (!best || r.pattern.length > best.pattern.length || (r.pattern.length === best.pattern.length && r.allow)) best = r;
+  }
+  return { allowed: !best || best.allow, rule: best ? `${best.allow ? 'Allow' : 'Disallow'}: ${best.pattern}` : 'no rule matches', group: own.length ? agent : '*' };
+}
+export async function robotsVerdict(target) {
+  const u = new URL(target.replace(/^wss:/, 'https:'));
+  const url = `${u.origin}/robots.txt`;
+  let res;
+  try {
+    res = await fetch(url, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+  } catch (err) {
+    return { url, verdict: 'unreachable', note: String(err.cause?.code ?? err.name ?? err.message) };
+  }
+  if (res.status >= 500) return { url, verdict: 'unreachable', note: `HTTP ${res.status}` };
+  if (res.status >= 400) return { url, verdict: 'none', note: `HTTP ${res.status}` };
+  const text = await res.text();
+  if (!/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(text)) return { url, verdict: 'none', note: 'no rules in the file served' };
+  const r = robotsAllows(text, u.pathname + u.search);
+  return { url, verdict: r.allowed ? 'allowed' : 'disallowed', note: `${r.rule} (group ${r.group})` };
+}
+
+// ---- probe ----
+function hasPath(value, path) {
+  let nodes = [value];
+  for (const part of path.split('.')) {
+    const many = part.endsWith('[]'), key = many ? part.slice(0, -2) : part;
+    const next = [];
+    for (const n of nodes) {
+      if (n === null || typeof n !== 'object') continue;
+      const v = key === '' ? n : n[key];
+      if (v === undefined) continue;
+      if (many) { if (Array.isArray(v)) next.push(...v.slice(0, 50)); } else next.push(v);
+    }
+    if (!next.length) return false;
+    nodes = next;
+  }
+  return true;
+}
+async function probeOne({ m, rel }) {
+  const p = m.probe;
+  if (!p) return { id: m.id, rel, ok: null, note: 'no probe recorded' };
+  if (p.url.startsWith('wss:')) return { id: m.id, rel, ok: null, note: 'stream: not probed over HTTP' };
+  const robots = await robotsVerdict(p.url);
+  if (robots.verdict === 'disallowed') return { id: m.id, rel, ok: false, note: `robots.txt disallows: ${robots.note}` };
+  let res, body;
+  try {
+    res = await fetch(p.url, { headers: { 'user-agent': UA, accept: '*/*' }, redirect: 'follow', signal: AbortSignal.timeout(25000) });
+    body = await res.text();
+  } catch (err) {
+    return { id: m.id, rel, ok: false, note: `fetch failed: ${err.cause?.code ?? err.name}` };
+  }
+  const type = (res.headers.get('content-type') ?? '').split(';')[0];
+  if (m.access.auth !== 'none') {
+    return { id: m.id, rel, ok: res.status === p.status, status: res.status, note: res.status === p.status ? `needs a login, answered ${res.status} as recorded` : `recorded ${p.status}, got ${res.status}` };
+  }
+  if (res.status < 200 || res.status >= 300) return { id: m.id, rel, ok: false, status: res.status, note: `HTTP ${res.status}` };
+  const missing = [];
+  if (type.includes('json') && p.sample_fields.length) {
+    let json;
+    try { json = JSON.parse(body); } catch { return { id: m.id, rel, ok: false, status: res.status, note: 'body is not JSON' }; }
+    for (const f of p.sample_fields) if (!hasPath(json, f)) missing.push(f);
+  } else {
+    for (const f of p.sample_fields) if (!body.includes(f.split('.').pop().replace('[]', ''))) missing.push(f);
+  }
+  return { id: m.id, rel, ok: missing.length === 0, status: res.status, bytes: body.length, type, note: missing.length ? `fields missing: ${missing.join(', ')}` : 'ok' };
+}
+async function probeAll(filter) {
+  const items = (await load()).filter((x) => x.m && (!filter || x.m.id === filter || x.cat === filter));
+  const byHost = new Map();
+  for (const it of items) {
+    const host = it.m.probe ? new URL(it.m.probe.url.replace(/^wss:/, 'https:')).host : '-';
+    (byHost.get(host) ?? byHost.set(host, []).get(host)).push(it);
+  }
+  const results = [];
+  const queues = [...byHost.values()];
+  // One host at a time per queue, a short pause between its requests, eight hosts at once.
+  await Promise.all(Array.from({ length: Math.min(8, queues.length) }, async () => {
+    for (let q; (q = queues.pop());) {
+      for (const it of q) {
+        results.push(await probeOne(it));
+        await new Promise((r) => setTimeout(r, 400));
+      }
+    }
+  }));
+  results.sort((a, b) => a.rel.localeCompare(b.rel));
+  for (const r of results) console.log(`${r.ok === true ? 'PASS' : r.ok === false ? 'FAIL' : 'SKIP'}  ${r.rel}  ${r.note}`);
+  const fail = results.filter((r) => r.ok === false).length;
+  console.log(`\n${results.filter((r) => r.ok === true).length} pass, ${fail} fail, ${results.filter((r) => r.ok === null).length} skipped`);
+  return fail;
+}
+
+// ---- index ----
+async function buildIndex() {
+  const items = (await load()).filter((x) => x.m);
+  const count = (key) => items.reduce((acc, x) => { const k = key(x); acc[k] = (acc[k] ?? 0) + 1; return acc; }, {});
+  const coverage = {};
+  for (const { m } of items) {
+    if (!['verified', 'needs-key'].includes(m.status)) continue;
+    for (const s of m.covers.sports) for (const d of m.covers.data) ((coverage[s] ??= {})[d] ??= []).push(m.id);
+  }
+  const index = {
+    counts: { total: items.length, byStatus: count((x) => x.m.status), byCategory: count((x) => x.cat), byTier: count((x) => x.m.tier) },
+    coverage,
+    sources: items.map(({ m, cat }) => ({
+      id: m.id, category: cat, name: m.name, operator: m.operator, homepage: m.homepage, tier: m.tier, kind: m.kind,
+      status: m.status, sports: m.covers.sports, competitions: m.covers.competitions, data: m.covers.data,
+      auth: m.access.auth, cost: m.access.cost, latency_s: m.freshness.latency_s, robots: m.robots.verdict,
+      public_display: m.terms.public_display, checked: m.probe?.at?.slice(0, 10) ?? m.terms.checked,
+    })),
+  };
+  const text = `${JSON.stringify(index, null, 1)}\n`;
+  await writeFile(join(DIR, 'index.json'), text);
+  await mkdir(join(ROOT, 'site', 'data'), { recursive: true });
+  await writeFile(join(ROOT, 'site', 'data', 'sources.json'), text);
+  console.log(`${items.length} sources: ${Object.entries(index.counts.byStatus).map(([k, v]) => `${v} ${k}`).join(', ')}`);
+}
+
+async function main() {
+  const [cmd, arg] = process.argv.slice(2);
+  if (cmd === 'validate') {
+    const items = await load();
+    const ids = new Map();
+    let bad = 0;
+    for (const it of items) {
+      const errs = it.parseError ? [`not valid JSON: ${it.parseError}`] : validate(it.m, it.rel, it.cat, it.raw);
+      if (it.m?.id) {
+        if (ids.has(it.m.id)) errs.push(`id is also used by ${ids.get(it.m.id)}`);
+        else ids.set(it.m.id, it.rel);
+      }
+      if (errs.length && (!arg || it.cat === arg || it.m?.id === arg)) { bad++; console.log(`FAIL ${it.rel}\n  - ${errs.join('\n  - ')}`); }
+    }
+    console.log(`${items.length} manifests, ${bad} failing${arg ? ` in ${arg}` : ''}`);
+    process.exit(bad ? 1 : 0);
+  } else if (cmd === 'robots' && arg) {
+    console.log(JSON.stringify(await robotsVerdict(arg)));
+  } else if (cmd === 'probe') {
+    process.exit((await probeAll(arg)) ? 1 : 0);
+  } else if (cmd === 'index') {
+    await buildIndex();
+  } else {
+    console.error('usage: node scripts/sources.mjs validate [category|id] | robots <url> | probe [category|id] | index');
+    process.exit(2);
+  }
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
