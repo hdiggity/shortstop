@@ -1,0 +1,111 @@
+{
+  "id": "api-sports-rugby",
+  "name": "API-Sports Rugby (API-RUGBY)",
+  "operator": "API-Sports",
+  "homepage": "https://api-sports.io/sports/rugby",
+  "docs": "https://api-sports.io/documentation/rugby/v1",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "API_SPORTS_KEY"
+    ],
+    "signup": "https://dashboard.api-football.com/register",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free plan: 100 requests a day, every endpoint, no card; the quota resets at 00:00 UTC and unused requests are lost. Paid plans: PRO 7,500, ULTRA 75,000 and MEGA 150,000 requests a day, from $10 a month (the rugby product page, the home page and the documentation as a web search returned them on 2026-12-15; the pages answered the declared agent with a browser challenge). The key goes in the x-apisports-key header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "Rugby union games on one date across every league and cup API-Rugby covers: teams, score, status and start time",
+      "url": "https://v1.rugby.api-sports.io/games?date={date}",
+      "format": "json",
+      "cadence_s": 15,
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-13"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Rugby union league table for one league and season from API-Rugby",
+      "url": "https://v1.rugby.api-sports.io/standings?league={league}&season={season}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "int",
+          "example": "16",
+          "about": "API-Rugby league id, from the leagues endpoint"
+        },
+        "season": {
+          "type": "year",
+          "example": "2025",
+          "about": "The year the season starts"
+        }
+      }
+    },
+    {
+      "name": "leagues",
+      "about": "Every rugby league and cup API-Rugby covers (142 on its product page) with the league id and the seasons available",
+      "url": "https://v1.rugby.api-sports.io/leagues",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "account-status",
+      "about": "The key's plan, daily quota and requests used today",
+      "url": "https://v1.rugby.api-sports.io/status",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://v1.rugby.api-sports.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: api-sports.io answered the declared agent with a Cloudflare challenge (HTTP 403), so the terms page could not be reached.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:35Z",
+    "url": "https://v1.rugby.api-sports.io/status",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 219,
+    "sample_fields": [
+      "errors.token",
+      "results",
+      "response"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (API-RUGBY v1). The recorded probe at 19:44Z on 2026-12-15, a keyless /status, answered 403 with errors.token \"Missing application key\", so the host answers this agent and only the key is missing; that refusal was not asked again. robots.txt there answers 403, read as no rules. The operator's websites answered this agent with a browser challenge, so the documentation, signup and prices were read through a web search on 2026-12-15: base URL v1.rugby.api-sports.io, the key in the x-apisports-key header, games updated every 15 seconds and needing at least one parameter, standings needing league and season, odds by league, season, game, bookmaker and bet, a free plan activated on registering at the shared API-Sports dashboard, and 142 leagues and cups on the rugby product page. Params from documentation, not called; the example league id is not checked. Whether rugby league competitions are among the 142 was not confirmed, so only rugby union is claimed. One account and key cover every API-Sports sport (see the api-sports manifest)."
+}

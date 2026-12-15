@@ -1,0 +1,56 @@
+{
+  "id": "whoscored",
+  "name": "WhoScored",
+  "operator": "WhoScored.com",
+  "homepage": "https://www.whoscored.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "stats",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "Premier League page",
+      "url": "https://www.whoscored.com/Regions/252/Tournaments/2/England-Premier-League",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.whoscored.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site blocks the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked at its edge. On 2026-12-15 the Premier League page answered HTTP 403 with Cloudflare's 'Sorry, you have been blocked' page for the declared user agent, although robots.txt was served and has no rule against the path. Not retried."
+}

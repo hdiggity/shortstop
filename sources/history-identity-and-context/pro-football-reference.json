@@ -1,0 +1,70 @@
+{
+  "id": "pro-football-reference",
+  "name": "Pro-Football-Reference",
+  "operator": "Sports Reference LLC",
+  "homepage": "https://www.pro-football-reference.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL",
+      "AFL",
+      "AAFC"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history",
+      "schedule",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "season",
+      "about": "One NFL season: standings, team offense and defense, leaders",
+      "url": "https://www.pro-football-reference.com/years/{year}/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.pro-football-reference.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the robots.txt read itself was answered with a refusal"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Pro-Football-Reference.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:23Z",
+    "url": "https://www.pro-football-reference.com/years/2026/",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 5217,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). On 2026-12-15 the declared agent got 403 from Cloudflare with a challenge page (\"Just a moment...\", cf-mitigated: challenge) for the 2026 season page, and 403 for robots.txt as well. Not asked again. Its sister sites Baseball-, Basketball- and Hockey-Reference answered the same agent with 200 within the same minute, so the refusal is particular to this host today. For NFL history use nflverse-games and the NFL's own feeds."
+}

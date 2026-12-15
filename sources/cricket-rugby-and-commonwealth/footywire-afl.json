@@ -1,0 +1,58 @@
+{
+  "id": "footywire-afl",
+  "name": "FootyWire",
+  "operator": "FootyWire",
+  "homepage": "https://www.footywire.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "australian-football"
+    ],
+    "competitions": [
+      "AFL"
+    ],
+    "data": [
+      "stats",
+      "scores",
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "match list for a season",
+      "url": "https://www.footywire.com/afl/footy/ft_match_list?year={year}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.footywire.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The edge refused the declared agent, so the terms were not needed to decide.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "robots.txt allows the path, but on 2026-12-15 the match list answered the declared agent 503 with a 717-byte page that holds only a Cloudflare Turnstile challenge form. An earlier pass the same day recorded a 503 too, so this is a bot check, not an outage. A challenge a plain client cannot pass is an edge refusal. Not used."
+}

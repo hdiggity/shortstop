@@ -1,0 +1,125 @@
+{
+  "id": "nbl-australia-site",
+  "name": "NBL Australia schedule and scores",
+  "operator": "National Basketball League (Australia)",
+  "homepage": "https://nbl.com.au",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBL",
+      "WNBL",
+      "NBL1",
+      "Big V"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Games of the current season of one Australian basketball league (the NBL by default; also the WNBL, NBL1, Big V) in date order: tip-off time, round, venue, teams, status and final score. At most 500 per call: the whole NBL or WNBL season, but only the first 500 of Big V's 1,546 games",
+      "url": "https://schedule.nbl.com.au/api/calendar/schedule?league={league}&limit=500&offset=0",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nbl",
+            "wnbl",
+            "nbl1",
+            "bigv"
+          ],
+          "default": "nbl",
+          "example": "nbl",
+          "about": "nbl is the men's National Basketball League; wnbl the women's league; nbl1 and bigv are the state-level leagues on the same schedule service"
+        }
+      }
+    },
+    {
+      "name": "live-scores",
+      "about": "Games of one Australian basketball league (the NBL by default; also the WNBL, NBL1, Big V) being played right now, with live scores; an empty list when no game is on",
+      "url": "https://schedule.nbl.com.au/api/calendar/schedule-live?league={league}",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nbl",
+            "wnbl",
+            "nbl1",
+            "bigv"
+          ],
+          "default": "nbl",
+          "example": "nbl",
+          "about": "nbl is the men's National Basketball League; wnbl the women's league; nbl1 and bigv are the state-level leagues on the same schedule service"
+        }
+      }
+    },
+    {
+      "name": "schedule-season",
+      "about": "Every game of a past NBL season, by the year the season started (the schedule answer lists the years in years[]); not called yet",
+      "url": "https://schedule.nbl.com.au/api/calendar/schedule?league={league}&limit=500&offset=0&year={year}",
+      "format": "json"
+    },
+    {
+      "name": "schedule-page",
+      "about": "The schedule page on nbl.com.au: it embeds the schedule service's widget and carries no games in its own HTML",
+      "url": "https://nbl.com.au/schedule",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://schedule.nbl.com.au/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403. The host is an S3 bucket behind CloudFront, which answers 403 for a file it does not hold; the same host served its pages and its API to the declared agent with 200, so this is no robots.txt rather than a refusal. nbl.com.au/robots.txt: Allow: / (group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the schedule page links only a privacy policy and the terms of a ticketing promotion.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:24:17Z",
+    "url": "https://schedule.nbl.com.au/api/calendar/schedule?league=nbl&limit=500&offset=0",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 315189,
+    "sample_fields": [
+      "total",
+      "seasons_meta[].name",
+      "matches[].id",
+      "matches[].starts_at_ms",
+      "matches[].venue_name",
+      "matches[].home_score",
+      "matches[].away_score",
+      "matches[].phase"
+    ]
+  },
+  "status": "verified",
+  "notes": "The schedule on nbl.com.au is a widget served from schedule.nbl.com.au, and the widget reads a JSON API on that host that the NBL does not document. On 2026-12-15 /api/calendar/schedule answered the declared agent with 200 (cache-control max-age=60) for league=nbl: 190 games of the 2026-27 season in date order (15 club preseason games, the 10 of the NBL Blitz on 2 to 6 September and the 165 of the NBL27 regular season; 115 played, 75 to come, the last listed on 2027-02-14), each with start time, round, venue, home and away team, status and score. A recheck at 21:44Z reproduced that, and the same URL answered for league=wnbl (108 games: the Townsville Tip-Off and the WNBL27 regular season) and league=bigv (the 2026 Big V season across 18 competitions: total 1,546, of which the call's limit of 500 returned the first 500, 7 February to 2 May). league=nbl1 and paging past 500 (offset) were not called. /api/calendar/schedule-live answered 200 with an empty list at 21:24Z and 21:43Z (morning in Australia, no game on; the next NBL game starts 2026-12-16T10:30Z), so the live fields were not seen and latency was not measured. The schedule answer lists 48 past seasons that the URL takes as &year= (schedule-season), not called. The widget falls back to a second feed it calls Rosetta when this one is slow; that feed was not looked up. No box-score or play-by-play endpoint was found. robots.txt on nbl.com.au allows everything; schedule.nbl.com.au answers 403 for robots.txt (no file there) while serving its API to the declared agent with 200, so it has no robots.txt rather than refusing this reader."
+}

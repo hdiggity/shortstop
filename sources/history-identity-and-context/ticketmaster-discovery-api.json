@@ -1,0 +1,99 @@
+{
+  "id": "ticketmaster-discovery-api",
+  "name": "Ticketmaster Discovery API",
+  "operator": "Ticketmaster (Live Nation Entertainment)",
+  "homepage": "https://developer.ticketmaster.com",
+  "docs": "https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "tickets",
+      "schedule",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "TICKETMASTER_API_KEY"
+    ],
+    "signup": "https://developer.ticketmaster.com/",
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "Upcoming sports events on Ticketmaster matching words (a team, league or venue): date, time, venue, on-sale dates, price ranges and the ticket page",
+      "url": "https://app.ticketmaster.com/discovery/v2/events.json?apikey={TICKETMASTER_API_KEY}&classificationName=sports&keyword={query}&size=20&sort=date,asc",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Boston Celtics"
+        }
+      }
+    },
+    {
+      "name": "venues",
+      "about": "Venues on Ticketmaster matching words: address, coordinates, time zone, parking and box office details",
+      "url": "https://app.ticketmaster.com/discovery/v2/venues.json?apikey={TICKETMASTER_API_KEY}&keyword={query}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Madison Square Garden"
+        }
+      }
+    },
+    {
+      "name": "attractions",
+      "about": "Teams and performers on Ticketmaster matching words, with their ids and upcoming event counts",
+      "url": "https://app.ticketmaster.com/discovery/v2/attractions.json?apikey={TICKETMASTER_API_KEY}&classificationName=sports&keyword={query}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Green Bay Packers"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://app.ticketmaster.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://developer.ticketmaster.com/support/terms-of-use/",
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Ticketmaster",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:43Z",
+    "url": "https://app.ticketmaster.com/discovery/v2/events.json?classificationName=sports&size=1",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 150,
+    "sample_fields": [
+      "fault.faultstring",
+      "fault.detail.errorcode"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "A documented API that needs a consumer key (apikey). Asked once on 2026-12-15 without one: 401 {\"fault\":{\"faultstring\":\"Failed to resolve API Key variable request.queryparam.apikey\", ...}}, the expected answer for a keyed API. robots.txt on app.ticketmaster.com: none (HTTP 404). Params from documentation, not called. Gives schedules, venues and face-value price ranges for events sold on Ticketmaster; not resale prices."
+}

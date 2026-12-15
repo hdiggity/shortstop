@@ -1,0 +1,105 @@
+{
+  "id": "connecticut-dcp-sports-wagering",
+  "name": "Connecticut online sports wagering data (data.ct.gov)",
+  "operator": "Connecticut Department of Consumer Protection",
+  "homepage": "https://portal.ct.gov/dcp/gaming-division/gaming/gaming-revenue-and-statistics",
+  "docs": "https://dev.socrata.com/foundry/data.ct.gov/xf6g-659c",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Socrata SODA API: unauthenticated calls are throttled; robots.txt asks 1 s between requests",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "online-wagering-latest",
+      "about": "Connecticut online sports betting by licensee and month, newest first: wagers (handle), patron winnings, sports wagering win, promotional deductions, gross gaming revenue and tax paid to the state",
+      "url": "https://data.ct.gov/resource/xf6g-659c.json?$order=month_ending%20DESC&$limit={limit}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "default": "9",
+          "example": "9",
+          "about": "Rows to return; each month has one row per online licensee (three today), so 9 is the last three months"
+        }
+      }
+    },
+    {
+      "name": "online-wagering-fiscal-year",
+      "about": "Connecticut online sports betting handle, win, promotions and state tax for every licensee and month of one fiscal year (July to June)",
+      "url": "https://data.ct.gov/resource/xf6g-659c.json?fiscal_year={fiscalYear}&$order=month_ending",
+      "format": "json",
+      "params": {
+        "fiscalYear": {
+          "type": "enum",
+          "values": [
+            "2021/22",
+            "2022/23",
+            "2023/24",
+            "2024/25",
+            "2025/26",
+            "2026/27"
+          ],
+          "example": "2025/26",
+          "about": "Connecticut's fiscal year, July to June; online betting began in October 2021"
+        }
+      }
+    },
+    {
+      "name": "gaming-revenue-and-statistics",
+      "about": "The DCP page with Connecticut's monthly sports wagering, online casino and lottery revenue statistics and documents",
+      "url": "https://portal.ct.gov/dcp/gaming-division/gaming/gaming-revenue-and-statistics",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://data.ct.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 1 s between requests",
+    "crawl_delay_s": 1
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:37Z",
+    "url": "https://data.ct.gov/resource/xf6g-659c.json?$order=:id&$limit=3",
+    "status": 200,
+    "content_type": "application/json;charset=utf-8",
+    "bytes": 1379,
+    "sample_fields": [
+      "[].licensee",
+      "[].month_ending",
+      "[].wagers",
+      "[].online_sports_wagering_win",
+      "[].tax_payment_6"
+    ]
+  },
+  "status": "verified",
+  "notes": "The state's own open-data copy of the DCP's monthly online sports wagering figures (dataset xf6g-659c, \"Selected Online Sport Wagering Data\"), served through Socrata's documented SODA API. It answered the declared agent with no login; the newest rows were for the month ending 2026-11-30 (for example MPI Master Wagering License CT, LLC: wagers 101348903, online sports wagering win 7501527). Fiscal years on record: 2021/22 (27 rows) to 2026/27 (15 rows so far). Retail sports wagering is a separate dataset on the same portal (Schedule of Selected Retail Sports Wagering Data), not added here. The portal.ct.gov page was not requested today. Re-checked 2026-12-15 around 21:36Z: both callable endpoints answered 200 with their examples (online-wagering-latest: 9 rows, newest MPI Master Wagering License CT, LLC for the month ending 2026-11-30; online-wagering-fiscal-year 2025/26: 36 rows, three licensees by twelve months)."
+}

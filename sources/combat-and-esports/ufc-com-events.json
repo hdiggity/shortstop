@@ -1,0 +1,110 @@
+{
+  "id": "ufc-com-events",
+  "name": "UFC.com events",
+  "operator": "Ultimate Fighting Championship (Zuffa, LLC)",
+  "homepage": "https://www.ufc.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "mma"
+    ],
+    "competitions": [
+      "UFC"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "stats",
+      "rankings",
+      "odds",
+      "identity",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt asks for 15 s between requests; nothing else published.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "UFC events coming up and recently held: card name and headliners, date and main-card start time, venue, and the link to each event page",
+      "url": "https://www.ufc.com/events",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "event",
+      "about": "One UFC event's fight card bout by bout: weight class, fighters with rank and country, betting odds, and once fought the winner, method, round and time",
+      "url": "https://www.ufc.com/event/{eventSlug}",
+      "format": "html",
+      "params": {
+        "eventSlug": {
+          "type": "slug",
+          "example": "ufc-335",
+          "about": "Event path from the events page (/event/<eventSlug>), such as ufc-335 or ufc-fight-night-december-05-2026"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "UFC's official rankings: men's and women's pound-for-pound and every weight class, each with the champion and the top 15 contenders",
+      "url": "https://www.ufc.com/rankings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "athlete",
+      "about": "One UFC fighter: record (wins-losses-draws), division and rank, status, age, height, reach, hometown and gym, striking and grappling statistics, and recent fights",
+      "url": "https://www.ufc.com/athlete/{athleteSlug}",
+      "format": "html",
+      "params": {
+        "athleteSlug": {
+          "type": "slug",
+          "example": "charles-oliveira",
+          "about": "Fighter path from an event or the rankings page (/athlete/<athleteSlug>): the name in lower case with hyphens"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.ufc.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 15 s between requests",
+    "crawl_delay_s": 15
+  },
+  "terms": {
+    "url": "https://www.ufc.com/terms",
+    "summary": "Terms of Use at ufc.com/terms (read 2026-12-15), section \"Your Use of the Site\": \"You may not use any 'deep-link', 'page-scrape', 'robot', 'spider' or other automatic device, program, algorithm or methodology ... to access, acquire, copy or monitor any portion of the Site or any Content\". They also bar entering any part of the site into a database and limit display to non-commercial, personal use on a single computer.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:07:52Z",
+    "url": "https://www.ufc.com/events",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 289367,
+    "sample_fields": [
+      "c-card-event--result__headline",
+      "c-card-event--result__date",
+      "events-list-upcoming"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on ufc.com, the promotion's own site, so they are read as public pages. robots.txt has no rule that matches these paths and asks for 15 s between requests, which the tools keep to. Checked on 2026-12-15 with the declared agent and no login, between 23:07:52 and 23:08:55Z: events (cards scheduled to 2027-03-06 and held back to 2026-10-17), the event ufc-335 (12 December 2026 at T-Mobile Arena, Las Vegas: 12 bouts, each with weight class, ranks, odds and the winner, method, round and time), the rankings (pound-for-pound and every division, champion and 15 ranked) and the athlete charles-oliveira (37-12-0, #3 lightweight, with striking and grappling statistics) answered HTTP 200 with data, and the recorded probe passed again through the registry tool at 23:09:39Z. Responses carry cache-control max-age=604800 (a week). They were about an hour old at that check (age 3,276 to 3,446 s), and the event ufc-335, the athlete charles-oliveira and the rankings, read again between 23:37:23 and 23:44:09Z the same day (HTTP 200 with data, after the recorded probe passed at 23:36:58Z), were 86 to 93 minutes old (age 5,164 to 5,586 s), so the cache holds a page well past an hour and it can trail a card in progress; ufc-live-event-feed is the live source. Each event link on the events page carries that feed's event id after a # (ufc-335#1349), and the event page sets the same id (event_fmid) and a fight id per bout (data-fmid)."
+}

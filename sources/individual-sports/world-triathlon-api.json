@@ -1,0 +1,107 @@
+{
+  "id": "world-triathlon-api",
+  "name": "World Triathlon API",
+  "operator": "World Triathlon",
+  "homepage": "https://triathlon.org",
+  "docs": "https://developers.triathlon.org/reference/event-listings",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "triathlon"
+    ],
+    "competitions": [
+      "World Triathlon Championship Series",
+      "World Triathlon Cup",
+      "Olympic triathlon"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "stats",
+      "history",
+      "identity",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "WORLD_TRIATHLON_API_KEY"
+    ],
+    "signup": "https://apps-api.triathlon.org/register",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Register an application at apps-api.triathlon.org to get a key; the key goes in an apikey request header, not the URL. The registration guide states no price and no rate limit.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "World Triathlon events between two dates (Championship Series, World Cups, continental cups) with event id, venue and dates",
+      "url": "https://api.triathlon.org/v1/events?start_date={startDate}&end_date={endDate}&order=asc&per_page=50",
+      "format": "json",
+      "params": {
+        "startDate": {
+          "type": "date",
+          "example": "2015-01-01",
+          "about": "Earliest event date"
+        },
+        "endDate": {
+          "type": "date",
+          "example": "2016-01-01",
+          "about": "Latest event date"
+        }
+      }
+    },
+    {
+      "name": "program-results",
+      "about": "Full result of one World Triathlon race (one program of an event, such as Elite Women): position, finish time and swim, T1, bike, T2 and run splits",
+      "url": "https://api.triathlon.org/v1/events/{eventId}/programs/{progId}/results",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "78726",
+          "about": "Event id from the events endpoint (event_id); the example is the 2014 World Triathlon Auckland"
+        },
+        "progId": {
+          "type": "int",
+          "example": "264331",
+          "about": "Program id of one race within the event (prog_id), such as Elite Women; the example is that event's Elite Women race"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.triathlon.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 401: the API host asks for the key even for robots.txt, so there is no file to obey. developers.triathlon.org/robots.txt allows everything (Allow: /, group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:36:40Z",
+    "url": "https://api.triathlon.org/v1/events",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 85,
+    "sample_fields": [
+      "code",
+      "data.message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: the official World Triathlon API, documented at developers.triathlon.org for outside applications, with registration at apps-api.triathlon.org. On 2026-12-15 the keyless request answered 401 JSON 'Authentication parameters missing', so the host answers the declared agent and only the key is missing. Read that day: the documentation's llms.txt, the registration guide, and the Event Listings, Program Results and statistics Results reference pages. Params from documentation, not called: the examples are the documentation's own (2015 events; the 2014 World Triathlon Auckland, event 78726, Elite Women, program 264331). The reference also lists athletes, rankings, teams, federations, courses, news and a live timing method, which were not read and are not listed here. The documentation page's interactive console carries a default key; it was not used and is not recorded."
+}

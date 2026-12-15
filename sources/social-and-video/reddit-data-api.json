@@ -1,0 +1,77 @@
+{
+  "id": "reddit-data-api",
+  "name": "Reddit Data API",
+  "operator": "Reddit, Inc.",
+  "homepage": "https://www.reddit.com",
+  "docs": "https://www.reddit.com/dev/api/",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "REDDIT_CLIENT_ID",
+      "REDDIT_CLIENT_SECRET"
+    ],
+    "signup": "https://www.reddit.com/prefs/apps",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Since November 2025 Reddit grants Data API access only on request, under its Responsible Builder Policy (developer-forum and press reports read today). Free use is rate-limited per registered app (recalled as 100 queries a minute; not read today), and a separate agreement is needed for commercial use or research above the limits."
+  },
+  "endpoints": [
+    {
+      "name": "subreddit-new",
+      "about": "Newest posts in one subreddit (r/nba, r/soccer, r/nfl, a team's subreddit): title, author, time, score, comment count and link, game threads included",
+      "url": "https://oauth.reddit.com/r/{subreddit}/new?limit={limit}&raw_json=1",
+      "format": "json"
+    },
+    {
+      "name": "subreddit-search",
+      "about": "Search one subreddit by words, newest first, e.g. to find the game thread or post-game thread for a match",
+      "url": "https://oauth.reddit.com/r/{subreddit}/search?q={query}&restrict_sr=1&sort=new&limit={limit}&raw_json=1",
+      "format": "json"
+    },
+    {
+      "name": "post-comments",
+      "about": "One post with its comment tree, such as the reactions in a game thread",
+      "url": "https://oauth.reddit.com/r/{subreddit}/comments/{postId}?sort=new&limit={limit}&raw_json=1",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://oauth.reddit.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": "https://redditinc.com/policies/data-api-terms",
+    "summary": "Reddit's Data API Terms (last revised 2026-07-20, read today) license an app \"to copy and display the User Content using the Data API solely as necessary to develop, deploy, distribute, and run your App to your App Users\". They require a separate agreement for \"commercial purposes\" or research above the rate limits, forbid using user content \"to train a machine learning or AI model\" without the rightsholders' permission, and forbid earning revenue from the API without Reddit's written approval.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:32:25Z",
+    "url": "https://oauth.reddit.com/r/nba/new?limit=25&raw_json=1",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 189906,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked: Reddit's own servers refused the declared agent. The recorded probe (the newest posts of r/nba at oauth.reddit.com, no token, 2026-12-15 23:32Z) answered HTTP 403 with a full Reddit web page (text/html, 189,906 bytes), not the API's JSON error; the refused request was not repeated. oauth.reddit.com/robots.txt disallows every path for every agent, so only the documented-API rule could open it, and that needs Reddit's documentation to be read, which this agent cannot do: reddit.com/dev/api is on www.reddit.com, whose robots.txt also disallows every path for every agent (checked 2026-12-15), and Reddit's help-center Data API Wiki (support.reddithelp.com) answered this agent HTTP 403 with a challenge page (\"Just a moment...\") at 23:45Z, not retried. Reported elsewhere and not read from Reddit: since November 2025 Data API access is granted only on request under Reddit's Responsible Builder Policy. The three endpoints stay listed as a record and take no parameters. Game threads and team subreddits are the largest fan discussion in sport; the public pages and feeds are refused by robots.txt too (reddit-public-feeds)."
+}

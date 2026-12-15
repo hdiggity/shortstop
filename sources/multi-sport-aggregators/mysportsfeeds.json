@@ -1,0 +1,228 @@
+{
+  "id": "mysportsfeeds",
+  "name": "MySportsFeeds",
+  "operator": "MySportsFeeds (Be A Contender Software Services Inc.)",
+  "homepage": "https://www.mysportsfeeds.com",
+  "docs": "https://www.mysportsfeeds.com/data-feeds/api-docs/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "baseball",
+      "basketball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "MLB",
+      "NBA",
+      "NHL",
+      "NCAA basketball",
+      "NCAA football"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "injuries",
+      "odds",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "MYSPORTSFEEDS_API_KEY"
+    ],
+    "signup": "https://www.mysportsfeeds.com/feed-pricing/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Pricing page (read 2026-12-15), in Canadian dollars: commercial use starts at $39 a month for NFL, $35 for MLB, $29 for NBA, $25 for NHL and $49 each for NCAA basketball and NCAA football, for CORE feeds with non-live access, and rises to near-realtime access; personal use, for those who qualify, starts at $5 a month per league, with a free trial on request. 10 to 30% off for two to six leagues. HTTP Basic auth: the API key is the username, with the fixed password the docs give for v2 feeds.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "season-games",
+      "about": "Every game of one NFL, MLB, NBA or NHL season with teams, venue, status and score",
+      "url": "https://api.mysportsfeeds.com/v2.1/pull/{league}/{season}/games.json",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "example": "nfl"
+        },
+        "season": {
+          "type": "slug",
+          "default": "current",
+          "example": "current",
+          "about": "A season such as 2026-regular (NFL, MLB), 2025-2026-regular (NBA, NHL) or 2026-playoff, or current, latest or upcoming"
+        }
+      }
+    },
+    {
+      "name": "date-games",
+      "about": "NFL, MLB, NBA or NHL games on one date with score and status",
+      "url": "https://api.mysportsfeeds.com/v2.1/pull/{league}/{season}/date/{date}/games.json",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "example": "nba"
+        },
+        "season": {
+          "type": "slug",
+          "default": "current",
+          "example": "current",
+          "about": "A season such as 2026-regular (NFL, MLB), 2025-2026-regular (NBA, NHL) or 2026-playoff, or current, latest or upcoming"
+        },
+        "date": {
+          "type": "date",
+          "format": "YYYYMMDD",
+          "example": "2026-12-14"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Standings for one NFL, MLB, NBA or NHL season",
+      "url": "https://api.mysportsfeeds.com/v2.1/pull/{league}/{season}/standings.json",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "example": "nfl"
+        },
+        "season": {
+          "type": "slug",
+          "default": "current",
+          "example": "current",
+          "about": "A season such as 2026-regular (NFL, MLB), 2025-2026-regular (NBA, NHL) or 2026-playoff, or current, latest or upcoming"
+        }
+      }
+    },
+    {
+      "name": "game-boxscore",
+      "about": "Box score for one game: score by period and team and player stats",
+      "url": "https://api.mysportsfeeds.com/v2.1/pull/{league}/{season}/games/{game}/boxscore.json",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "example": "nfl"
+        },
+        "season": {
+          "type": "slug",
+          "default": "current",
+          "example": "2018-regular",
+          "about": "A season such as 2026-regular (NFL, MLB), 2025-2026-regular (NBA, NHL) or 2026-playoff, or current, latest or upcoming"
+        },
+        "game": {
+          "type": "slug",
+          "example": "20181014-LA-DEN",
+          "about": "Game id: date-away-home in team abbreviations, or the numeric id from the games feeds"
+        }
+      }
+    },
+    {
+      "name": "game-playbyplay",
+      "about": "Play-by-play for one game",
+      "url": "https://api.mysportsfeeds.com/v2.1/pull/{league}/{season}/games/{game}/playbyplay.json",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "example": "nfl"
+        },
+        "season": {
+          "type": "slug",
+          "default": "current",
+          "example": "2018-regular",
+          "about": "A season such as 2026-regular (NFL, MLB), 2025-2026-regular (NBA, NHL) or 2026-playoff, or current, latest or upcoming"
+        },
+        "game": {
+          "type": "slug",
+          "example": "20181014-LA-DEN",
+          "about": "Game id: date-away-home in team abbreviations, or the numeric id from the games feeds"
+        }
+      }
+    },
+    {
+      "name": "injuries",
+      "about": "Current player injuries for one league",
+      "url": "https://api.mysportsfeeds.com/v2.1/pull/{league}/injuries.json",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "example": "nfl"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.mysportsfeeds.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 401 for robots.txt itself, which RFC 9309 reads as no rules"
+  },
+  "terms": {
+    "url": "https://www.mysportsfeeds.com/terms-use/",
+    "summary": "The page is the website's terms of use (one printed copy of a page for personal use) and states no licence for feed data; that licence comes with the subscription. The pricing page says the data is sold 'whether for COMMERCIAL or PERSONAL use'.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:53Z",
+    "url": "https://api.mysportsfeeds.com/v2.1/pull/nfl/current/games.json",
+    "status": 401,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 557,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. A keyless request answered 401 with an 'Authentication Required' page that explains the Basic auth scheme (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15); robots.txt on the API host answers 401, read as no rules. Params from documentation, not called: the feed paths come from the operator's official Python client (its v2.1 module on GitHub, read that day), and the season, date and game-id formats from prior knowledge of the v2 documentation, whose page renders in the browser and held no feed list when fetched. Because the key travels only in the Basic auth header, these URLs carry no key placeholder, and a deployment has to send the header to call them. Prices and the personal-use offer were read from the pricing page that day."
+}

@@ -1,0 +1,74 @@
+{
+  "id": "serpapi",
+  "name": "SerpApi",
+  "operator": "SerpApi",
+  "homepage": "https://serpapi.com",
+  "docs": "https://serpapi.com/search-api",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SERPAPI_API_KEY"
+    ],
+    "signup": null,
+    "cost": "paid",
+    "documented": true,
+    "limits": "Plans seen on serpapi.com today: Starter $25 a month for 1,000 searches, Developer $75 for 5,000, Production $150 for 15,000. The key goes in the api_key query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "google-search",
+      "about": "Google's results for a query as JSON, including Google's sports results box (games, scores, schedule) when it shows one; for any sports question asked in plain words",
+      "url": "https://serpapi.com/search.json?engine=google&q={query}&api_key={SERPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "chiefs score",
+          "about": "Search words, as typed into Google"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://serpapi.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /search.json (group *); /search? is disallowed too"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:26Z",
+    "url": "https://serpapi.com/search.json?engine=google&q=nfl",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 97,
+    "sample_fields": [
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. robots.txt on serpapi.com disallows /search.json and /search? for every agent, but SerpApi documents this endpoint for programs (https://serpapi.com/search-api, read today: \"The API endpoint is https://serpapi.com/search?engine=google\", with api_key a required parameter, JSON the default output, and /search.json in its own result links), so it is a documented API and robots.txt is recorded as it stands. A GET of /search.json?engine=google&q=nfl with no key answered 401 JSON (\"Invalid API key. Your API key should be here: ...\") at 21:37Z: the server asks for a key and does not refuse this agent. The key goes in the api_key query parameter, so google-search becomes callable once a deployment has SERPAPI_API_KEY; params from documentation, not called. The same reference lists a Sports Results section among the parts of Google's page it returns. Re-judged on 2026-12-15 from blocked: the earlier block cited the robots.txt path rule, which the documented-API rule answers, and how SerpApi gets Google's results, which is not one of the things that decide a status here (robots.txt, usage preferences and the source's own servers), and none of those refuses this reader. As a record: its home page says \"Scrape Google and other search engines\" with \"IPs across the globe, full browser cluster, and CAPTCHA solving technology\" (https://serpapi.com/, read earlier today), and google.com/robots.txt disallows /search for every agent."
+}

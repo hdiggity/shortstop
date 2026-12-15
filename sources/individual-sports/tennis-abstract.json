@@ -1,0 +1,105 @@
+{
+  "id": "tennis-abstract",
+  "name": "Tennis Abstract",
+  "operator": "Jeff Sackmann (Tennis Abstract)",
+  "homepage": "https://www.tennisabstract.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ATP Tour",
+      "WTA Tour"
+    ],
+    "data": [
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "elo-ratings",
+      "about": "Current tennis Elo ratings, updated weekly, for ATP or WTA players active in the last 52 weeks: overall, hard, clay and grass Elo with ranks, peak Elo and official ranking",
+      "url": "https://www.tennisabstract.com/reports/{tour}_elo_ratings.html",
+      "format": "html",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "atp",
+            "wta"
+          ],
+          "example": "atp",
+          "about": "atp for men, wta for women"
+        }
+      }
+    },
+    {
+      "name": "season-elo",
+      "about": "This season's tennis Elo (yElo) for ATP or WTA players: ratings built from the current season's matches only",
+      "url": "https://www.tennisabstract.com/reports/{tour}_season_yelo_ratings.html",
+      "format": "html",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "atp",
+            "wta"
+          ],
+          "example": "wta",
+          "about": "atp for men, wta for women"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One player page: results, splits and match history",
+      "url": "https://www.tennisabstract.com/cgi-bin/player.cgi?p={player}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.tennisabstract.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:42Z",
+    "url": "https://www.tennisabstract.com/reports/atp_elo_ratings.html",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 316520,
+    "sample_fields": [
+      "hElo",
+      "cElo",
+      "gElo",
+      "Current Elo ratings for the ATP tour"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. Public pages. The ATP Elo report answered the declared agent with 200 HTML carrying overall, hard (hElo), clay (cElo) and grass (gElo) ratings, and at 21:41Z the WTA Elo report (200 HTML, the same columns with peak Elo and WTA rank) and the WTA season Elo (yElo) report (200 HTML, 169,631 bytes: rank, wins, losses, yElo) answered too; all three were updated 2026-12-14. Player pages (cgi-bin/player.cgi) were not requested and draw much of their data from scripts, so player takes no params. Ratings move after matches; nothing here is live."
+}

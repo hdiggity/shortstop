@@ -1,0 +1,57 @@
+{
+  "id": "fotmob",
+  "name": "FotMob",
+  "operator": "FotMob",
+  "homepage": "https://www.fotmob.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "matches by date",
+      "url": "https://www.fotmob.com/api/matches?date={YYYYMMDD}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.fotmob.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api/* (group *)"
+  },
+  "terms": {
+    "url": "https://www.fotmob.com/tos.txt",
+    "summary": "The Terms of Use (dated October 22, 2026) say 'The use of automatic services (robots, spiders, etc.), as well as other methods for systematic, regular, or bulk retrieval of data, is forbidden', and that any use of the data, scraping, reproduction and redistribution included, needs FotMob's written consent. Search engines and AI assistants may index public pages in line with robots.txt as long as they do not reproduce data in bulk.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: it disallows /api/* for every agent (checked again 2026-12-15), and FotMob publishes no documentation inviting outside programs to call its API, so the documented-API exception does not apply. The API was not requested; its path is from prior knowledge. Soccer only: it is listed with the score apps so nobody adds it again."
+}

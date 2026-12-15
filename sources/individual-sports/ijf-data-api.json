@@ -1,0 +1,110 @@
+{
+  "id": "ijf-data-api",
+  "name": "IJF judo data API",
+  "operator": "International Judo Federation",
+  "homepage": "https://www.ijf.org",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "judo"
+    ],
+    "competitions": [
+      "World Championships",
+      "Grand Slam",
+      "Grand Prix",
+      "Olympic judo"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "The IJF judo calendar for one year: every World Judo Tour event (Grand Slam, Grand Prix, Masters, World Championships), continental championship and open, with id, dates, city, country and how many results are in (has_results)",
+      "url": "https://data.ijf.org/api/get_json?params%5Baction%5D=competition.get_list&params%5Byear%5D={year}&params%5Bsort%5D=-1&params%5Blimit%5D=0",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Competition year; newest events come first"
+        }
+      }
+    },
+    {
+      "name": "contests",
+      "about": "Every bout of one IJF judo competition: weight category, round, both judoka with name, country and id, winner, ippon, waza-ari, yuko and shido counts, golden score and duration",
+      "url": "https://data.ijf.org/api/get_json?params%5Baction%5D=contest.find&params%5Bid_competition%5D={competitionId}&params%5Bid_weight%5D=0&params%5Border_by%5D=cnum&params%5Blimit%5D=9999",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "2883",
+          "about": "Competition id from the competitions endpoint (id_competition); 2883 is the Abu Dhabi Grand Slam 2025"
+        }
+      }
+    },
+    {
+      "name": "judoka",
+      "about": "One judoka's profile from the IJF database: name, country, gender, weight categories, favourite technique, grip side, height, coach",
+      "url": "https://data.ijf.org/api/get_json?params%5Baction%5D=competitor.info&params%5Bid_person%5D={personId}",
+      "format": "json",
+      "params": {
+        "personId": {
+          "type": "int",
+          "example": "80929",
+          "about": "Judoka id from contests (id_person_white, id_person_blue, id_winner)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://data.ijf.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://78884ca60822a34fb0e6-082b8fd5551e97bc65e327988b444396.ssl.cf3.rackcdn.com/up/2024/04/IJF-Terms_of_Use_10042024-1712-1712833790.pdf",
+    "summary": "Clause 3.1.4: \"Avoid using automated or manual methods to scrape, extract, or otherwise gather materials from the Websites\"; clause 3.7: personal, non-commercial use only.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:36:32Z",
+    "url": "https://data.ijf.org/api/get_json?params%5Baction%5D=competition.get_list&params%5Byear%5D=2026&params%5Bsort%5D=-1&params%5Blimit%5D=0",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 77767,
+    "sample_fields": [
+      "[].id_competition",
+      "[].name",
+      "[].date_from",
+      "[].country",
+      "[].has_results"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON feed behind judobase.ijf.org and the results pages of ijf.org; the IJF does not document it. It answered ShortstopBot with no login on 2026-12-15, and data.ijf.org has no robots.txt (404) and sent no usage preference. Called on 2026-12-15: competitions for 2026 (103 events, newest first from the Dushanbe World Judo Masters on 18 December; has_results is the number of results in, 0 for 37 of them, 112 for the Tokyo Grand Slam, id 3160), contests for the Abu Dhabi Grand Slam 2025 (415 bouts, 809 KB) and judoka 80929. Each bout names both judoka (person_white and person_blue, with family and given names, country and person id) and its weight category, so the judoka endpoint is needed only for a profile; an earlier note that bouts carry ids rather than names was wrong. The action names (contest.find, competitor.info) come from the open-source Webservice::Judobase client on CPAN. Other actions that client uses (competitor.contests, competitor.wrl_current for a judoka's world ranking, competition.competitors) were not requested. No contest was live, so latency was not measured."
+}

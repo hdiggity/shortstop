@@ -1,0 +1,143 @@
+{
+  "id": "speedskatingresults-api",
+  "name": "SpeedskatingResults.com public API",
+  "operator": "SpeedskatingResults.com (John McClennan)",
+  "homepage": "https://speedskatingresults.com",
+  "docs": "https://speedskatingresults.com/index.php?p=200",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "speed-skating"
+    ],
+    "competitions": [
+      "ISU Speed Skating World Cup",
+      "ISU World Speed Skating Championships",
+      "Olympic Winter Games",
+      "national championships"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "identity",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Free for non-commercial use, per the API page; no rate limit published",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "skater-lookup",
+      "about": "Find a long-track speed skater by given and family name: SpeedskatingResults id, country, gender, age category",
+      "url": "https://speedskatingresults.com/api/json/skater_lookup.php?givenname={givenname}&familyname={familyname}",
+      "format": "json",
+      "params": {
+        "givenname": {
+          "type": "text",
+          "example": "Jordan",
+          "about": "Given (first) name"
+        },
+        "familyname": {
+          "type": "text",
+          "example": "Stolz",
+          "about": "Family (last) name"
+        }
+      }
+    },
+    {
+      "name": "personal-records",
+      "about": "A speed skater's personal best at every distance (500 m to 10,000 m) with date and rink",
+      "url": "https://speedskatingresults.com/api/json/personal_records.php?skater={skaterId}",
+      "format": "json",
+      "params": {
+        "skaterId": {
+          "type": "int",
+          "example": "48139",
+          "about": "Skater id from skater-lookup (skaters[].id)"
+        }
+      }
+    },
+    {
+      "name": "season-bests",
+      "about": "A speed skater's best time at each distance in the current season, with date and rink",
+      "url": "https://speedskatingresults.com/api/json/season_bests.php?skater={skaterId}",
+      "format": "json",
+      "params": {
+        "skaterId": {
+          "type": "int",
+          "example": "48139",
+          "about": "Skater id from skater-lookup (skaters[].id)"
+        }
+      }
+    },
+    {
+      "name": "world-records",
+      "about": "Current long-track speed skating world records for men or women at every distance: holder, time, date, rink",
+      "url": "https://speedskatingresults.com/api/json/world_records.php?gender={gender}",
+      "format": "json",
+      "params": {
+        "gender": {
+          "type": "enum",
+          "values": [
+            "m",
+            "f"
+          ],
+          "example": "f",
+          "about": "m for men, f for women"
+        }
+      }
+    },
+    {
+      "name": "olympic-records",
+      "about": "Current Olympic records in long-track speed skating",
+      "url": "https://speedskatingresults.com/api/json/olympic_records.php",
+      "format": "json"
+    },
+    {
+      "name": "national-records",
+      "about": "One country's national records in long-track speed skating",
+      "url": "https://speedskatingresults.com/api/json/national_records.php?country={country}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://speedskatingresults.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api (group *). The site's Public API page (index.php?p=200) invites programs to call /api/json and /api/xml, so this is read as a documented API."
+  },
+  "terms": {
+    "url": "https://speedskatingresults.com/index.php?p=200",
+    "summary": "The Public API page says the API is free for non-commercial purposes and asks users to state that the data was provided by SpeedskatingResults.com, with a link.",
+    "public_display": "yes",
+    "attribution": "Data provided by SpeedskatingResults.com (link to https://speedskatingresults.com)",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:58Z",
+    "url": "https://speedskatingresults.com/api/json/skater_lookup.php?givenname=Jordan&familyname=Stolz",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 118,
+    "sample_fields": [
+      "skaters[].id",
+      "skaters[].familyname",
+      "skaters[].givenname",
+      "skaters[].country",
+      "skaters[].category"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today as a documented API. robots.txt disallows /api for every agent, but the site's Public API page invites programs to call /api/json and /api/xml, so it is read by name the way that page describes (access.basis documented-api). skater_lookup answered the declared agent with no login (200 JSON: skaters[] with id, names, country, gender, age category), and personal-records, season-bests and world-records were called with their examples and answered 200 with the promised data (records[] with distance, time, date, rink; the current season's bests; twelve women's world records with holder). olympic-records and national-records are listed from the API page and were not requested, so they take no params. Long-track speed skating only; results, not live timing."
+}

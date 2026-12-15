@@ -1,0 +1,55 @@
+{
+  "id": "ergast",
+  "name": "Ergast Motor Racing API",
+  "operator": "Ergast (retired community project)",
+  "homepage": "https://ergast.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "current season",
+      "url": "https://ergast.com/api/f1/current.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://ergast.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *), served by the page that now holds the domain"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the service is gone.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "On 2026-12-15 https://ergast.com/api/f1/current.json answered HTTP 404 (1,443 bytes) and the domain served an unrelated page promoting a betting site. Use jolpica-f1, which keeps the same URL shape."
+}

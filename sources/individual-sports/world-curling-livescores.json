@@ -1,0 +1,145 @@
+{
+  "id": "world-curling-livescores",
+  "name": "World Curling live scores",
+  "operator": "World Curling (with CURLIT)",
+  "homepage": "https://livescores.worldcurling.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "curling"
+    ],
+    "competitions": [
+      "World Men's Curling Championship",
+      "World Women's Curling Championship",
+      "World Mixed Doubles Curling Championship",
+      "World Junior Curling Championships",
+      "World Wheelchair Curling Championship",
+      "European Curling Championships",
+      "Olympic and Paralympic Winter Games"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "championships",
+      "about": "World Curling championships of the season: current, upcoming and completed, with each one's live-score code",
+      "url": "https://livescores.worldcurling.org/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "championship",
+      "about": "One curling championship now: its current results page with the round-robin standings (wins, losses, qualified)",
+      "url": "https://livescores.worldcurling.org/{event}/",
+      "format": "html",
+      "params": {
+        "event": {
+          "type": "slug",
+          "example": "wjbcc",
+          "about": "Championship code from championships (livescores.worldcurling.org/<code>), e.g. wmcc, wwcc, wmdcc, ecc"
+        }
+      }
+    },
+    {
+      "name": "scores",
+      "about": "Live end-by-end scores of the current draw of one championship. A script fills them in over a live connection, so the page served holds only the round-robin standings; not read",
+      "url": "https://livescores.worldcurling.org/{event}/aspnet/livescores.aspx?EventID={division}",
+      "format": "html"
+    },
+    {
+      "name": "standings",
+      "about": "Full standings of one curling championship competition: games, wins and losses by group, each team's remaining opponents and times, and the current draw's scores",
+      "url": "https://livescores.worldcurling.org/{event}/aspnet/standingsall.aspx?EventID={division}",
+      "format": "html",
+      "params": {
+        "event": {
+          "type": "slug",
+          "example": "wjbcc",
+          "about": "Championship code from championships"
+        },
+        "division": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2"
+          ],
+          "default": "1",
+          "example": "2",
+          "about": "1 for the first competition of the championship (men, or the only one), 2 for the second (women)"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "Every game of one curling championship competition by session with its final score, from the round robin to the finals, plus the round-robin standings",
+      "url": "https://livescores.worldcurling.org/{event}/aspnet/summary.aspx?EventID={division}",
+      "format": "html",
+      "params": {
+        "event": {
+          "type": "slug",
+          "example": "wjbcc",
+          "about": "Championship code from championships"
+        },
+        "division": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "1 for the first competition of the championship (men, or the only one), 2 for the second (women)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://livescores.worldcurling.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:36Z",
+    "url": "https://livescores.worldcurling.org/wjbcc/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 59723,
+    "sample_fields": [
+      "Round Robin Standings",
+      "World Junior-B Curling Championships",
+      "Wins",
+      "Losses"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. World Curling's live scores, run with CURLIT, as public pages. The championships list (200 HTML: the World Junior-B Curling Championships in Lohja, 8 to 21 December 2026, under way, with upcoming and completed events) and that championship's page (200, round-robin standings) answered the declared agent with no login, rechecked from 21:37Z to 21:44Z. The women's full standings (200 HTML: teams by group with games, wins, losses and their fixtures; the women's round robin had not started) and the men's schedule and summary (summary.aspx, 200 HTML at 21:44Z: every game by session with its final score, from the round robin to the finals) answered too, so standings and results are callable. The live-scores page (livescores.aspx) answered 200, but its game cells are empty in the page served and a script fills them over a live connection (SignalR), so scores takes no params. A championship code is the path segment in the list's links; EventID 1 and 2 are the championship's first and second competitions as its own links number them. Game center and statistics pages were not requested. Latency was not measured."
+}

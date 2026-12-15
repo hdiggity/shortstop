@@ -1,0 +1,117 @@
+{
+  "id": "openweather-api",
+  "name": "OpenWeather API",
+  "operator": "OpenWeather Ltd",
+  "homepage": "https://openweathermap.org",
+  "docs": "https://openweathermap.org/api",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "OPENWEATHER_API_KEY"
+    ],
+    "signup": "https://home.openweathermap.org/users/sign_up",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Not read today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "current",
+      "about": "Current weather at a venue: temperature, feels-like, humidity, pressure, wind speed, direction and gusts, cloud, rain and a description",
+      "url": "https://api.openweathermap.org/data/2.5/weather?lat={latitude}&lon={longitude}&units={units}&appid={OPENWEATHER_API_KEY}",
+      "format": "json",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "42.3467",
+          "about": "Latitude of the venue in decimal degrees, negative south of the equator"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-71.0972",
+          "about": "Longitude of the venue in decimal degrees, negative west of Greenwich"
+        },
+        "units": {
+          "type": "enum",
+          "values": [
+            "metric",
+            "imperial",
+            "standard"
+          ],
+          "default": "metric",
+          "example": "imperial"
+        }
+      }
+    },
+    {
+      "name": "forecast",
+      "about": "Five-day forecast at a venue in 3-hour steps: temperature, wind, chance of precipitation, rain and snow amounts",
+      "url": "https://api.openweathermap.org/data/2.5/forecast?lat={latitude}&lon={longitude}&units={units}&appid={OPENWEATHER_API_KEY}",
+      "format": "json",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "42.3467",
+          "about": "Latitude of the venue in decimal degrees, negative south of the equator"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-71.0972",
+          "about": "Longitude of the venue in decimal degrees, negative west of Greenwich"
+        },
+        "units": {
+          "type": "enum",
+          "values": [
+            "metric",
+            "imperial",
+            "standard"
+          ],
+          "default": "metric",
+          "example": "imperial"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.openweathermap.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "OpenWeather",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:48Z",
+    "url": "https://api.openweathermap.org/data/2.5/weather?lat=42.3467&lon=-71.0972",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 108,
+    "sample_fields": [
+      "cod",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "A documented weather API that needs a key (appid). Asked once on 2026-12-15 without one: 401 {\"cod\":401, \"message\": \"Invalid API key. ...\"}, which is the expected answer for a keyed API, not a refusal of the agent; the probe repeated it with 401 at 21:49Z. robots.txt: none (HTTP 404). Params from documentation, not called: the current-weather page (openweathermap.org/api/current, read on 2026-12-15) gives data/2.5/weather?lat={lat}&lon={lon}&appid={API key} with units standard, metric or imperial; the 5-day forecast page was not re-read. Overlaps Open-Meteo, which needs no key; worth a key mainly as a second opinion or for a commercial deployment."
+}

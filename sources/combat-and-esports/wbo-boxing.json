@@ -1,0 +1,68 @@
+{
+  "id": "wbo-boxing",
+  "name": "WBO rankings",
+  "operator": "World Boxing Organization",
+  "homepage": "https://wboboxing.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "boxing"
+    ],
+    "competitions": [
+      "WBO world and regional titles"
+    ],
+    "data": [
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "rankings-search",
+      "about": "The WBO rankings search form (organisation, year, month, weight class, male or female); results appear only after a POST, so the page as served carries no rankings",
+      "url": "https://wboboxing.com/rankings/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://wboboxing.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the footer has a \"Legal Info\" link that was not followed.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:53:46Z",
+    "url": "https://www.wboboxing.com/rankings/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 58570,
+    "sample_fields": [
+      "WBO Rankings",
+      "select-ranking-month",
+      "select-ranking-category"
+    ]
+  },
+  "status": "candidate",
+  "notes": "www.wboboxing.com redirects to the bare host. The rankings page answers the declared agent with no login (the recorded probe passed again at 23:18:21Z on 2026-12-15) but carries no rankings as served: it is a search form (organisation: WBO, NABO, WBO Asia Pacific or WBO Latino; year; month; weight class; male or female) that POSTs to /rankings and shows \"Sorry, no results found\" until then. The same search sent as GET query parameters at 23:18:08Z returned the empty form, so there is no GET route to call. The page's script links the current male and female rankings as PDFs under /wborankings/report/, whose path carries a fixed 32-character hex value; that value is treated as a key, left out of this file, and the PDFs were not requested. It stays a candidate until a GET route to the rankings is found. No refusal by robots.txt or the servers is on record."
+}

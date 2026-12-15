@@ -1,0 +1,62 @@
+{
+  "id": "puckpedia",
+  "name": "PuckPedia",
+  "operator": "PuckPedia",
+  "homepage": "https://puckpedia.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "NHL transactions",
+      "url": "https://puckpedia.com/transactions",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://puckpedia.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://puckpedia.com/transactions",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 5125,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked (servers): robots.txt has no rule against /transactions for *, but the page answered HTTP 403 with a Cloudflare challenge page ('Just a moment...') at 21:15:33Z. Not asked again."
+}

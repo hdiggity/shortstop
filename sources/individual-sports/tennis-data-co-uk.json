@@ -1,0 +1,58 @@
+{
+  "kind": "bulk",
+  "tier": "community",
+  "docs": null,
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "id": "tennis-data-co-uk",
+  "name": "tennis-data.co.uk",
+  "operator": "Tennis-Data",
+  "homepage": "https://www.tennis-data.co.uk",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ATP Tour",
+      "WTA Tour"
+    ],
+    "data": [
+      "history",
+      "odds",
+      "scores"
+    ]
+  },
+  "endpoints": [
+    {
+      "name": "data downloads page",
+      "url": "https://www.tennis-data.co.uk/alldata.php",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.tennis-data.co.uk/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for the declared agent"
+  },
+  "status": "blocked",
+  "notes": "On 2026-12-15 robots.txt and alldata.php both answered 403 text/html to the declared agent. The yearly results-and-closing-odds spreadsheets are well known and valuable for history, but the edge refuses ShortstopBot, so it is blocked."
+}

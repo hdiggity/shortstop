@@ -1,0 +1,57 @@
+{
+  "id": "transfermarkt",
+  "name": "Transfermarkt",
+  "operator": "Transfermarkt GmbH & Co. KG",
+  "homepage": "https://www.transfermarkt.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "transactions",
+      "injuries",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "Premier League page",
+      "url": "https://www.transfermarkt.com/premier-league/startseite/wettbewerb/GB1",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.transfermarkt.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site challenges the declared user agent. Third-party quotes of its German terms, found by search, say commercial reuse is barred and that copying or publishing content needs written consent; that was not checked against the site.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers. On 2026-12-15 the Premier League page answered the declared user agent with HTTP 202, an empty body and the header x-amzn-waf-action: challenge: a browser challenge, so nothing is served to this reader. That refusal is on record from today, so the page was not asked again. robots.txt has no rule against the path (re-read today). Transfers, market values and injuries would be worth having, but there is no way in without disguise, which Shortstop never uses."
+}

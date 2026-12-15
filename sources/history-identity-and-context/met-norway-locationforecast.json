@@ -1,0 +1,97 @@
+{
+  "id": "met-norway-locationforecast",
+  "name": "MET Norway Locationforecast API",
+  "operator": "Norwegian Meteorological Institute (MET Norway)",
+  "homepage": "https://api.met.no",
+  "docs": "https://api.met.no/weatherapi/locationforecast/2.0/documentation",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read today. MET asks callers to identify themselves in the User-Agent; the declared agent does.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "forecast",
+      "about": "Weather forecast for any point on Earth, hour by hour for about two days and then every six hours to about ten days: temperature, wind speed and direction, humidity, cloud, pressure, precipitation and a symbol code. For football, cricket, rugby and other venues outside the US",
+      "url": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={latitude}&lon={longitude}",
+      "format": "geojson",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "51.556",
+          "about": "Latitude in decimal degrees, at most four decimals (51.556 is Wembley Stadium)"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-0.2796",
+          "about": "Longitude in decimal degrees, at most four decimals, negative west of Greenwich"
+        }
+      }
+    },
+    {
+      "name": "forecast-complete",
+      "about": "The same forecast with every variable: adds wind gusts, dew point, fog, UV index, temperature and precipitation ranges and the chance of precipitation and thunder",
+      "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat={latitude}&lon={longitude}",
+      "format": "geojson",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "51.556",
+          "about": "Latitude in decimal degrees, at most four decimals (51.556 is Wembley Stadium)"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-0.2796",
+          "about": "Longitude in decimal degrees, at most four decimals, negative west of Greenwich"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.met.no/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://api.met.no/doc/TermsOfService",
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "MET Norway",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:43Z",
+    "url": "https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=51.556&lon=-0.2796",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 39343,
+    "sample_fields": [
+      "properties.meta.updated_at",
+      "properties.timeseries[].time",
+      "properties.timeseries[].data.instant.details.air_temperature",
+      "properties.timeseries[].data.instant.details.wind_speed"
+    ]
+  },
+  "status": "verified",
+  "notes": "MET Norway's documented forecast API, free and keyless, covering the whole globe: the default for venues outside the US. robots.txt allows the path. On 2026-12-15 the probe for Wembley Stadium (51.556, -0.2796) answered 200 with a forecast last updated at 19:19:39Z; calls to forecast (compact, 39 KB) and forecast-complete (62 KB) for the same point answered 200. The probe passed again at 21:49Z, and forecast-complete answered 200 again at about 21:52Z (90 time steps). MET asks callers to identify themselves; the declared agent names its site. Coordinates are text parameters because a slug cannot start with a minus sign. Freshness was not measured."
+}

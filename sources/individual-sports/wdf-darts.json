@@ -1,0 +1,68 @@
+{
+  "id": "wdf-darts",
+  "name": "World Darts Federation",
+  "operator": "World Darts Federation",
+  "homepage": "https://www.dartswdf.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "darts"
+    ],
+    "competitions": [
+      "WDF World Championship",
+      "WDF World Ranking",
+      "WDF tour events"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "WDF site with rankings and events",
+      "url": "https://www.dartswdf.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.dartswdf.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: robots.txt itself was refused to the declared agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:02Z",
+    "url": "https://www.dartswdf.com/",
+    "status": 403,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 146,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked today by the source's own servers: www.dartswdf.com redirected (301) to dartswdf.com, which answered the declared agent with 403 Forbidden (nginx); robots.txt was refused too (403). Not asked again. No usable source in the registry covers WDF rankings today: dartsdatabase, the only other manifest that lists WDF, is blocked as well (a Cloudflare challenge on an event page, 2026-12-15)."
+}

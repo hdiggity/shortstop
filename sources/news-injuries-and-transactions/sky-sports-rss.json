@@ -1,0 +1,78 @@
+{
+  "id": "sky-sports-rss",
+  "name": "Sky Sports news RSS",
+  "operator": "Sky UK",
+  "homepage": "https://www.skysports.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Premier League",
+      "EFL Championship",
+      "Scottish Premiership",
+      "Formula 1"
+    ],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; the feed sets ttl 120 (minutes)",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Sky Sports news across sports, mostly UK football: headline, summary, category, link and time",
+      "url": "https://www.skysports.com/rss/12040",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.skysports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.skysports.com/rss/12040",
+    "status": 200,
+    "content_type": "application/xml",
+    "bytes": 15257,
+    "sample_fields": [
+      "rss.channel.lastBuildDate",
+      "rss.channel.ttl",
+      "rss.channel.item[].title",
+      "rss.channel.item[].description",
+      "rss.channel.item[].link",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].category"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /rss/ for *, and feed 12040 (Sky Sports News) answered at 21:15:33Z with RSS 2.0: 20 items, ttl 120, the newest 2,193 s old. Called today: news (200). Sky publishes other numbered feeds per sport; their numbers were not confirmed today, so they are not listed."
+}

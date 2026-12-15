@@ -1,0 +1,91 @@
+{
+  "id": "fangraphs-leaders",
+  "name": "FanGraphs leaderboard data",
+  "operator": "FanGraphs",
+  "homepage": "https://www.fangraphs.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB"
+    ],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published that were read today",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "batting-leaders",
+      "about": "MLB batting leaderboard for one season, qualified hitters, top 50 by WAR: team, age, games, PA, HR, R, RBI, SB, AVG/OBP/SLG, wOBA, wRC+, WAR and several hundred more columns",
+      "url": "https://www.fangraphs.com/api/leaders/major-league/data?pos=all&stats=bat&lg=all&qual=y&season={season}&season1={season}&ind=0&team=0&pageitems=50&pagenum=1&type=8",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "pitching-leaders",
+      "about": "MLB pitching leaderboard for one season, qualified pitchers, top 50 by WAR: team, wins, losses, ERA, games, starts, saves, innings, strikeouts, walks, home runs, FIP, WAR and several hundred more columns",
+      "url": "https://www.fangraphs.com/api/leaders/major-league/data?pos=all&stats=pit&lg=all&qual=y&season={season}&season1={season}&ind=0&team=0&pageitems=50&pagenum=1&type=8",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.fangraphs.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "FanGraphs",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:34Z",
+    "url": "https://www.fangraphs.com/api/leaders/major-league/data?pos=all&stats=bat&lg=all&qual=y&season=2026&season1=2026&ind=0&team=0&pageitems=30&pagenum=1&type=8",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 319192,
+    "sample_fields": [
+      "data[].PlayerName",
+      "data[].Team",
+      "data[].PA",
+      "data[].HR",
+      "data[].wRC+",
+      "data[].WAR",
+      "totalCount"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON feed behind FanGraphs' leaderboards (fangraphs.com/leaders/major-league); not documented for outside programs, and robots.txt has no rule against it. On 2026-12-15 the probe (2026 batting, 30 a page: 135 qualified hitters) and two calls answered 200: batting-leaders 2026 and pitching-leaders 2026 (46 qualified pitchers), each sorted by WAR. Rows carry several hundred fields; Name and Team are HTML links, PlayerName and TeamNameAbb are plain text. Answers are cached for 5 minutes (cache-control max-age=300)."
+}

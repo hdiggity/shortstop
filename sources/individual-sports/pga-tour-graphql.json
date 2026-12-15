@@ -1,0 +1,65 @@
+{
+  "id": "pga-tour-graphql",
+  "name": "PGA Tour GraphQL",
+  "operator": "PGA Tour",
+  "homepage": "https://www.pgatour.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "golf"
+    ],
+    "competitions": [
+      "PGA Tour",
+      "Champions Tour",
+      "Korn Ferry Tour"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "PGA_TOUR_API_KEY"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "No access programme published; the only key in use is the one pgatour.com's own pages carry."
+  },
+  "endpoints": [
+    {
+      "name": "graphql-gateway",
+      "about": "The GraphQL gateway behind pgatour.com: leaderboards, schedules and player stats for the PGA Tour, PGA Tour Champions and Korn Ferry Tour",
+      "url": "https://orchestrator.pgatour.com/graphql",
+      "format": "json",
+      "cadence_s": 30
+    }
+  ],
+  "robots": {
+    "url": "https://orchestrator.pgatour.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "HTTP 503. RFC 9309 reads an unreachable robots.txt as complete disallow, so no data request was made."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: robots.txt on orchestrator.pgatour.com answered HTTP 503 on 2026-12-15, at the first check and again at 22:08Z, and RFC 9309 reads an unreachable robots.txt as complete disallow, so nothing was requested from the gateway. It would stay unusable if robots.txt started answering: as this entry recorded before (not checked today), pgatour.com calls the gateway with an x-api-key that the site embeds in its own pages, and the PGA Tour publishes no developer documentation and no signup, so there is no key Shortstop could be issued; a key lifted from the site is not one. Earlier this was listed as needs-key, which the registry keeps for documented sources with an account to get. Listed so nobody adds it again."
+}

@@ -1,0 +1,59 @@
+{
+  "id": "nba-stats-api",
+  "name": "NBA stats API (stats.nba.com)",
+  "operator": "National Basketball Association",
+  "homepage": "https://www.nba.com/stats",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBA"
+    ],
+    "data": [
+      "stats",
+      "scores",
+      "schedule",
+      "history",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "url": "https://stats.nba.com/stats/scoreboardv3?GameDate={date}&LeagueID=00",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://stats.nba.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 (an HTML \"Content Unavailable\" page)"
+  },
+  "terms": {
+    "url": "https://www.nba.com/termsofuse",
+    "summary": "NBA terms of use (last updated 2026-07-13) hold no clause on automated reading that was found. NBA Statistics may be used, displayed or published only for legitimate news reporting or private, non-commercial purposes, with prominent attribution to NBA.com, and not with gambling, fantasy games, live or archived play-by-play products, or a comprehensive, regularly updated statistics database of NBA, WNBA or G-League games. Materials may not be displayed on another website for public or commercial purposes without written permission.",
+    "public_display": "no",
+    "attribution": "NBA.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: stats.nba.com does not answer the declared agent. On 2026-12-15 one scoreboardv3 request got no bytes in 20 seconds (timeout), the same as an earlier pass that day, so it was not asked again. The host is widely reported to drop clients that are not browsers, and Shortstop does not disguise itself. Its robots.txt is an HTML 'Content Unavailable' page (HTTP 404), so robots.txt raises no objection. The sibling host stats.gleague.nba.com did answer the same agent (see gleague-stats-api); stats.wnba.com did not (see wnba-stats-api)."
+}

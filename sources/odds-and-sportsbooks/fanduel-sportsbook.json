@@ -1,0 +1,62 @@
+{
+  "id": "fanduel-sportsbook",
+  "name": "FanDuel Sportsbook",
+  "operator": "FanDuel (Flutter Entertainment)",
+  "homepage": "https://sportsbook.fanduel.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "nfl-page",
+      "about": "FanDuel Sportsbook's NFL page: an application shell with no odds in its HTML",
+      "url": "https://sportsbook.fanduel.com/navigation/nfl",
+      "format": "html"
+    },
+    {
+      "name": "odds-api",
+      "about": "The state odds API the site calls for its prices. It wants the client key the site embeds in its own code and answered 400 without it on 2026-12-15",
+      "url": "https://sbapi.nj.sportsbook.fanduel.com/api/content-managed-page?page=CUSTOM&customPageId=nfl&timezone=America%2FNew_York",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://sbapi.nj.sportsbook.fanduel.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404. The page host's robots.txt (sportsbook.fanduel.com) has no rule for /navigation/nfl."
+  },
+  "terms": {
+    "url": "https://www.fanduel.com/terms",
+    "summary": "The terms forbid users to \"use any robot, spider, scraper, sniping software or other automated means to access the Service for any purpose (except for RSS feed access) without our express written permission\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Refused by its own servers. On 2026-12-15 the NFL page answered the declared agent 200 (10,970 bytes, 20:08:12Z) as an application shell with no odds in it. The prices come from a state odds API (sbapi.nj.sportsbook.fanduel.com) that the site calls with a client key embedded in its own code; asked without that key at 21:25:51Z, it answered 400 {\"error\":true} from CloudFront. That embedded key counts as a key and is not borrowed, FanDuel offers no API or key signup, and no keyless page carrying its lines was found, so nothing here can be read. One keyless request, not retried."
+}

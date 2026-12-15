@@ -1,0 +1,54 @@
+{
+  "id": "prizepicks",
+  "name": "PrizePicks projections",
+  "operator": "PrizePicks",
+  "homepage": "https://www.prizepicks.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "player projection lines",
+      "url": "https://api.prizepicks.com/projections?league_id={league_id}&per_page={per_page}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.prizepicks.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any terms question arose.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: the API's edge refuses the declared agent. On 2026-12-15T20:08:12Z the projections endpoint answered 403 with a DataDome block page (x-datadome: protected, 1,888 bytes), and robots.txt on the host answered 403 as well. A refusal is the answer, so it was not asked again. Some keyed odds vendors list its lines among their books; that was not checked here."
+}

@@ -1,0 +1,140 @@
+{
+  "id": "nhra",
+  "name": "NHRA results",
+  "operator": "National Hot Rod Association",
+  "homepage": "https://www.nhra.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "drag-racing"
+    ],
+    "competitions": [
+      "NHRA Mission Foods Drag Racing Series"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "season",
+      "about": "Every event of one NHRA Mission Foods Drag Racing Series season: dates, event name, track, the classes that ran and each event's id for its results",
+      "url": "https://www.nhra.com/results/{year}/nhra-mission-foods-drag-racing-series",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season"
+        }
+      }
+    },
+    {
+      "name": "event-winners",
+      "about": "The winner of every class at one NHRA national event (Top Fuel, Funny Car, Pro Stock, Pro Stock Motorcycle, Pro Mod and the sportsman classes), with the event's dates and track",
+      "url": "https://www.nhra.com/results/{year}/nhra-mission-foods-drag-racing-series/{eventId}",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "73871",
+          "about": "Event id from the season endpoint's Results links (73871 is the 2026 Gatornationals)"
+        }
+      }
+    },
+    {
+      "name": "event-final",
+      "about": "The Top Fuel final of one NHRA national event in detail: both drivers' reaction time, 60 ft to 660 ft times, elapsed time, speed and margin of victory, with race notes and weather",
+      "url": "https://www.nhra.com/results/{year}/nhra-mission-foods-drag-racing-series/{eventId}/detailed-results",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "73871",
+          "about": "Event id from the season endpoint's Results links (73871 is the 2026 Gatornationals)"
+        }
+      }
+    },
+    {
+      "name": "event-round",
+      "about": "One class and round of an NHRA national event in detail: class such as top-fuel, funny-car, pro-stock or pro-stock-motorcycle; round e1 to e4 for eliminations, q1 to q4 for qualifying",
+      "url": "https://www.nhra.com/results/{year}/nhra-mission-foods-drag-racing-series/{eventId}/detailed-results/{class}/{round}",
+      "format": "html"
+    },
+    {
+      "name": "standings",
+      "about": "NHRA Mission Foods Drag Racing Series points standings for one season in Top Fuel, Funny Car, Pro Stock and Pro Stock Motorcycle: position, driver, points, gap to the leader and car",
+      "url": "https://www.nhra.com/standings/{year}",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "The NHRA results landing page; on 2026-12-15 it redirected to the 2024 season's event list, so use season",
+      "url": "https://www.nhra.com/results",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.nhra.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.nhra.com/terms-use",
+    "summary": "Terms of Use: users agree they \"will not access the Services through automated or non-human means, whether through a bot, script, or otherwise\", and may not \"engage in any automated use of the Services\", use \"data mining, robots, or similar data gathering or extraction tools\", or launch \"any spider, robot, cheat utility, scraper, or offline reader that accesses the Services\", except for standard search engine or browser usage.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:34:00Z",
+    "url": "https://www.nhra.com/results/2026/nhra-mission-foods-drag-racing-series",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 117277,
+    "sample_fields": [
+      "Gatornationals",
+      "In-N-Out Burger NHRA Finals",
+      "nhra-mission-foods-drag-racing-series/73871"
+    ]
+  },
+  "status": "verified",
+  "notes": "The sanctioning body's own site, pages people read, so it is read as public pages. robots.txt has no rule for these paths. Status judged on 2026-12-15 by robots.txt and the servers' answers: with the declared agent and no login, the 2026 season page (20 events, from the Gatornationals to the In-N-Out Burger NHRA Finals), the Gatornationals winners and its Top Fuel final in detail (Josh Hart beat Doug Kalitta, 3.733 s at 337.83 mph) and the 2026 standings (after event 20 of 20, Shawn Langdon first in Top Fuel on 2,773 points) answered HTTP 200 between 22:33Z and 22:35Z. The bare /results page answered too but redirected to the 2024 season, so it is kept for the record and not callable. Event ids come from the season page, which links seasons from 2015 to 2027. Other classes and rounds have their own detail pages (/detailed-results/{class}/{round}), and each event has qualifying-order and ladders pages; none of those were requested today, so they are not callable."
+}

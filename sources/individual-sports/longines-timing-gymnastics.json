@@ -1,0 +1,123 @@
+{
+  "id": "longines-timing-gymnastics",
+  "name": "Longines Timing gymnastics results",
+  "operator": "Longines (Swatch Group)",
+  "homepage": "https://www.longinestiming.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "gymnastics"
+    ],
+    "competitions": [
+      "Artistic Gymnastics World Championships",
+      "Trampoline & Tumbling World Championships",
+      "Acrobatic Gymnastics World Championships",
+      "Aerobic Gymnastics World Championships",
+      "FIG World Challenge Cup"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "Gymnastics championships and World Cups Longines timed in one year: name, discipline, city, dates and results page",
+      "url": "https://gym.longinestiming.com/json/{year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026"
+        }
+      }
+    },
+    {
+      "name": "event-results",
+      "about": "One gymnastics championship: day-by-day schedule with links to start lists and the ranking of every apparatus, all-around and team session",
+      "url": "https://gym.longinestiming.com/{year}/{event}/en-us/default",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "event": {
+          "type": "slug",
+          "example": "Artistic-17247",
+          "about": "Event path segment from events (event_url, between the year and /en-us)"
+        }
+      }
+    },
+    {
+      "name": "phase-ranking",
+      "about": "Results of one session of a gymnastics championship (apparatus final, all-around, team final, qualification): rank, gymnast, nation, difficulty and execution scores, penalty, total",
+      "url": "https://gym.longinestiming.com/{year}/{event}/en-us/default/Phase/Ranking/{phase}",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "event": {
+          "type": "slug",
+          "example": "Artistic-17247",
+          "about": "Event path segment from events (event_url, between the year and /en-us)"
+        },
+        "phase": {
+          "type": "slug",
+          "example": "00001801000200030004",
+          "about": "Session code from event-results (its Phase/Ranking/<code> links), e.g. 00001801000200030004 for the women's floor exercise final"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://gym.longinestiming.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt on this host. www.longinestiming.com answers Allow: / (group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:33Z",
+    "url": "https://gym.longinestiming.com/json/2026",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 2157,
+    "sample_fields": [
+      "[].name",
+      "[].type",
+      "[].city",
+      "[].start_date",
+      "[].end_date",
+      "[].event_url"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. The gymnastics listing behind longinestiming.com, served from gym.longinestiming.com. Not documented: the path comes from the site's own script. /json/2026 answered 200 JSON with the 2026 FIG championships Longines timed (Artistic World Championships in Rotterdam, Trampoline and Tumbling in Nanjing, Acrobatic in Pesaro, Aerobic in Pamplona, the World Challenge Cup in Paris), and the Rotterdam page answered 200 HTML (again at 21:39Z) with its day-by-day schedule and links to the start list and ranking of every apparatus, all-around and team session (Phase/Ranking/<code>). One of those ranking pages, the women's floor exercise final (00001801000200030004), answered 200 HTML at 21:40Z with rank, bib, gymnast, nation, difficulty, execution, penalty and total, so phase-ranking is callable. The page carries a script app as well, but the schedule, links and results are in the HTML served."
+}

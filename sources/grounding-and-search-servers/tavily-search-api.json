@@ -1,0 +1,73 @@
+{
+  "id": "tavily-search-api",
+  "name": "Tavily search API",
+  "operator": "Tavily",
+  "homepage": "https://www.tavily.com",
+  "docs": "https://docs.tavily.com/documentation/api-reference/endpoint/search",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "TAVILY_API_KEY"
+    ],
+    "signup": "https://app.tavily.com",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "1,000 free API credits every month with no card, then $0.008 per credit pay-as-you-go (docs.tavily.com, read earlier today). Key in the Authorization: Bearer header; calls are POSTs with a JSON body.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Web search results and an optional answer for a query",
+      "url": "https://api.tavily.com/search",
+      "format": "json"
+    },
+    {
+      "name": "extract",
+      "about": "Text of web pages given their URLs",
+      "url": "https://api.tavily.com/extract",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.tavily.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.tavily.com/terms",
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:07Z",
+    "url": "https://api.tavily.com/search",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 87,
+    "sample_fields": [
+      "detail.error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. Tavily's API reference (https://docs.tavily.com/documentation/api-reference/endpoint/search, read today) gives POST /search and POST /extract on api.tavily.com with the key in the Authorization: Bearer header, so no endpoint is callable through typed URL parameters and none has params. robots.txt on api.tavily.com is absent (404), and the API answered this agent: a GET of /search with no key returned 401 JSON (\"missing or invalid API key\") at 21:21Z and again at 21:35Z, which asks for the key and refuses nothing. Re-judged on 2026-12-15 from blocked: the earlier block rested on how Tavily's own crawler identifies itself to other sites, which is not one of the things that decide a status here (robots.txt, usage preferences and the source's own servers), and none of those refuses this reader. As a record: Tavily's crawler page says \"The Tavily Search crawler does not advertise a differentiated user agent because we must avoid discrimination from websites that allow only Google to crawl them\", and that it does not crawl what Googlebot may not crawl (https://docs.tavily.com/documentation/search-crawler, read earlier today)."
+}

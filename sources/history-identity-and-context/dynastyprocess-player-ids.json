@@ -1,0 +1,74 @@
+{
+  "id": "dynastyprocess-player-ids",
+  "name": "DynastyProcess NFL player ID map",
+  "operator": "DynastyProcess",
+  "homepage": "https://github.com/dynastyprocess/data",
+  "docs": "https://github.com/dynastyprocess/data",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published beyond those of GitHub raw file hosting",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "player-ids",
+      "about": "NFL player id crosswalk as one CSV (about 2.6 MB, 12,550 players): ids at MyFantasyLeague, Sportradar, FantasyPros, NFL GSIS, PFF, Sleeper, ESPN, Yahoo, Fleaflicker, CBS, Pro-Football-Reference, College Football Reference, Rotowire, KeepTradeCut and others, with position, team, birthdate, draft slot, height, weight and college",
+      "url": "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv",
+      "format": "csv",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://raw.githubusercontent.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "DynastyProcess",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:07Z",
+    "url": "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv",
+    "status": 200,
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 2646783,
+    "sample_fields": [
+      "gsis_id",
+      "sleeper_id",
+      "espn_id",
+      "yahoo_id",
+      "pfr_id",
+      "name",
+      "position",
+      "team"
+    ]
+  },
+  "status": "verified",
+  "notes": "DynastyProcess's crosswalk of NFL player ids across fantasy and data platforms. Its README (github.com/dynastyprocess/data, read 2026-12-15) says the repository holds data \"for the purpose of supporting apps and developers\", updated weekly, and names db_playerids.csv among its main files, so access.basis is documented-api. raw.githubusercontent.com has no robots.txt (404). On 2026-12-15 the probe and the call answered 200 (2.6 MB): 12,550 players, all stamped db_season 2026, beginning with the 2026 draft class; a second check at 21:47-21:48Z found the same. The whole file comes back on every read: right for matching ids in bulk, heavy for one question."
+}

@@ -1,0 +1,70 @@
+{
+  "id": "draftkings-predictions",
+  "name": "DraftKings Predictions",
+  "operator": "DraftKings Inc. (Railbird Exchange)",
+  "homepage": "https://predictions.draftkings.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "NHL",
+      "College football",
+      "College basketball"
+    ],
+    "data": [
+      "markets",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "no public API is documented"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "DraftKings Predictions web app",
+      "url": "https://predictions.draftkings.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://predictions.draftkings.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: robots.txt itself answered the declared agent 403 from the Akamai edge."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://predictions.draftkings.com/",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 376,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers. On 2026-12-15T21:17:53Z the DraftKings Predictions site answered the declared agent 403 Access Denied from the Akamai edge (376 bytes), and robots.txt on the host answered 403 too. One request, not retried. DraftKings Predictions launched on 2025-12-19 on DraftKings' own CFTC-registered exchange (bought as Railbird); news reports list NFL, NBA, NHL and college football and basketball contracts in the states where it offers sports. No public API is documented. The sportsbook is a separate entry (odds-and-sportsbooks/draftkings-sportsbook)."
+}

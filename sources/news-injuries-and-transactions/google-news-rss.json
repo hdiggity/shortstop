@@ -1,0 +1,54 @@
+{
+  "id": "google-news-rss",
+  "name": "Google News RSS search",
+  "operator": "Google",
+  "homepage": "https://news.google.com",
+  "docs": null,
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "search feed",
+      "url": "https://news.google.com/rss/search?q={query}",
+      "format": "rss"
+    }
+  ],
+  "robots": {
+    "url": "https://news.google.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked (robots.txt): news.google.com/robots.txt says Disallow: / for *. The feeds are offered to feed readers, not documented as an API, so the documented-API exception does not apply. Not requested."
+}

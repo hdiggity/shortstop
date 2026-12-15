@@ -1,0 +1,70 @@
+{
+  "id": "ap-media-api",
+  "name": "AP Media API",
+  "operator": "The Associated Press",
+  "homepage": "https://www.ap.org",
+  "docs": "https://developer.ap.org/ap-media-api/",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "license",
+    "env": [
+      "AP_API_KEY"
+    ],
+    "signup": "https://developer.ap.org/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "set by the AP licence",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports-feed",
+      "about": "The newest AP stories a licence covers, filtered by a query (for example sports): headline, summary and links to the full text",
+      "url": "https://api.ap.org/media/v/content/feed?q={query}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.ap.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 401"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://api.ap.org/media/v/content/feed",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 230,
+    "sample_fields": [
+      "error.status",
+      "error.code",
+      "error.message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key: the AP Media API answered HTTP 401 without a key (error.message: Supply a valid apikey), again when re-checked on 2026-12-15 at about 21:31Z. Access comes with an AP content licence. No endpoint is callable: the API's own Swagger spec (api.ap.org/media/v/swagger.json, read 2026-12-15) takes the key in an x-api-key header and marks the apikey query parameter \"DEPRECATED - no longer supported\", and a URL placeholder cannot carry a header. The feed endpoint takes q to filter the content (for example sports), plus page_size and include or exclude field lists."
+}

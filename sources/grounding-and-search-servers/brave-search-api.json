@@ -1,0 +1,74 @@
+{
+  "id": "brave-search-api",
+  "name": "Brave Search API",
+  "operator": "Brave Software",
+  "homepage": "https://brave.com/search/api/",
+  "docs": "https://api-dashboard.search.brave.com/documentation/services/web-search",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "BRAVE_SEARCH_API_KEY"
+    ],
+    "signup": "https://api-dashboard.search.brave.com",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "$5 per 1,000 requests, with $5 in free credits every month (brave.com/search/api, read today). The key goes in the X-Subscription-Token header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "web-search",
+      "about": "Brave's web search results for a query",
+      "url": "https://api.search.brave.com/res/v1/web/search",
+      "format": "json"
+    },
+    {
+      "name": "news-search",
+      "about": "Brave's news results for a query",
+      "url": "https://api.search.brave.com/res/v1/news/search",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.search.brave.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt"
+  },
+  "terms": {
+    "url": "https://api-dashboard.search.brave.com/terms-of-service",
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:05Z",
+    "url": "https://api.search.brave.com/res/v1/web/search?q=nfl",
+    "status": 422,
+    "content_type": "application/json",
+    "bytes": 233,
+    "sample_fields": [
+      "error.code",
+      "error.meta.errors[].loc"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. Brave's Web Search reference (https://api-dashboard.search.brave.com/documentation/services/web-search, read today) gives GET https://api.search.brave.com/res/v1/web/search with the key in the X-Subscription-Token header; with the key in a header, no endpoint is callable through typed URL parameters and none has params. robots.txt on api.search.brave.com answered 403 (no file, so no objection), and the API answered this agent: a GET with no key returned 422 JSON (x-subscription-token \"Field required\") at 21:21Z and again at 21:35Z, which asks for the key and refuses nothing. Re-judged on 2026-12-15 from blocked: the earlier block rested on how Brave's own crawler identifies itself to other sites, which is not one of the things that decide a status here (robots.txt, usage preferences and the source's own servers), and none of those refuses this reader. As a record: Brave's crawler page says \"The Brave Search crawler does not advertise a differentiated user agent because we must avoid discrimination from websites that allow only Google to crawl them\", and that it does not crawl what Googlebot may not crawl (https://search.brave.com/help/brave-search-crawler, read earlier today)."
+}

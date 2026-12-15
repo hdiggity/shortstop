@@ -1,0 +1,124 @@
+{
+  "id": "fpl-api",
+  "name": "Fantasy Premier League API",
+  "operator": "Premier League",
+  "homepage": "https://fantasy.premierleague.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "injuries",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. The players file is served with cache-control max-age=300.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "bootstrap",
+      "about": "Every Premier League player with club, position, fantasy price, availability status, injury or suspension news and chance of playing, plus season minutes, goals, assists and points; every club; every gameweek with its deadline. Large (about 1.8 MB)",
+      "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+      "format": "json",
+      "cadence_s": 300,
+      "params": {}
+    },
+    {
+      "name": "fixtures",
+      "about": "Premier League matches of one gameweek: kickoff time, home and away club ids, score, started and finished flags, minutes played, and per-match goals, assists, cards, saves and bonus by player id",
+      "url": "https://fantasy.premierleague.com/api/fixtures/?event={gameweek}",
+      "format": "json",
+      "params": {
+        "gameweek": {
+          "type": "int",
+          "example": "15",
+          "about": "Gameweek number, 1 to 38 (events[].id in bootstrap; the current one has is_current true)"
+        }
+      }
+    },
+    {
+      "name": "gameweek-live",
+      "about": "Every Premier League player's numbers in one gameweek, updated while matches are played: minutes, goals, assists, expected goals and assists, clean sheets, saves, cards, bonus and fantasy points, by player id",
+      "url": "https://fantasy.premierleague.com/api/event/{gameweek}/live/",
+      "format": "json",
+      "params": {
+        "gameweek": {
+          "type": "int",
+          "example": "15",
+          "about": "Gameweek number, 1 to 38 (events[].id in bootstrap; the current one has is_current true)"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One Premier League player's match-by-match numbers this season (minutes, goals, assists, expected goals, points, price), his coming fixtures with difficulty, and his totals for past seasons",
+      "url": "https://fantasy.premierleague.com/api/element-summary/{playerId}/",
+      "format": "json",
+      "params": {
+        "playerId": {
+          "type": "int",
+          "example": "166",
+          "about": "Player id from bootstrap (elements[].id) or from gameweek-live"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://fantasy.premierleague.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": "https://www.premierleague.com/en/terms-and-conditions",
+    "summary": "The Premier League Terms of Use, which also name the Fantasy game, let a visitor download and print material for private and personal use and forward it with a credit. Any other use, commercial use included, and any reproduction, re-use or redistribution, such as building a database from it, needs prior written approval. The page read says nothing about automated access.",
+    "public_display": "no",
+    "attribution": "Credit the Premier League as the source and give the address www.premierleague.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:47:24Z",
+    "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1833866,
+    "sample_fields": [
+      "events[].id",
+      "events[].deadline_time",
+      "events[].is_current",
+      "events[].finished",
+      "teams[].name",
+      "teams[].short_name",
+      "elements[].web_name",
+      "elements[].status",
+      "elements[].news",
+      "elements[].news_added",
+      "elements[].chance_of_playing_next_round",
+      "elements[].minutes",
+      "elements[].goals_scored"
+    ]
+  },
+  "status": "verified",
+  "notes": "The backend of the official fantasy game, open with no key. robots.txt states no rules and the server answered the declared agent, so it is verified; the Premier League does not document these paths, so access.basis is public-endpoint. On 2026-12-15 the recorded probe of bootstrap passed again at 22:10Z (the bytes and the news timing below are from the 19:47Z read): it lists all 683 Premier League players with a status code, injury or transfer news, the time the news was added and a chance of playing, which makes it a free availability source; the newest news_added was 19:00:06Z, 47 minutes before that read. At 22:13Z fixtures (gameweek 15: 10 finished matches from 12 to 14 December with goals, assists, cards, saves and bonus by player id), gameweek-live (gameweek 15: 683 players; id 166 had 3 goals, 1 assist and 20 points) and player (id 166: 15 past matches and 23 coming fixtures, the next on 21 December in gameweek 16) answered 200, and at 22:21Z the call tool read fixtures for gameweek 16 (10 coming matches from 19 December, no scores yet). Players and clubs are named only in bootstrap (elements[].id and web_name, teams[].id and name); the other endpoints give ids. fixtures carries started, minutes and both scores, so it can follow a match in play, though none was in play today. bootstrap is about 1.8 MB a call."
+}

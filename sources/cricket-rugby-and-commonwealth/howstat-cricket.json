@@ -1,0 +1,60 @@
+{
+  "id": "howstat-cricket",
+  "name": "HowSTAT",
+  "operator": "HowSTAT",
+  "homepage": "https://www.howstat.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "Test matches",
+      "One-day internationals",
+      "T20 internationals"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "home page",
+      "url": "https://www.howstat.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.howstat.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The edge refused the declared agent, so the terms were not needed to decide.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "robots.txt allows everything and its usage preferences (search=yes, ai-train=no) do not refuse this reader, but on 2026-12-15 the home page answered the declared agent 403 with a Cloudflare \"Just a moment...\" JavaScript challenge (4,991 bytes); an earlier pass the same day recorded a 403 on a statistics page too. A challenge a plain client cannot pass is an edge refusal. Not used."
+}

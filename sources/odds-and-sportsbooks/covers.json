@@ -1,0 +1,154 @@
+{
+  "id": "covers",
+  "name": "Covers odds pages",
+  "operator": "Genius Sports (Covers)",
+  "homepage": "https://www.covers.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "canadian-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NCAA Football",
+      "CFL",
+      "NBA",
+      "NCAA Basketball",
+      "WNBA",
+      "MLB",
+      "NHL",
+      "Premier League",
+      "UEFA Champions League",
+      "MLS"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "odds",
+      "about": "Covers odds table for one league: each upcoming game's moneyline, spread and total at every book Covers lists for that league (nine US sportsbooks such as DraftKings, FanDuel and BetMGM on the NFL page; prediction markets such as Polymarket and Novig on the NHL page)",
+      "url": "https://www.covers.com/sport/{sport}/{league}/odds",
+      "format": "html",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball",
+            "baseball",
+            "hockey",
+            "soccer"
+          ],
+          "example": "football",
+          "about": "The sport the league belongs to: football (nfl, ncaaf, cfl), basketball (nba, ncaab, wnba), baseball (mlb), hockey (nhl), soccer (premier-league, champions-league, mls)"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "ncaaf",
+            "cfl",
+            "nba",
+            "ncaab",
+            "wnba",
+            "mlb",
+            "nhl",
+            "premier-league",
+            "champions-league",
+            "mls"
+          ],
+          "example": "nfl",
+          "about": "The league; it must belong to the sport given"
+        }
+      }
+    },
+    {
+      "name": "futures",
+      "about": "Covers futures odds for one league: championship, conference and division winner prices for each team still priced, by book, with the opening price (the NFL page lists FanDuel, DraftKings, BetMGM, BetRivers and bet365)",
+      "url": "https://www.covers.com/sport/{sport}/{league}/odds/futures",
+      "format": "html",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball",
+            "baseball",
+            "hockey",
+            "soccer"
+          ],
+          "example": "football",
+          "about": "The sport the league belongs to: football (nfl, ncaaf, cfl), basketball (nba, ncaab, wnba), baseball (mlb), hockey (nhl), soccer (premier-league, champions-league, mls)"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "ncaaf",
+            "cfl",
+            "nba",
+            "ncaab",
+            "wnba",
+            "mlb",
+            "nhl",
+            "premier-league",
+            "champions-league",
+            "mls"
+          ],
+          "example": "nfl",
+          "about": "The league; it must belong to the sport given"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.covers.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.covers.com/terms",
+    "summary": "Not read directly: the three-request allowance for the host was used before the terms page could be fetched. A web search summary of the page reports a ban on reproducing, distributing or otherwise using any content or derivative works, and shows no clause about robots either way. That is secondhand and needs a direct read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:35Z",
+    "url": "https://www.covers.com/sport/football/nfl/odds",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 3150797,
+    "sample_fields": [
+      "data-book",
+      "data-game",
+      "covers-CoversOdds"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt has no rule against the odds pages (its * group closes redirect, forum, account and any path containing v2, none of them these), and they answered the declared agent 200 with the tables in the HTML itself. Called today: football/nfl odds (3,150,797 bytes; nine books on every game, in data-book and data-game attributes: bet365, BetMGM, BetRivers, Caesars, DraftKings, Fanatics, FanDuel, Hard Rock Bet, theScore Bet), basketball/nba odds (680,072 bytes) and football/nfl futures (887,885 bytes; Super Bowl, AFC and NFC tables and division tables, each team still priced by FanDuel, DraftKings, BetMGM, BetRivers and bet365, with an Open column). Rechecked at 21:40Z, hockey/nhl odds (1,847,165 bytes, 23 games) listed six different books, all prediction markets or exchanges (Crypto.com, Novig, OG, Polymarket, ProphetX, Underdog); Polymarket's moneylines, for one, show as implied percentages beside decimal and fractional prices. So which books appear depends on the league, and the odds endpoint's about line no longer names nine books for every league. The other sport and league pairs in the lists are linked from the same pages' navigation and were not requested. Pages are large for polling. The footer reads \"Copyright © 1995 - 2026 Genius Sports\". OddsShark now redirects here (see oddsshark)."
+}

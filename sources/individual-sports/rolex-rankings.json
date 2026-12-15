@@ -1,0 +1,67 @@
+{
+  "id": "rolex-rankings",
+  "name": "Rolex Women's World Golf Rankings",
+  "operator": "Rolex Women's World Golf Rankings",
+  "homepage": "https://www.rolexrankings.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "golf"
+    ],
+    "competitions": [
+      "Rolex Women's World Golf Rankings",
+      "LPGA Tour",
+      "Ladies European Tour"
+    ],
+    "data": [
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "Women's world golf ranking",
+      "url": "https://www.rolexrankings.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.rolexrankings.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: robots.txt itself was refused to the declared agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:50Z",
+    "url": "https://www.rolexrankings.com/",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 375,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked today by the source's own servers: Akamai answered the declared agent with 403 \"Access Denied\" for the home page, and also refused robots.txt (403). Not asked again."
+}

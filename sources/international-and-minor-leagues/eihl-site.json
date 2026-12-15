@@ -1,0 +1,113 @@
+{
+  "id": "eihl-site",
+  "name": "Elite Ice Hockey League website",
+  "operator": "Elite Ice Hockey League",
+  "homepage": "https://www.eliteleague.co.uk",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "Elite Ice Hockey League",
+      "Challenge Cup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "EIHL (UK Elite Ice Hockey League) gamecentre for the current month: every game with date, face-off time and game number, the final score once played (OT and SO marked), and a ticker of the latest results and next games",
+      "url": "https://www.eliteleague.co.uk/schedule",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Current EIHL (UK Elite Ice Hockey League) table: games played, points, wins, overtime wins, losses, overtime and shootout losses, goals for and against, points percentage",
+      "url": "https://www.eliteleague.co.uk/standings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "game",
+      "about": "One EIHL game: final score and score by period, date, arena and attendance, and every event in order (goals with scorer, assists and time, penalties, shootout attempts, goalie changes)",
+      "url": "https://www.eliteleague.co.uk/game/{game}",
+      "format": "html",
+      "params": {
+        "game": {
+          "type": "slug",
+          "example": "7205-dun-gui",
+          "about": "Game path from the schedule page: the game number and both team codes, as in /game/7205-dun-gui"
+        }
+      }
+    },
+    {
+      "name": "player-stats",
+      "about": "EIHL skater statistics for the season: goals, assists, points, penalty minutes",
+      "url": "https://www.eliteleague.co.uk/stats/players",
+      "format": "html"
+    },
+    {
+      "name": "goalie-stats",
+      "about": "EIHL goaltender statistics for the season: saves, save percentage, goals against average",
+      "url": "https://www.eliteleague.co.uk/stats/goalies",
+      "format": "html"
+    },
+    {
+      "name": "team",
+      "about": "One EIHL team page: roster, fixtures and results",
+      "url": "https://www.eliteleague.co.uk/team/{team}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.eliteleague.co.uk/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:33:41Z",
+    "url": "https://www.eliteleague.co.uk/schedule",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 129432,
+    "sample_fields": [
+      "Gamecentre",
+      "final",
+      "Details",
+      "Challenge Cup"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows every path (no rule matches for *) and the site answered the declared agent 200 with no login. The pages are server-rendered HTML. Checked again at 21:33Z through the call path: /schedule (the gamecentre) listed December's games with date, face-off time and game number, the results (Glasgow Clan 4:0 Cardiff Devils, Dundee Stars 4:3 SO Guildford Flames on 13 Dec) and the games still to come (Coventry Blaze v Belfast Giants, 16 Dec 19:30); /standings carried the table (GP, PTS, W, OTW, L, OTL/SOL, GF, GA, PTS%; Cardiff Devils first on 28 points); /game/7205-dun-gui carried the score by period, date, arena, attendance and every event with scorers, assists, penalties and the shootout. That game page links its player stats, team stats and line-ups as separate pages (/game/<game>/stats, /team-stats, /lineups), which were not read, so game no longer promises them. player-stats, goalie-stats and team were not read today, so they take no params. The probe's fields were changed from one game's link, which leaves the page when the month turns, to the page's own labels. Latency not measured."
+}

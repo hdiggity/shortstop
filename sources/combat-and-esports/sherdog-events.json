@@ -1,0 +1,102 @@
+{
+  "id": "sherdog-events",
+  "name": "Sherdog events and Fight Finder",
+  "operator": "Sherdog",
+  "homepage": "https://www.sherdog.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "mma"
+    ],
+    "competitions": [
+      "UFC",
+      "PFL",
+      "regional MMA"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "officials",
+      "identity",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "MMA events coming up and just held worldwide (UFC, PFL and hundreds of regional promotions): date, event name and venue, with links to each event page",
+      "url": "https://www.sherdog.com/events",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "event",
+      "about": "One MMA event's results bout by bout: fighters with their records, weight class, title fights, winner, method, referee, round and time",
+      "url": "https://www.sherdog.com/events/{eventSlug}",
+      "format": "html",
+      "params": {
+        "eventSlug": {
+          "type": "slug",
+          "example": "UFC-335-Oliveira-vs-Lopes-114294",
+          "about": "Event path from events (/events/<eventSlug>): the event name with hyphens, then its number"
+        }
+      }
+    },
+    {
+      "name": "fighter",
+      "about": "One MMA fighter in Sherdog's Fight Finder: record with wins and losses by knockout, submission and decision, age, height and weight, and every pro fight with opponent, event, date, method, referee, round and time",
+      "url": "https://www.sherdog.com/fighter/{fighterSlug}",
+      "format": "html",
+      "params": {
+        "fighterSlug": {
+          "type": "slug",
+          "example": "Charles-Oliveira-30300",
+          "about": "Fighter path from an event page (/fighter/<fighterSlug>): the name with hyphens, then a number"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.sherdog.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://www.sherdog.com/terms-of-use",
+    "summary": "Terms of Use (read 2026-12-15): automated systems (\"robots\", \"spiders\", \"offline readers\") may not send more requests than a human could with a browser, and \"you agree not to aggregate or collate any of the content available through the Service for use elsewhere\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:12:06Z",
+    "url": "https://www.sherdog.com/events",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 270360,
+    "sample_fields": [
+      "events_list",
+      "recentfights_tab",
+      "/events/"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on sherdog.com, so they are read as public pages. robots.txt allows every path to every agent. Checked on 2026-12-15 with the declared agent and no login, between 23:12:06 and 23:12:37Z: events (upcoming cards by promotion and the most recent results, back through 13 December 2026), the event UFC-335-Oliveira-vs-Lopes-114294 (Lopes over Oliveira by KO at 0:58 of round 1, referee Jason Herzog, then every bout with method, referee, round and time) and the fighter Charles-Oliveira-30300 (37 wins with 10 by KO/TKO and 22 by submission, 12 losses, age, height, weight and fight history) answered HTTP 200 with data, and the recorded probe passed again through the registry tool at 23:12:57Z. Pages carry cache-control max-age=300. For big events Sherdog also publishes a round-by-round play-by-play as a news article, linked from the event page; it is not listed here."
+}

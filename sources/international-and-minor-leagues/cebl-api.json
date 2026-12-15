@@ -1,0 +1,70 @@
+{
+  "id": "cebl-api",
+  "name": "CEBL data API",
+  "operator": "Canadian Elite Basketball League",
+  "homepage": "https://www.cebl.ca",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "CEBL"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "CEBL_API_KEY"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "No public signup or documentation was found.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "games of a season",
+      "url": "https://api.data.cebl.ca/games/{season}/",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.data.cebl.ca/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://irp-cdn.multiscreensite.com/d8d53c44/files/uploaded/Terms%26Conditions.pdf",
+    "summary": "Not read: the league site links its terms as a PDF on a third-party host, which was not fetched.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:07:58Z",
+    "url": "https://api.data.cebl.ca/games/2026/",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 26,
+    "sample_fields": [
+      "detail"
+    ]
+  },
+  "status": "blocked",
+  "notes": "Blocked: the API refuses a reader without a key, and the CEBL offers none to outside programs. The recorded probe (2026-12-15T20:07:58Z) and its re-run at 21:12:46Z both answered the declared agent HTTP 401 ({\"detail\": \"Unauthorized\"}) at /games/2026/; it was not asked again. No documentation or signup was found, so this is not a needs-key source: a key taken from the league's public pages counts as a key, and Shortstop does not lift one. robots.txt on api.data.cebl.ca answers 404. The schedule page in cebl-site needs no login."
+}

@@ -1,0 +1,69 @@
+{
+  "id": "big12-site",
+  "name": "Big 12 Conference site",
+  "operator": "Big 12 Conference",
+  "homepage": "https://big12sports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "Big 12"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Big 12 standings for one sport: conference and overall record, home, away, neutral, streak and last 10 (Sidearm sport code such as mbball for men's basketball)",
+      "url": "https://big12sports.com/standings.aspx?path={sport}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://big12sports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); asks 5 s between requests, visits only 0100-0645 UTC. Reads at 22:29Z and 22:30Z on 2026-12-15 failed (Z_DATA_ERROR): the server sometimes sends the plain-text file marked as brotli-compressed",
+    "crawl_delay_s": 5
+  },
+  "terms": {
+    "url": "https://sidearmsports.com/terms-of-service",
+    "summary": "The Sidearm Sports terms, linked from the site footer, say the contents are for personal, noncommercial use and that Content may not be published, reproduced, distributed, displayed or otherwise exploited (sections 2.1 to 2.3, 4.2). They name RSS and API among the Services and carry no clause on robots or automated access.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:57Z",
+    "url": "https://big12sports.com/standings.aspx?path=mbball",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 430480,
+    "sample_fields": [
+      "Basketball Standings",
+      "Big 12 Conference",
+      "Streak"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Conference site on the Sidearm platform, with the same robots.txt as theacc.com: it allows the path but asks for 5 s between requests and for visits only between 01:00 and 06:45 UTC. The probe at 19:46Z on 2026-12-15 answered the declared agent with no login and the 2026-27 men's basketball standings table (conference and overall record, home, away, neutral, streak, last 10), but it was made outside those hours. At 22:29:46Z the probe tool could not read robots.txt (Z_DATA_ERROR, the file sent marked as brotli-compressed), so it did not see the visiting hours and requested the page anyway; it answered 200 with the table again. Both answers came outside the hours the host asks for, so neither is counted: it is a candidate, not verified, as of 2026-12-15, the same as the ACC site with the identical file. A probe made between 01:00 and 06:45 UTC can verify it, and a call of standings in that window (path=mbball and one more sport code) can give it params. The registry has no field for visiting hours, so the server could not keep to them either. Only path=mbball was requested; other sports' codes, schedules and scores sit on sibling pages that were not checked."
+}

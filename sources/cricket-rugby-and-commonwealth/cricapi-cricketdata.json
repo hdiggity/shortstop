@@ -1,0 +1,145 @@
+{
+  "id": "cricapi-cricketdata",
+  "name": "CricketData.org (CricAPI)",
+  "operator": "CricketData.org",
+  "homepage": "https://cricketdata.org",
+  "docs": "https://cricketdata.org/how-to-use-cricket-data-api.aspx",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "CRICAPI_KEY"
+    ],
+    "signup": "https://cricketdata.org/signup.aspx",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Lifetime Free: 100 hits per day. Paid: S $5.99/month 2,000 hits per day, M $12.99 10,000, L $29.99 100,000, U $64.99 no limit. One hit is one API call, and every plan reads the same API (pricing page, 2026-12-15)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "current-matches",
+      "url": "https://api.cricapi.com/v1/currentMatches?apikey={CRICAPI_KEY}&offset={offset}",
+      "format": "json",
+      "cadence_s": 900,
+      "about": "Matches live now or just finished or about to start, with teams, status line and score",
+      "params": {
+        "offset": {
+          "type": "int",
+          "example": "0",
+          "default": "0",
+          "about": "rows to skip; pages hold 25 rows"
+        }
+      }
+    },
+    {
+      "name": "matches",
+      "url": "https://api.cricapi.com/v1/matches?apikey={CRICAPI_KEY}&offset={offset}",
+      "format": "json",
+      "cadence_s": 3600,
+      "about": "Recent and upcoming matches across every covered series, 25 a page",
+      "params": {
+        "offset": {
+          "type": "int",
+          "example": "0",
+          "default": "0",
+          "about": "rows to skip; pages hold 25 rows"
+        }
+      }
+    },
+    {
+      "name": "series-search",
+      "url": "https://api.cricapi.com/v1/series?apikey={CRICAPI_KEY}&offset=0&search={query}",
+      "format": "json",
+      "about": "Find a series (tour, league or tournament) by name and get its id",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "IPL",
+          "about": "words from the series name"
+        }
+      }
+    },
+    {
+      "name": "series-info",
+      "url": "https://api.cricapi.com/v1/series_info?apikey={CRICAPI_KEY}&id={seriesId}",
+      "format": "json",
+      "about": "One series by id: dates, format counts and its match list",
+      "params": {
+        "seriesId": {
+          "type": "slug",
+          "example": "47b54677-34de-4378-9019-154e82b9cc1a",
+          "about": "series id (a GUID) from series-search or a match's series_id"
+        }
+      }
+    },
+    {
+      "name": "match-info",
+      "url": "https://api.cricapi.com/v1/match_info?apikey={CRICAPI_KEY}&id={matchId}",
+      "format": "json",
+      "about": "One match by id: teams, venue, toss, status and innings scores",
+      "params": {
+        "matchId": {
+          "type": "slug",
+          "example": "820cfd88-3b56-4a6e-9dd8-1203051140da",
+          "about": "match id (a GUID) from current-matches or matches"
+        }
+      }
+    },
+    {
+      "name": "scorecard",
+      "url": "https://api.cricapi.com/v1/match_scorecard?apikey={CRICAPI_KEY}&id={matchId}",
+      "format": "json",
+      "about": "Batting and bowling card for one match; only for matches marked fantasyEnabled",
+      "params": {
+        "matchId": {
+          "type": "slug",
+          "example": "0b12f428-98ab-4009-831d-493d325bc555",
+          "about": "match id (a GUID) of a match with fantasyEnabled true"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.cricapi.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://cricketdata.org/terms-of-use/",
+    "summary": "The site terms grant use of the site only for personal, non-commercial use and say \"For commercial use you will be required to purchase credits and use the API with your API key only\". Materials may not be displayed, republished or distributed without prior written permission; what an API customer may show publicly is not spelled out.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:35Z",
+    "url": "https://api.cricapi.com/v1/currentMatches?apikey={CRICAPI_KEY}&offset=0",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 47,
+    "sample_fields": [
+      "status",
+      "reason"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key on 2026-12-15: a documented API that takes a key from a CricketData.org account in the URL. Probed with the literal placeholder, never a key: the API answered 200 {\"status\":\"failure\",\"reason\":\"Invalid API Key\"}, so the host and route are live; a keyed response has not been seen. Params from documentation, not called (the routes and example ids come from the documentation's list of calls). The scorecard call is the fantasy scorecard, served only for matches marked fantasyEnabled. The pricing page calls the data \"Near Live\" with no figure and lists a WebSocket API as \"in testing\". With 100 free hits a day, poll no faster than every 15 minutes. The only free-tier cricket source with live scores found in this category. A second check on 2026-12-15 found every example id on the documentation pages, read with the declared agent: series 47b54677-34de-4378-9019-154e82b9cc1a and match 820cfd88-3b56-4a6e-9dd8-1203051140da on the main page, and match 0b12f428-98ab-4009-831d-493d325bc555 for match_scorecard on the fantasy API page (cricketdata.org/how-to-use-fantasy-cricket-api.aspx)."
+}

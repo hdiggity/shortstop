@@ -1,0 +1,155 @@
+{
+  "id": "moneypuck",
+  "name": "MoneyPuck data downloads",
+  "operator": "MoneyPuck",
+  "homepage": "https://moneypuck.com",
+  "docs": "https://moneypuck.com/data.htm",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published that were read today",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "team-stats",
+      "about": "NHL team season stats from MoneyPuck's shot model, by situation (all, 5on5, 5on4, 4on5, other): expected goals and xG%, Corsi and Fenwick, shots, goals, high-danger chances, faceoffs, hits, takeaways",
+      "url": "https://moneypuck.com/moneypuck/playerData/seasonSummary/{season}/{seasonType}/teams.csv",
+      "format": "csv",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is 2026-27"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "playoffs"
+          ],
+          "default": "regular",
+          "example": "regular"
+        }
+      }
+    },
+    {
+      "name": "skater-stats",
+      "about": "Every NHL skater's season stats by situation: games, ice time, goals, assists, expected goals, on-ice xG and Corsi for and against, shot quality, hits, blocks, penalties",
+      "url": "https://moneypuck.com/moneypuck/playerData/seasonSummary/{season}/{seasonType}/skaters.csv",
+      "format": "csv",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is 2026-27"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "playoffs"
+          ],
+          "default": "regular",
+          "example": "regular"
+        }
+      }
+    },
+    {
+      "name": "goalie-stats",
+      "about": "Every NHL goalie's season stats by situation: ice time, goals against, expected goals against, goals saved above expected by shot danger, rebounds",
+      "url": "https://moneypuck.com/moneypuck/playerData/seasonSummary/{season}/{seasonType}/goalies.csv",
+      "format": "csv",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is 2026-27"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "playoffs"
+          ],
+          "default": "regular",
+          "example": "regular"
+        }
+      }
+    },
+    {
+      "name": "line-stats",
+      "about": "NHL forward lines and defence pairs for a season: ice time together, expected goals and goals for and against, Corsi and Fenwick",
+      "url": "https://moneypuck.com/moneypuck/playerData/seasonSummary/{season}/{seasonType}/lines.csv",
+      "format": "csv",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is 2026-27"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "playoffs"
+          ],
+          "default": "regular",
+          "example": "regular"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://moneypuck.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "MoneyPuck.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:26Z",
+    "url": "https://moneypuck.com/moneypuck/playerData/seasonSummary/2026/regular/teams.csv",
+    "status": 200,
+    "content_type": "text/csv",
+    "bytes": 94428,
+    "sample_fields": [
+      "team",
+      "season",
+      "situation",
+      "games_played",
+      "xGoalsPercentage",
+      "corsiPercentage",
+      "goalsFor"
+    ]
+  },
+  "status": "verified",
+  "notes": "MoneyPuck's season files, listed on its data page (moneypuck.com/data.htm) with a data dictionary. robots.txt has no rules. On 2026-12-15 the probe and four calls answered 200 for the 2026-27 regular season: teams.csv (94 KB, 160 rows: 32 teams in 5 situations), skaters.csv (3.0 MB), goalies.csv (76 KB) and lines.csv (852 KB). A second check at 21:47-21:50Z repeated the probe and skaters.csv (826 skaters in 5 situations) with 200. The data page lists regular-season files only; playoff files answer at the same path (2025 playoffs teams.csv: 200, 16 teams in 5 situations). Seasons are named by the year they start. The files grow as games are played; latency was not measured."
+}

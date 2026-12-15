@@ -1,0 +1,110 @@
+{
+  "id": "openfootball",
+  "name": "openfootball football.json",
+  "operator": "openfootball",
+  "homepage": "https://github.com/openfootball/football.json",
+  "docs": "https://github.com/openfootball/football.json",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League",
+      "EFL Championship",
+      "Bundesliga",
+      "La Liga",
+      "Serie A",
+      "Ligue 1",
+      "Eredivisie",
+      "Primeira Liga"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "GitHub's API allows 60 requests an hour without a key (x-ratelimit-limit: 60); nothing is published for the raw file links",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "season",
+      "about": "Every match of one league season as JSON: round, date, kick-off time, teams and half-time and full-time score once entered (hand-kept and often weeks behind for the current season). Premier League, Championship, Bundesliga, La Liga, Serie A, Ligue 1, Eredivisie, Primeira Liga",
+      "url": "https://raw.githubusercontent.com/openfootball/football.json/master/{season}/{league}.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026-27",
+          "about": "Season folder as YYYY-YY, for example 2026-27 or 2025-26"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "en.1",
+            "en.2",
+            "de.1",
+            "es.1",
+            "it.1",
+            "fr.1",
+            "nl.1",
+            "pt.1"
+          ],
+          "default": "en.1",
+          "example": "en.1",
+          "about": "League file: en.1 Premier League, en.2 Championship, de.1 Bundesliga, es.1 La Liga, it.1 Serie A, fr.1 Ligue 1, nl.1 Eredivisie, pt.1 Primeira Liga"
+        }
+      }
+    },
+    {
+      "name": "season-via-github-api",
+      "about": "The same file wrapped in base64 by the GitHub contents API (60 requests an hour without a key); not callable",
+      "url": "https://api.github.com/repos/openfootball/football.json/contents/{season}/{league}.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://raw.githubusercontent.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404; api.github.com/robots.txt is also HTTP 404"
+  },
+  "terms": {
+    "url": "https://github.com/openfootball/football.json",
+    "summary": "The readme dedicates the schema, data and scripts to the public domain: 'Use as you please with no restrictions whatsoever.'",
+    "public_display": "yes",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 7430400,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T22:20:21Z",
+    "url": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json",
+    "status": 200,
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 55359,
+    "sample_fields": [
+      "name",
+      "matches[].round",
+      "matches[].date",
+      "matches[].time",
+      "matches[].team1",
+      "matches[].team2",
+      "matches[].score.ft"
+    ]
+  },
+  "status": "verified",
+  "notes": "Public-domain fixtures and results, a JSON file per league and season, generated from hand-kept text files. The readme points programs to these raw files and dedicates the data to the public domain, so access.basis is documented-api. raw.githubusercontent.com and api.github.com have no robots.txt (HTTP 404) and both answered the declared agent, so it is verified. The readme, read again at 22:32Z, has a section 'How to Use the Public JSON API Service - No API Key Required' that gives the raw links. On 2026-12-15 the old probe (the same file through the GitHub contents API, base64-wrapped) passed at 22:10Z; the probe now reads the raw file, and season (2026-27, en.1) answered 200 at 22:20Z: English Premier League 2026/27, 380 matches with round, date, time, team1, team2 and score.ht and score.ft, served as text/plain. It runs far behind: only 45 matches had a full-time score, the last from 2026-09-20, and the earliest match without one was dated 2026-09-05; read again at 22:32Z, the file was unchanged (55,359 bytes, 45 scores, 105 matches played before 15 December without one, five of them with a bare [0, 0] list in place of the score object). freshness.latency_s is that gap, 86 days from the newest score in the file to the check, a lower bound; the 5,700,000 s recorded before matched none of these dates. Good for schedules and past seasons, not for recent results. The 2026-27 folder (listed through the GitHub API at 22:20Z) holds en.1, en.2, de.1, es.1, it.1, fr.1, nl.1 and pt.1, the league values offered; older seasons and the other leagues the readme names were not checked."
+}

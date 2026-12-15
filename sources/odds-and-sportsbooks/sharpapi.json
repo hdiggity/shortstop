@@ -1,0 +1,140 @@
+{
+  "id": "sharpapi",
+  "name": "SharpAPI",
+  "operator": "SharpAPI",
+  "homepage": "https://sharpapi.io",
+  "docs": "https://docs.sharpapi.io/en/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SHARPAPI_API_KEY"
+    ],
+    "signup": "https://sharpapi.io/sign-up",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free plan: 12 requests a minute, odds and events only, prices delayed 60 s, and only DraftKings and FanDuel. Hobby $79, Pro $229 and Sharp $399 a month for 120, 300 and 1,000 requests a minute in real time; streaming is an add-on. Every data endpoint needs a key (documentation, read 2026-12-15).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "odds",
+      "about": "Current odds for one league from the sportsbooks the key's plan includes (DraftKings and FanDuel on the free plan; 55+ books, exchanges and prediction markets such as Pinnacle, Kalshi and Polymarket on paid plans): moneyline, spread, total or player props, each in American and decimal odds with implied probability",
+      "url": "https://api.sharpapi.io/api/v1/odds?league={league}&market={market}&api_key={SHARPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "nfl",
+          "about": "League slug as the leagues endpoint lists it, such as nfl, nba, mlb or nhl"
+        },
+        "market": {
+          "type": "enum",
+          "values": [
+            "main",
+            "moneyline",
+            "spread",
+            "total",
+            "props"
+          ],
+          "default": "main",
+          "example": "main",
+          "about": "main is moneyline, spread and total for the full game; props is every player prop"
+        }
+      }
+    },
+    {
+      "name": "best-odds",
+      "about": "The best price for each side of each market in one league across the sportsbooks the key's plan includes",
+      "url": "https://api.sharpapi.io/api/v1/odds/best?league={league}&market={market}&api_key={SHARPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "nfl",
+          "about": "League slug as the leagues endpoint lists it, such as nfl, nba, mlb or nhl"
+        },
+        "market": {
+          "type": "enum",
+          "values": [
+            "main",
+            "moneyline",
+            "spread",
+            "total",
+            "props"
+          ],
+          "default": "main",
+          "example": "main",
+          "about": "main is moneyline, spread and total for the full game; props is every player prop"
+        }
+      }
+    },
+    {
+      "name": "events",
+      "about": "Games in one league on one date with start time and status (upcoming or live)",
+      "url": "https://api.sharpapi.io/api/v1/events?league={league}&date={date}&api_key={SHARPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "nfl",
+          "about": "League slug as the leagues endpoint lists it, such as nfl, nba, mlb or nhl"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-20",
+          "about": "The day of the games"
+        }
+      }
+    },
+    {
+      "name": "leagues",
+      "about": "Every league SharpAPI covers, with the slug the other endpoints take",
+      "url": "https://api.sharpapi.io/api/v1/leagues?api_key={SHARPAPI_API_KEY}",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://api.sharpapi.io/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 60,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T21:23:45Z",
+    "url": "https://api.sharpapi.io/api/v1/health",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 38,
+    "sample_fields": [
+      "status",
+      "newest_odds_age_s"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "A documented odds API that needs a key. Its documentation (read 2026-12-15: introduction, authentication, odds, best odds and events pages) gives the base address https://api.sharpapi.io/api/v1, says every data endpoint needs a key, passed as an X-API-Key header, a bearer token or an api_key query parameter (the events page names all three), and lists a free plan of 12 requests a minute with prices delayed 60 s from DraftKings and FanDuel only. robots.txt on the API host says Disallow: / for crawlers; the registry records that and follows the documentation. /health, one of the two endpoints the documentation says answer without a key, answered the declared agent 200 on 2026-12-15 with status ok and newest_odds_age_s 3, and passed again at 21:47Z for a second reader. Params from documentation, not called: no key is held. The market values are the documented aliases (main, spread, total, props) and the exact type moneyline; the date filter is YYYY-MM-DD. The free plan covers odds and events; arbitrage, +EV and middles need paid plans."
+}

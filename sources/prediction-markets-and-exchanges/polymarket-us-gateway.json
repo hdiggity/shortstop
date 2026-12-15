@@ -1,0 +1,213 @@
+{
+  "id": "polymarket-us-gateway",
+  "name": "Polymarket US public API (gateway)",
+  "operator": "QCX LLC d/b/a Polymarket US",
+  "homepage": "https://polymarket.us",
+  "docs": "https://docs.polymarket.us/api-reference/introduction",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "mma"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "MLS",
+      "Premier League",
+      "UEFA Champions League",
+      "college football",
+      "college basketball",
+      "ATP",
+      "WTA",
+      "UFC"
+    ],
+    "data": [
+      "markets",
+      "odds",
+      "schedule",
+      "identity",
+      "history",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "25 requests per second per source IP and Cloudflare location, then 429 (docs.polymarket.us/api-reference/rate-limits). The price-history page asks callers to cache identical answers for at least 30 s and to keep under 20 requests a second.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "league-events",
+      "about": "Polymarket US games (or futures) in one league, such as NFL, NBA, NHL, MLB, college football and basketball, MLS, Premier League, Champions League, ATP, WTA or UFC: each with its moneyline prices, best bid and ask, teams and start time, and the main spread and total lines where the exchange has set them",
+      "url": "https://gateway.polymarket.us/v2/leagues/{league}/events?limit={limit}&type={type}",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "mls",
+            "epl",
+            "ucl",
+            "cfb",
+            "cbb",
+            "atp",
+            "wta",
+            "ufc"
+          ],
+          "example": "nfl",
+          "about": "League slug: cfb and cbb are college football and basketball, epl the Premier League, ucl the Champions League"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "3",
+          "about": "How many events"
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "sport",
+            "futures"
+          ],
+          "default": "sport",
+          "example": "sport",
+          "about": "sport for games, futures for season-long markets such as a champion"
+        }
+      }
+    },
+    {
+      "name": "markets",
+      "about": "Open Polymarket US markets, oldest first, with outcomes, prices and slugs",
+      "url": "https://gateway.polymarket.us/v1/markets?active=true&closed=false&limit={limit}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "1",
+          "about": "How many markets, up to 200"
+        }
+      }
+    },
+    {
+      "name": "market-bbo",
+      "about": "Best bid and offer for one Polymarket US market, with last trade and volume stats",
+      "url": "https://gateway.polymarket.us/v1/markets/{slug}/bbo",
+      "format": "json",
+      "params": {
+        "slug": {
+          "type": "slug",
+          "example": "tec-mls-winner-2026-11-07-vwh",
+          "about": "Market slug from league-events or markets (markets[].slug)"
+        }
+      }
+    },
+    {
+      "name": "price-history",
+      "about": "How one Polymarket US market's Yes and No prices moved over the last day, at five-minute points",
+      "url": "https://gateway.polymarket.us/v1/price-history?symbol={slug}&fixedInterval=INTERVAL_1D&fidelity=5",
+      "format": "json",
+      "params": {
+        "slug": {
+          "type": "slug",
+          "example": "tec-mls-winner-2026-11-07-vwh",
+          "about": "Market slug from league-events or markets (markets[].slug)"
+        }
+      }
+    },
+    {
+      "name": "sport-events",
+      "about": "Events for every league of one sport",
+      "url": "https://gateway.polymarket.us/v2/sports/{sport}/events",
+      "format": "json"
+    },
+    {
+      "name": "market",
+      "about": "One market by slug: outcomes, prices, best bid and ask quotes, fee coefficient",
+      "url": "https://gateway.polymarket.us/v1/market/slug/{slug}",
+      "format": "json"
+    },
+    {
+      "name": "order-book",
+      "about": "Order book and stats for one market (served from a 30 s cache)",
+      "url": "https://gateway.polymarket.us/v1/markets/{slug}/book",
+      "format": "json"
+    },
+    {
+      "name": "settlement",
+      "about": "Settlement price of one market",
+      "url": "https://gateway.polymarket.us/v1/markets/{slug}/settlement",
+      "format": "json"
+    },
+    {
+      "name": "teams",
+      "about": "Teams, for joining events to other sources",
+      "url": "https://gateway.polymarket.us/v1/sports/teams",
+      "format": "json"
+    },
+    {
+      "name": "players",
+      "about": "Players, filterable by name, team or provider reference",
+      "url": "https://gateway.polymarket.us/v1/sports/players",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://gateway.polymarket.us/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://polymarketexchange.com/files/legal/latest/participant-agreement",
+    "summary": "Not read. The developer docs say the public API needs no key and is \"all you need\" for \"building something that displays market information - prices, odds, order books\". The participant agreement the docs link, and any market data terms, were not opened, so what they allow for redistribution is unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:10:47Z",
+    "url": "https://gateway.polymarket.us/v2/leagues/nba/events?limit=3",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 65588,
+    "sample_fields": [
+      "events[].slug",
+      "events[].title",
+      "events[].startTime",
+      "events[].period",
+      "events[].gameId",
+      "events[].sportradarGameId",
+      "events[].eventState.mainSpreadLine",
+      "events[].eventState.mainTotalLine",
+      "events[].markets[].slug",
+      "events[].markets[].outcomes",
+      "events[].markets[].outcomePrices"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: the CFTC-regulated US exchange, separate from polymarket.com and with its own API, which its docs publish for outside programs with no key (these paths carry no security requirement) and which answered the declared agent today with no login. The recorded probe (tonight's three NBA games) passed again at 21:14Z. Called at 21:27Z with the examples: league-events for nfl (three games, first SF 49ers vs. LA Chargers at 2026-12-18 01:15Z, each with one moneyline market, period NS before kickoff, a Sportradar game id, and the league row), markets with limit 1 (the oldest open market, MLS champion: Vancouver Whitecaps FC), market-bbo for that market (best bid 0.747, best ask 0.750, last trade 0.741, open interest and depth) and price-history for it (289 five-minute points over the last day). Rechecked at 21:46-21:52Z: the probe passed, league-events for nfl again led with SF 49ers vs. LA Chargers, and market-bbo for the MLS market answered best bid 0.750, best ask 0.754 and last trade 0.741. The NFL games carry one moneyline market each (outcomes, outcomePrices, bestBidQuote, bestAskQuote, marketSides with team names and records) but eventState is null, so no spread or total line; the NBA games in the probe do carry eventState.mainSpreadLine and mainTotalLine. Market slugs differ from event slugs (tec-mls-winner-2026-11-07-vwh, aec-nfl-sf-lac-2026-12-17 for the game nfl-sf-lac-2026-12-17): read them from markets[].slug. Cache-Control is public, max-age 30 s, on markets, BBO and price history. Live scoring was not seen: earlier today eventState.periodScores were empty because no game had started. League slugs in the docs: nfl, nba, mlb, nhl, mls, epl, ucl, cfb, cbb, atp, wta, ufc. The order book, single market, sport events, settlement, team and player paths are from the operator docs and were not requested today, so they take no params. The streaming feed needs a key and is not listed here."
+}

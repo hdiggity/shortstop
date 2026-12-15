@@ -1,0 +1,167 @@
+{
+  "id": "rugbypass",
+  "name": "RugbyPass",
+  "operator": "RugbyPass (owned by World Rugby since 2022)",
+  "homepage": "https://www.rugbypass.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [
+      "Six Nations",
+      "Rugby World Cup",
+      "The Rugby Championship",
+      "Nations Championship",
+      "Gallagher PREM",
+      "United Rugby Championship",
+      "Top 14",
+      "Pro D2",
+      "Investec Champions Cup",
+      "Challenge Cup",
+      "Super Rugby Pacific",
+      "Japan Rugby League One",
+      "Premiership Women's Rugby",
+      "Women's Six Nations",
+      "HSBC SVNS",
+      "Major League Rugby"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "news",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "fixtures",
+      "about": "Rugby union fixtures and results across every competition RugbyPass covers: today's and this weekend's games with round, kick-off time, teams, venue and score",
+      "url": "https://www.rugbypass.com/fixtures/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "fixtures-by-date",
+      "about": "Every rugby union game RugbyPass lists on one date, all competitions, with round, kick-off time, teams, venue and score",
+      "url": "https://www.rugbypass.com/fixtures/{date}/",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-19",
+          "about": "The day of the games"
+        }
+      }
+    },
+    {
+      "name": "competition-fixtures",
+      "about": "One rugby union competition's fixtures and results (Six Nations, PREM, URC, Top 14, Champions Cup, Super Rugby and more) with rounds, dates, teams and scores",
+      "url": "https://www.rugbypass.com/{competition}/fixtures-results/",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "six-nations",
+            "womens-six-nations",
+            "u20-six-nations",
+            "autumn-nations-series",
+            "nations-championship",
+            "world-rugby-nations-cup",
+            "the-rugby-championship",
+            "rugby-world-cup",
+            "internationals",
+            "womens-internationals",
+            "british-irish-lions",
+            "pacific-nations-cup",
+            "rugby-europe-championship",
+            "world-rugby-u20-championship",
+            "premiership",
+            "premiership-womens-rugby",
+            "united-rugby-championship",
+            "top-14",
+            "pro-d2",
+            "european-champions-cup",
+            "challenge-cup",
+            "super-rugby",
+            "japan-rugby-league-one",
+            "major-league-rugby",
+            "currie-cup",
+            "bunnings-npc",
+            "sevens",
+            "pacific-four-series",
+            "wxv",
+            "wxv-challenger",
+            "rugbys-greatest-rivalry"
+          ],
+          "example": "premiership",
+          "about": "The competition as RugbyPass names it in its URLs: premiership is Gallagher PREM, super-rugby is Super Rugby Pacific, sevens is HSBC SVNS, european-champions-cup is the Investec Champions Cup"
+        }
+      }
+    },
+    {
+      "name": "world-rankings",
+      "about": "World Rugby men's rankings: position, rating points and movement (the women's table is at /womens-world-rankings/)",
+      "url": "https://www.rugbypass.com/mens-world-rankings/",
+      "format": "html"
+    },
+    {
+      "name": "news",
+      "about": "Latest rugby union news from RugbyPass: headlines, summaries and links, as an RSS feed",
+      "url": "https://www.rugbypass.com/feeds/rss/",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "match",
+      "about": "One game's match centre: line-ups, score, timeline and team statistics, live during the game",
+      "url": "https://www.rugbypass.com/live/{matchSlug}/?g={gameId}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.rugbypass.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /fixtures/, /fixtures/<date>/, /<competition>/fixtures-results/, /mens-world-rankings/, /feeds/rss/ or /live/; the file states no usage preferences"
+  },
+  "terms": {
+    "url": "https://www.rugbypass.com/terms-of-use/",
+    "summary": "The terms of use forbid automated reading: in the conduct list just before section 9 (\"Own Non-Commercial Use\"), unless RugbyPass gives express written consent, users shall not \"Extract, harvest, scrape, crawl, analyse or collect data contained on or within the Websites, whether for the purposes of AI systems or otherwise\", nor use the sites for \"training or developing any tools, software, AI systems\". Section 9 also bars spidering and publishing.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:07:51Z",
+    "url": "https://www.rugbypass.com/fixtures/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 468868,
+    "sample_fields": [
+      "comp-game",
+      "start-time",
+      "rugby union game stats and news"
+    ]
+  },
+  "status": "verified",
+  "notes": "A rugby union news, fixtures and results site, owned by World Rugby since October 2022 (bought from Sky New Zealand) and run as an editorial brand. Its pages are read as public pages: robots.txt allows every path checked and states no usage preferences, and the site answered the declared agent with HTTP 200 and no challenge. It was blocked before only because of its terms of use, which do not decide status. Verified on 2026-12-15 with the declared agent and no login: the fixtures page (23:07Z, 468,868 bytes: this weekend's Pro D2, PREM, URC, Top 14, Japan Rugby League One and PWR games with round, kick-off time and venue, and recent results), the games on 2026-12-19 (23:18Z), the Gallagher PREM fixtures and results (23:17Z, rounds 1 to 7 with scores) and the news RSS feed (23:18Z, 50 items) all answered HTTP 200 with that data in the page itself, so those four endpoints are callable. The men's world rankings page answered 200 as well, but its table is drawn by a script from data held inside the page, and the reader keeps a page's words, not its scripts, so that endpoint takes no parameters. The match centre was not requested and takes none. Kick-off times are given in the time zone the site picks for the reader's location (UTC-6 on this check). Pages carry cache-control no-store; no game was live, so latency was not measured. Checked again on 2026-12-15 at 23:38Z and 23:40Z with the declared agent: the recorded probe passed, and the Gallagher PREM fixtures and results (competition premiership) answered 200 with rounds 1 onward, dates, teams, scores and venues in the page text, with no usage-preference header."
+}

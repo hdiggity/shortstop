@@ -1,0 +1,63 @@
+{
+  "id": "wbsc-site",
+  "name": "WBSC site",
+  "operator": "World Baseball Softball Confederation",
+  "homepage": "https://www.wbsc.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball",
+      "softball",
+      "baseball5"
+    ],
+    "competitions": [
+      "WBSC Premier12",
+      "WBSC World Cups",
+      "WBSC world rankings"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "url": "https://www.wbsc.org/en/calendar",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.wbsc.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for the declared user agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site refuses the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked at its edge. On 2026-12-15 both robots.txt and /en/calendar answered HTTP 403 to the declared user agent with the CDN's \"The request could not be satisfied\" page. Shortstop does not disguise itself, so this source is not used. The game-data host game.wbsc.org answered 404 for robots.txt and was not probed further, since no current game id was known."
+}

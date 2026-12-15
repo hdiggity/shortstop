@@ -1,0 +1,103 @@
+{
+  "id": "sv-league-site",
+  "name": "SV.LEAGUE official website",
+  "operator": "Japan Volleyball League (SV.LEAGUE)",
+  "homepage": "https://www.svleague.jp",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball"
+    ],
+    "competitions": [
+      "SV.LEAGUE Men",
+      "SV.LEAGUE Women"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "SV.LEAGUE (Japan's top volleyball league), men's or women's: the current or next match day's games with round, venue, home and away team, start time and TV channel. Other days load in the browser, so they are not in this response",
+      "url": "https://www.svleague.jp/match/sv/{gender}/",
+      "format": "html",
+      "params": {
+        "gender": {
+          "type": "enum",
+          "values": [
+            "men",
+            "women"
+          ],
+          "default": "men",
+          "example": "men",
+          "about": "The men's or the women's SV.LEAGUE"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One SV.LEAGUE match: set-by-set score, venue, attendance and the official match record",
+      "url": "https://www.svleague.jp/match/detail/{matchId}/",
+      "format": "html"
+    },
+    {
+      "name": "upcoming",
+      "about": "SV.LEAGUE home page: the next few days of men's and women's matches with start times",
+      "url": "https://www.svleague.jp/",
+      "format": "html"
+    },
+    {
+      "name": "records",
+      "about": "SV.LEAGUE official records: standings and individual statistics",
+      "url": "https://www.svleague.jp/record/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.svleague.jp/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:33:45Z",
+    "url": "https://www.svleague.jp/match/sv/men/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 33131,
+    "sample_fields": [
+      "GAME START",
+      "HOME",
+      "AWAY",
+      "試合詳細"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows (usage: search=yes, ai-train=no; nothing said about AI input) and the site answered the declared agent 200 with no login. Checked again at 21:33Z through the call path: /match/sv/men/ showed the 2026-27 SV.LEAGUE MEN match day of Sat 19 Dec (round 8 GAME1: six games with venue, home and away team, start times from 13:35 to 18:05 and the TV channel where there is one); the month's other days are tabs that load in the browser, so the page answers for one match day, not the season. The site also has /match/sv/women/, the second-tier SV.LEAGUE GROWTH at /match/svg/<gender>/ and a standings page at /match/sv/<gender>/standings/?s=<season>, none of them read. A match page (/match/detail/37252/, a game not yet played, first check) carried almost nothing in its HTML, so match takes no params; whether a finished match's page carries the set scores was not checked. upcoming and records were not read today, so they take no params. The probe now reads the schedule page instead of the home page, whose recorded field was one match's link."
+}

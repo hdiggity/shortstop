@@ -1,0 +1,158 @@
+{
+  "id": "wrc-live-results",
+  "name": "WRC results and live timing",
+  "operator": "WRC Promoter GmbH",
+  "homepage": "https://www.wrc.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rallying"
+    ],
+    "competitions": [
+      "World Rally Championship",
+      "WRC2",
+      "WRC3",
+      "Junior WRC",
+      "European Rally Championship"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "seasons",
+      "about": "Every World Rally Championship and European Rally Championship season the WRC results service holds (2018 on), with the seasonId the other endpoints take",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/seasons.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "season",
+      "about": "One WRC or ERC season: every rally with eventId, dates, location and surface, and every championship with its championshipId (drivers, co-drivers, manufacturers, teams, WRC2, WRC3, Junior WRC, Masters Cup)",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/season-detail.json?seasonId={seasonId}",
+      "format": "json",
+      "params": {
+        "seasonId": {
+          "type": "int",
+          "example": "47",
+          "about": "seasonId from the seasons endpoint: 47 is WRC 2026, 50 WRC 2027, 34 WRC 2025, 48 ERC 2026"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "WRC championship standings for one season: each entry's position, total points and points per rally, keyed by championshipEntryId (names come from championship-detail). Drivers, co-drivers, manufacturers, WRC2, WRC3 or Junior WRC",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/championship-overall-results.json?championshipId={championshipId}&seasonId={seasonId}",
+      "format": "json",
+      "params": {
+        "championshipId": {
+          "type": "int",
+          "example": "333",
+          "about": "championshipId from the season endpoint (championships[].championshipId): in 2026, 333 is the drivers' championship, 334 co-drivers, 335 manufacturers, 337 WRC2 drivers, 344 WRC3 drivers, 346 Junior WRC drivers"
+        },
+        "seasonId": {
+          "type": "int",
+          "example": "47",
+          "about": "seasonId from the seasons endpoint: 47 is WRC 2026, 50 WRC 2027, 34 WRC 2025, 48 ERC 2026"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One WRC rally: name, location, dates, surface, officials and its rallies (rallyId, with the main one marked)",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/events/{eventId}.json",
+      "format": "json"
+    },
+    {
+      "name": "championship-detail",
+      "about": "The entries of one WRC championship in a season, with the championshipEntryId the standings use: first and last name, nationality, manufacturer and team, plus the season's rallies",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/championship-detail.json?championshipId={championshipId}&seasonId={seasonId}",
+      "format": "json",
+      "params": {
+        "championshipId": {
+          "type": "int",
+          "example": "333",
+          "about": "championshipId from the season endpoint (championships[].championshipId): in 2026, 333 is the drivers' championship"
+        },
+        "seasonId": {
+          "type": "int",
+          "example": "47",
+          "about": "seasonId from the seasons endpoint: 47 is WRC 2026, 50 WRC 2027, 34 WRC 2025, 48 ERC 2026"
+        }
+      }
+    },
+    {
+      "name": "rally-results",
+      "about": "Overall classification of one rally: position, crew, car, total time and gaps",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/events/{eventId}/rallies/{rallyId}/results.json",
+      "format": "json"
+    },
+    {
+      "name": "stages",
+      "about": "The special stages of one rally with distance and status",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/events/{eventId}/stages.json",
+      "format": "json"
+    },
+    {
+      "name": "live-events",
+      "about": "WRC events running now",
+      "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/live-events.json",
+      "format": "json"
+    },
+    {
+      "name": "results-and-standings-page",
+      "about": "The results page on wrc.com: the season's rallies with date, status and winner, filled from the Red Bull content service",
+      "url": "https://www.wrc.com/en/results-and-standings",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://p-p.redbull.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 on the API host. www.wrc.com/robots.txt (no rule matches /en/results-and-standings, group *) disallows query strings and its /v3/query, /v3/content and /v3/feed paths, none of which is read here"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:13:38Z",
+    "url": "https://p-p.redbull.com/rb-wrccom-lintegration-yv-prod/api/championship-overall-results.json?championshipId=333&seasonId=47",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 97865,
+    "sample_fields": [
+      "championshipId",
+      "entryResults[].championshipEntryId",
+      "entryResults[].overallPosition",
+      "entryResults[].overallPoints",
+      "entryResults[].roundResults"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON service behind wrc.com's results, standings and live timing pages: wrc.com's standings page loads a script from p-p.redbull.com/rb-wrccom-lintegration-yv-prod, and that script reads this API. It is served without documentation for outside programs, so it is read as a public endpoint. The API host has no robots.txt (HTTP 404), which is no objection; wrc.com's own robots.txt disallows query strings and its /v3/query, /v3/content and /v3/feed paths, none of which is read here. The results page recorded before (/en/results/) now answers HTTP 404; the results moved to /en/results-and-standings. Re-checked on 2026-12-15 between 23:34Z and 23:38Z with the declared agent and no login, four requests to the API, all HTTP 200 with data: the recorded probe of the 2026 drivers' standings passed, and the call tool read the seasons list (16 seasons, WRC from 2018 and ERC), the 2026 season (13 rallies with eventId, 15 championships with championshipId, 333 being the drivers' championship) and that championship's entries (36, with names, nationality, manufacturer and team). An earlier check the same day read the standings through the call tool (36 drivers, the leader on 243 points, with points for each of 13 rallies). Seasons, season, standings and championship-detail are callable. The event, rally-results, stages and live-events paths come from the same script and were not requested today, so they take no parameters yet. ERC seasons are in the same service (seasonId 48 is ERC 2026) but were not read. Responses carry cache-control max-age=30. No rally was running, so latency was not measured."
+}

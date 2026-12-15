@@ -1,0 +1,311 @@
+{
+  "id": "espn-core-api",
+  "name": "ESPN core API",
+  "operator": "ESPN (The Walt Disney Company)",
+  "homepage": "https://www.espn.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NBA",
+      "NFL",
+      "MLB",
+      "NHL",
+      "WNBA",
+      "MLS",
+      "NCAA",
+      "Premier League"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "play-by-play",
+      "odds",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "league",
+      "about": "One ESPN league: name, abbreviation, the current season with its dates and season type, and links to its teams, events, groups (conferences and divisions), rankings and leaders",
+      "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball",
+            "football",
+            "baseball",
+            "hockey",
+            "soccer"
+          ],
+          "example": "basketball",
+          "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "wnba",
+            "mens-college-basketball",
+            "womens-college-basketball",
+            "nfl",
+            "college-football",
+            "mlb",
+            "nhl",
+            "eng.1",
+            "esp.1",
+            "ger.1",
+            "ita.1",
+            "fra.1",
+            "usa.1",
+            "uefa.champions"
+          ],
+          "example": "nba",
+          "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+        }
+      }
+    },
+    {
+      "name": "events",
+      "about": "Every game in one league on one date, as a list of ESPN event ids (links) to read with the event endpoint; NBA, NFL, MLB, NHL, college, WNBA, MLS, European soccer",
+      "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events?dates={date}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball",
+            "football",
+            "baseball",
+            "hockey",
+            "soccer"
+          ],
+          "example": "basketball",
+          "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "wnba",
+            "mens-college-basketball",
+            "womens-college-basketball",
+            "nfl",
+            "college-football",
+            "mlb",
+            "nhl",
+            "eng.1",
+            "esp.1",
+            "ger.1",
+            "ita.1",
+            "fra.1",
+            "usa.1",
+            "uefa.champions"
+          ],
+          "example": "nba",
+          "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+        },
+        "date": {
+          "type": "date",
+          "format": "YYYYMMDD",
+          "example": "2026-12-14",
+          "about": "The game day, US Eastern"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One game in detail: name, start time, venue, the two competitors with home or away and winner, and links to score, status, odds and plays",
+      "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{eventId}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball",
+            "football",
+            "baseball",
+            "hockey",
+            "soccer"
+          ],
+          "example": "basketball",
+          "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "wnba",
+            "mens-college-basketball",
+            "womens-college-basketball",
+            "nfl",
+            "college-football",
+            "mlb",
+            "nhl",
+            "eng.1",
+            "esp.1",
+            "ger.1",
+            "ita.1",
+            "fra.1",
+            "usa.1",
+            "uefa.champions"
+          ],
+          "example": "nba",
+          "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "401910104",
+          "about": "ESPN event (game) id, the number at the end of each items[].$ref from the events endpoint"
+        }
+      }
+    },
+    {
+      "name": "play-by-play",
+      "about": "Every play of one game in order: description, period, clock, scoring play, points and the running score",
+      "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{eventId}/competitions/{eventId}/plays?limit={limit}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball",
+            "football",
+            "baseball",
+            "hockey",
+            "soccer"
+          ],
+          "example": "basketball",
+          "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "wnba",
+            "mens-college-basketball",
+            "womens-college-basketball",
+            "nfl",
+            "college-football",
+            "mlb",
+            "nhl",
+            "eng.1",
+            "esp.1",
+            "ger.1",
+            "ita.1",
+            "fra.1",
+            "usa.1",
+            "uefa.champions"
+          ],
+          "example": "nba",
+          "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "401910104",
+          "about": "ESPN event (game) id, the number at the end of each items[].$ref from the events endpoint"
+        },
+        "limit": {
+          "type": "int",
+          "example": "1000",
+          "default": "1000",
+          "about": "Plays per page; 1000 covers a whole game"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Betting lines for one game from the providers ESPN shows: point spread, over/under total and moneyline for each team",
+      "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{eventId}/competitions/{eventId}/odds",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball",
+            "football",
+            "baseball",
+            "hockey",
+            "soccer"
+          ],
+          "example": "basketball",
+          "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "wnba",
+            "mens-college-basketball",
+            "womens-college-basketball",
+            "nfl",
+            "college-football",
+            "mlb",
+            "nhl",
+            "eng.1",
+            "esp.1",
+            "ger.1",
+            "ita.1",
+            "fra.1",
+            "usa.1",
+            "uefa.champions"
+          ],
+          "example": "nba",
+          "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "401910104",
+          "about": "ESPN event (game) id, the number at the end of each items[].$ref from the events endpoint"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://sports.core.api.espn.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt itself, which RFC 9309 reads as no rules; the API paths answered the declared agent"
+  },
+  "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "summary": "The Disney Terms of Use (last updated May 24, 2024) cover ESPN. Without express written permission they forbid anyone to 'access, monitor, copy or extract the Disney Products using a robot, spider, script, or other automated means', naming data mining, web scraping and building any data set; only a public search engine's indexing is excepted. Commercial or business use is barred as well.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:11:59Z",
+    "url": "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/events?dates=20261214",
+    "status": 200,
+    "content_type": "application/json;charset=utf-8",
+    "bytes": 1285,
+    "sample_fields": [
+      "count",
+      "pageIndex",
+      "items[].$ref"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: the JSON API behind ESPN's apps, served to the declared agent with no key but not documented for outside programs (public-endpoint). Its robots.txt answers 403, read as no rules, and every path requested that day answered 200 JSON. Called with the examples: events (NBA 2026-12-14: 11 games as links ending in the event id; this is the probe), event 401910104 (Raptors at Hornets: date, venue, attendance, both competitors with home or away and winner; score, status and odds are links), play-by-play (476 plays in one page at limit 1000, each with text, period, clock, scoreValue, awayScore and homeScore), odds (DraftKings: details 'CHA -1.5', spread, over/under 211.5, each side's moneyline, open, close and current lines) and league (NHL: 2026-27 season and regular-season dates). Many fields are $ref links to other core API paths; only the listed endpoints are read. Soccer slugs and the college and WNBA leagues follow the same pattern and were not each requested. The sibling host site.api.espn.com refuses the declared agent with 403 (see espn-site-api). A second check the same day found robots.txt still a 403 page; the probe passed again at 22:48Z, and event 401910104 (Toronto at Charlotte, Spectrum Center, attendance 16,574, Hornets the winner), play-by-play (476 plays in one page, ending 99-110) and odds (DraftKings: CHA -1.5, total 211.5, moneylines -105 and -113) answered 200 JSON with the examples at 22:49-22:50Z, with no usage-preference header. League with its examples (NBA) answered at 22:57Z: 2026-27 regular season with links to teams, events, groups, rankings and leaders but no standings link, so its about line no longer promises one."
+}

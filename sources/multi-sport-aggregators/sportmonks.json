@@ -1,0 +1,142 @@
+{
+  "id": "sportmonks",
+  "name": "Sportmonks",
+  "operator": "Sportmonks",
+  "homepage": "https://www.sportmonks.com",
+  "docs": "https://docs.sportmonks.com",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "cricket",
+      "motorsport"
+    ],
+    "competitions": [
+      "Scottish Premiership",
+      "Danish Superliga"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "rankings",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTMONKS_API_TOKEN"
+    ],
+    "signup": "https://my.sportmonks.com/register",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free football plan: Scottish Premiership and Danish Superliga with their play-offs, 180 calls an hour per endpoint (free-plan page, read through a web search on 2026-12-15). Paid football plans (pricing page, read 2026-12-15): Starter from €29 a month (5 leagues, 2,000 calls per entity per hour), Growth from €99 (30 leagues, 2,500), Pro from €249 (120 leagues, 3,000) and Enterprise by quote (all 2,300+ leagues, 5,000); yearly billing is cheaper, and each paid plan has a 14-day free trial. The token goes in the api_token query parameter or the Authorization header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "livescores",
+      "about": "Soccer livescores across the leagues on the plan: today's fixtures around kick-off and in play",
+      "url": "https://api.sportmonks.com/v3/football/livescores?api_token={SPORTMONKS_API_TOKEN}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "fixtures-by-date",
+      "about": "Soccer fixtures on one date across the leagues on the plan, with teams and scores",
+      "url": "https://api.sportmonks.com/v3/football/fixtures/date/{date}?api_token={SPORTMONKS_API_TOKEN}&include=participants;scores",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-13"
+        }
+      }
+    },
+    {
+      "name": "fixture",
+      "about": "One soccer fixture by Sportmonks id, with teams, scores and match events",
+      "url": "https://api.sportmonks.com/v3/football/fixtures/{fixtureId}?api_token={SPORTMONKS_API_TOKEN}&include=participants;scores;events",
+      "format": "json",
+      "params": {
+        "fixtureId": {
+          "type": "int",
+          "example": "19146701",
+          "about": "Sportmonks fixture id (the docs' example is Celtic vs Kilmarnock)"
+        }
+      }
+    },
+    {
+      "name": "live-standings",
+      "about": "Live league table for one soccer league while its season runs (Scottish Premiership is 501)",
+      "url": "https://api.sportmonks.com/v3/football/standings/live/leagues/{leagueId}?api_token={SPORTMONKS_API_TOKEN}&include=participant",
+      "format": "json",
+      "params": {
+        "leagueId": {
+          "type": "int",
+          "example": "501",
+          "about": "Sportmonks league id"
+        }
+      }
+    },
+    {
+      "name": "season-standings",
+      "about": "League table for one soccer season by Sportmonks season id",
+      "url": "https://api.sportmonks.com/v3/football/standings/seasons/{seasonId}?api_token={SPORTMONKS_API_TOKEN}&include=participant",
+      "format": "json",
+      "params": {
+        "seasonId": {
+          "type": "int",
+          "example": "19735",
+          "about": "Sportmonks season id (the docs' example is a Scottish Premiership season)"
+        }
+      }
+    },
+    {
+      "name": "team-search",
+      "about": "Find a soccer team by name: Sportmonks id, country, venue and logo",
+      "url": "https://api.sportmonks.com/v3/football/teams/search/{name}?api_token={SPORTMONKS_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "name": {
+          "type": "text",
+          "example": "Celtic"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.sportmonks.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.sportmonks.com/terms-of-service/",
+    "summary": "Article 6: 'Reproduction, transfer, distribution, or storage of Sportmonks' services or data is prohibited without prior written consent', and that expressly includes making the data available to third parties 'through Application Programming Interfaces (APIs), Model Context Protocol (MCP) servers, or any other technical interface'. Reselling needs consent, and Sportmonks says it does not own, and does not guarantee the right to use, the logos and pictures it serves.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:55Z",
+    "url": "https://api.sportmonks.com/v3/football/livescores",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 99,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. A keyless request answered 401 'No token provided' (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15), and robots.txt on api.sportmonks.com has no rule against the API paths. Params from documentation, not called: paths, includes and example ids (fixture 19146701, league 501, season 19735) come from the Football API 3.0 reference on docs.sportmonks.com, read that day, and plans and prices from the pricing page. The token can go in the URL as api_token, so these URLs carry the placeholder. Cricket and motorsport are separate products on the same token, written up in sources/cricket-rugby-and-commonwealth/sportmonks-cricket.json and sources/motorsport-and-racing/sportmonks-motorsport.json; only the soccer host was requested here. The competitions listed are the free plan's; paid plans pick from 2,300+ leagues."
+}

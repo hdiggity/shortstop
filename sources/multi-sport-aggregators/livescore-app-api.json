@@ -1,0 +1,153 @@
+{
+  "id": "livescore-app-api",
+  "name": "LiveScore app API",
+  "operator": "LiveScore Group (LiveScore Limited)",
+  "homepage": "https://www.livescore.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "ice-hockey",
+      "basketball",
+      "tennis",
+      "cricket"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "live-scores",
+      "about": "Every game in play now in one sport (soccer, ice hockey, basketball, tennis or cricket), worldwide, grouped by competition: live score, match minute or status, both teams",
+      "url": "https://prod-public-api.livescore.com/v1/api/app/live/{sport}/0",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "soccer",
+            "hockey",
+            "basketball",
+            "tennis",
+            "cricket"
+          ],
+          "default": "soccer",
+          "example": "soccer",
+          "about": "LiveScore's sport name: soccer, hockey (ice hockey), basketball, tennis or cricket"
+        }
+      }
+    },
+    {
+      "name": "scores-by-date",
+      "about": "Every game in one sport on one date (UTC), worldwide, grouped by competition: kick-off time, status, final or live score, both teams",
+      "url": "https://prod-public-api.livescore.com/v1/api/app/date/{sport}/{date}/0",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "soccer",
+            "hockey",
+            "basketball",
+            "tennis",
+            "cricket"
+          ],
+          "default": "soccer",
+          "example": "soccer",
+          "about": "LiveScore's sport name: soccer, hockey (ice hockey), basketball, tennis or cricket"
+        },
+        "date": {
+          "type": "date",
+          "format": "YYYYMMDD",
+          "example": "2026-12-15",
+          "about": "The day, in UTC"
+        }
+      }
+    },
+    {
+      "name": "competition",
+      "about": "One competition's whole season: every fixture and result with kick-off time, and the league table (for example the Premier League or La Liga)",
+      "url": "https://prod-public-api.livescore.com/v1/api/app/stage/{sport}/{country}/{competition}/0",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "soccer",
+            "hockey",
+            "basketball",
+            "tennis",
+            "cricket"
+          ],
+          "default": "soccer",
+          "example": "soccer",
+          "about": "LiveScore's sport name: soccer, hockey (ice hockey), basketball, tennis or cricket"
+        },
+        "country": {
+          "type": "slug",
+          "example": "england",
+          "about": "The competition's country or region as LiveScore writes it (Stages[].Ccd in live-scores, for example england, spain, champions-league)"
+        },
+        "competition": {
+          "type": "slug",
+          "example": "premier-league",
+          "about": "The competition as LiveScore writes it (Stages[].Scd in live-scores, for example premier-league, laliga)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://prod-public-api.livescore.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the API host serves no robots.txt"
+  },
+  "terms": {
+    "url": "https://www.livescore.com/en/terms/",
+    "summary": "The current page is script-rendered: it answered the declared agent with HTTP 200 but no terms text. A web search on 2026-12-15 found an indexed 'Terms of Use for LiveScore.com' (at livescores.com/terms/, a copy several years old) that says 'You must not use data mining, robots or similar gathering or extraction methods in respect of any content on our Platforms' and forbids reproducing or reselling any part of them.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:12:21Z",
+    "url": "https://prod-public-api.livescore.com/v1/api/app/date/soccer/20261215/0",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 44246,
+    "sample_fields": [
+      "Ts",
+      "Stages[].CompN",
+      "Stages[].Ccd",
+      "Stages[].Scd",
+      "Stages[].Events[].Eid",
+      "Stages[].Events[].T1[].Nm",
+      "Stages[].Events[].Tr1",
+      "Stages[].Events[].Eps",
+      "Stages[].Events[].Esd"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: the API host serves no robots.txt (404) and answered the declared agent with no login. live-scores (soccer) at 22:12:16Z: 200, 1,975 bytes, 2 games in play in one competition (Copa del Rey). scores-by-date for 2026-12-15 at 22:12:21Z: 200, 44,246 bytes, 32 competitions. competition for england/premier-league at 22:12:24Z: 200, 703,909 bytes, all 380 matches of the season and the league table (LeagueTable). Every answer carried cache-control max-age=10; the payload's Ts is the server time of the snapshot, not a delay behind the match. It is the undocumented backend of the LiveScore apps and site, so access.basis is public-endpoint. The trailing 0 in each path is the UTC offset in hours, fixed at 0 so times and dates are UTC. Re-checked the same evening: the probe passed at 22:46:13Z, scores-by-date for hockey on 2026-12-15 answered 200 at 22:46:42Z (9 competitions, the NHL first), and live-scores for basketball answered 200 at 22:46:49Z with no game in play (Stages empty). Soccer and hockey returned games; tennis and cricket are the other sports the site lists and were not called. No game-detail path was checked."
+}

@@ -1,0 +1,136 @@
+{
+  "id": "pto-stats",
+  "name": "PTO Stats",
+  "operator": "Professional Triathletes Organisation",
+  "homepage": "https://stats.protriathletes.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "triathlon"
+    ],
+    "competitions": [
+      "T100 Triathlon World Tour",
+      "PTO World Rankings"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "schedule",
+      "history",
+      "stats",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "PTO World Rankings for professional triathletes, men's or women's, with points and weekly movement",
+      "url": "https://stats.protriathletes.org/rankings/{gender}",
+      "format": "html",
+      "params": {
+        "gender": {
+          "type": "enum",
+          "values": [
+            "men",
+            "women"
+          ],
+          "example": "men"
+        }
+      }
+    },
+    {
+      "name": "t100-standings",
+      "about": "T100 Triathlon World Tour season standings, men or women",
+      "url": "https://stats.protriathletes.org/t100/standings/{gender}",
+      "format": "html",
+      "params": {
+        "gender": {
+          "type": "enum",
+          "values": [
+            "men",
+            "women"
+          ],
+          "example": "women"
+        }
+      }
+    },
+    {
+      "name": "race-results",
+      "about": "Results of one professional triathlon race: finish times and swim, bike and run splits",
+      "url": "https://stats.protriathletes.org/race/{race}/{year}/results",
+      "format": "html",
+      "params": {
+        "race": {
+          "type": "slug",
+          "example": "gold-coast-t100",
+          "about": "Race path from the results pages (/race/<race>/<year>/results)"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "athlete",
+      "about": "One professional triathlete: PTO world rank and points, ranking history, and every race by season with swim, bike and run splits",
+      "url": "https://stats.protriathletes.org/athlete/{athlete}",
+      "format": "html",
+      "params": {
+        "athlete": {
+          "type": "slug",
+          "example": "hayden-wilde",
+          "about": "Athlete path from rankings or race results (/athlete/<name>)"
+        }
+      }
+    },
+    {
+      "name": "race-calendar",
+      "about": "Upcoming professional triathlon races",
+      "url": "https://stats.protriathletes.org/pro-race-calendar",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://stats.protriathletes.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:46Z",
+    "url": "https://stats.protriathletes.org/rankings/men",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1351346,
+    "sample_fields": [
+      "PTO World Rankings",
+      "Wilde",
+      "Blummenfelt"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. The Professional Triathletes Organisation's own statistics site, as public pages. The men's PTO World Rankings (200 HTML, 1,351,346 bytes), the T100 women's standings (200: rank, points, scores counted) and the 2026 Gold Coast T100 results (200: places with swim, T1, bike, T2, run and overall times and PTO points; a women's race) answered the declared agent with no login, rechecked from 21:37Z to 21:43Z, and Hayden Wilde's athlete page answered 200 HTML at 21:43Z with world rank, PTO points, ranking history and his races by season with splits, so athlete is callable. The race calendar was not requested, so it takes no params. The rankings page is large, about 1.3 MB."
+}

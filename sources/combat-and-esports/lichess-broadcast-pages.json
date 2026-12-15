@@ -1,0 +1,108 @@
+{
+  "id": "lichess-broadcast-pages",
+  "name": "Lichess broadcast pages",
+  "operator": "Lichess",
+  "homepage": "https://lichess.org/broadcast",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "chess"
+    ],
+    "competitions": [
+      "Over-the-board tournaments relayed on Lichess"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "No figure for pages; the terms say all use is subject to caps Lichess sets at its discretion.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "broadcasts",
+      "about": "Over-the-board chess tournaments relayed live on Lichess: which have a round being played now (with viewer count), which are in progress, and links to each round",
+      "url": "https://lichess.org/broadcast",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "round",
+      "about": "One round of an over-the-board chess tournament relayed on Lichess, as JSON inside the page: every board with players, ratings, FIDE ids, federations, clocks, current position, last move and result, plus the moves of the first board",
+      "url": "https://lichess.org/broadcast/{tournamentSlug}/{roundSlug}/{roundId}",
+      "format": "html",
+      "params": {
+        "tournamentSlug": {
+          "type": "slug",
+          "example": "bonabanco-wroclaw-chess-festival-2026-open-b",
+          "about": "Tournament part of a round link on the broadcasts page (/broadcast/<tournamentSlug>/<roundSlug>/<roundId>)"
+        },
+        "roundSlug": {
+          "type": "slug",
+          "example": "round-2",
+          "about": "Round part of the same link, such as round-2"
+        },
+        "roundId": {
+          "type": "slug",
+          "example": "KKpOOgvg",
+          "about": "Eight-character round id, the last part of the same link"
+        }
+      }
+    },
+    {
+      "name": "calendar",
+      "about": "Calendar of chess tournament broadcasts on Lichess for the current month: dates, names and links to each tournament",
+      "url": "https://lichess.org/broadcast/calendar",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "calendar-month",
+      "about": "Calendar of chess tournament broadcasts on Lichess for any month since 2020",
+      "url": "https://lichess.org/broadcast/calendar/{year}/{month}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://lichess.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); the same file disallows /api/, /game/ and /games/export/, none of which covers /broadcast"
+  },
+  "terms": {
+    "url": "https://lichess.org/terms-of-service",
+    "summary": "Terms of Service (last modified 2026-08-01, read 2026-12-15) say \"you are welcome to use and reproduce our website for your personal and commercial use\" within the applicable licences, and that its services, API access and content included, may be used in your own applications and products, subject to caps at Lichess's discretion.",
+    "public_display": "yes",
+    "attribution": "Lichess; broadcast games are CC BY-SA 4.0 per database.lichess.org",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://lichess.org/broadcast",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 50901,
+    "sample_fields": [
+      "Live tournament broadcasts",
+      "relay-card__title",
+      "relay-card--active",
+      "/broadcast/"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on lichess.org, so they are read as public pages; the broadcast routes of Lichess's documented API are in lichess-api. robots.txt allows /broadcast for every agent. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 22:22Z, and broadcasts (four tournaments with a round live), the live round 2 of bonabanco Wroclaw Chess Festival 2026 Open B and the calendar for December 2026 answered HTTP 200 with data between 22:27 and 22:28Z. A round page's visible text is only a header: the boards sit in JSON inside the page (chapters[] with players' name, rating, FIDE id, federation and clock, the position as FEN, lastMove and status), and the full moves only for the first board. Other months of the calendar are at /broadcast/calendar/{year}/{month} (month without a leading zero); that path was not requested, so it is not callable. How far the relay runs behind the board was not measured."
+}

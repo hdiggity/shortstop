@@ -1,0 +1,75 @@
+{
+  "id": "seamheads-ballparks",
+  "name": "Seamheads Ballparks Database",
+  "operator": "Seamheads.com",
+  "homepage": "https://www.seamheads.com/ballparks/",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB",
+      "Negro Leagues",
+      "19th-century major leagues"
+    ],
+    "data": [
+      "venues",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published that were read today",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "ballparks",
+      "about": "Every major league ballpark since 1871 in one table: name, city, first and last game, seasons, games played, latitude, longitude and altitude",
+      "url": "https://www.seamheads.com/ballparks/index.php",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.seamheads.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Seamheads.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:10Z",
+    "url": "https://www.seamheads.com/ballparks/index.php",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 451859,
+    "sample_fields": [
+      "Ballparks Database",
+      "First Gm",
+      "Last Gm",
+      "Lat",
+      "Long",
+      "Alt"
+    ]
+  },
+  "status": "verified",
+  "notes": "A ballpark database with every major league park's dates, games and location, read as a public page. robots.txt answered 403 to the declared agent, which the robots tool reads as no robots.txt; the page itself answered 200 to the same agent, so nothing refuses this reader. On 2026-12-15 the probe and the call answered 200 (452 KB HTML) with one row per park, such as Fenway Park: first game 04/20/1912, 115 seasons, 9,014 games, 42.35, -71.10, altitude 16."
+}

@@ -1,0 +1,72 @@
+{
+  "id": "paddy-power",
+  "name": "Paddy Power",
+  "operator": "Paddy Power (Flutter Entertainment)",
+  "homepage": "https://www.paddypower.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer",
+      "horse-racing",
+      "rugby-union",
+      "gaelic-football",
+      "hurling",
+      "golf",
+      "darts",
+      "snooker",
+      "tennis"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "football",
+      "about": "Paddy Power football betting page with match prices",
+      "url": "https://www.paddypower.com/football",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.paddypower.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the declared agent the robots file itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:25:29Z",
+    "url": "https://www.paddypower.com/football",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 3840,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "The UK and Irish bookmaker refuses this reader at its edge: the football page answered 403 (server: cloudflare) with a page saying it may be accessed \"from a country that Paddy Power does not accept bets from or the traffic from your network was detected as being unusual\", and robots.txt answered 403 too. Asked once; not asked again."
+}

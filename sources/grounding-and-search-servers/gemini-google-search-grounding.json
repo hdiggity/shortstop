@@ -1,0 +1,68 @@
+{
+  "id": "gemini-google-search-grounding",
+  "name": "Gemini API: Grounding with Google Search",
+  "operator": "Google",
+  "homepage": "https://ai.google.dev",
+  "docs": "https://ai.google.dev/gemini-api/docs/google-search",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "GEMINI_API_KEY"
+    ],
+    "signup": "https://aistudio.google.com/apikey",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Gemini 3 and newer: each search query the model runs is billed, with 5,000 free search queries a month shared across those models, then $14 per 1,000; Gemini 2.5 and older are billed per grounded prompt (pricing page). Default limit 1,500 grounded requests a day per project on the paid tier. Model tokens are billed separately. The key goes in the x-goog-api-key header; requests are POSTs with a JSON body.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "generate-content",
+      "about": "A Gemini answer grounded in live Google Search results, with the search queries run and the cited web sources (tools: google_search)",
+      "url": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://generativelanguage.googleapis.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://ai.google.dev/gemini-api/terms",
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:53Z",
+    "url": "https://generativelanguage.googleapis.com/v1beta/models",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 552,
+    "sample_fields": [
+      "error.code",
+      "error.status"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (ai.google.dev/gemini-api/docs/google-search) where every call is a POST with a JSON body and the key in the x-goog-api-key header, so nothing is callable through typed URL parameters. robots.txt on generativelanguage.googleapis.com is absent (404), and a GET of /v1beta/models with no key answered 403 PERMISSION_DENIED JSON at 21:20Z and again at 21:35Z, consistent with a call that carries no key. How it gets results, as a record: from Google Search's index, built by Googlebot, which obeys robots.txt (https://developers.google.com/search/docs/crawling-indexing/googlebot). Google's crawler documentation says the Google-Extended token governs use of crawled content for grounding in Google's AI products outside Search (https://developers.google.com/crawling/docs/google-extended), and the Firebase AI Logic guide says grounding with Google Search does not use pages that disallow Google-Extended (https://firebase.google.com/docs/ai-logic/grounding-google-search). Pricing and limits are from the grounding page (ai.google.dev/gemini-api/docs/google-search), read earlier today."
+}

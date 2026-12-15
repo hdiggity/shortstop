@@ -1,0 +1,119 @@
+{
+  "id": "saudi-pro-league-site",
+  "name": "Saudi Pro League official site and data feed",
+  "operator": "Saudi Pro League",
+  "homepage": "https://www.spl.com.sa",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Saudi Pro League"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "history",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. Responses carried cache-control private, max-age=60 (matches) and 40 (standings, seasons).",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "standings-page",
+      "about": "The standings page on spl.com.sa; its HTML holds only the table's header row (the rows load in the browser), so it is not callable",
+      "url": "https://www.spl.com.sa/en/standings",
+      "format": "html"
+    },
+    {
+      "name": "standings",
+      "about": "Saudi Pro League (Roshn Saudi League) table for one season: position, points, played, won, drawn, lost, goals for and against, goal difference, last six results and movement",
+      "url": "https://api-sdp.spl.com.sa/v1/spl/football/seasons/spl::Football_Season::{season}/standings?locale=en-US",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "default": "3677a75aaa514e43b2840e7fa367c91d",
+          "example": "3677a75aaa514e43b2840e7fa367c91d",
+          "about": "Season id from the seasons endpoint (the part after spl::Football_Season::): 2026/27 is 3677a75aaa514e43b2840e7fa367c91d, 2025/26 is 0de9cda0d297418699a8357a8825d46c"
+        }
+      }
+    },
+    {
+      "name": "matches",
+      "about": "Saudi Pro League matches of one season between two dates: kick-off time, status, matchday, home and away clubs, score, minute, stadium and city",
+      "url": "https://api-sdp.spl.com.sa/v1/spl/football/seasons/spl::Football_Season::{season}/matches?locale=en-US&startDate={from}&endDate={to}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "default": "3677a75aaa514e43b2840e7fa367c91d",
+          "example": "3677a75aaa514e43b2840e7fa367c91d",
+          "about": "Season id from the seasons endpoint (the part after spl::Football_Season::): 2026/27 is 3677a75aaa514e43b2840e7fa367c91d, 2025/26 is 0de9cda0d297418699a8357a8825d46c"
+        },
+        "from": {
+          "type": "date",
+          "example": "2026-12-01",
+          "about": "First day of the window"
+        },
+        "to": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "Last day of the window"
+        }
+      }
+    },
+    {
+      "name": "seasons",
+      "about": "Every Saudi Pro League season from 2011/12 to 2026/27 with its season id: look up the id the standings and matches endpoints need",
+      "url": "https://api-sdp.spl.com.sa/v1/spl/football/competitions/spl::Football_Competition::47d9987fd5044e0dba6c6c1df7d6cfa8/seasons?locale=en-US",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://api-sdp.spl.com.sa/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the data host has no robots.txt. www.spl.com.sa/robots.txt: Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://www.spl.com.sa/en/terms-and-conditions",
+    "summary": "Not read today (request budget for the host). The standings page links its terms at this address.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:15:00Z",
+    "url": "https://api-sdp.spl.com.sa/v1/spl/football/seasons/spl::Football_Season::3677a75aaa514e43b2840e7fa367c91d/standings?locale=en-US",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 50999,
+    "sample_fields": [
+      "competition.seasonName",
+      "teams[].teamId",
+      "teams[].shortName",
+      "teams[].stats[].statsId",
+      "teams[].stats[].statsValue"
+    ]
+  },
+  "status": "verified",
+  "notes": "The data feed behind spl.com.sa, on a host with no robots.txt (HTTP 404); the site's own pages name it as their data API (SDP_API_URL_WITH_VERSION), and it is served without documentation for outside programs, so it is read as a public endpoint. www.spl.com.sa/robots.txt allows every path and states no usage preferences. Verified on 2026-12-15 with the declared agent and no login: the 2026/27 standings answered 200 at 23:15:00Z (18 clubs; Al Hilal first on 37 points from 14 games, Al Qadsiah and Al Nassr also on 37), the matches of 1 to 15 December answered 200 at 23:14:41Z (21 matches, from matchdays 14 to 16 plus one rescheduled matchday 10 game, ending with Al Ahli 3-1 Al Ettifaq on 15 December, each with status, score, minute, stadium and city), and the seasons list answered 200 at 23:14:58Z (16 seasons, 2011/12 to 2026/27). Those three endpoints are callable. Ids are the platform's own, with Opta ids alongside (providerId). A guessed match-detail path (/football/matches/<id>) answered 404 and is not listed. The standings page on spl.com.sa (200 at 23:13:45Z) still carries only the table header in its HTML. A second check that evening found the same: the data host still has no robots.txt (404); the standings answered 200 at 23:33:04Z (18 clubs, each with rank, points, matches played, won, drawn, lost, goals for and against, goal difference, movement and the last six results), the matches of 1 to 15 December at 23:35:28Z (the same 21, all finished) and the seasons at 23:35:31Z (16, 2026/2027 back to 2011/2012); the recorded probe passed at 23:35:23Z. No match was in play during the checks, so live speed was not measured."
+}

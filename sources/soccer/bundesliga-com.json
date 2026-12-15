@@ -1,0 +1,98 @@
+{
+  "id": "bundesliga-com",
+  "name": "Bundesliga official site",
+  "operator": "Bundesliga-Gruppe GmbH (DFL Deutsche Fußball Liga until 2026)",
+  "homepage": "https://www.bundesliga.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Bundesliga"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published. Pages carried cache-control max-age=30.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "table",
+      "about": "The current Bundesliga table: position, played, won-drawn-lost, goals, goal difference and points for all 18 clubs",
+      "url": "https://www.bundesliga.com/en/bundesliga/table",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "matchday",
+      "about": "Every Bundesliga match of one matchday (round): date, teams and final or live score",
+      "url": "https://www.bundesliga.com/en/bundesliga/matchday/{season}/{matchday}",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "slug",
+          "default": "2026-2027",
+          "example": "2026-2027",
+          "about": "Season as start year, hyphen, end year"
+        },
+        "matchday": {
+          "type": "int",
+          "example": "13",
+          "about": "Matchday number, 1 to 34"
+        }
+      }
+    },
+    {
+      "name": "current-matchday",
+      "about": "The Bundesliga matchday the site shows as current, which between rounds is the last one played: every match with date, teams and final or live score",
+      "url": "https://www.bundesliga.com/en/bundesliga/matchday",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.bundesliga.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.bundesliga.com/en/bundesliga/info/legal-notices",
+    "summary": "The site's Legal Notices say automated programmes, applets, bots or similar technologies may not be used to access, analyse or download its content, in particular to train AI systems, and that no licence to the Bundesliga's intellectual property is granted. Read on 2026-12-15 through a search engine's summary of the page, not fetched directly (request budget for the host).",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:15:38Z",
+    "url": "https://www.bundesliga.com/en/bundesliga/table",
+    "status": 200,
+    "content_type": "text/html;charset=UTF-8",
+    "bytes": 592218,
+    "sample_fields": [
+      "Standings",
+      "Won-Draw-Lost",
+      "Goal Difference",
+      "Borussia Dortmund"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against these paths for * and states no usage preferences, and the pages answered the declared agent with no login on 2026-12-15. The probe at 22:15:38Z returned the 2026/27 table in the HTML itself (18 clubs with played, won-drawn-lost, goals, goal difference and points; Borussia Dortmund first on 30 points after 13 games). Called today: table (200), matchday (200, matchday 13 of 2026-2027: nine results, such as Hamburger SV 1-3 FC Schalke 04 on 11 December) and current-matchday (200, the same matchday 13 page). The data is page text, so it needs HTML parsing. Each match links a live ticker page (/en/bundesliga/matchday/<season>/<matchday>/<home>-vs-<away>/liveticker), which was not requested. The footer names Bundesliga-Gruppe GmbH: the DFL took the Bundesliga name in 2026. For Bundesliga data as JSON see openligadb. Checked again at 22:34-22:35Z: the probe passed, the table page carried all 18 rows in its HTML under the footer © 2026 Bundesliga-Gruppe GmbH, and matchday 13 of 2026-2027 answered 200 with its nine results. On Tuesday 15 December current-matchday still showed matchday 13, so its about line no longer says \"this week\"."
+}

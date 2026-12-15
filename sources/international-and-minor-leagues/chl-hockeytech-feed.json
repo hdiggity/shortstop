@@ -1,0 +1,84 @@
+{
+  "id": "chl-hockeytech-feed",
+  "name": "HockeyTech LeagueStat feed: OHL, WHL, QMJHL",
+  "operator": "HockeyTech",
+  "homepage": "https://www.hockeytech.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "OHL",
+      "WHL",
+      "QMJHL",
+      "Memorial Cup"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "HOCKEYTECH_OHL_KEY",
+      "HOCKEYTECH_WHL_KEY",
+      "HOCKEYTECH_QMJHL_KEY"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "Each league has its own client_code and key. HockeyTech does not document the feed and has no signup.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "OHL scorebar",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=ohl&key={HOCKEYTECH_OHL_KEY}&fmt=json",
+      "format": "json"
+    },
+    {
+      "name": "WHL scorebar",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=whl&key={HOCKEYTECH_WHL_KEY}&fmt=json",
+      "format": "json"
+    },
+    {
+      "name": "QMJHL scorebar",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=lhjmq&key={HOCKEYTECH_QMJHL_KEY}&fmt=json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://lscluster.hockeytech.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms for the feed were found: HockeyTech does not document it publicly, and the terms of the league sites that embed it were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:00Z",
+    "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=ohl&fmt=json",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 12,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked: the feed refuses a reader without a key, and HockeyTech and the leagues offer none to outside programs. The recorded probe (2026-12-15T20:08:00Z, client_code=ohl, no key) and its re-run at 21:12:47Z both answered HTTP 200 with the text \"Invalid key.\" (12 bytes); it was not asked again. HockeyTech does not document the feed and has no signup, so this is not a needs-key source: each league's key sits in its public pages, a key taken from a public page counts as a key, and Shortstop does not lift one. robots.txt on lscluster.hockeytech.com answers 404. The same feed for the AHL, ECHL and PWHL is hockeytech-feed (us-pro-leagues). The client codes (ohl, whl, lhjmq) and the scorebar view are the commonly reported ones and were not checked."
+}

@@ -1,0 +1,60 @@
+{
+  "id": "cfl-api",
+  "name": "CFL API (api.cfl.ca, retired)",
+  "operator": "Canadian Football League",
+  "homepage": "https://www.cfl.ca",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "canadian-football"
+    ],
+    "competitions": [
+      "CFL"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "CFL_API_KEY"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "A key was required while the API ran."
+  },
+  "endpoints": [
+    {
+      "name": "games in a season (host no longer resolves)",
+      "url": "https://api.cfl.ca/v1/games/{season}?key={CFL_API_KEY}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.cfl.ca/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ENOTFOUND: the host does not resolve"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this host: it is gone. The CFL terms are summarised under cfl-scoreboard.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "The CFL's original keyed JSON API. On 2026-12-15 api.cfl.ca did not resolve (curl: could not resolve host), as an earlier pass that day also found. API directories still list it as the league's official JSON API, and one marks it dead; the league replaced its stats system with one built with Genius Sports in 2023 (cfl.ca/2023-stats-info). The feed the league site reads now is under cfl-scoreboard."
+}

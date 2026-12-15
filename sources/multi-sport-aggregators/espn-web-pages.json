@@ -1,0 +1,147 @@
+{
+  "id": "espn-web-pages",
+  "name": "ESPN web pages",
+  "operator": "ESPN (The Walt Disney Company)",
+  "homepage": "https://www.espn.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "WNBA",
+      "College football",
+      "Men's college basketball",
+      "Women's college basketball"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Today's games in one league on ESPN (NFL, NBA, MLB, NHL, WNBA, college football and basketball, soccer; this week's for the NFL and college football): teams, start time, live or final score",
+      "url": "https://www.espn.com/{league}/scoreboard",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "wnba",
+            "college-football",
+            "mens-college-basketball",
+            "womens-college-basketball",
+            "soccer"
+          ],
+          "default": "nba",
+          "example": "nba",
+          "about": "ESPN's league path: nfl, nba, mlb, nhl, wnba, college-football, mens-college-basketball, womens-college-basketball, soccer (every soccer league ESPN carries)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Current standings for one league on ESPN (NFL, NBA, MLB, NHL, WNBA, college football): every team's record, by conference and division",
+      "url": "https://www.espn.com/{league}/standings",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "wnba",
+            "college-football"
+          ],
+          "example": "nba",
+          "about": "ESPN's league path"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "The coming days of one league's schedule on ESPN (NFL, NBA, MLB, NHL, WNBA, college football and basketball): matchups, start times and venues",
+      "url": "https://www.espn.com/{league}/schedule",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "wnba",
+            "college-football",
+            "mens-college-basketball",
+            "womens-college-basketball"
+          ],
+          "example": "nfl",
+          "about": "ESPN's league path"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.espn.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /{league}/scoreboard, /{league}/standings or /{league}/schedule. For every agent the file disallows */date/ (so dated scoreboards are out), */boxscore?, */playbyplay? and a few other paths, and it disallows every path for ten named agents (GPTBot, ChatGPT-User, CCBot, Google-Extended and anthropic-ai among them); ShortstopBot is not named. No usage preferences, no crawl delay."
+  },
+  "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "summary": "The Disney Terms of Use (last updated May 24, 2024) cover ESPN. Without express written permission they forbid anyone to 'access, monitor, copy or extract the Disney Products using a robot, spider, script, or other automated means', naming data mining, web scraping and building any data set; only a public search engine's indexing is excepted. Commercial or business use is barred as well.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:14:53Z",
+    "url": "https://www.espn.com/nba/scoreboard",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 371557,
+    "sample_fields": [
+      "__espnfitt__",
+      "scoreboard",
+      "competitors",
+      "ScoreCell",
+      "evts"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows these pages and they answered the declared agent with no login, as server-rendered HTML carrying the page state in window.__espnfitt__. scoreboard for the NBA at 22:14:53Z: 200, 371,557 bytes, and the probe found every sample field at 22:14:58Z. standings (nba) at 22:15:01Z: 200, 389,971 bytes. schedule (nfl) at 22:15:03Z: 200, 568,518 bytes. The probe passed again at 22:46:18Z. standings (nhl) at 22:47:09Z: 200, 453,201 bytes, with every team's statistics in the page state; schedule (nba) at 22:47:23Z: 200, 650,651 bytes, with nine days of games (start time, both teams, venue). Only nba, nfl and nhl were requested; the other league values are ESPN's own paths and robots.txt allows each of them. Dated scoreboards (/_/date/) are disallowed by robots.txt, and game pages are left out because their ids are not in a URL a caller can know. The JSON behind these pages is a separate source (espn-site-api), which refuses the declared agent."
+}

@@ -1,0 +1,113 @@
+{
+  "id": "wbc-boxing",
+  "name": "WBC ratings",
+  "operator": "World Boxing Council",
+  "homepage": "https://wbcboxing.com/en/",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "boxing"
+    ],
+    "competitions": [
+      "WBC world titles, male and female"
+    ],
+    "data": [
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "champions",
+      "about": "Every current WBC world champion, men's and women's, division by division, with links to each division's ratings",
+      "url": "https://wbcboxing.com/en/ratings-en/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "ratings",
+      "about": "WBC ratings for one boxing division, men's or women's: the world champion with record and profile, then every ranked contender (up to 40) with nationality and any regional title, and the date of the update",
+      "url": "https://wbcboxing.com/en/ratings/{gender}/{division}/",
+      "format": "html",
+      "params": {
+        "gender": {
+          "type": "enum",
+          "values": [
+            "male",
+            "female"
+          ],
+          "default": "male",
+          "example": "male"
+        },
+        "division": {
+          "type": "enum",
+          "values": [
+            "heavyweight",
+            "bridgerweight",
+            "cruiserweight",
+            "light-heavyweight",
+            "super-middleweight",
+            "middleweight",
+            "super-welterweight",
+            "welterweight",
+            "super-lightweight",
+            "lightweight",
+            "super-featherweight",
+            "featherweight",
+            "super-bantamweight",
+            "bantamweight",
+            "super-flyweight",
+            "flyweight",
+            "light-flyweight",
+            "strawweight",
+            "atomweight"
+          ],
+          "example": "heavyweight",
+          "about": "Weight class. Bridgerweight, cruiserweight and light heavyweight are men's only; atomweight is women's only"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://wbcboxing.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms of use page is linked from the site (only a privacy policy), so reuse and display rules are unstated.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:54:33Z",
+    "url": "https://wbcboxing.com/en/ratings-en/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 138302,
+    "sample_fields": [
+      "WORLD CHAMPIONS",
+      "DOWNLOAD RATINGS",
+      "/en/ratings/male/"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on wbcboxing.com, the sanctioning body's own site, so they are read as public pages. robots.txt has no rule that matches these paths. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 22:22Z, and champions and the ratings of men's heavyweight (champion Agit Kabayel, 40 ranked) and women's atomweight (17 ranked), both updated 11 November 2026, answered HTTP 200 with data between 22:31:40 and 22:32:07Z. A division page also names the silver and interim champions and the other sanctioning bodies' champions. The ratings index links monthly PDFs under /mailing/{year}/, which were not requested. www.wbcboxing.com redirects to the bare host. Ratings change monthly."
+}

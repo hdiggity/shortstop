@@ -1,0 +1,117 @@
+{
+  "id": "novig-exchange-data",
+  "name": "Novig exchange data (daily trades and markets files)",
+  "operator": "Novig (Ludlow Exchange LLC)",
+  "homepage": "https://novig.com",
+  "docs": "https://docs.novig.com/public-data/overview",
+  "kind": "bulk",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "ice-hockey",
+      "baseball",
+      "soccer",
+      "tennis",
+      "golf",
+      "boxing",
+      "mma",
+      "counter-strike",
+      "dota-2"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "NHL",
+      "MLB",
+      "NCAA football",
+      "NCAA men's basketball",
+      "NCAA women's basketball",
+      "ATP",
+      "WTA",
+      "EPL",
+      "La Liga",
+      "Serie A",
+      "Bundesliga",
+      "Ligue 1",
+      "MLS",
+      "PGA Tour",
+      "UFC",
+      "KBO",
+      "NPB"
+    ],
+    "data": [
+      "history",
+      "markets",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "static files behind a CDN, one pair per trading day (midnight to midnight Eastern), published around 5 a.m. Eastern the next morning; a markets file runs to about 11 MB",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "dates",
+      "about": "Which trading days Novig has published: dates with a trades file and dates with a markets file",
+      "url": "https://data.novig.com/reporting/trade-data/index.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "markets-day",
+      "about": "Every market Novig listed on one day (NFL, NBA, NHL, college, soccer, tennis, golf, fights, esports): market id, product (such as NFL-SUPER_BOWL_WINNER or NBA-POINTS), open interest, daily volume, open, high, low and close price in cents, and status. Rows name no team, player or game, only the market id and product. About 11 MB of CSV",
+      "url": "https://data.novig.com/reporting/trade-data/{date}/markets.csv",
+      "format": "csv",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "A trading day listed by dates (marketDates); Eastern time, published the next morning"
+        }
+      }
+    },
+    {
+      "name": "trades-day",
+      "about": "Every trade on the Novig exchange on one day, anonymized: time, market id, product, price and quantity, as CSV",
+      "url": "https://data.novig.com/reporting/trade-data/{date}/trades.csv",
+      "format": "csv"
+    }
+  ],
+  "robots": {
+    "url": "https://data.novig.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the file store behind data.novig.com answers 403 for a path it does not hold, so no robots.txt is served; the published files answered 200."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 104400,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://data.novig.com/reporting/trade-data/index.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 4848,
+    "sample_fields": [
+      "dates",
+      "marketDates"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Novig documents these files for anyone to download (docs.novig.com, Exchange Data: \"We publish two anonymized CSV files for every trading day at data.novig.com\", with the paths of index.json, trades.csv and markets.csv), data.novig.com serves no robots.txt, and the files answered the declared agent without a key today. Second pass, 21:29 to 21:38Z, three requests to data.novig.com: the probe passed; markets-day for 2026-12-14 answered 200 text/csv, 11,192,605 bytes, with the header date, marketId, reportTicker, openInterest, dailyVolume, open, high, low, close, status, through call and once more as a download to check it: 79,200 rows carry a close, in cents (the NFL-SUPER_BOWL_WINNER market 019fcbf2-05c6-70b2-bf77-33269d386e61 closed at 28.7 with open interest 153,389.69), and the products NFL-SUPER_BOWL_WINNER (28 rows) and NBA-POINTS (7,793 rows) that the about line names are there. The file names no team, player or game, so an agent can count and price products but cannot tell which game a row is without the keyed API; the about line now says so. First pass: Novig, a CFTC-registered sports exchange (Ludlow Exchange LLC), documents two anonymized CSVs per trading day on data.novig.com (Exchange Data). Probed 2026-12-15T21:17:53Z: index.json listed 134 trade dates (2026-08-03 to 2026-12-14) and 133 market dates. The 2026-12-14 markets file answered 200 text/csv, 11,192,605 bytes, 120,598 rows (70,901 of them one-off COMBO parlays), with products for NBA, NFL, NHL, NCAAB, NCAAF, NCAAWB, ATP, WTA, Serie A, La Liga, EPL, Bundesliga, Ligue 1, MLS, PGA, boxing, UFC, MLB, KBO, NPB, Counter-Strike and Dota 2; it was read twice, once to count products and once through call. trades-day was called once and did not finish inside the call tool's 25-second limit, so it is listed without params. Prices are cents from 0 to 100. Files publish around 5 a.m. Eastern for the day before, so a row is roughly 5 to 29 hours old when it appears (latency_s is the 29-hour bound). Live prices need the keyed API (novig-api). The first pass sent five requests to data.novig.com."
+}

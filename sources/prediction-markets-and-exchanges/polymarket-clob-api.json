@@ -1,0 +1,161 @@
+{
+  "id": "polymarket-clob-api",
+  "name": "Polymarket CLOB API (order book, prices, market WebSocket)",
+  "operator": "Polymarket",
+  "homepage": "https://polymarket.com",
+  "docs": "https://docs.polymarket.com/market-data/prices-order-books",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "cricket",
+      "rugby-union",
+      "golf",
+      "motorsport",
+      "boxing",
+      "handball",
+      "volleyball",
+      "lacrosse",
+      "table-tennis",
+      "darts",
+      "australian-football",
+      "esports"
+    ],
+    "competitions": [
+      "NBA"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Cloudflare throttling per IP: /book, /price and /midpoint 1,500 requests per 10 s each; /books, /prices and /midpoints 500 per 10 s; 9,000 per 10 s across the API (docs.polymarket.com/api-reference/rate-limits). Order placement needs wallet credentials and is out of scope.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "order-book",
+      "about": "Polymarket order book for one outcome token: every bid and ask price level with size, tick size and last trade price. Bids rise and asks fall through their lists, so the best bid and best ask are the last entries",
+      "url": "https://clob.polymarket.com/book?token_id={tokenId}",
+      "format": "json",
+      "cadence_s": 2,
+      "params": {
+        "tokenId": {
+          "type": "slug",
+          "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+          "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+        }
+      }
+    },
+    {
+      "name": "price",
+      "about": "Best bid or best ask of one Polymarket outcome token, as a probability from 0 to 1: side BUY answers the best bid and SELL the best ask (the reverse of what Polymarket's docs say)",
+      "url": "https://clob.polymarket.com/price?token_id={tokenId}&side={side}",
+      "format": "json",
+      "params": {
+        "tokenId": {
+          "type": "slug",
+          "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+          "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+        },
+        "side": {
+          "type": "enum",
+          "values": [
+            "BUY",
+            "SELL"
+          ],
+          "default": "BUY",
+          "example": "BUY",
+          "about": "BUY for the best bid, SELL for the best ask, as the API answered on 2026-12-15; the docs describe the reverse, so check against the order book if they disagree"
+        }
+      }
+    },
+    {
+      "name": "midpoint",
+      "about": "Midpoint between the best bid and best ask of one Polymarket outcome token: the market's current implied probability",
+      "url": "https://clob.polymarket.com/midpoint?token_id={tokenId}",
+      "format": "json",
+      "params": {
+        "tokenId": {
+          "type": "slug",
+          "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+          "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+        }
+      }
+    },
+    {
+      "name": "last-trade-price",
+      "about": "Price and side of the last trade in one Polymarket outcome token",
+      "url": "https://clob.polymarket.com/last-trade-price?token_id={tokenId}",
+      "format": "json",
+      "params": {
+        "tokenId": {
+          "type": "slug",
+          "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+          "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+        }
+      }
+    },
+    {
+      "name": "spread",
+      "about": "Gap between the best ask and best bid of one outcome token",
+      "url": "https://clob.polymarket.com/spread?token_id={token_id}",
+      "format": "json"
+    },
+    {
+      "name": "market-channel",
+      "about": "WebSocket: order-book, price and lifecycle updates for subscribed tokens",
+      "url": "wss://ws-subscriptions-clob.polymarket.com/ws/market",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://clob.polymarket.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the API host serves no robots.txt. ws-subscriptions-clob.polymarket.com also answered 404."
+  },
+  "terms": {
+    "url": "https://polymarket.com/tos",
+    "summary": "Terms of Use (effective 2026-08-11) bind anyone \"connecting via an API\". They bar \"data mining tools, robots, crawlers, or similar data gathering and extraction tools to scrape or otherwise remove data from the Site, any other Interface, or Features\", and bar any use of Polymarket data \"directly or through an API\" by capital-markets firms (the list names financial technology companies) or by a \"market data distributor\" unless Polymarket agrees in writing, as well as reselling or redistributing the data to them. The developer docs separately describe these read APIs as public, with no authentication and published rate limits; nothing in the terms grants public display.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:10:47Z",
+    "url": "https://clob.polymarket.com/book?token_id=66978283296201729156011778181685232128845704002364165961550702560777069065938",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 3135,
+    "sample_fields": [
+      "market",
+      "asset_id",
+      "timestamp",
+      "bids[].price",
+      "bids[].size",
+      "asks[].price",
+      "asks[].size",
+      "tick_size",
+      "last_trade_price"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Polymarket documents these order-book reads for outside programs (its CLOB OpenAPI gives them no security requirement) and they answered the declared agent today with no login. The recorded probe passed again at 21:14Z. Called at 21:25-21:26Z for the Yes token of \"Will Atlanta Hawks win the 2027 NBA Finals?\": order-book (11 bid and 69 ask levels, book timestamp 14 s before the request), price for BUY (best bid 0.011), midpoint (0.0115, in a field named mid where the OpenAPI says mid_price) and last-trade-price (0.01, SELL). Rechecked at 21:46-21:55Z: the probe passed, and for the same token price answered 0.011 for BUY and 0.012 for SELL, midpoint 0.0115 and the order book 11 bids from 0.001 up and 69 asks from 0.999 down. Polymarket's prices page says BUY returns the lowest ask and SELL the highest bid; the API does the reverse (BUY 0.011 is below SELL 0.012, and a bid cannot sit above the ask), so the about lines follow what it answers. The same page says bids ascend and asks descend, which the book showed: the best of each is the last entry. Token ids are 77-digit numbers from a market's clobTokenIds in polymarket-gamma-api. These responses carry no cache headers. The book timestamp shows when the book last changed, not how late the feed runs. GET /prices-history on this host answered 410 earlier today (\"CLOB price history has been retired\"); price history is in polymarket-data-api. The spread path is from the OpenAPI and was not requested today, so it takes no params. The market WebSocket is documented as public and was not connected today; a stream is never callable."
+}

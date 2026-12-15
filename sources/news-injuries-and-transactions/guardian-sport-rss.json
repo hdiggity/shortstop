@@ -1,0 +1,118 @@
+{
+  "id": "guardian-sport-rss",
+  "name": "The Guardian sport RSS feeds",
+  "operator": "Guardian News & Media",
+  "homepage": "https://www.theguardian.com/sport",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Premier League",
+      "Champions League",
+      "Six Nations",
+      "The Ashes",
+      "Formula 1",
+      "Wimbledon",
+      "NFL"
+    ],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "The Guardian sport front: headline, standfirst, author, categories and time across every sport",
+      "url": "https://www.theguardian.com/sport/rss",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "football-news",
+      "about": "The Guardian football (soccer) news: Premier League, European and world football stories, transfers and match reports",
+      "url": "https://www.theguardian.com/football/rss",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "sport-news",
+      "about": "The Guardian news for one sport: cricket, rugby, tennis, golf, Formula 1, cycling, boxing, athletics or US sports",
+      "url": "https://www.theguardian.com/sport/{sport}/rss",
+      "format": "rss",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "cricket",
+            "rugby-union",
+            "rugbyleague",
+            "tennis",
+            "golf",
+            "formulaone",
+            "cycling",
+            "boxing",
+            "athletics",
+            "horse-racing",
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "us-sport"
+          ],
+          "example": "cricket",
+          "about": "The Guardian sport section, as in its web address (theguardian.com/sport/<section>)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.theguardian.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.theguardian.com/sport/rss",
+    "status": 200,
+    "content_type": "text/xml; charset=UTF-8",
+    "bytes": 84970,
+    "sample_fields": [
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].description",
+      "rss.channel.item[].category",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].guid",
+      "rss.channel.item[].dc:creator"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against these paths for *, and the sport feed answered at 21:15:33Z after a redirect to the US edition (/us/sport/rss): 26 items with title, standfirst, categories, author and time, the newest 1,359 s old. Called today: news (200), football-news (200, Football | The Guardian) and sport-news with sport=cricket (200, Cricket | The Guardian, again at 21:29Z). The value rugby-league answered 404 (Page Not Found) at 21:29Z: the Guardian's section is rugbyleague, which answered 200 (Rugby league | The Guardian) at 21:30Z, so the value was corrected. The other sport values follow the Guardian's section names and were not requested. The response's x-robots-tag (bingbot: noarchive) speaks only to Bing. Search and full text are in the keyed Open Platform: see guardian-open-platform."
+}

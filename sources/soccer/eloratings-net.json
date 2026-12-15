@@ -1,0 +1,115 @@
+{
+  "id": "eloratings-net",
+  "name": "World Football Elo Ratings",
+  "operator": "World Football Elo Ratings (eloratings.net)",
+  "homepage": "https://www.eloratings.net",
+  "docs": null,
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "men's national teams"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "history",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "ratings",
+      "about": "Current World Football Elo rating and rank of every men's national team, tab-separated, no header, teams as two-letter codes (names come from team-names)",
+      "url": "https://www.eloratings.net/World.tsv",
+      "format": "tsv",
+      "params": {}
+    },
+    {
+      "name": "latest-results",
+      "about": "The latest men's international match results with each team's Elo rating change, new rating and new rank, tab-separated, teams and tournaments as codes (names come from team-names and tournament-names)",
+      "url": "https://www.eloratings.net/latest.tsv",
+      "format": "tsv",
+      "params": {}
+    },
+    {
+      "name": "team-names",
+      "about": "The two-letter team codes used by the other files with each national team's English name and shorter forms of it (rows ending _loc give the in-country phrase, such as in the Bahamas), tab-separated",
+      "url": "https://www.eloratings.net/en.teams.tsv",
+      "format": "tsv",
+      "params": {}
+    },
+    {
+      "name": "fixtures",
+      "about": "Coming men's international matches with both teams' Elo rating and rank and the home side's Elo win expectancy in percent, tab-separated, teams and tournaments as codes (names come from team-names and tournament-names)",
+      "url": "https://www.eloratings.net/fixtures.tsv",
+      "format": "tsv",
+      "params": {}
+    },
+    {
+      "name": "year-results",
+      "about": "Every men's international result of one calendar year with the rating points exchanged and both teams' new rating and rank, tab-separated, the same columns as latest-results",
+      "url": "https://www.eloratings.net/{year}_results.tsv",
+      "format": "tsv",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "Calendar year of the matches"
+        }
+      }
+    },
+    {
+      "name": "tournament-names",
+      "about": "The tournament codes used by the result and fixture files (F friendly, WC World Cup, CNL CONCACAF Nations League and about 670 more) with each tournament's English name and shorter forms, tab-separated",
+      "url": "https://www.eloratings.net/en.tournaments.tsv",
+      "format": "tsv",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.eloratings.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms were found: the site root is a script shell with no terms, licence or copyright text.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:47:24Z",
+    "url": "https://www.eloratings.net/World.tsv",
+    "status": 200,
+    "content_type": "text/tab-separated-values",
+    "bytes": 30694,
+    "sample_fields": [
+      "ES",
+      "EN",
+      "AR",
+      "BR",
+      "FR"
+    ]
+  },
+  "status": "verified",
+  "notes": "The data files behind the site's own pages. The site does not document them (access.basis public-endpoint); their names come from its script, scripts/ratings.js, read on 2026-12-15. No robots.txt (HTTP 404) and the host answered the declared agent, so it is verified. On 2026-12-15 the recorded probe (World.tsv) passed again at 22:10Z and 22:28Z; at 22:19Z latest-results and team-names (332 rows of code and English name with shorter forms, for example ES Spain, EN England, US United States, plus _loc rows for place phrases) answered 200, and latest-results answered 200 again at 22:30Z (530 matches from 18 September to 13 December, the newest United States 4-0 Jamaica). Read once each with the declared agent between 22:30Z and 22:31Z, fixtures.tsv (272 coming matches from 2027-01-09 to 2028-01-05), 2025_results.tsv (1,035 matches of 2025) and en.tournaments.tsv (672 tournament codes with English names) answered 200, so fixtures, year-results and tournament-names are callable; years other than 2025 were not requested. No file has a header line. In World.tsv the first four columns read as rank, rank, two-letter team code and rating (row 1 on 2026-12-15: 1, 1, ES, 2258). In latest.tsv and the year files the columns read as year, month, day, home and away code, home and away goals, tournament code, venue code when neutral, rating points exchanged, both new ratings, both rank changes and both new ranks. In fixtures.tsv they read as year, month, day, home and away code, tournament code, host country code, both ranks, both ratings and the home side's win expectancy in percent (Spain 84 against France in Spain on 2027-03-25, as the Elo formula gives with 100 points for home advantage). The remaining columns are undocumented."
+}

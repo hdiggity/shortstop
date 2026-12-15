@@ -1,0 +1,91 @@
+{
+  "id": "gfl-site",
+  "name": "German Football League website (GFL)",
+  "operator": "German Football League (American Football Verband Deutschland)",
+  "homepage": "https://gfl.info",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "German Football League (GFL)",
+      "GFL2"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "GFL games page: fixtures by game week and the North and South group tables (stale in the off-season: see notes)",
+      "url": "https://gfl.info/spiele/",
+      "format": "html"
+    },
+    {
+      "name": "team",
+      "about": "One GFL team: roster, schedule and results",
+      "url": "https://gfl.info/teams/{team}/",
+      "format": "html"
+    },
+    {
+      "name": "teams",
+      "about": "Every GFL team with links to its page",
+      "url": "https://gfl.info/teams/",
+      "format": "html"
+    },
+    {
+      "name": "news",
+      "about": "German Football League (GFL, American football in Germany) latest news: league and club headlines with publication date and a one-line teaser",
+      "url": "https://gfl.info/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://gfl.info/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:40Z",
+    "url": "https://gfl.info/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 408139,
+    "sample_fields": [
+      "Alle News",
+      "datePublished",
+      "<time>",
+      "Alle Spiele"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15 for news only: robots.txt allows (no rule matches for *) and the site answered the declared agent 200 with no login (www.gfl.info redirects to gfl.info). Read again at 21:37Z through the same code path: the home page carried the latest league and club news with dates (14, 11, 10 and 7 December 2026), so news is callable. The games page (/spiele/), read at 21:33Z, answered 200 but showed week 1 of the 2025 season (10.05.2025, teams but no scores) and the 2026 North and South tables at 0-0, though the 2026 season has been played (a 14 December news item refers to it); it gives no real result or standing, so games no longer takes params. The home page's table is the same 0-0 one and its next-week box is an empty placeholder. A team page (/teams/schwaebisch-hall-unicorns/) answered 200 with no roster or results in its HTML in the first check, so team takes no params."
+}

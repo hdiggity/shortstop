@@ -1,0 +1,60 @@
+{
+  "id": "stats-ncaa-org",
+  "name": "NCAA Statistics site",
+  "operator": "National Collegiate Athletic Association",
+  "homepage": "https://stats.ncaa.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NCAA, all divisions"
+    ],
+    "data": [
+      "stats",
+      "scores",
+      "schedule",
+      "history",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "url": "https://stats.ncaa.org/",
+      "format": "html",
+      "about": "The NCAA's official statistics site: team and player statistics, box scores and play-by-play for every division"
+    }
+  ],
+  "robots": {
+    "url": "https://stats.ncaa.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 from the edge, again at 23:06Z and 23:28Z, so no rules could be read"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any page could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers: on 2026-12-15 the Akamai edge answered the declared ShortstopBot agent with HTTP 403 \"Access Denied\" (368 bytes) on robots.txt and on the home page, and robots.txt answered 403 again at 23:06Z and 23:28Z. Not worked around, and the home page was not asked for again."
+}

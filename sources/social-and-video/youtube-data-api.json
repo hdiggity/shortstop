@@ -1,0 +1,128 @@
+{
+  "id": "youtube-data-api",
+  "name": "YouTube Data API v3",
+  "operator": "Google LLC (YouTube)",
+  "homepage": "https://www.youtube.com",
+  "docs": "https://developers.google.com/youtube/v3",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video",
+      "social",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "YOUTUBE_API_KEY"
+    ],
+    "signup": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
+    "cost": "free",
+    "documented": true,
+    "limits": "Default allowance per project (getting-started page, read today): 100 search.list calls, 100 videos.insert calls, and 10,000 units a day for every other endpoint, where a list read costs 1 unit. More can be requested through the quota extension form.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "video-search",
+      "about": "Search YouTube videos by words, newest first (highlights, press conferences, full replays): title, channel, publish time and video id; the default allowance is 100 searches a day",
+      "url": "https://youtube.googleapis.com/youtube/v3/search?part=snippet&q={query}&type=video&order=date&maxResults={limit}&key={YOUTUBE_API_KEY}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Celtics highlights",
+          "about": "Words to search for"
+        },
+        "limit": {
+          "type": "int",
+          "example": "10",
+          "default": "10",
+          "about": "How many videos, at most 50"
+        }
+      }
+    },
+    {
+      "name": "channel-uploads",
+      "about": "Newest uploads of one league, team or athlete channel through its uploads playlist: titles, publish times and video ids, at 1 unit a call",
+      "url": "https://youtube.googleapis.com/youtube/v3/playlistItems?part=snippet,contentDetails&playlistId={playlistId}&maxResults={limit}&key={YOUTUBE_API_KEY}",
+      "format": "json",
+      "params": {
+        "playlistId": {
+          "type": "slug",
+          "example": "UUWJ2lWNubArHWmf3FIHbfcQ",
+          "about": "The uploads playlist: contentDetails.relatedPlaylists.uploads from the channel endpoint, or the channel id with UC changed to UU; this one is the NBA channel"
+        },
+        "limit": {
+          "type": "int",
+          "example": "10",
+          "default": "10",
+          "about": "How many videos, at most 50"
+        }
+      }
+    },
+    {
+      "name": "video",
+      "about": "One video's details: title, channel, publish time, views, likes and comments, and for a live stream its scheduled and actual start",
+      "url": "https://youtube.googleapis.com/youtube/v3/videos?part=snippet,statistics,liveStreamingDetails&id={videoId}&key={YOUTUBE_API_KEY}",
+      "format": "json",
+      "params": {
+        "videoId": {
+          "type": "slug",
+          "example": "dQw4w9WgXcQ",
+          "about": "The 11-character video id, the v= value of a watch link"
+        }
+      }
+    },
+    {
+      "name": "channel",
+      "about": "One channel by its @handle (a league, team or athlete): name, subscriber and video counts, and the uploads playlist id for channel-uploads",
+      "url": "https://youtube.googleapis.com/youtube/v3/channels?part=snippet,contentDetails,statistics&forHandle={handle}&key={YOUTUBE_API_KEY}",
+      "format": "json",
+      "params": {
+        "handle": {
+          "type": "slug",
+          "example": "NBA",
+          "about": "The handle without the @, as in youtube.com/@NBA"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://youtube.googleapis.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The other documented host, www.googleapis.com, serves no robots.txt (HTTP 404)."
+  },
+  "terms": {
+    "url": "https://developers.google.com/youtube/terms/api-services-terms-of-service",
+    "summary": "The YouTube API Services Terms of Service (read today) license keyed use by an \"API Client\" under those terms and the separate Developer Policies. They require a published privacy policy, YouTube attribution that follows its Branding Guidelines, and keeping any author attributions and notices. The Developer Policies page, which holds the rules on storing and showing API data, was not read today.",
+    "public_display": "unclear",
+    "attribution": "Show YouTube attribution as its Branding Guidelines require and keep author attributions.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:34Z",
+    "url": "https://youtube.googleapis.com/youtube/v3/search?part=snippet&q=nba&maxResults=5",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 694,
+    "sample_fields": [
+      "error.code",
+      "error.message",
+      "error.status"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Google documents the YouTube Data API v3 for outside programs at developers.google.com/youtube/v3. A key comes from a Google Cloud project with the API enabled, at no charge. The getting-started page, read today, gives each project 100 search.list calls, 100 videos.insert calls and 10,000 units a day for everything else, a list read costing 1 unit, so follow known channels through their uploads playlist and keep search for rare questions. Without a key the recorded probe, a search, answered 403 again at 23:22Z and 23:45Z with Google's JSON error (status PERMISSION_DENIED, \"Permission denied on the service.\", reason ACCESS_DENIED for youtube.googleapis.com): the answer every caller without a key gets, not a refusal of this agent. robots.txt on youtube.googleapis.com has no rule for the path. Four endpoints are callable, params from documentation, not called; the NBA channel id behind the example playlist (UCWJ2lWNubArHWmf3FIHbfcQ) was found by a web search today. This is the sanctioned way to follow league, team and athlete channels: the keyless channel feed is refused by robots.txt (youtube-channel-feeds)."
+}

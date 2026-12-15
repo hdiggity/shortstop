@@ -1,0 +1,149 @@
+{
+  "id": "odds-api-io",
+  "name": "Odds-API.io",
+  "operator": "Odds-API.io",
+  "homepage": "https://odds-api.io",
+  "docs": "https://docs.odds-api.io/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets",
+      "schedule",
+      "live",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ODDS_API_IO_KEY"
+    ],
+    "signup": "https://odds-api.io/pricing",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Pricing page (2026-12-15): Solo $65 a month (2 bookmakers), Starter $129 (5), Growth $239 (10), Pro $299 (15), Enterprise by quote; every plan has 5,000 requests an hour, pre-match and live, every sport and market. WebSocket doubles the plan price; more requests an hour cost extra. New free keys are paused; existing free keys keep 100 requests an hour, capped at 500 a day (documentation).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Sports Odds-API.io prices, with the slug the other endpoints take; answers without a key",
+      "url": "https://api.odds-api.io/v3/sports",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "leagues",
+      "about": "Leagues of one sport with the league slug the events endpoint takes",
+      "url": "https://api.odds-api.io/v3/leagues?sport={sport}&apiKey={ODDS_API_IO_KEY}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "football",
+          "about": "Sport slug from the sports endpoint: football (soccer), basketball, american-football, ice-hockey, baseball, tennis, mixed-martial-arts and so on"
+        }
+      }
+    },
+    {
+      "name": "events",
+      "about": "Upcoming and live games of one league over the next 14 days, with event id, teams, start time, status and score",
+      "url": "https://api.odds-api.io/v3/events?sport={sport}&league={league}&apiKey={ODDS_API_IO_KEY}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "football",
+          "about": "Sport slug from the sports endpoint: football (soccer), basketball, american-football, ice-hockey, baseball, tennis, mixed-martial-arts and so on"
+        },
+        "league": {
+          "type": "slug",
+          "example": "england-premier-league",
+          "about": "League slug from the leagues endpoint"
+        }
+      }
+    },
+    {
+      "name": "live",
+      "about": "Games of one sport in progress now, with the score",
+      "url": "https://api.odds-api.io/v3/events?sport={sport}&status=live&apiKey={ODDS_API_IO_KEY}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "football",
+          "about": "Sport slug from the sports endpoint: football (soccer), basketball, american-football, ice-hockey, baseball, tennis, mixed-martial-arts and so on"
+        }
+      }
+    },
+    {
+      "name": "search",
+      "about": "Find upcoming games by team or league name, with their event ids",
+      "url": "https://api.odds-api.io/v3/events/search?query={query}&apiKey={ODDS_API_IO_KEY}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Arsenal",
+          "about": "Team or league name, 3 to 50 characters"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Every market of one game (moneyline, handicaps, totals, props) at one bookmaker, pre-match or live",
+      "url": "https://api.odds-api.io/v3/odds?eventId={eventId}&bookmakers={bookmaker}&apiKey={ODDS_API_IO_KEY}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "123456",
+          "about": "Event id from the events, live or search endpoint; the example is the documentation's"
+        },
+        "bookmaker": {
+          "type": "slug",
+          "example": "Bet365",
+          "about": "Bookmaker name as the bookmakers list writes it (Bet365, Unibet, SingBet); a key reads only the bookmakers its plan has selected"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.odds-api.io/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: only the pricing page was fetched. The operator sells this API to outside programs, with public documentation and pricing, so programs are invited; the conditions themselves were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:12:04Z",
+    "url": "https://api.odds-api.io/v3/sports",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1563,
+    "sample_fields": [
+      "[].name",
+      "[].slug"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented, paid API (a different company from The Odds API) with the key in the apiKey query parameter. robots.txt on api.odds-api.io allows the paths and says search=yes, ai-train=no, which does not refuse this reader. On 2026-12-15 the recorded probe, the keyless sports list, answered 200 again, and the call tool read it at 21:26Z and 21:54Z (39 sports, name and slug), so the sports endpoint is callable as it stands; the documentation names /sports, /bookmakers and /markets as the only paths without a key. Read that day: docs.odds-api.io (llms.txt and the quickstart) and the pricing page, which match access.limits. Params from documentation, not called: the paths, the league slug england-premier-league, status=live and the example event id 123456 (the quickstart's) come from those pages. The documentation gives the match clock for /events/live and single events, not for status=live on /events, so the live endpoint promises only the score. With new free keys paused, a new deployment needs a paid plan."
+}

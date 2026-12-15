@@ -1,0 +1,107 @@
+{
+  "id": "cricket-australia-apiv2",
+  "name": "Cricket Australia data feed (apiv2.cricket.com.au)",
+  "operator": "Cricket Australia",
+  "homepage": "https://www.cricket.com.au",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "Australia men and women internationals",
+      "KFC BBL",
+      "Weber WBBL",
+      "Marsh Sheffield Shield",
+      "Marsh One-Day Cup",
+      "WNCL"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "scores",
+      "about": "Live, just-finished and next matches across Australian cricket (Australia men and women, BBL, WBBL, state cricket): teams, innings scores, overs, status and result",
+      "url": "https://apiv2.cricket.com.au/web/matchticker/fixtures?jsconfig=eccn%3Atrue&format=json",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Points table for one Australian competition (BBL, WBBL, Sheffield Shield, WNCL and others): played, won, lost, points, net run rate",
+      "url": "https://apiv2.cricket.com.au/web/standings?competitionId={competitionId}&jsconfig=eccn:true&format=json",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "4691",
+          "about": "Competition id from the scores endpoint (fixtures[].competitionId): 4691 is KFC BBL|16"
+        }
+      }
+    },
+    {
+      "name": "competition-fixtures",
+      "about": "Every match of one Australian competition: dates, venues, teams, innings scores and results",
+      "url": "https://apiv2.cricket.com.au/web/fixtures/yearfilter?competitionId={competitionId}&limit=100&jsconfig=eccn:true&format=json",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "4691",
+          "about": "Competition id from the scores endpoint (fixtures[].competitionId): 4691 is KFC BBL|16"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://apiv2.cricket.com.au/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404; www.cricket.com.au/robots.txt has no rule that matches /matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:19:29Z",
+    "url": "https://apiv2.cricket.com.au/web/matchticker/fixtures?jsconfig=eccn%3Atrue&format=json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 15894,
+    "sample_fields": [
+      "fixtures[].id",
+      "fixtures[].name",
+      "fixtures[].startDateTime",
+      "fixtures[].homeTeam.name",
+      "fixtures[].competition.name"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feed behind cricket.com.au: the site's configuration names apiv2.cricket.com.au/web/ as its cricket API, and its scripts (version 1.34.17, read on 2026-12-15) call it for the scores ticker, fixtures and tables. It has no documentation for outside programs, so it is read as a public endpoint. The old /web/views/fixtures route is gone (404 earlier the same day); these paths are the ones the current scripts use. robots.txt is HTTP 404 on the API host, so nothing objects. Verified on 2026-12-15 with the declared agent and no login: the scores ticker at 23:19Z (four matches: West Indies v Pakistan women's 1st ODI in play, Pakistan needing 166 from 31.5 overs; Sri Lanka v Australia women's 1st ODI and BBL|16 match 2, both finished; and a WNCL match to come), the BBL|16 table at 23:19Z (8 teams, Sydney Sixers top on net run rate) and all 44 BBL|16 fixtures with results at 23:20Z answered HTTP 200 with data, so those three endpoints are callable. Without the limit the fixtures route returns only 10 matches. A competitions/current route answered 200 but lists 2023 competitions, so it is not listed. Responses carry cache-control max-age of 3 s (ticker), 300 s (fixtures) and 900 s (table). Cricket Australia's terms were not read. Checked again on 2026-12-15 between 23:38Z and 23:41Z with the declared agent: the recorded probe passed, the BBL|16 table (competition 4691) answered 200 through the call tool with eight teams, and the scores ticker lists each match's competitionId, as the parameter's about line says."
+}

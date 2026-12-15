@@ -1,0 +1,96 @@
+{
+  "id": "metaculus-api",
+  "name": "Metaculus API",
+  "operator": "Metaculus",
+  "homepage": "https://www.metaculus.com",
+  "docs": "https://www.metaculus.com/api/",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "FIFA World Cup"
+    ],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none stated in what was read; forecasting and some aggregate views need an account token",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search-questions",
+      "about": "Metaculus forecasting questions matching words such as World Cup or Super Bowl, with status, close and resolve times and the community forecast",
+      "url": "https://www.metaculus.com/api/posts/?search={query}&limit={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "World Cup",
+          "about": "Words to look for in question titles"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10"
+        }
+      }
+    },
+    {
+      "name": "question",
+      "about": "One Metaculus question in full: description, resolution criteria, options, community forecast aggregations and resolution",
+      "url": "https://www.metaculus.com/api/posts/{postId}/",
+      "format": "json",
+      "params": {
+        "postId": {
+          "type": "int",
+          "example": "6197",
+          "about": "Post id from search-questions (results[].id), such as 6197 for Brazil FIFA World Cup Win by 2050"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.metaculus.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://www.metaculus.com/api/posts/?limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 35964,
+    "sample_fields": [
+      "results[].id",
+      "results[].title",
+      "results[].status",
+      "results[].question.type",
+      "next"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Metaculus documents its API (www.metaculus.com/api/, a Swagger documentation page), robots.txt allows every path (Allow: / for *, no usage preferences), and /api/posts/ answered the declared agent without a token today. Second pass, 21:29 to 21:36Z, five requests to www.metaculus.com: the probe passed; search-questions (World Cup, limit=5) answered, post 6197 \"Brazil FIFA World Cup Win by 2050\" first (96 forecasters); question answered for 6197 with its description, resolution criteria and recency-weighted community aggregation. The question example had been 47171, which answered but is not about sport (\"How much will GC exceed ES in Q4 2026?\", a closed question in a bot forecasting tournament), so the example is now 6197. First pass: Metaculus is a forecasting platform, not a market: a question carries the community forecast instead of a price. /api/posts/ answered the declared agent without a token: probed 2026-12-15T21:17:53Z (the five newest questions), then called today: search-questions (World Cup: questions such as \"Brazil FIFA World Cup Win by 2050\", 96 forecasters) and question (post 6197). Sports questions are a small share of the site, mostly soccer and other long-range futures; covers lists what was seen. The OpenAPI file the docs page loads (/static/openapi.5bb3528fb17a.yml) answered the declared agent 403; the API routes did not refuse. The first pass sent three requests to www.metaculus.com."
+}

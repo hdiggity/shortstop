@@ -1,0 +1,74 @@
+{
+  "id": "aussportsbetting-historical",
+  "name": "AusSportsBetting historical results and odds",
+  "operator": "AusSportsBetting.com",
+  "homepage": "https://www.aussportsbetting.com",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "australian-football",
+      "rugby-league",
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "rugby-union"
+    ],
+    "competitions": [
+      "AFL",
+      "NRL",
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "A-League",
+      "Super Rugby"
+    ],
+    "data": [
+      "odds",
+      "history",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "historical data page for a league",
+      "url": "https://www.aussportsbetting.com/data/historical-nfl-results-and-odds-data/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.aussportsbetting.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Refused by its own servers. On 2026-12-15T20:08:15Z the NFL historical data page answered the declared agent 403 with a Cloudflare challenge (\"Just a moment...\", cf-mitigated: challenge), although robots.txt says Allow: / and its usage preferences (search=yes, ai-train=no, read again later that day) do not refuse this reader. One request, not retried. The site is known for free spreadsheets of closing odds and results per league; that description, and the league list above, are from memory and could not be confirmed today."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "bet365",
+  "name": "bet365",
+  "operator": "bet365 Group",
+  "homepage": "https://www.bet365.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.bet365.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: /$ (group *): the rule that matched allows the bare home page only; other paths were not evaluated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any page could be fetched.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15T20:08:13Z the home page answered the declared agent 403 with a Cloudflare challenge (\"Just a moment...\", cf-mitigated: challenge). A challenge is a refusal for an honest non-browser agent. One request, not retried."
+}

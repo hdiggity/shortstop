@@ -1,0 +1,86 @@
+{
+  "id": "swiss-unihockey-api",
+  "name": "Swiss Unihockey API v2",
+  "operator": "Swiss Unihockey (Swiss floorball federation)",
+  "homepage": "https://www.swissunihockey.ch",
+  "docs": "https://api-v2.swissunihockey.ch/api/doc/table/overview",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "floorball"
+    ],
+    "competitions": [
+      "Swiss floorball leagues, men and women (top division down to regional)",
+      "Swiss Unihockey Cup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "robots.txt asks 20 s between requests",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "current-games",
+      "about": "Swiss floorball games being played now or today, optionally for some leagues (league_ids)",
+      "url": "https://api-v2.swissunihockey.ch/api/games?mode=current",
+      "format": "json"
+    },
+    {
+      "name": "rankings",
+      "about": "Swiss floorball league table for one season, league, game class and group",
+      "url": "https://api-v2.swissunihockey.ch/api/rankings",
+      "format": "json"
+    },
+    {
+      "name": "game-events",
+      "about": "Goals and penalties of one Swiss floorball game",
+      "url": "https://api-v2.swissunihockey.ch/api/game_events",
+      "format": "json"
+    },
+    {
+      "name": "topscorers",
+      "about": "Top scorers of a Swiss floorball league",
+      "url": "https://api-v2.swissunihockey.ch/api/topscorers",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api-v2.swissunihockey.ch/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api/ (group *); asks 20 s between requests",
+    "crawl_delay_s": 20
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:54Z",
+    "url": "https://api-v2.swissunihockey.ch/api/games?mode=current",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 123,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). The operator documents this API for outside programs (the endpoint table at api-v2.swissunihockey.ch/api/doc/table/overview lists /api/games, /api/rankings, /api/game_events, /api/topscorers and others as public, only /api/sessions and /api/ui/players as private), so robots.txt's Disallow: /api/ would not have stopped it (documented API). But on 2026-12-15T21:18:54Z /api/games?mode=current answered the declared agent 401 application/json {\"type\":\"Authorization::AuthRequired\",\"message\":\"Authorization required.\"} where the documentation expects no key. One request, not retried, and no other endpoint was tried. The documentation overview was read once, about two minutes before the probe (robots.txt asks 20 s between requests)."
+}

@@ -1,0 +1,75 @@
+{
+  "id": "iowa-racing-gaming-commission-revenue",
+  "name": "Iowa Racing and Gaming Commission revenue releases",
+  "operator": "Iowa Racing and Gaming Commission",
+  "homepage": "https://irgc.iowa.gov",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "news-releases",
+      "about": "Iowa Racing and Gaming Commission news releases, newest first, among them each month's gaming revenue release (\"Revenue Information\") and the fiscal-year casino and sports wagering tax summary",
+      "url": "https://irgc.iowa.gov/taxonomy/term/33",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "sports-wagering-revenue",
+      "about": "Iowa sports wagering revenue reports for the current fiscal year (July to June): a PDF for each month and one for the year to date, revenue reported under each casino licensee, plus the approved sports wagers list",
+      "url": "https://irgc.iowa.gov/publications-reports/sports-wagering-revenue",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://irgc.iowa.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:37Z",
+    "url": "https://irgc.iowa.gov/taxonomy/term/33",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 153047,
+    "sample_fields": [
+      "Iowa Racing and Gaming Commission",
+      "revenue-information",
+      "november-2026-revenue-information"
+    ]
+  },
+  "status": "verified",
+  "notes": "The regulator’s news listing answered the declared agent with no login and links each month’s \"revenue information\" release from January to November 2026 except June (the November release dated 2026-12-14), plus the fiscal-year 2026 casino and sports wagering tax summary (2026-07-17). The release pages themselves were not requested, so what each one holds is not checked. Re-checked 2026-12-15 around 21:40Z: the listing answered 200 again, and its menu links the Sports Wagering page (/publications-reports/sports-wagering-revenue), which answered 200 too and was added as an endpoint: it links one PDF per month for fiscal year 2027 (July to November 2026), the fiscal-year-to-date PDF, the year's amendments and the approved sports wagers list (irgc.iowa.gov/media/<n>/download), and says sports wagering revenue, online operators included, is reported under each casino licensee. The PDFs were not opened."
+}

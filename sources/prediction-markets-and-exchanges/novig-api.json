@@ -1,0 +1,157 @@
+{
+  "id": "novig-api",
+  "name": "Novig exchange API",
+  "operator": "Novig (Ludlow Exchange LLC)",
+  "homepage": "https://novig.com",
+  "docs": "https://docs.novig.com/api/catalog",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "ice-hockey",
+      "baseball",
+      "soccer",
+      "tennis",
+      "golf",
+      "boxing",
+      "mma",
+      "counter-strike",
+      "dota-2"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "NHL",
+      "MLB",
+      "NCAA football",
+      "NCAA men's basketball",
+      "ATP",
+      "WTA",
+      "EPL",
+      "MLS",
+      "PGA Tour",
+      "UFC"
+    ],
+    "data": [
+      "markets",
+      "odds",
+      "live",
+      "history",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "NOVIG_KEY_ID",
+      "NOVIG_PRIVATE_KEY"
+    ],
+    "signup": "https://docs.novig.com/api/api-keys",
+    "cost": "free",
+    "documented": true,
+    "limits": "every request is signed (Novig-Key-Id, Novig-Timestamp and an Ed25519 or P-256 Novig-Signature header); read and history throttles per key; production also checks the account's location. A paper (play-money) environment at api.paper.novig.com takes a free paper account",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "markets",
+      "about": "Novig markets for one league with outcomes, last price and best bid: game lines, props and futures",
+      "url": "https://api.novig.com/v3/catalog/markets?league={league}&limit={limit}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "NFL",
+          "about": "League code as listed by /v3/types/leagues, such as NFL, NBA or NHL"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "20"
+        }
+      }
+    },
+    {
+      "name": "events",
+      "about": "Novig events (games and futures) for one league with start time and status",
+      "url": "https://api.novig.com/v3/catalog/events?league={league}&limit={limit}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "NFL",
+          "about": "League code as listed by /v3/types/leagues"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "20"
+        }
+      }
+    },
+    {
+      "name": "market-book",
+      "about": "The order book of one Novig market: bids and asks by outcome",
+      "url": "https://api.novig.com/v3/catalog/markets/{marketId}/book",
+      "format": "json",
+      "params": {
+        "marketId": {
+          "type": "slug",
+          "example": "019fcbf2-05c6-70b2-bf77-33269d386e61",
+          "about": "Market id from markets, or from the public markets file (novig-exchange-data markets-day, marketId)"
+        }
+      }
+    },
+    {
+      "name": "market-trades",
+      "about": "Recent trades in one Novig market",
+      "url": "https://api.novig.com/v3/catalog/markets/{marketId}/trades",
+      "format": "json",
+      "params": {
+        "marketId": {
+          "type": "slug",
+          "example": "019fcbf2-05c6-70b2-bf77-33269d386e61",
+          "about": "Market id from markets, or from the public markets file"
+        }
+      }
+    },
+    {
+      "name": "stream",
+      "about": "Novig WebSocket: order book, market lifecycle and the public tape; signed like REST",
+      "url": "wss://api.novig.com/v3/ws",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.novig.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: api.novig.com serves no robots.txt."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://api.novig.com/v3/types/sports",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 73,
+    "sample_fields": [
+      "code",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Novig documents this API for outside programs and every route needs a signed request from a Novig key, which only an account holder can make. Checked again 2026-12-15 by a second pass: api.novig.com serves no robots.txt; the documentation's Catalog page (docs.novig.com/api/catalog) lists GET /v3/catalog/events, /v3/catalog/markets, /v3/catalog/markets/{id}/book and /v3/catalog/markets/{id}/trades as readable with any key, and its own example is /v3/catalog/markets?league=NFL&limit=5 sent with Novig-Key-Id, Novig-Timestamp and Novig-Signature headers. The stream opens at /v3/ws (GET /v3/ws in the OpenAPI index), so the stream URL now carries that path. The recorded 401 was not requested again. The trading and catalog API of the Novig exchange. Every route, catalog reads included, takes a signed request: one unsigned request on 2026-12-15T21:17:53Z answered 401 {\"code\":\"SIGNATURE_REJECTED\",\"message\":\"novig-key-id header is required\"}. A key is made under Profile, Settings, Novig API (paper.novig.com for the free play-money paper exchange, novig.com for production, which also runs identity and location checks), or from a client id and secret Novig sends. The signature travels in headers (Novig-Key-Id, Novig-Timestamp, Novig-Signature), which a URL placeholder cannot carry, so a deployment needs a signer before these endpoints work. params from documentation, not called; the marketId example is the 2026-12-14 Super Bowl winner market from the public markets file (novig-exchange-data); the second pass found it there (NFL-SUPER_BOWL_WINNER, close 28.7)."
+}

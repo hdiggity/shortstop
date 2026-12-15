@@ -1,0 +1,104 @@
+{
+  "id": "clubelo",
+  "name": "ClubElo",
+  "operator": "Lars Schiefler (ClubElo)",
+  "homepage": "https://clubelo.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [],
+    "data": [
+      "rankings",
+      "schedule",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "fixtures",
+      "about": "Coming club football matches worldwide with ClubElo win, draw and loss chances and what each result would change in the league (title, top places, relegation), plus each club's Elo rank; about 0.8 MB of HTML",
+      "url": "https://clubelo.com/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "ranking",
+      "about": "Every rated football club grouped by country and division, with its world rank and Elo rating (81 countries; about 1.3 MB of HTML)",
+      "url": "https://clubelo.com/Ranking",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "club",
+      "about": "One football club's Elo rating, best rating and world rank, its coming matches with win, draw and loss chances, and its matches of the current year with score and rating change (HTML page of about 0.8 MB that also carries the full club ranking)",
+      "url": "https://clubelo.com/{club}",
+      "format": "html",
+      "params": {
+        "club": {
+          "type": "slug",
+          "example": "Liverpool",
+          "about": "ClubElo club name as in its links, no spaces: Liverpool, ManCity, Arsenal, Barcelona, realmadrid, Bayern, ParisSG, Inter, Juventus, Flamengo, BocaJuniors. A name the site does not know returns the home page, not an error"
+        }
+      }
+    },
+    {
+      "name": "day",
+      "about": "Club football on one past date: the matches played that day with score and each club's Elo change, the fixtures listed that day with win, draw and loss chances, and every club's Elo rating and rank as it stood then (HTML page of about 0.8 MB)",
+      "url": "https://clubelo.com/{date}",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-12",
+          "about": "The day, YYYY-MM-DD"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://clubelo.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms were found: the page served carries no terms, licence or copyright text and no link to any.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:16:04Z",
+    "url": "https://clubelo.com/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 840632,
+    "sample_fields": [
+      "ClubElo",
+      "Fixtures",
+      "/Ranking",
+      "Elo"
+    ]
+  },
+  "status": "verified",
+  "notes": "Elo ratings for football clubs worldwide, read as public pages (access.basis public-page). robots.txt states no rules (the path answers with the home page, HTML) and the site answered the declared agent, so it is verified. On 2026-12-15 the recorded probe passed at 22:10Z and again at 22:28Z; at 22:16Z fixtures (the home page: the day's matches with win, draw and loss chances and what is at stake), ranking (clubs of 81 countries by division, Barcelona first at 2049) and club (Liverpool) answered 200, and club answered 200 again at 22:29Z (Liverpool: Elo 1928, best 2041, eighth, its four coming Premier League matches with chances and its 2026 matches with score and rating change; earlier years are on /Liverpool/Results, which is not listed). day answered 200 at 22:30Z for 2026-12-12 at /2026-12-12 (and through the call tool at 22:35Z), the form of the date links on the site's own pages: 30 matches of that day with score and rating change, the fixtures as listed that day, and the ranking as it stood (Arsenal 2023, against 2026 today). An earlier check of /2026-12-13/ with a trailing slash had answered 404, so the listed URL has none. Unknown paths answer 200 with the home page (robots.txt did, 840,632 bytes), so a misspelled club name returns the home page rather than an error. Pages are large (0.8 to 1.3 MB of HTML). The operator is the site's author as its pages name him (meta author: Lars Schiefler). The CSV API that third-party libraries describe at api.clubelo.com could not be used: HTTPS connections to that host timed out on 2026-12-15 (the robots.txt read at about 22:12Z), those libraries call it over plain http, which the registry does not record, and the site's /API page now redirects to the home page."
+}

@@ -1,0 +1,49 @@
+{
+  "id": "westgate-superbook",
+  "name": "Westgate SuperBook",
+  "operator": "Westgate Las Vegas Resort & Casino (book operated by Caesars Sportsbook)",
+  "homepage": "https://www.superbook.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.superbook.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: there is no odds source left to govern.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Gone as an odds source of its own. On 2026-12-15T20:08:13Z www.superbook.com redirected to the resort's race and sports book page on westgateresorts.com (200, 207,838 bytes), a hotel page that links to Caesars' house rules. Caesars and Westgate announced on 2026-04-21 that Caesars Sportsbook would run the book, and trade press reported the handover done by 2026-07-29. Its prices are now Caesars' prices: see caesars-sportsbook."
+}

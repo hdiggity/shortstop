@@ -1,0 +1,51 @@
+{
+  "id": "racing-australia",
+  "name": "Racing Australia",
+  "operator": "Racing Australia",
+  "homepage": "https://www.racingaustralia.horse",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "horse-racing"
+    ],
+    "competitions": [
+      "Australian thoroughbred racing"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.racingaustralia.horse/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site refused the declared agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 both robots.txt and the home page answered HTTP 403 (a bare nginx Forbidden page) to the declared agent. An edge refusal, so this source is not used. Whether the refusal is by agent or by location was not established."
+}

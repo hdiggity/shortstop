@@ -1,0 +1,131 @@
+{
+  "id": "world-aquatics-api",
+  "name": "World Aquatics API",
+  "operator": "World Aquatics",
+  "homepage": "https://www.worldaquatics.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "swimming",
+      "diving",
+      "water-polo",
+      "artistic-swimming",
+      "open-water-swimming",
+      "high-diving"
+    ],
+    "competitions": [
+      "World Aquatics Championships",
+      "World Cup",
+      "Olympic aquatics"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "Swimming, diving, water polo, artistic swimming or open water competitions on the World Aquatics calendar in one year (World Championships, World Cups, junior championships, and the national championships and international meets it records): id, name, dates, city, country, competition type. 100 a page, in id order, not by date",
+      "url": "https://api.worldaquatics.com/fina/competitions?page={page}&pageSize=100&venueDateFrom={year}-01-01&venueDateTo={year}-12-31&disciplines={discipline}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "discipline": {
+          "type": "enum",
+          "values": [
+            "SW",
+            "DV",
+            "WP",
+            "SY",
+            "OW"
+          ],
+          "default": "SW",
+          "example": "SW",
+          "about": "SW swimming, DV diving, WP water polo, SY artistic swimming, OW open water"
+        },
+        "page": {
+          "type": "int",
+          "example": "0",
+          "default": "0",
+          "about": "Page of 100, counting from 0; pageInfo.numEntries gives the total"
+        }
+      }
+    },
+    {
+      "name": "competition-events",
+      "about": "One World Aquatics competition in detail: dates, city, pool length, whether it is live and whether results are in, and every event in it (such as Men's 100m Freestyle) with its id and the ids and result status of its heats, semifinals and final",
+      "url": "https://api.worldaquatics.com/fina/competitions/{competitionId}/events",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "5052",
+          "about": "Competition id from competitions (content[].id); 5052 is the World Aquatics Swimming Championships (25m) 2026 in Beijing"
+        }
+      }
+    },
+    {
+      "name": "event-results",
+      "about": "Results of one World Aquatics event, such as the men's 100m freestyle at one championships: every heat, semifinal and final with its start time, result status and result list",
+      "url": "https://api.worldaquatics.com/fina/events/{eventId}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "slug",
+          "example": "b3f0687b-26a1-40be-8c3b-6c1a1d26ee79",
+          "about": "Event id from competition-events (Sports[].DisciplineList[].Id); the example is the men's 100m freestyle at the 2026 short-course world championships"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.worldaquatics.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.worldaquatics.com/legal",
+    "summary": "Prohibited: \"using any data mining, robots or similar data gathering or extraction methods\", and copying or re-transmitting site content without a written licence.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:38:44Z",
+    "url": "https://api.worldaquatics.com/fina/competitions?pageSize=100&venueDateFrom=2026-01-01&venueDateTo=2026-12-31",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 68143,
+    "sample_fields": [
+      "content[].id",
+      "content[].name",
+      "content[].venueDateFrom",
+      "content[].location.countryCode",
+      "content[].disciplines",
+      "pageInfo.numEntries"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feed behind worldaquatics.com; World Aquatics does not document it. It answered ShortstopBot with no login on 2026-12-15 and api.worldaquatics.com has no robots.txt. Called today: competitions in 2026 (378 in all, 308 with the swimming filter), the events of the World Aquatics Swimming Championships (25m) 2026 in Beijing (id 5052: 45 swimming events, ResultsReceived true, IsLive false) and the results of its men's 100m freestyle (16 heats, semifinals and the final, each with its result list). The discipline codes are the ones the competitions carry; SW and SY were called as filters on 2026-12-15 (SY gave the 8 artistic swimming competitions of 2026). High diving's code is HD: it appears among the disciplines of the 2026 European Aquatics Championships (id 5577), but the filter was not called with it, so it is not offered. No competition was live, so latency was not measured."
+}

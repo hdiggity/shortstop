@@ -1,0 +1,72 @@
+{
+  "id": "sportico-rss",
+  "name": "Sportico RSS feed",
+  "operator": "Penske Media Corporation",
+  "homepage": "https://www.sportico.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Sportico, the business of sport: team sales and valuations, media rights, sponsorship, court cases and league finances, newest first",
+      "url": "https://www.sportico.com/feed/",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.sportico.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file also disallows every path for 24 named agents, among them the AI answer and search agents ChatGPT-User, OAI-SearchBot, Claude-Web and PerplexityBot; ShortstopBot is not named."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:32Z",
+    "url": "https://www.sportico.com/feed/",
+    "status": 200,
+    "content_type": "application/rss+xml; charset=UTF-8",
+    "bytes": 16444,
+    "sample_fields": [
+      "rss.channel.lastBuildDate",
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].dc:creator",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].category",
+      "rss.channel.item[].description"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /feed/ for *, and the feed answered at 21:15:32Z with RSS 2.0: 10 items, the newest 588 s old. Called today: news (200). The response carries x-robots-tag: noindex, nofollow, which asks search engines not to list the feed; it is not a usage preference and does not refuse this reader."
+}

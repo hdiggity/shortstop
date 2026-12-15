@@ -1,0 +1,97 @@
+{
+  "id": "handball-net",
+  "name": "handball.net",
+  "operator": "Deutscher Handballbund (DHB)",
+  "homepage": "https://www.handball.net",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "handball",
+      "beach-handball"
+    ],
+    "competitions": [
+      "3. Liga Männer",
+      "3. Liga Frauen",
+      "Regionalliga (men and women)",
+      "German national teams",
+      "German regional and amateur handball leagues"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "league",
+      "about": "One German handball competition on handball.net (DHB), by id: this week's games with date, time, hall and game number, and the score with half-time once played. A competition split into groups shows only its first group (Nord-Ost for the men's 3. Liga); the table and statistics are separate tabs, not in this response",
+      "url": "https://www.handball.net/ligen/{leagueId}",
+      "format": "html",
+      "params": {
+        "leagueId": {
+          "type": "int",
+          "example": "6595",
+          "about": "League id from handball.net (/ligen/<id>): 6595 is the men's 3. Liga, 6596 the women's 3. Liga"
+        }
+      }
+    },
+    {
+      "name": "home",
+      "about": "handball.net home page: top leagues, latest results, top scorers and news",
+      "url": "https://www.handball.net/",
+      "format": "html"
+    },
+    {
+      "name": "match-calendar",
+      "about": "German handball match calendar",
+      "url": "https://www.handball.net/spielbetrieb/spielkalender",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.handball.net/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://www.handball.net/nutzungsbedingungen",
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:16:45Z",
+    "url": "https://www.handball.net/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1572839,
+    "sample_fields": [
+      "serverApp-state",
+      "3. Liga Männer",
+      "goals_per_match",
+      "topscorer"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows (usage: search=yes, ai-train=no; nothing said about AI input) and the site answered the declared agent 200 with no login. The site is server-rendered (Angular, data in the serverApp-state script). Checked again at 21:33Z through the call path: /ligen/6595 answered with the men's 3. Liga, group Nord-Ost, for 14-20 Dec: seven games with date, time, hall and game number, scores empty until played (each game carries home, away and half-time score fields). The page's state lists the competition's four groups (Nord-Ost, Nord-West, Süd, Süd-West) but shows only the first, and names 6596 as the women's 3. Liga; the table and statistics are separate tabs, not in this response. The home page (first check) links the 3. Liga, Regionalliga and national-team pages, and the league page links beach handball; whether the top two Bundesliga divisions have pages here was not checked (see handball-bundesliga-site)."
+}

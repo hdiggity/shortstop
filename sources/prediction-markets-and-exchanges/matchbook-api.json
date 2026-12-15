@@ -1,0 +1,113 @@
+{
+  "id": "matchbook-api",
+  "name": "Matchbook Exchange API",
+  "operator": "Matchbook",
+  "homepage": "https://www.matchbook.com",
+  "docs": "https://developers.matchbook.com/docs/getting-started",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "soccer"
+    ],
+    "competitions": [
+      "FA Cup",
+      "college football"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Pricing page (developers.matchbook.com/docs/pricing): registered customers use the API with their login on a standard tier; above it, an API plan bills each million GET requests in a calendar month at 100 GBP. These reads worked without a login, so there was no account to bill; no limit for them is published.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Every sport on the Matchbook betting exchange with its id, for the events endpoint",
+      "url": "https://api.matchbook.com/edge/rest/lookups/sports?per-page=100&status=active",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "events",
+      "about": "Open Matchbook exchange events in one sport, soonest first: each match or race with its markets and the best back and lay decimal odds with the amount available",
+      "url": "https://api.matchbook.com/edge/rest/events?sport-ids={sportId}&states=open&per-page={limit}&include-prices=true&price-depth=1&odds-type=DECIMAL",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "sportId": {
+          "type": "int",
+          "example": "1",
+          "about": "Sport id from the sports endpoint (sports[].id); 1 is American football"
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "2",
+          "about": "How many events"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One Matchbook event with every market and runner and the top three back and lay decimal odds on each",
+      "url": "https://api.matchbook.com/edge/rest/events/{eventId}?include-prices=true&price-depth=3&odds-type=DECIMAL",
+      "format": "json"
+    },
+    {
+      "name": "open-events",
+      "about": "Every open event across sports, with markets, runners and prices",
+      "url": "https://api.matchbook.com/edge/rest/events?per-page={per_page}&states=open",
+      "format": "json",
+      "cadence_s": 10
+    }
+  ],
+  "robots": {
+    "url": "https://api.matchbook.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.matchbook.com/terms-and-conditions",
+    "summary": "Not read: the site terms page is script-rendered (a 7 KB shell), and the developer docs pages on pricing and fair usage were not opened. Whether prices may be stored or shown is unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:45Z",
+    "url": "https://api.matchbook.com/edge/rest/events?per-page=2&states=open",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 19172,
+    "sample_fields": [
+      "total",
+      "events[].id",
+      "events[].name",
+      "events[].start",
+      "events[].status",
+      "events[].markets[].name",
+      "events[].markets[].runners[].name",
+      "events[].markets[].runners[].prices[].decimal-odds",
+      "events[].markets[].runners[].prices[].available-amount",
+      "events[].markets[].runners[].prices[].side"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: a betting exchange whose API Matchbook documents at developers.matchbook.com; these reads answered the declared agent today with no login or session token. The recorded probe (two open events across sports) passed again at 21:14Z. Called at 21:28-21:29Z with the examples: sports (50 active sports; American football is id 1) and events for sport 1 (22 open events, first the Salute to Veterans Bowl at 22:30Z with 26 markets, each runner with its best back and lay decimal odds and the amount available). Rechecked at 21:46-21:50Z: the probe passed, events for sport 1 led with the same bowl game, and the event endpoint answered 200 (26 markets with prices) for 35063845262100002, that game's id exactly as the API writes it, but 404 for 35063845262100000, the same id after a JSON parser rounded it. Matchbook ids are 17-digit numbers, more than a double holds exactly, and both the call tool and the Worker parse answers as JSON, so an id read through Shortstop is wrong; event takes no params until ids are kept as text. The getting-started page says requests \"should include\" a session token from the login call; these reads worked without one. If Matchbook starts to require it, this becomes a login source. Currency and odds format default by the caller's region; the callable endpoints ask for decimal odds. Answers are not cached (Cache-Control: private, no-cache)."
+}

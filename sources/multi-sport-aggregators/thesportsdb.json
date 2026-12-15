@@ -1,0 +1,168 @@
+{
+  "id": "thesportsdb",
+  "name": "TheSportsDB",
+  "operator": "TheSportsDB",
+  "homepage": "https://www.thesportsdb.com",
+  "docs": "https://www.thesportsdb.com/documentation",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "scores",
+      "schedule",
+      "history",
+      "identity",
+      "venues",
+      "live",
+      "video",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "THESPORTSDB_API_KEY"
+    ],
+    "signup": "https://www.thesportsdb.com/pricing",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Pricing page (read 2026-12-15): Free, $0, 30 requests a minute, with most queries cut down (on the free key a team search answers only for 'Arsenal'); Single Developer (Premium), $9 a month, 100 a minute, two-minute live scores for soccer, NFL, NBA, MLB and NHL, YouTube highlight links and the v2 API; Small Business, $20 a month, 120 a minute, no limit on returned data and a private key. The v1 API takes the key in the URL path; v2 takes it in the X-API-KEY header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "all-sports",
+      "about": "Every sport TheSportsDB lists, with its name, format and artwork (v1)",
+      "url": "https://www.thesportsdb.com/api/v1/json/{THESPORTSDB_API_KEY}/all_sports.php",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "events-day",
+      "about": "Events on one date for one sport, with teams, league, venue and score (v1)",
+      "url": "https://www.thesportsdb.com/api/v1/json/{THESPORTSDB_API_KEY}/eventsday.php?d={date}&s={sport}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2014-10-10"
+        },
+        "sport": {
+          "type": "enum",
+          "values": [
+            "Soccer",
+            "Basketball",
+            "American_Football",
+            "Ice_Hockey",
+            "Baseball",
+            "Motorsport",
+            "Fighting",
+            "Rugby",
+            "Cricket",
+            "Tennis",
+            "Golf",
+            "Australian_Football",
+            "Cycling",
+            "Darts",
+            "Snooker",
+            "Volleyball",
+            "Handball"
+          ],
+          "example": "Baseball",
+          "about": "TheSportsDB's sport name, spaces written as underscores; Fighting covers MMA and boxing"
+        }
+      }
+    },
+    {
+      "name": "team-search",
+      "about": "Find a team by name: TheSportsDB id, league, stadium, description and badge (v1; the free key answers only for Arsenal)",
+      "url": "https://www.thesportsdb.com/api/v1/json/{THESPORTSDB_API_KEY}/searchteams.php?t={team}",
+      "format": "json",
+      "params": {
+        "team": {
+          "type": "text",
+          "example": "Arsenal"
+        }
+      }
+    },
+    {
+      "name": "team-next-events",
+      "about": "A team's next scheduled events by TheSportsDB team id (v1)",
+      "url": "https://www.thesportsdb.com/api/v1/json/{THESPORTSDB_API_KEY}/eventsnext.php?id={teamId}",
+      "format": "json",
+      "params": {
+        "teamId": {
+          "type": "int",
+          "example": "133602",
+          "about": "TheSportsDB team id, from team-search"
+        }
+      }
+    },
+    {
+      "name": "league-table",
+      "about": "League table for one league and season (English Premier League is 4328) (v1)",
+      "url": "https://www.thesportsdb.com/api/v1/json/{THESPORTSDB_API_KEY}/lookuptable.php?l={leagueId}&s={season}",
+      "format": "json",
+      "params": {
+        "leagueId": {
+          "type": "int",
+          "example": "4328",
+          "about": "TheSportsDB league id"
+        },
+        "season": {
+          "type": "slug",
+          "example": "2020-2021",
+          "about": "Season as TheSportsDB writes it: 2020-2021 for a split-year league, 2026 for a calendar-year one"
+        }
+      }
+    },
+    {
+      "name": "livescore",
+      "about": "Live scores by sport or league, refreshed every two minutes (v2, premium)",
+      "url": "https://www.thesportsdb.com/api/v2/json/livescore/{sport}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "soccer",
+          "about": "A sport name such as soccer, all for every sport, or a TheSportsDB league id such as 4328"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.thesportsdb.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: ai-train=yes, search=yes, ai-input=yes. The file also disallows GPTBot, Slurp, AhrefsBot, Amazonbot, Semrush and SemrushBot by name; ShortstopBot is not named.",
+    "signals": "ai-train=yes, search=yes, ai-input=yes"
+  },
+  "terms": {
+    "url": "https://www.thesportsdb.com/docs_terms_of_use.php",
+    "summary": "Not read. The documentation links this page, but it was not fetched (the three requests allowed to one host were spent on robots.txt, the probe and the documentation) and a web search did not surface its text. The documentation itself says 'We offer a free API that anyone can use' and sells premium keys to supporters.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:57Z",
+    "url": "https://www.thesportsdb.com/api/v2/json/livescore/soccer",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 90,
+    "sample_fields": [
+      "Message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. The keyless request to the premium v2 live-score endpoint answered 400 with Message 'Missing API key in header' (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15). robots.txt allows every path for every agent and says yes to AI input and search. The documentation (read that day) publishes one shared free key for v1, which goes in the URL path; under this registry's rules that still counts as a key, so it is not written here and was not used, and a deployment sets THESPORTSDB_API_KEY to it or to a premium key. Params from documentation, not called: paths, parameters and example ids come from the v1 and v2 reference. The v2 live-score endpoint takes the key only in the X-API-KEY header, so its URL carries no key placeholder and a deployment has to send the header. Live scores, highlights and v2 are premium only. The data is crowd-sourced: check a fact against a second source."
+}

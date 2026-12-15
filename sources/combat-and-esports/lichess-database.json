@@ -1,0 +1,84 @@
+{
+  "id": "lichess-database",
+  "name": "Lichess open database",
+  "operator": "Lichess",
+  "homepage": "https://database.lichess.org",
+  "docs": "https://database.lichess.org",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "chess"
+    ],
+    "competitions": [
+      "Lichess broadcasts of over-the-board tournaments",
+      "Lichess rated games"
+    ],
+    "data": [
+      "history",
+      "play-by-play",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "index",
+      "about": "Lichess's open chess game database: every monthly file of rated games and of over-the-board broadcast games, with the number of games and size of each month",
+      "url": "https://database.lichess.org/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "broadcast-games-month",
+      "about": "Every over-the-board broadcast game relayed on Lichess in one month, as zstd-compressed PGN",
+      "url": "https://database.lichess.org/broadcast/lichess_db_broadcast_{year}-{month}.pgn.zst",
+      "format": "pgn.zst"
+    },
+    {
+      "name": "rated-games-month",
+      "about": "Every rated standard game played on Lichess in one month, as zstd-compressed PGN",
+      "url": "https://database.lichess.org/standard/lichess_db_standard_rated_{year}-{month}.pgn.zst",
+      "format": "pgn.zst"
+    }
+  ],
+  "robots": {
+    "url": "https://database.lichess.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt, so no objection"
+  },
+  "terms": {
+    "url": "https://database.lichess.org/",
+    "summary": "The page (read 2026-12-15) says database exports are released under CC0: \"Use them for research, commercial purpose, publication, anything you like.\" Broadcast games are released under CC BY-SA 4.0.",
+    "public_display": "yes",
+    "attribution": "None needed for the CC0 exports; broadcast games are CC BY-SA 4.0 (credit Lichess broadcasts, share alike)",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 2678400,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://database.lichess.org/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 478938,
+    "sample_fields": [
+      "lichess_db_broadcast_",
+      "lichess_db_standard_rated_",
+      "Creative Commons CC0"
+    ]
+  },
+  "status": "verified",
+  "notes": "Lichess's open database, documented on database.lichess.org for outside use (file formats, licences, download lists), so it is read as a documented API. There is no robots.txt (HTTP 404). Checked on 2026-12-15 with the declared agent and no login: the recorded probe of the index passed again at 22:22Z. It holds 1,335,880 broadcast games (elite and open over-the-board tournaments, with player names, event and round tags) and every rated game played on the site, one file per month; on 2026-12-15 the newest files were for 2026-11, so it is history, not live. The monthly files are bulk downloads, not answers to one question, so none is callable and none was downloaded."
+}

@@ -1,0 +1,107 @@
+{
+  "id": "spotify-web-api",
+  "name": "Spotify Web API",
+  "operator": "Spotify AB",
+  "homepage": "https://open.spotify.com",
+  "docs": "https://developer.spotify.com/documentation/web-api",
+  "kind": "search",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "SPOTIFY_CLIENT_ID",
+      "SPOTIFY_CLIENT_SECRET"
+    ],
+    "signup": "https://developer.spotify.com/dashboard",
+    "cost": "paid",
+    "documented": true,
+    "limits": "No charge for the API itself, but new apps start on the Personal tier, which needs the app owner to hold Spotify Premium and serves only the owner and up to five users added in User Management, with request quotas shared across the owner's Personal apps; search returns 1 to 10 items of each type a call, 5 by default (access tiers page and search reference, read 2026-12-15). The client id and secret are traded for a client-credentials token, which goes in the Authorization header, not the URL.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search-podcasts",
+      "about": "Search Spotify for sports podcasts and their episodes by words (a team, league, athlete or show): show names, publishers' descriptions, episode titles, release dates and links",
+      "url": "https://api.spotify.com/v1/search?q={query}&type=show,episode&market={market}&limit={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "NBA"
+        },
+        "market": {
+          "type": "enum",
+          "values": [
+            "US",
+            "GB",
+            "CA",
+            "AU",
+            "IE",
+            "NZ",
+            "IN",
+            "ZA",
+            "DE",
+            "FR",
+            "ES",
+            "IT",
+            "NL",
+            "SE",
+            "BR",
+            "MX",
+            "AR",
+            "JP"
+          ],
+          "default": "US",
+          "example": "US",
+          "about": "Country whose catalogue to search, as an ISO 3166-1 code; shows and episodes come back only for a market"
+        },
+        "limit": {
+          "type": "int",
+          "default": "5",
+          "example": "5",
+          "about": "Items of each type to return, at most 10"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.spotify.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": "https://developer.spotify.com/terms",
+    "summary": "Spotify's Developer Terms (read today) forbid \"using any automated means (including bots, scrapers, and spiders), to view, access or collect information from the Spotify Platform or Spotify Service\" and \"ingesting Spotify Content into a machine learning or AI model\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:31:05Z",
+    "url": "https://api.spotify.com/v1/search?q=nba&type=show,episode&market=US&limit=5",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 94,
+    "sample_fields": [
+      "error.status",
+      "error.message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key and a paid account: Spotify documents the Web API for outside programs at developer.spotify.com (the Web API overview, which now redirects to its Personal edition, the access tiers page and the search reference, read on 2026-12-15), so it is read as a documented API although api.spotify.com's robots.txt disallows every path for every agent. Without a token the search path answered HTTP 401 (\"Missing/invalid/expired access token\", WWW-Authenticate: missing_token) at 23:31:05Z, so the host answers the declared agent and only the token is missing; that request was not repeated. New apps start on the Personal tier, whose owner must hold Spotify Premium, which is why cost reads paid; Spotify's developer post of 2026-02-06 and its February 2026 changelog date that change to 2026-02-11. Params from documentation, not called: q, type (show and episode are among its allowed values), market and limit (1 to 10, default 5) are the search reference's, which also says content counts as unavailable when neither a market nor a user's country is given, so shows and episodes need market. Search and the show and episode endpoints are in the Personal reference. For podcasts without an account, the publishers' own feeds are open (itunes-lookup, podcast-index-api)."
+}

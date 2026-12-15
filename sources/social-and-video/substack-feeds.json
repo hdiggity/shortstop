@@ -1,0 +1,78 @@
+{
+  "id": "substack-feeds",
+  "name": "Substack publication feeds",
+  "operator": "Substack Inc.",
+  "homepage": "https://substack.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "publication-feed",
+      "about": "The newest posts of one Substack publication, such as a sports writer's newsletter (The Stein Line on the NBA is marcstein): title, link, date, author and the post text",
+      "url": "https://{publication}.substack.com/feed",
+      "format": "rss",
+      "params": {
+        "publication": {
+          "type": "slug",
+          "example": "marcstein",
+          "about": "The publication's Substack subdomain, the part before .substack.com; publications on their own domains are not reachable here"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://marcstein.substack.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches /feed (group *); usage: search=yes, ai-input=yes, ai-train=no. Read on the one publication probed; every publication has its own robots.txt, which the tools read before each call. The same group disallows /action/, /publish, /subscribe, /embed, private feeds and comment pages, and named AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended and others) are disallowed; ShortstopBot is not named.",
+    "signals": "search=yes, ai-input=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://substack.com/tos",
+    "summary": "Substack's terms (read today) list as forbidden anyone who \"'Crawls,' 'scrapes,' or 'spiders' any page, data, or portion of Substack (through use of manual or automated means)\" or who \"Copies or stores any significant portion of the content on Substack\", with no stated exception for feeds. Against that, the feed is Substack's own syndication interface, and the probed publication's robots.txt sets Content-Signal: search=yes, ai-input=yes, ai-train=no, which grants use in search and as input to AI answers and refuses training. Reading the feed is recorded as usable; storing or showing whole posts is not. Posts belong to their writers.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:36Z",
+    "url": "https://marcstein.substack.com/feed",
+    "status": 200,
+    "content_type": "application/xml",
+    "bytes": 162238,
+    "sample_fields": [
+      "rss.channel.title",
+      "rss.channel.lastBuildDate",
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].dc:creator",
+      "rss.channel.item[].enclosure"
+    ]
+  },
+  "status": "verified",
+  "notes": "One RSS feed per publication, at /feed on its own subdomain; Substack serves it for feed readers but documents no API, so it is read as a public endpoint. Which sports writers publish on Substack is a list this source does not provide. robots.txt allows /feed and its Content-Signal says ai-input=yes, which grants this reader's use outright. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:16Z the feed of The Stein Line (Marc Stein, NBA reporting) answered HTTP 200 with 20 items, rebuilt at 22:38 GMT. The one endpoint is callable. Each item has title, link, date, author, an image and the post body as HTML (content:encoded). Publications on their own domains also serve /feed but are outside this endpoint, whose parameter is a substack.com subdomain."
+}

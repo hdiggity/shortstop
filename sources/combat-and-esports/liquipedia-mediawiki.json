@@ -1,0 +1,98 @@
+{
+  "id": "liquipedia-mediawiki",
+  "name": "Liquipedia MediaWiki API",
+  "operator": "Liquipedia (Team Liquid)",
+  "homepage": "https://liquipedia.net",
+  "docs": "https://liquipedia.net/api-terms-of-use",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports",
+      "counter-strike",
+      "dota-2",
+      "league-of-legends",
+      "valorant",
+      "rocket-league",
+      "overwatch",
+      "call-of-duty",
+      "fighting-games",
+      "teamfight-tactics"
+    ],
+    "competitions": [
+      "Dota 2, Counter-Strike, Valorant, League of Legends, Rocket League, StarCraft, fighting games and many more wikis"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "From Liquipedia's API page: 1 request per 2 seconds, action=parse 1 per 30 seconds, gzip required, a custom user agent with contact information, one IP address."
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Upcoming and live professional esports matches on one Liquipedia wiki (Counter-Strike, Dota 2, Valorant, League of Legends and more): teams, start time, best-of and tournament, as rendered page HTML inside JSON",
+      "url": "https://liquipedia.net/{wiki}/api.php?action=parse&page=Liquipedia:Matches&prop=text&format=json&formatversion=2",
+      "format": "json"
+    },
+    {
+      "name": "search",
+      "about": "Search one Liquipedia esports wiki for tournaments, teams and players by name: page titles, ids and snippets",
+      "url": "https://liquipedia.net/{wiki}/api.php?action=query&list=search&srsearch={query}&srlimit=10&format=json&formatversion=2",
+      "format": "json"
+    },
+    {
+      "name": "page",
+      "about": "One Liquipedia esports wiki page rendered as HTML inside JSON: a team (roster, results, upcoming matches), a player, or any page whose title has no slash",
+      "url": "https://liquipedia.net/{wiki}/api.php?action=parse&page={page}&prop=text&format=json&formatversion=2",
+      "format": "json"
+    },
+    {
+      "name": "mediawiki-api",
+      "about": "The full MediaWiki API of one Liquipedia wiki",
+      "url": "https://liquipedia.net/{wiki}/api.php",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://liquipedia.net/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /counterstrike/api.php (group *); every wiki's api.php is disallowed the same way and no usage preferences are stated. The file also disallows named AI crawlers (GPTBot, ClaudeBot and others) everywhere; ShortstopBot is not named"
+  },
+  "terms": {
+    "url": "https://liquipedia.net/api-terms-of-use",
+    "summary": "API Terms of Use (read 2026-12-15): content is CC-BY-SA 3.0 and Liquipedia must be credited; results should be cached; \"automated access to non-API endpoints (i.e., generated HTML pages) is not permitted\"; and the MediaWiki API is for editing support, \"use of the API for non-editing purposes is not supported\".",
+    "public_display": "yes",
+    "attribution": "Liquipedia, CC-BY-SA 3.0",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:15:46Z",
+    "url": "https://liquipedia.net/counterstrike/api.php?action=query&list=search&srsearch=Vitality&srlimit=10&format=json&formatversion=2",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 4706,
+    "sample_fields": [
+      "query.searchinfo.totalhits",
+      "query.search[].title",
+      "query.search[].pageid"
+    ]
+  },
+  "status": "blocked",
+  "notes": "robots.txt on liquipedia.net disallows every wiki's api.php for every agent (Disallow: /counterstrike/api.php, and the same for each wiki, group *), and the documented-API exception does not cover this reader, so the source is blocked. Liquipedia's API page (liquipedia.net/api-terms-of-use, read at 23:36:36Z on 2026-12-15) gives programs rules for calling the MediaWiki API (1 request per 2 seconds, action=parse 1 per 30 seconds, a user agent with contact details, gzip, one IP address), but says it \"is designed for users who are creating / editing pages and fetching machine-readable page data to support this process. Use of the API for non-editing purposes is not supported - please see our data API if you are interested in using data from Liquipedia for other purposes.\" So the documentation invites editing tools to api.php and sends a program that reads data, as Shortstop does, to the LiquipediaDB API (liquipedia-db, which needs a key): calling api.php for data is not what the operator asked for, and robots.txt decides. The servers did not refuse the declared agent: earlier on 2026-12-15 matches (23:15:40Z), search (23:15:46Z, recorded as the probe) and page (23:16:07Z) answered HTTP 200 with data, the probe passed again at 23:36:20Z, and matches answered HTTP 200 at 23:38:46Z with the Liquipedia:Matches page (teams, start times, best-of, tournaments and streams). Those answers are kept as a record; no endpoint is callable. liquipedia.net/api, the LiquipediaDB page, answered the declared agent with HTTP 403 \"Verify you are human\" at 23:24:14Z; the API terms page answered HTTP 200."
+}

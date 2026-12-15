@@ -1,0 +1,61 @@
+{
+  "id": "understat",
+  "name": "Understat",
+  "operator": "Understat",
+  "homepage": "https://understat.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League",
+      "La Liga",
+      "Bundesliga",
+      "Serie A",
+      "Ligue 1",
+      "Russian Premier League"
+    ],
+    "data": [
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "league",
+      "about": "Expected goals (xG) for one league season: table with xG, xGA and xPTS, every match and every player",
+      "url": "https://understat.com/league/{league}/{season}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://understat.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site served only a maintenance page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Not checked yet: understat.com is down for maintenance. On 2026-12-15 at 23:13:15Z the 2026 Premier League page (/league/EPL/2026) answered 200 with a 26,719-byte page that says only 'We will come back soon', the same page two earlier passes that day got for /league/EPL and /getLeagueData/EPL/2026. A separate check got it again at 23:33:06Z for /league/EPL/2026, byte for byte the same as what /robots.txt served minutes earlier, so robots.txt serves no rules while the site is down. Known for expected-goals figures for six leagues (Premier League, La Liga, Bundesliga, Serie A, Ligue 1, Russian Premier League); the competitions are named from the site's known coverage, not seen in data today. When it is back, check whether the league pages still carry their data in the HTML: community libraries now read it from /getLeagueData/<league>/<season> with X-Requested-With and Referer headers that this reader does not send, so if only that path carries the data it cannot be read here."
+}

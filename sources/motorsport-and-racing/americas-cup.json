@@ -1,0 +1,88 @@
+{
+  "id": "americas-cup",
+  "name": "America's Cup schedule and news (americascup.com)",
+  "operator": "America's Cup Events (ACE), the event organiser",
+  "homepage": "https://www.americascup.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "sailing"
+    ],
+    "competitions": [
+      "America's Cup",
+      "Louis Vuitton Cup",
+      "Youth America's Cup",
+      "Women's America's Cup"
+    ],
+    "data": [
+      "schedule",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; responses carry cache-control max-age=2",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Racing calendar of the 38th America's Cup in Naples (2027): each racing or reserve day with its event (Louis Vuitton Cup, Youth and Women's America's Cup, the Match), race type and start and end times",
+      "url": "https://www.americascup.com/json/schedule-ac38.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "news",
+      "about": "The latest items posted on americascup.com (news stories and photo galleries): title, date, section, short text and link",
+      "url": "https://www.americascup.com/json/latest.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "site",
+      "about": "Home page; a script-filled template that reads the JSON files above",
+      "url": "https://www.americascup.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.americascup.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 from the Amazon S3 bucket that serves the site, which answers a missing file that way; under RFC 9309 a 4xx robots.txt sets no rules, and the pages and JSON files answered the declared agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:22:44Z",
+    "url": "https://www.americascup.com/json/schedule-ac38.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 22886,
+    "sample_fields": [
+      "[].id",
+      "[].time",
+      "[].date_to",
+      "[].title",
+      "[].short_text"
+    ]
+  },
+  "status": "verified",
+  "notes": "Static JSON files that the official site's own page loads (found in the home page's ng-init calls), served without documentation for outside programs, so they are read as public endpoints. robots.txt answers HTTP 403 because the site is served from Amazon S3 (server: AmazonS3), which answers a missing file that way; a 4xx robots.txt sets no rules, and the JSON files answered the declared agent, so nothing refuses this reader. Re-checked on 2026-12-15 between 23:34Z and 23:38Z with the declared agent and no login, three requests, all HTTP 200: the recorded probe passed; the schedule file with its example gave 52 days in Naples from the Louis Vuitton Cup's first fleet race on 22 May 2027 to the Match's last reserve day on 20 July 2027 (10 fleet-race days, 29 match-race days, 2 with both and 11 reserve days); and the call tool read the latest file (5 items, newest a photo gallery of 14 December 2026). Those two endpoints are callable. No racing is under way, so the site carries no results or race data; look again when the 2027 regattas start. The site's other JSON files (event-and-team-news, photo, youtube) were not requested."
+}

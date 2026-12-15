@@ -1,0 +1,62 @@
+{
+  "id": "betonline",
+  "name": "BetOnline sportsbook",
+  "operator": "BetOnline",
+  "homepage": "https://www.betonline.ag",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "nfl-page",
+      "about": "BetOnline's NFL page: an application shell with no odds in its HTML",
+      "url": "https://www.betonline.ag/sportsbook/football/nfl",
+      "format": "html"
+    },
+    {
+      "name": "offering-api",
+      "about": "The odds API on the host the page's config names (OFFERING_API_URL). It takes POST only: a GET answered 405 with Allow: POST on 2026-12-15",
+      "url": "https://api-offering.betonline.ag/api/offering/Sports/offering-by-league",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.betonline.ag/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for the NFL page; api-offering.betonline.ag answered its robots.txt request 404 (no file)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the page fetched is a script-rendered shell that links no terms page in its HTML.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Checked 2026-12-15 and not usable as the reader is built. robots.txt allows it and nothing refused the declared agent: the NFL page answered 200 (378,593 bytes, 21:33:12Z), but it is an application shell with no odds in its HTML. Its prices arrive over a websocket service and from an offering API that takes POST only (a GET at 21:37:01Z answered 405, Allow: POST). Re-checked at 21:59:38Z: the page again answered 200 (378,593 bytes) with no team name or price in its HTML; the offering API was not asked again. This registry's reader sends only GET requests to typed URLs, so no endpoint is callable and the source stays a candidate until a GET path to the lines is found. BetOnline is an offshore book with no US state licence."
+}

@@ -1,0 +1,72 @@
+{
+  "id": "acb-api",
+  "name": "ACB live API",
+  "operator": "ACEB, S.A.U. (Asociación de Clubs de Baloncesto)",
+  "homepage": "https://www.acb.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "Liga Endesa (Liga ACB)"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ACB_API_TOKEN"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "No public signup or documentation: the only tokens are the ones the ACB's own web pages send.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "matches of a matchweek",
+      "url": "https://api2.acb.com/api/v1/openapilive/Matches/matchesbymatchweeklite",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api2.acb.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://acb.com/es/liga/aviso-legal",
+    "summary": "The site's legal notice (read today) allows viewing, private copies for personal use and journalistic use with the source named; any other use, distribution or public communication needs ACEB's prior express consent. It does not mention the API.",
+    "public_display": "unclear",
+    "attribution": "Name acb.com (ACEB, S.A.U.) as the original source.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:00Z",
+    "url": "https://api2.acb.com/api/v1/openapilive/Matches/matchesbymatchweeklite",
+    "status": 401,
+    "content_type": "application/problem+json; charset=utf-8",
+    "bytes": 162,
+    "sample_fields": [
+      "title",
+      "status"
+    ]
+  },
+  "status": "blocked",
+  "notes": "Blocked: the API refuses a reader without a token, and the ACB offers none to outside programs. The recorded probe (2026-12-15T20:08:00Z) and its re-run at 21:12:46Z both answered the declared agent HTTP 401 (\"Unauthorized\", application/problem+json) at matchesbymatchweeklite; it was not asked again. No documentation or signup was found (a web search on 2026-12-15 found none), so this is not a needs-key source: a token taken from a public page counts as a key, and Shortstop does not lift one. robots.txt on api2.acb.com answers 404. The Liga Endesa standings page in acb-site needs no login."
+}

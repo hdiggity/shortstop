@@ -1,0 +1,95 @@
+{
+  "id": "total-waterpolo",
+  "name": "Total Waterpolo",
+  "operator": "Total Waterpolo",
+  "homepage": "https://total-waterpolo.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "water-polo"
+    ],
+    "competitions": [
+      "European Aquatics Champions League",
+      "National water polo leagues",
+      "International water polo tournaments"
+    ],
+    "data": [
+      "news",
+      "scores",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "Water polo news and results front page: Champions League, national leagues and international tournaments",
+      "url": "https://total-waterpolo.com/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "news",
+      "about": "Latest water polo news as an RSS feed: the ten newest articles with title, link, date and summary",
+      "url": "https://total-waterpolo.com/feed/",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "search",
+      "about": "Search Total Waterpolo's water polo articles by words, such as a club, player or competition. Results come oldest first (for Pro Recco the first page held 2018 articles): use news for the latest",
+      "url": "https://total-waterpolo.com/?s={query}",
+      "format": "html",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Pro Recco",
+          "about": "Words to search for"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://total-waterpolo.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file also disallows a list of named crawlers, AI training crawlers among them; ShortstopBot is not named.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms of use were found: the page links only a privacy policy and a cookie policy.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:52Z",
+    "url": "https://www.total-waterpolo.com/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 439635,
+    "sample_fields": [
+      "Total Waterpolo",
+      "Champions League",
+      "Pro Recco",
+      "Results"
+    ]
+  },
+  "status": "verified",
+  "notes": "A specialist water polo news site; it is editorial, so quote it as news, not as an official record. robots.txt allows every path and states search=yes and ai-train=no: a lookup for a person's question is not training, so neither refuses this reader. Verified on 2026-12-15: www.total-waterpolo.com redirected to total-waterpolo.com and the home page answered 200 at the probe re-run; the RSS feed answered 200 with the ten newest articles, the latest from 15 December; the search for \"Pro Recco\" answered 200 with matching articles. A second check at 21:51-21:55Z found that the search lists results oldest first (2018 and 2019 articles on its first page) and ignores orderby=date&order=DESC, so its about line says so. Nothing here is live."
+}

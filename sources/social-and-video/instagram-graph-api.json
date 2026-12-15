@@ -1,0 +1,85 @@
+{
+  "id": "instagram-graph-api",
+  "name": "Instagram Graph API and oEmbed",
+  "operator": "Meta Platforms, Inc.",
+  "homepage": "https://www.instagram.com",
+  "docs": "https://developers.facebook.com/docs/instagram-platform",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "INSTAGRAM_ACCESS_TOKEN",
+      "INSTAGRAM_USER_ID"
+    ],
+    "signup": "https://developers.facebook.com/apps/",
+    "cost": "free",
+    "documented": true,
+    "limits": "oEmbed: no token needed (the oEmbed page, updated 2026-05-15, shows its requests without one; Meta's developer blog announced tokenless oEmbed on 2026-06-15), up to 1,000 requests an hour (oEmbed page, read 2026-12-15). Business discovery: a Facebook user access token with instagram_basic, instagram_manage_insights and pages_read_engagement, from a Meta app through App Review, asked from the deployer's own Instagram professional account, whose id is INSTAGRAM_USER_ID; its rate limits were not read today. The token goes in the access_token query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "post",
+      "about": "One Instagram post (photo or carousel) as the embed markup Instagram publishes for it, with its caption: for a post link an agent already has",
+      "url": "https://graph.facebook.com/v27.0/instagram_oembed?url=https%3A%2F%2Fwww.instagram.com%2Fp%2F{shortcode}%2F&omitscript=true",
+      "format": "json",
+      "params": {
+        "shortcode": {
+          "type": "slug",
+          "example": "fA9uwTtkSN",
+          "about": "The code in the post's link, instagram.com/p/<shortcode>/"
+        }
+      }
+    },
+    {
+      "name": "account-posts",
+      "about": "A public Instagram business or creator account (a league, team or athlete): follower and post counts and its latest posts with caption, time, link, likes and comments",
+      "url": "https://graph.facebook.com/v27.0/{INSTAGRAM_USER_ID}?fields=business_discovery.username({username})%7Bfollowers_count,media_count,media.limit({limit})%7Bcaption,timestamp,permalink,media_type,like_count,comments_count%7D%7D&access_token={INSTAGRAM_ACCESS_TOKEN}",
+      "format": "json",
+      "params": {
+        "username": {
+          "type": "slug",
+          "example": "nba",
+          "about": "The account's username, without the @; it must be a business or creator account"
+        },
+        "limit": {
+          "type": "int",
+          "default": "12",
+          "example": "12",
+          "about": "Latest posts to return"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://graph.facebook.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ECONNREFUSED: the DNS filter on the machine that ran the check answers 0.0.0.0 for graph.facebook.com, so the file could not be read from there"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a key for its main use: Meta documents both endpoints for outside programs (the Instagram oEmbed page and the business discovery reference on developers.facebook.com, read on 2026-12-15), so they are read as a documented API. Business discovery returns what a league's, team's or athlete's public account posted (caption, time, link, likes, comments) and needs a reviewed Meta app, a user token and the deployer's own Instagram professional account; that is why the status is needs-key. The oEmbed endpoint for one post needs no token: the oEmbed page (updated 2026-05-15, read on 2026-12-15) shows its requests without one, with graph.facebook.com as the host and fA9uwTtkSN as the sample post, and Meta's developer blog announced tokenless oEmbed on 2026-06-15; so once checked from a network that reaches Meta it could be read without an account. Nothing was requested from graph.facebook.com: the machine that ran the check has a DNS filter that answers 0.0.0.0 for it, so robots.txt and the API are both unchecked, which says nothing about Meta's own answer. Meta's sibling hosts graph.threads.com and graph.threads.net disallow every path in robots.txt (threads-api), which would not change a documented API. Params from documentation, not called: the oEmbed URL form, omitscript and the sample post fA9uwTtkSN are the oEmbed page's; the business discovery field syntax is the reference's, and the example account nba is assumed."
+}

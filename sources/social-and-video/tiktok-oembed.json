@@ -1,0 +1,54 @@
+{
+  "id": "tiktok-oembed",
+  "name": "TikTok oEmbed",
+  "operator": "TikTok",
+  "homepage": "https://www.tiktok.com",
+  "docs": "https://developers.tiktok.com/doc/embed-videos/",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "None stated on the documentation page read today."
+  },
+  "endpoints": [
+    {
+      "name": "oembed",
+      "about": "Embed markup for one TikTok video URL: the player snippet, its size and the video id (blocked: not read)",
+      "url": "https://www.tiktok.com/oembed?url={video_url}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.tiktok.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches /oembed (group *); the file states no usage preference. A separate group disallows every path for 25 named agents: training crawlers and also the agents that fetch pages to answer a person's question in an AI assistant or AI search (ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User, DuckAssistBot, OAI-SearchBot, Claude-SearchBot, Gemini-Deep-Research, GoogleAgent-Mariner, Google-NotebookLM among them). ShortstopBot is not named."
+  },
+  "terms": {
+    "url": "https://developers.tiktok.com/doc/embed-videos/",
+    "summary": "TikTok's developer page (read today) documents GET /oembed: \"Programmatically, you may convert a TikTok's video URL into embedded video markup by using the oEmbed API.\" TikTok's terms of service and developer terms were not read, so what may be done with the answer beyond embedding is unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt in substance, though not by name: www.tiktok.com refuses every path to the agents that read pages to answer a person's question through an AI assistant (ChatGPT-User, Claude-User, Perplexity-User and others, re-read on 2026-12-15). ShortstopBot does that same job and is not on the list only because it is new, so the tools' verdict for the * group reads allowed; reading TikTok under an unlisted name would get around a refusal aimed at this kind of reader, so it is not read. The owner may overrule this reading; nothing in TikTok's terms plays a part in it. Facts for whoever revisits: /oembed is not disallowed for unnamed agents, and one request at 2026-12-15T20:13:37Z answered HTTP 200 (application/json, 542 bytes) for the example video in TikTok's own documentation, with only the embed player markup, its size and the video id: no caption, no author, no thumbnail. So little is lost. TikTok's other route, the Research API, is for approved researchers only (tiktok-research-api)."
+}

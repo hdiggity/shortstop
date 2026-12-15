@@ -1,0 +1,71 @@
+{
+  "id": "fia-documents",
+  "name": "FIA event documents",
+  "operator": "Federation Internationale de l'Automobile",
+  "homepage": "https://www.fia.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "officials",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "f1-documents",
+      "about": "FIA Formula 1 documents for the latest Grand Prix: stewards' summonses and decisions, infringements, classifications, scrutineering and race director's notes, as links to PDFs with their publication times",
+      "url": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.fia.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 10 s between requests",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": "https://www.fia.com/sites/default/files/basicpage/file/Terms%20and%20Conditions%20FIA%20Website.pdf",
+    "summary": "Website terms (a PDF carrying a 2012 copyright line): pages may be viewed, stored, reproduced and distributed \"for personal non-commercial use only\", unmodified and naming the website and the FIA publication as the source (2.9); extracts of FIA publications may be quoted with the source referenced (2.4). Clause 2.5 says no information or data on FIA championships \"may be reproduced in any format or used in any way without the prior written consent of FIA\". Nothing addresses automated reading.",
+    "public_display": "unclear",
+    "attribution": "Name fia.com and the FIA document as the source.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:36:25Z",
+    "url": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 169178,
+    "sample_fields": [
+      "/system/files/decision-document/",
+      "Summons",
+      "Classification"
+    ]
+  },
+  "status": "verified",
+  "notes": "The official record of stewards' summonses and decisions and of classifications for Formula 1, as a public page listing PDF links. robots.txt allows it and asks for 10 s between requests, which the checks kept to. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed at 22:36:25Z and again at 22:43:40Z, and f1-documents answered 200 at 22:44:08Z with 63 PDF links, every one for the latest event, the 2026 Abu Dhabi Grand Prix (summonses, decisions, infringements, classifications, championship points, scrutineering, race director's notes), published between 02.12.26 11:01 and 12.12.26 09:15 CET. Earlier events of the season are only names in the page's event selector, so this endpoint answers for the latest Grand Prix, not the whole season. There is no JSON: an agent reads the list and then the PDF it needs. How soon after an incident a document appears was not measured. The site holds matching pages for other FIA championships, which were not requested."
+}

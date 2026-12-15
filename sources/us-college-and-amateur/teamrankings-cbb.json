@@ -1,0 +1,134 @@
+{
+  "id": "teamrankings-cbb",
+  "name": "TeamRankings",
+  "operator": "Team Rankings, LLC",
+  "homepage": "https://www.teamrankings.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football"
+    ],
+    "competitions": [
+      "NCAA men's basketball",
+      "NCAA football"
+    ],
+    "data": [
+      "rankings",
+      "stats",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; robots.txt asks for 10 s between requests (Crawl-delay: 10)",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "power-ratings",
+      "about": "College basketball power ratings from TeamRankings for every NCAA Division I men's team: rank, team and record, rating, record against top-25, 26-50 and 51-100 teams, season high and low rank. Predictive by default, or home, away, neutral-site, last 5 or 10 games, strength of schedule, luck and other variants",
+      "url": "https://www.teamrankings.com/ncaa-basketball/ranking/{ranking}",
+      "format": "html",
+      "cadence_s": 3600,
+      "params": {
+        "ranking": {
+          "type": "enum",
+          "values": [
+            "predictive-by-other",
+            "home-by-other",
+            "away-by-other",
+            "neutral-by-other",
+            "home-adv-by-other",
+            "last-5-games-by-other",
+            "last-10-games-by-other",
+            "first-half-by-other",
+            "second-half-by-other",
+            "in-conference-by-other",
+            "non-conference-by-other",
+            "vs-1-25-by-other",
+            "vs-26-50-by-other",
+            "vs-51-100-by-other",
+            "vs-101-200-by-other",
+            "vs-201-and-up-by-other",
+            "schedule-strength-by-other",
+            "sos-basic-by-other",
+            "season-sos-by-other",
+            "future-sos-by-other",
+            "in-conference-sos-by-other",
+            "non-conference-sos-by-other",
+            "luck-by-other",
+            "consistency-by-other"
+          ],
+          "default": "predictive-by-other",
+          "example": "predictive-by-other",
+          "about": "Which rating, as in the site's ranking menu: predictive-by-other (the overall predictive rating), home, away or neutral-site play, home advantage, last-5 or last-10 games, first or second half, in- or non-conference, against teams ranked 1-25, 26-50, 51-100, 101-200 or 201 and up, strength of schedule (schedule-strength, sos-basic, season, future, in- and non-conference), luck, consistency"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Today's NCAA men's college basketball betting lines at a glance from TeamRankings: biggest line moves from the opening line, most recent line changes, biggest and smallest point spreads, highest and lowest over/under totals",
+      "url": "https://www.teamrankings.com/ncb/odds/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "football-power-ratings",
+      "about": "Predictive power ratings for college football teams from TeamRankings",
+      "url": "https://www.teamrankings.com/college-football/ranking/predictive-by-other",
+      "format": "html"
+    },
+    {
+      "name": "team",
+      "about": "One NCAA men's college basketball team's page on TeamRankings: schedule, results, ratings",
+      "url": "https://www.teamrankings.com/ncaa-basketball/team/{team}",
+      "format": "html"
+    },
+    {
+      "name": "daily-schedule",
+      "about": "The day's NCAA men's college basketball games on TeamRankings",
+      "url": "https://www.teamrankings.com/ncb/schedules/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.teamrankings.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); asks 10 s between requests. No usage preference (Content-Signal or Content-Usage) is stated.",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": "https://www.teamrankings.com/terms-of-service/",
+    "summary": "The Copyright section forbids reproducing, copying, storing or retransmitting any information from the service without written consent, and adds \"you agree not to access the Service by any means other than through the interface that is provided by Team Rankings\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:07:36Z",
+    "url": "https://www.teamrankings.com/ncaa-basketball/ranking/predictive-by-other",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 614937,
+    "sample_fields": [
+      "Predictive Rankings",
+      "v 1-25",
+      "v 26-50",
+      "v 51-100"
+    ]
+  },
+  "status": "verified",
+  "notes": "Server-rendered pages people read on teamrankings.com, used as public pages. robots.txt allows every path for every agent, asks for 10 s between requests and states no usage preference. Verified on 2026-12-15 with the declared agent and no login: the predictive ratings page answered HTTP 200 at 23:07Z (365 Division I men's teams, each with rank, record, rating, record against top-25, 26-50 and 51-100 teams, season high and low rank; Illinois first at 31.6), and the college basketball odds page answered HTTP 200 at 23:08Z (biggest line moves from the open, most recent line changes, biggest and smallest spreads, highest and lowest totals for the day's games). Calls of power-ratings and odds with their examples answered HTTP 200 at 23:10Z with the same pages, so those two are callable. Checked again on 2026-12-15 with the declared agent, at least 10 s apart: the recorded probe passed at 23:28Z, power-ratings answered HTTP 200 at 23:28Z (365 teams, Illinois 10-1 first at 31.6; the page's own ranking menu lists exactly the 24 ranking values) and odds answered HTTP 200 at 23:28Z (all six tables above). The odds page's full game-by-game table is filled by script from ajax/league/v3/odds_controller.php, which is not listed. The football ratings, team and daily schedule paths come from the site's own menu and were not requested, so they take no parameters. The footer credits Sportradar for the statistical data."
+}

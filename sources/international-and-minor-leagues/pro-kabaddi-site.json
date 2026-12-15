@@ -1,0 +1,93 @@
+{
+  "id": "pro-kabaddi-site",
+  "name": "Pro Kabaddi League site",
+  "operator": "Mashal Sports Pvt. Ltd.",
+  "homepage": "https://www.prokabaddi.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "kabaddi"
+    ],
+    "competitions": [
+      "Pro Kabaddi League"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Pro Kabaddi League fixtures and results of the latest season, each match with its scorecard link",
+      "url": "https://www.prokabaddi.com/schedule-fixtures-results",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Pro Kabaddi League points table of the latest season: played, won, lost, score difference, form in the last five and points, with the play-off qualifiers marked",
+      "url": "https://www.prokabaddi.com/standings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "match",
+      "about": "One Pro Kabaddi League match scorecard: final score and each player's raid and tackle points",
+      "url": "https://www.prokabaddi.com/matchcentre/{matchId}-scorecard",
+      "format": "html",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "6776",
+          "about": "Match id from the schedule (the number in a /matchcentre/ link)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.prokabaddi.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.prokabaddi.com/terms-conditions",
+    "summary": "\"Systematic retrieval of data or other content from the Services, whether to create or compile, directly or indirectly, a collection, compilation, database or directory, is prohibited absent our express prior written consent.\" Use is licensed \"only for personal, non-commercial purposes\", and copying, displaying or transmitting the content is prohibited.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:51Z",
+    "url": "https://www.prokabaddi.com/schedule-fixtures-results",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 871146,
+    "sample_fields": [
+      "Pro Kabaddi",
+      "Patna Pirates",
+      "U Mumba",
+      "Season 12"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own site, plain HTML. robots.txt on www.prokabaddi.com has no rule against these paths. Verified on 2026-12-15: the fixtures and results page answered 200 at the probe re-run with Season 12; the standings answered 200 with the Season 12 table (Puneri Paltan and Dabang Delhi K.C. first on 26 points); match 6776, the Season 12 final (Dabang Delhi K.C. 31, Puneri Paltan 28), answered 200 with each player's raid and tackle points. No Season 13 dates were on the pages, so nothing was live and latency was not measured. The pages also name a feed host, feeds.prokabaddi.com, whose robots.txt answered 403: that host refused this reader and is not listed."
+}

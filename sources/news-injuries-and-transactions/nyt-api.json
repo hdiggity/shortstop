@@ -1,0 +1,82 @@
+{
+  "id": "nyt-api",
+  "name": "New York Times APIs (Top Stories, Article Search)",
+  "operator": "The New York Times Company",
+  "homepage": "https://developer.nytimes.com",
+  "docs": "https://developer.nytimes.com/apis",
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "NYT_API_KEY"
+    ],
+    "signup": "https://developer.nytimes.com/get-started",
+    "cost": "free",
+    "documented": true,
+    "limits": "free key; per-API limits on the developer site (its FAQ page served only a script shell to this agent, so they were not read)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "top-stories",
+      "about": "The New York Times top stories in its sports section: headline, abstract, byline, link and date",
+      "url": "https://api.nytimes.com/svc/topstories/v2/sports.json?api-key={NYT_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "search",
+      "about": "Search New York Times articles by keyword since 1851 (a player, a team, a case), newest first",
+      "url": "https://api.nytimes.com/svc/search/v2/articlesearch.json?q={query}&sort=newest&api-key={NYT_API_KEY}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "NFL contract",
+          "about": "Words to search for"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.nytimes.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:32Z",
+    "url": "https://api.nytimes.com/svc/topstories/v2/sports.json",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 151,
+    "sample_fields": [
+      "fault.faultstring",
+      "fault.detail.errorcode"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key: Top Stories answered HTTP 401 without a key (fault.faultstring: Failed to resolve API Key variable request.queryparam.api-key). Keys are free from the developer site. Params from documentation, not called. The Times' sports coverage runs mostly through The Athletic: see the-athletic-rss."
+}

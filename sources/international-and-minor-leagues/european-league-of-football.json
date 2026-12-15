@@ -1,0 +1,52 @@
+{
+  "id": "european-league-of-football",
+  "name": "European League of Football site",
+  "operator": "European League of Football",
+  "homepage": "https://europeanleague.football",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "European League of Football"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://europeanleague.football/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ENOTFOUND: the name has no address record"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site does not resolve.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Gone. On 2026-12-15 neither europeanleague.football nor www.europeanleague.football had an address record (the zone still lists name servers), so nothing could be requested. News found by search says eleven franchises left the league for the European Football Alliance, which was reported to have played its own 2026 season, and one page calls the ELF defunct; that was not checked against a primary source. The successor leagues' sites were not probed and are a gap."
+}

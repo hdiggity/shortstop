@@ -1,0 +1,79 @@
+{
+  "id": "x-oembed",
+  "name": "X oEmbed (publish.x.com)",
+  "operator": "X Corp.",
+  "homepage": "https://publish.x.com",
+  "docs": "https://docs.x.com/x-for-websites/oembed-api",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "No key and no rate limit, by the documentation (read 2026-12-15). Answers are meant to be cached for the cache_age the response gives.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "post",
+      "about": "The text, author and date of one X (Twitter) post, as the embed markup X publishes for it: for a post link an agent already has",
+      "url": "https://publish.x.com/oembed?url=https%3A%2F%2Fx.com%2F{account}%2Fstatus%2F{postId}&omit_script=true&dnt=true",
+      "format": "json",
+      "params": {
+        "account": {
+          "type": "slug",
+          "example": "Interior",
+          "about": "The account name in the post's link, x.com/<account>/status/<postId>, without the @"
+        },
+        "postId": {
+          "type": "slug",
+          "example": "463440424141459456",
+          "about": "The number at the end of the post's link (up to 19 digits)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://publish.x.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /oembed (group *). publish.twitter.com, the older host, serves the same rule."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. robots.txt decides: it disallows /oembed for every agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:35:38Z",
+    "url": "https://publish.x.com/oembed?url=https%3A%2F%2Fx.com%2FInterior%2Fstatus%2F463440424141459456&omit_script=true&dnt=true",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1083,
+    "sample_fields": [
+      "author_name",
+      "author_url",
+      "html",
+      "provider_name"
+    ]
+  },
+  "status": "verified",
+  "notes": "X documents this oEmbed endpoint for outside programs (docs.x.com, read 2026-12-15: resource URL https://publish.x.com/oembed, no authentication, not rate limited, recommended for tasks in bulk), so it is read as a documented API although robots.txt on publish.x.com, as on the older publish.twitter.com, disallows /oembed for every agent. Verified on 2026-12-15 with the declared agent and no login: the post endpoint, asked for the documentation's own example post (U.S. Department of the Interior, 463440424141459456), answered HTTP 200 at 23:35:38Z and again at 23:46:12Z with author_name, author_url and the embed markup that holds the post's text and date (May 5, 2014); the recorded probe passed again at 23:45:45Z. It is callable. The documented host moved from publish.twitter.com to publish.x.com, and the post link inside the request is written with x.com. It reads one post an agent already has a link to: it cannot search or list an account's posts, which needs the keyed API (x-api)."
+}

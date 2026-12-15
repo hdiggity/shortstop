@@ -1,0 +1,62 @@
+{
+  "id": "caesars-sportsbook",
+  "name": "Caesars Sportsbook",
+  "operator": "Caesars Entertainment",
+  "homepage": "https://sportsbook.caesars.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "football-page",
+      "about": "Caesars Sportsbook's New Jersey football page: an application shell with no odds in its HTML",
+      "url": "https://sportsbook.caesars.com/us/nj/bet/americanfootball",
+      "format": "html"
+    },
+    {
+      "name": "odds-api",
+      "about": "The odds API the site's own code calls for its prices, here the football tabs. It answered 403 on 2026-12-15",
+      "url": "https://api.americanwagering.com/regions/us/locations/nj/brands/czr/sb/v4/sports/americanfootball/tabs",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.americanwagering.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403, the same refusal as the data path. The page host's robots.txt (sportsbook.caesars.com) has Allow: / for group *."
+  },
+  "terms": {
+    "url": "https://www.caesars.com/sportsbook-and-casino/nv/support/terms-and-conditions-privacy/",
+    "summary": "Not read: the terms page answered the declared agent 403, and web searches for the clause on automated access returned only the page titles.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Refused by its own servers. On 2026-12-15 the New Jersey football page answered the declared agent 200 (93,871 bytes, 21:33:09Z) as an application shell with no odds in its HTML. The site's own code fetches its prices from api.americanwagering.com and loads an AWS WAF challenge script for that host; asked once at 21:35:40Z for the football tabs, the API answered 403 \"Request blocked\" from CloudFront (919 bytes), and its robots.txt answered 403 as well. Not asked again. Re-checked at 21:59:52Z: the page again answered 200 (93,871 bytes) with no team name or price in its HTML; api.americanwagering.com was not asked again, robots.txt included. Since 2026 Caesars also runs the Westgate SuperBook's book (see westgate-superbook)."
+}

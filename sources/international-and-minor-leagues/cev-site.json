@@ -1,0 +1,92 @@
+{
+  "id": "cev-site",
+  "name": "CEV sites (calendar and Champions League)",
+  "operator": "Confédération Européenne de Volleyball (CEV)",
+  "homepage": "https://cev.eu",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball",
+      "beach-volleyball"
+    ],
+    "competitions": [
+      "CEV Champions League Volley",
+      "CEV Cup",
+      "CEV Challenge Cup",
+      "CEV EuroVolley"
+    ],
+    "data": [
+      "schedule",
+      "rankings",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "about": "Calendar of the European volleyball, beach and snow volleyball competitions, built in the browser",
+      "url": "https://cev.eu/calendar/",
+      "format": "html"
+    },
+    {
+      "name": "champions-league",
+      "about": "CEV Volleyball Champions League, men or women: pool standings of the current season (matches won and lost, 3-0 to 0-3 results, points, set and point ratios) and the teams",
+      "url": "https://championsleague.cev.eu/en/{gender}/",
+      "format": "html",
+      "params": {
+        "gender": {
+          "type": "enum",
+          "values": [
+            "men",
+            "women"
+          ],
+          "default": "men",
+          "example": "men"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://cev.eu/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preference stated. The whole file is one rule, Disallow: /*/team/*/team/. championsleague.cev.eu/robots.txt: no rule matches (group *)."
+  },
+  "terms": {
+    "url": "https://cev.eu/terms-of-use/",
+    "summary": "Users \"may not reproduce, duplicate, copy, sell, resell or exploit any portion of this Website and of its Service\" without the owner's express prior written permission; where the site says so, content may be downloaded or shared for \"sole personal and non-commercial use\" with its attributions kept. The only rule about automation is that accounts may not be registered by bots.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:31:27Z",
+    "url": "https://championsleague.cev.eu/en/men/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 104256,
+    "sample_fields": [
+      "Pool Standings",
+      "Pool A",
+      "Ratio",
+      "3-0"
+    ]
+  },
+  "status": "verified",
+  "notes": "The European volleyball confederation's sites. robots.txt on cev.eu disallows only /*/team/*/team/ and championsleague.cev.eu sets no rule; neither states a usage preference, and both pages answered the declared agent with no login on 2026-12-15, so it is verified. The calendar page (www.cev.eu redirects to cev.eu) is a Blazor WebAssembly app whose served HTML carries only navigation, so the calendar is listed but not callable. champions-league is server-rendered: the men's page for the 2027 edition carried the standings of pools A to E (20 clubs, one round played) with matches won and lost, results by score, points and set and point ratios, plus the list of teams; its match list is built in the browser. The women's page answered the declared agent at 21:48Z with the same tables: pools A to E, 20 clubs, two or three matches played. EuroVolley and beach events have their own hosts (eurovolley.cev.eu, eurobeachvolley.cev.eu), not requested."
+}

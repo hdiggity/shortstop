@@ -1,0 +1,80 @@
+{
+  "id": "bluesky-relay-firehose",
+  "name": "Bluesky relay firehose",
+  "operator": "Bluesky Social, PBC",
+  "homepage": "https://atproto.com",
+  "docs": "https://bsky.network/docs/relay/",
+  "kind": "stream",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "The relay page (read 2026-12-15) says no authentication is required and the firehose is public. Bluesky's rate-limit page (read 2026-12-15) sets relay limits only for the PDS hosts the relay crawls (by default 50 stream events a second and at most 100 accounts for a new PDS) and states none for readers of the firehose.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "firehose-sync11",
+      "about": "Every repository event on the Bluesky network (posts, likes, follows, every record type) as binary DAG-CBOR frames: the Sync 1.1 endpoint the documentation recommends for new integrations",
+      "url": "wss://relay1.us-east.bsky.network/xrpc/com.atproto.sync.subscribeRepos",
+      "format": "DAG-CBOR frames over WebSocket"
+    },
+    {
+      "name": "firehose",
+      "about": "Every repository event on the Bluesky network as binary DAG-CBOR frames: the original endpoint, still served, without prevData",
+      "url": "wss://bsky.network/xrpc/com.atproto.sync.subscribeRepos",
+      "format": "DAG-CBOR frames over WebSocket"
+    },
+    {
+      "name": "repo-list",
+      "about": "The repositories (accounts) the relay carries, with each one's head and revision: plumbing, not sport",
+      "url": "https://bsky.network/xrpc/com.atproto.sync.listRepos?limit={n}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://bsky.network/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt, so nothing objects. relay1.us-east.bsky.network also answers 404 for robots.txt."
+  },
+  "terms": {
+    "url": "https://bsky.social/about/support/tos",
+    "summary": "Bluesky's Terms of Service (last updated 14 August 2025, read today) cover use of the Bluesky app and say nothing on automated reading of its public endpoints; they say other applications on the AT Protocol run under their own terms. Posts stay their authors' content: users license Bluesky, not third parties, to display them. The developer guidelines and rate-limit pages on docs.bsky.app were not read (both addresses answered with redirect stubs).",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:35Z",
+    "url": "https://bsky.network/xrpc/com.atproto.sync.listRepos?limit=3",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 469,
+    "sample_fields": [
+      "cursor",
+      "repos[].did",
+      "repos[].head",
+      "repos[].rev",
+      "repos[].active"
+    ]
+  },
+  "status": "verified",
+  "notes": "The full stream that Jetstream is made from, documented by Bluesky for outside programs (bsky.network/docs/relay, read 2026-12-15; the AT Protocol sync specification at atproto.com covers the wire format), so it is read as a documented API; the host serves no robots.txt. Verified on 2026-12-15 with the declared agent: the original endpoint was opened once at 20:17:13Z for 3 s (101 Switching Protocols, 6,448,457 bytes of binary frames, about 2 MB a second, not decoded here, so no latency was measured), and the recorded probe, listRepos on the same host, passed again at 23:06Z. The documentation now names wss://relay1.us-east.bsky.network (Sync 1.1, with prevData on each commit) as the endpoint for new integrations; a second check re-read that page at 23:25Z and opened it once at 23:28:25Z for 2 s: 101 Switching Protocols and 4,590,832 bytes of binary frames (about 2.3 MB a second) holding 845 commit events, each carrying prevData. That host serves no robots.txt either. Streams are never callable through Shortstop, and listRepos answers no sports question, so no endpoint takes parameters. It needs a CBOR and CAR decoder and carries every record type for every account: use bluesky-jetstream first, the same posts as JSON at about one fiftieth of the bytes once filtered to posts (45 KB a second there against 2.1 MB a second here, as measured on 2026-12-15)."
+}

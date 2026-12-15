@@ -1,0 +1,166 @@
+{
+  "id": "scores365-web-api",
+  "name": "365Scores web API",
+  "operator": "365Scores",
+  "homepage": "https://www.365scores.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "basketball",
+      "tennis",
+      "ice-hockey",
+      "handball",
+      "american-football",
+      "baseball",
+      "volleyball",
+      "rugby-union",
+      "rugby-league",
+      "cricket"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "current-games",
+      "about": "Today's games in one sport (soccer, basketball, tennis, ice hockey and more), worldwide: status, minute, live or final score, both teams, competition",
+      "url": "https://webws.365scores.com/web/games/current/?appTypeId=5&langId=1&timezoneName=UTC&sports={sportId}",
+      "format": "json",
+      "cadence_s": 5,
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "11"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "365Scores sport id: 1 soccer, 2 basketball, 3 tennis, 4 ice hockey, 5 handball, 6 American football, 7 baseball, 8 volleyball, 9 rugby, 11 cricket"
+        }
+      }
+    },
+    {
+      "name": "scores-by-date",
+      "about": "Every game in one sport on one date, worldwide: start time, status, final or live score, both teams, competition",
+      "url": "https://webws.365scores.com/web/games/allscores/?appTypeId=5&langId=1&timezoneName=UTC&userCountryId=-1&sports={sportId}&startDate={date}&endDate={date}",
+      "format": "json",
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "11"
+          ],
+          "default": "1",
+          "example": "2",
+          "about": "365Scores sport id: 1 soccer, 2 basketball, 3 tennis, 4 ice hockey, 5 handball, 6 American football, 7 baseball, 8 volleyball, 9 rugby, 11 cricket"
+        },
+        "date": {
+          "type": "date",
+          "format": "DD/MM/YYYY",
+          "example": "2026-12-15",
+          "about": "The day, in UTC"
+        }
+      }
+    },
+    {
+      "name": "game",
+      "about": "One game in detail: score, status and clock, both teams with lineups or box score, venue, recent results",
+      "url": "https://webws.365scores.com/web/game/?appTypeId=5&langId=1&timezoneName=UTC&gameId={gameId}",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "4807546",
+          "about": "Game id from current-games or scores-by-date (games[].id)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Standings for one competition (for example the NBA or the Premier League): every team's position and record, by group or conference",
+      "url": "https://webws.365scores.com/web/standings/?appTypeId=5&langId=1&timezoneName=UTC&competitions={competitionId}",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "103",
+          "about": "Competition id from current-games or scores-by-date (competitions[].id or games[].competitionId; 103 is the NBA)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://webws.365scores.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the API host serves no robots.txt"
+  },
+  "terms": {
+    "url": "https://www.365scores.com/terms",
+    "summary": "Not read. The terms page is script-rendered and gave the declared agent no text (the same at 365scores.info/pages/terms and www.terms.365scores.com), and two web searches found only its publisher and privacy terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:13:37Z",
+    "url": "https://webws.365scores.com/web/games/current/?appTypeId=5&langId=1&timezoneName=UTC&sports=1",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 236392,
+    "sample_fields": [
+      "lastUpdateId",
+      "ttl",
+      "sports[].name",
+      "competitions[].name",
+      "games[].id",
+      "games[].startTime",
+      "games[].statusText",
+      "games[].homeCompetitor.name",
+      "games[].homeCompetitor.score"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: the API host serves no robots.txt (404) and answered the declared agent with no login. The recorded probe (current soccer games) passed at 22:13:12Z, and these calls answered 200: current-games for soccer at 22:13:37Z (236,392 bytes; 38 competitions, 200 teams, paging links), scores-by-date for basketball on 2026-12-15 at 22:13:39Z (277,712 bytes, 119 games, sport 2 named Basketball), game 4807546 at 22:13:43Z (67,385 bytes: final score, lineups or box score, venue Hyland Arena) and standings for the NBA (competition 103) at 22:13:46Z (231,509 bytes, 30 rows). The payload carries ttl, a polling hint in seconds (5 on the soccer list with games live, 300 on the hockey list and on a finished game), and cache-control max-age 3 to 12 on the game lists; latency behind the match was not measured. It is the undocumented backend of the 365Scores web app, so access.basis is public-endpoint. Re-checked the same evening: the probe passed at 22:46:16Z, current-games for sport 4 answered 200 at 22:46:55Z (sport named Hockey, 7 competitions, the NHL first) and game 4807546 answered 200 at 22:47:02Z. Sport ids 1 (Football), 2 (Basketball) and 4 (Hockey) were confirmed by the answers; the others are from prior knowledge of the site menu."
+}

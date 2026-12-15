@@ -1,0 +1,94 @@
+{
+  "id": "kick-public-api",
+  "name": "Kick public API",
+  "operator": "Kick",
+  "homepage": "https://kick.com",
+  "docs": "https://github.com/KickEngineering/KickDevDocs",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video",
+      "social"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "KICK_CLIENT_ID",
+      "KICK_CLIENT_SECRET"
+    ],
+    "signup": "https://kick.com/settings/developer",
+    "cost": "free",
+    "documented": true,
+    "limits": "No rate limit is published in the documentation read today (the GitHub pages and the OpenAPI file). The app token from the client-credentials flow goes in an Authorization: Bearer header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "channel",
+      "about": "One Kick channel by name: whether it is live now, stream title, category, viewer count and start time, as for an athlete or a combat-sports or betting streamer",
+      "url": "https://api.kick.com/public/v1/channels?slug={slug}",
+      "format": "json",
+      "params": {
+        "slug": {
+          "type": "slug",
+          "example": "xqc",
+          "about": "The channel name as in kick.com/<name>"
+        }
+      }
+    },
+    {
+      "name": "livestreams",
+      "about": "Streams live on Kick now in one category, oldest first: streamer, title, viewer count, language and start time (the current v2 path)",
+      "url": "https://api.kick.com/public/v2/livestreams?category_id={categoryId}&limit={limit}",
+      "format": "json"
+    },
+    {
+      "name": "livestreams-v1",
+      "about": "Streams live on Kick now, by viewer count or start time; marked deprecated in the OpenAPI file in favour of livestreams",
+      "url": "https://api.kick.com/public/v1/livestreams?limit={limit}",
+      "format": "json"
+    },
+    {
+      "name": "category-search-v1",
+      "about": "Kick categories matching a word, with their ids; marked deprecated in the OpenAPI file in favour of /public/v2/categories by name, tag or id",
+      "url": "https://api.kick.com/public/v1/categories?q={query}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.kick.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. Kick publishes its developer pages on docs.kick.com, whose robots.txt disallows every path for every agent, and the README of the same documentation on GitHub (read today) states no terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:35Z",
+    "url": "https://api.kick.com/public/v1/livestreams?limit=5",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 37,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Kick documents its public API for outside programs (github.com/KickEngineering/KickDevDocs, the source of docs.kick.com, whose robots.txt closes it to this agent, and the OpenAPI file at api.kick.com/swagger/doc.yaml, read again on 2026-12-15 at 23:47Z). An app is created in a Kick account with two-factor authentication on (Account Settings, Developer tab); its client id and secret are exchanged through the client-credentials flow (id.kick.com/oauth/token) for an app access token that reads public data. Without a token the recorded probe (/public/v1/livestreams) answered 401 again at 23:22Z and 23:45Z. api.kick.com/robots.txt allows every path and says search=yes, ai-train=no, which does not refuse this reader. The documentation names no charge, so cost is recorded as free, and states no rate limit. The channel lookup is callable, params from documentation, not called: the OpenAPI file takes up to 50 channel slugs of at most 25 characters and returns for each whether it is live, viewer count, start time, stream title and category. The v2 live-stream list (oldest first, filtered by category_id) takes no parameters yet because no category id could be confirmed without a token; the v1 live-stream and category paths are kept as listed and are marked deprecated in the OpenAPI file. Sports use is narrow: athletes, combat-sports and betting-adjacent streamers who broadcast on Kick."
+}

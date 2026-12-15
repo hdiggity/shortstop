@@ -1,0 +1,57 @@
+{
+  "id": "champions-hockey-league-site",
+  "name": "Champions Hockey League site",
+  "operator": "Champions Hockey League",
+  "homepage": "https://www.chl.hockey",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "Champions Hockey League"
+    ],
+    "data": [
+      "schedule",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule page",
+      "url": "https://www.chl.hockey/en/schedule",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.chl.hockey/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *). www.championshockeyleague.com, which redirects here, serves the same rule."
+  },
+  "terms": {
+    "url": "https://www.chl.hockey/en/terms-conditions",
+    "summary": "The legal terms let a visitor view \"small portions of the Content ... for only personal informational purposes\" and say \"you may not store, modify, reproduce, transmit, sell or distribute (for commercial or non-commercial purposes) any portion of the Content\" without the league's prior written consent. A keyword search found no clause about robots or scraping.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Stays a candidate: the schedule page answers but carries no games. At 2026-12-15T21:23:21Z www.chl.hockey/en/schedule answered the declared agent 200 (315,717 bytes, as earlier that day) and robots.txt allows every path, but no club name appears in the HTML. The site runs on the Corebine platform, and its page config names the site's own data routes on www.chl.hockey (/api/sport, /api/sport/live/events, /api/page/content) that the page calls from script; they are undocumented, their parameters are not in the page, and none was requested. www.championshockeyleague.com redirects to www.chl.hockey."
+}

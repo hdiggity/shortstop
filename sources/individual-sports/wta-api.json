@@ -1,0 +1,136 @@
+{
+  "id": "wta-api",
+  "name": "WTA Tour API",
+  "operator": "Women's Tennis Association",
+  "homepage": "https://www.wtatennis.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "WTA Tour",
+      "Grand Slams",
+      "WTA Finals"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "tournaments",
+      "about": "The WTA calendar for one year: every Grand Slam and WTA 1000, 500, 250 and 125 women's tennis tournament with id, dates, level, surface, city, draw sizes, prize money, status and winners",
+      "url": "https://api.wtatennis.com/tennis/tournaments/?page={page}&pageSize=100&excludeLevels=ITF&from={year}-01-01&to={year}-12-31",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season"
+        },
+        "page": {
+          "type": "int",
+          "example": "0",
+          "default": "0",
+          "about": "Page of 100 tournaments in start-date order, counting from 0; pageInfo.numEntries gives the total (124 in 2026, and page 0 ran from January to early October)"
+        }
+      }
+    },
+    {
+      "name": "matches",
+      "about": "Every match of one WTA tournament in one year, singles and doubles, qualifying and main draw: players and countries, round, state (live or finished), set-by-set score, game points while live, result line and start time",
+      "url": "https://api.wtatennis.com/tennis/tournaments/{tournamentId}/{year}/matches",
+      "format": "json",
+      "params": {
+        "tournamentId": {
+          "type": "int",
+          "example": "904",
+          "about": "Tournament id from tournaments (tournamentGroup.id, the same as liveScoringId); 901 Australian Open, 903 Roland Garros, 904 Wimbledon, 905 US Open"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season of that tournament"
+        }
+      }
+    },
+    {
+      "name": "singles-rankings",
+      "about": "Current WTA singles rankings, 100 players a page: rank, player, country, date of birth, points, tournaments played, movement and the ranking date",
+      "url": "https://api.wtatennis.com/tennis/players/ranked?page={page}&pageSize=100&type=rankSingles&sort=asc&metric=SINGLES",
+      "format": "json",
+      "params": {
+        "page": {
+          "type": "int",
+          "example": "0",
+          "default": "0",
+          "about": "Page of 100 players, counting from 0: page 0 is ranks 1 to 100"
+        }
+      }
+    },
+    {
+      "name": "doubles-rankings",
+      "about": "Current WTA doubles rankings, 100 players a page: rank, player, country, points, tournaments played, movement and the ranking date",
+      "url": "https://api.wtatennis.com/tennis/players/ranked?page={page}&pageSize=100&type=rankDoubles&sort=asc&metric=DOUBLES",
+      "format": "json",
+      "params": {
+        "page": {
+          "type": "int",
+          "example": "0",
+          "default": "0",
+          "about": "Page of 100 players, counting from 0: page 0 is ranks 1 to 100"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.wtatennis.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.wtatennis.com/terms-and-conditions",
+    "summary": "Rules of Conduct: you must not \"harvest (or collect) information from the WTA Sites using an automated software tool or manually on a mass basis\" without separate written permission; one printed copy of a page for personal non-commercial use is allowed.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:29Z",
+    "url": "https://api.wtatennis.com/tennis/tournaments/?page=0&pageSize=100&excludeLevels=ITF&from=2026-01-01&to=2026-12-31",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 145928,
+    "sample_fields": [
+      "content[].tournamentGroup.id",
+      "content[].title",
+      "content[].startDate",
+      "content[].level",
+      "content[].liveScoringId",
+      "pageInfo.numEntries"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feed behind wtatennis.com; the WTA does not document it. It answered ShortstopBot with no login on 2026-12-15 and api.wtatennis.com has no robots.txt. Called today: tournaments for 2026 (124 events; the first page of 100 runs from the United Cup in January to Samsun in October, all past, 99 with winners, and 53 of the 100 are WTA 125 events, which an earlier about line left out), matches for Wimbledon 2026 (302 matches with set scores and MatchState F for finished), and the singles and doubles rankings of 2026-12-14 (Elena Rybakina and Katerina Siniakova first). Each match also carries PointA and PointB for the game in progress, which is what live scores need, but it is the off-season and no match was live, so live use and latency were not seen."
+}

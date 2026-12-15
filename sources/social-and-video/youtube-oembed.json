@@ -1,0 +1,76 @@
+{
+  "id": "youtube-oembed",
+  "name": "YouTube oEmbed",
+  "operator": "Google LLC (YouTube)",
+  "homepage": "https://www.youtube.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "video",
+      "about": "Title, channel name and link, and thumbnail of one public YouTube video from its id, e.g. to name a highlight or press-conference clip an agent has a link to; it gives no publish time, views or search",
+      "url": "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v={videoId}",
+      "format": "json",
+      "params": {
+        "videoId": {
+          "type": "slug",
+          "example": "dQw4w9WgXcQ",
+          "about": "The 11-character video id: the v= value of a youtube.com/watch link, or the path of a youtu.be link"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.youtube.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.youtube.com/t/terms",
+    "summary": "Not read today. As recalled and not confirmed, YouTube's terms of service bar access by automated means except for public search engines that follow robots.txt or with YouTube's written permission. robots.txt allows /oembed, and the endpoint exists so that other sites can fetch a video's embed details.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:26:19Z",
+    "url": "https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 868,
+    "sample_fields": [
+      "title",
+      "author_name",
+      "author_url",
+      "thumbnail_url",
+      "html",
+      "provider_name"
+    ]
+  },
+  "status": "verified",
+  "notes": "YouTube's oEmbed endpoint, which exists so that other sites can fetch a video's embed details; Google publishes no documentation page for it, so it is read as a public endpoint. robots.txt has no rule for /oembed. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed at 23:22Z and 23:45Z, and the video endpoint answered HTTP 200 at 23:26Z and 23:46Z with title, channel name and link, thumbnail and embed markup. It is callable. It says what a video is from its id; it cannot list a channel's videos or search (the channel feed is refused by robots.txt, youtube-channel-feeds, and search needs a key, youtube-data-api), and it returns no publish time. The example is a well-known music video; any public video id is handled the same way. An id that starts with - or _ does not pass the slug type."
+}

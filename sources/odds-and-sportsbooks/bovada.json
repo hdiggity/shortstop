@@ -1,0 +1,88 @@
+{
+  "id": "bovada",
+  "name": "Bovada sportsbook",
+  "operator": "Harp Media B.V. (Bovada)",
+  "homepage": "https://www.bovada.lv",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "league-odds",
+      "about": "Bovada game lines for one league: each upcoming game's start time and teams, with moneyline, point spread and total in American, decimal and fractional odds",
+      "url": "https://www.bovada.lv/services/sports/event/coupon/events/A/description/{sport}/{league}?marketFilterId=def&preMatchOnly=true&lang=en",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "football",
+          "about": "Bovada's sport path, as in its site addresses, such as football or basketball"
+        },
+        "league": {
+          "type": "slug",
+          "example": "nfl",
+          "about": "The league path under the sport, such as nfl (under football) or nba (under basketball)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.bovada.lv/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.bovada.lv/contents/terms_of_service_bvd.pdf",
+    "summary": "Terms of Service (16-page PDF): \"Services for Personal Use Only. You shall not reproduce, duplicate, copy, sell, trade or resell the Services for any purpose\" (2.4); \"All actions on the Website must be executed by players via the supplied user interface\" and robot software is to be detected and kept out (6.4); the user agrees \"not to copy, reproduce, store or include any of the Content, Software or Games in any other website or public or private electronic retrieval system or service\" without written consent (9.3), nor use it commercially without a licence (9.9).",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:57Z",
+    "url": "https://www.bovada.lv/services/sports/event/coupon/events/A/description/football/nfl?marketFilterId=def&preMatchOnly=true&lang=en",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 44467,
+    "sample_fields": [
+      "[].events[].id",
+      "[].events[].description",
+      "[].events[].startTime",
+      "[].events[].competitors[].name",
+      "[].events[].displayGroups[].markets[].description",
+      "[].events[].displayGroups[].markets[].outcomes[].price.american",
+      "[].events[].displayGroups[].markets[].outcomes[].price.handicap",
+      "[].events[].displayGroups[].markets[].outcomes[].price.decimal"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt on www.bovada.lv has no rule against the path, and the coupon feed the site's own pages call answered the declared agent 200 keyless: football/nfl (16 games, 44,467 bytes, 21:17:57Z) and basketball/nba (2 games, 21:18:05Z), each game with start time, teams, and moneyline, spread and total in American, decimal and fractional prices. Bovada does not document it. With preMatchOnly=false the same path answered 200 with an empty object, so the endpoint asks for games not yet started only. Other sports and leagues were not requested. Bovada is an offshore book: US state regulators' cease-and-desist letters (Michigan's of May 2024, for one) name its operator as Harp Media B.V. of Curaçao, and it holds no US state licence."
+}

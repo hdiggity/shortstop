@@ -1,0 +1,135 @@
+{
+  "id": "draftkings-network-betting-splits",
+  "name": "DraftKings Network betting splits",
+  "operator": "DraftKings Inc.",
+  "homepage": "https://dknetwork.draftkings.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "mma"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "NHL",
+      "MLB",
+      "WNBA",
+      "UFC",
+      "UFL",
+      "NCAA Football",
+      "NCAA Basketball",
+      "NCAA Women's Basketball",
+      "NCAA Baseball",
+      "NCAA Ice Hockey",
+      "Premier League",
+      "UEFA Champions League",
+      "UEFA Europa League",
+      "MLS"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "betting-splits",
+      "about": "DraftKings Sportsbook betting splits for one league: each game's moneyline, spread and total with the current price and each side's share of handle (money) and of bets, and on some league pages (the NFL's) how the line and the splits have moved since a stated time",
+      "url": "https://dknetwork.draftkings.com/draftkings-sportsbook-betting-splits/?tb_eg={eventGroup}&tb_edate={dates}&tb_emt=0&tb_page={page}",
+      "format": "html",
+      "params": {
+        "eventGroup": {
+          "type": "enum",
+          "values": [
+            "88808",
+            "42648",
+            "42133",
+            "84240",
+            "94682",
+            "9034",
+            "212333",
+            "87637",
+            "92483",
+            "36647",
+            "41151",
+            "84813",
+            "40253",
+            "40685",
+            "41410",
+            "89345"
+          ],
+          "example": "42648",
+          "about": "DraftKings league id: 88808 NFL, 42648 NBA, 42133 NHL, 84240 MLB, 94682 WNBA, 9034 UFC, 212333 UFL, 87637 NCAA football, 92483 NCAA men's basketball, 36647 NCAA women's basketball, 41151 NCAA baseball, 84813 NCAA ice hockey, 40253 English Premier League, 40685 UEFA Champions League, 41410 UEFA Europa League, 89345 MLS"
+        },
+        "dates": {
+          "type": "enum",
+          "values": [
+            "today",
+            "tomorrow",
+            "n7days",
+            "n30days"
+          ],
+          "default": "n7days",
+          "example": "n7days",
+          "about": "Which games: today, tomorrow, the next 7 days or the next 30 days"
+        },
+        "page": {
+          "type": "int",
+          "default": "1",
+          "example": "1",
+          "about": "Page of results, ten games to a page"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://dknetwork.draftkings.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://dknetwork.draftkings.com/terms-of-use/",
+    "summary": "DK Network Terms of Use (last updated 2024-07-31) limit use to \"your own personal, non-commercial use\" and say: \"You may not intercept, mine, harvest, or otherwise collect any Content or information from the Website or Services, including, without limitation, through use of any software or automated means\". Copying, distributing or displaying the content needs prior written consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:33Z",
+    "url": "https://dknetwork.draftkings.com/draftkings-sportsbook-betting-splits/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 363771,
+    "sample_fields": [
+      "tb-se-title",
+      "tb-sodd",
+      "tb-odd-s",
+      "Handle",
+      "Bets",
+      "Moneyline"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt has no rule against the page (its * group disallows only /search-results and /wp-admin/, and it names AI agents such as ClaudeBot only to allow them), and it answered the declared agent 200 with, per game, the moneyline, spread and total selections, each with the current price, the share of handle and the share of bets. The page filters by its own query parameters (tb_eg league, tb_edate, tb_emt market, tb_page); the league ids and date values listed are exactly the options of its own league and date menus. Called today: the default view (NFL, next 7 days, 363,771 bytes), NBA (42648) and the Premier League (40253), each over the next 7 days; rechecked at 21:37Z and 21:40Z: NBA (4 games over two days, no further page) and NFL (10 games on page 1, with a link to page 2). An earlier note said the page shows the line movement since opening; it does not. The NFL page adds per game a \"Line movement\" and a \"Splits movement\" summary (\"ML SF 49ers -1060 → -680 ... Recorded since Tue 3:23 PM ET\"), counted from when the page began recording, and the NBA page had none. Other leagues were not requested. This is DraftKings' own first-party split data."
+}

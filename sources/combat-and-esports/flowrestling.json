@@ -1,0 +1,89 @@
+{
+  "id": "flowrestling",
+  "name": "FloWrestling",
+  "operator": "FloSports",
+  "homepage": "https://www.flowrestling.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "wrestling"
+    ],
+    "competitions": [
+      "US college, high school and international wrestling"
+    ],
+    "data": [
+      "rankings",
+      "schedule",
+      "scores",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": false,
+    "limits": "No pace is asked of ShortstopBot: robots.txt sets a 10 second crawl delay for two named SEO crawlers only.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "Every FloWrestling wrestling ranking set (NCAA Division I, high school, girls high school, recruiting big boards, men's freestyle international, world championship) with the date each was last updated and a link to each list",
+      "url": "https://www.flowrestling.org/rankings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "ranking-list",
+      "about": "One FloWrestling wrestling ranking list (one weight class, pound for pound or a recruiting big board of one ranking set): the ranked wrestlers in order with school; high school lists also give class year, state, weight, college commitment and previous rank",
+      "url": "https://www.flowrestling.org/rankings/{rankingSet}/{list}",
+      "format": "html",
+      "params": {
+        "rankingSet": {
+          "type": "slug",
+          "example": "16151342-2026-27-high-school-wrestling-rankings",
+          "about": "Ranking set as it appears in the links the rankings endpoint lists (/rankings/{rankingSet}/{list}); sets are reissued, so take it from there"
+        },
+        "list": {
+          "type": "slug",
+          "example": "56631-pound-for-pound",
+          "about": "One list of that set (pound for pound, a weight class such as 56632-106-lbs, or a big board), from the rankings endpoint's links or the links on any list of the same set"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.flowrestling.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preferences stated. GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended and other named crawlers are disallowed; ShortstopBot is not named"
+  },
+  "terms": {
+    "url": "https://www.flosports.tv/terms-of-service/",
+    "summary": "Not read: the page footer links these terms as \"Terms of Use\", but the terms page is a script-rendered app and returned no terms text to a plain request (14,702 bytes of page shell) on 2026-12-15.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:56:24Z",
+    "url": "https://www.flowrestling.org/rankings",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 496155,
+    "sample_fields": [
+      "Wrestling Rankings",
+      "Last Updated On"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on flowrestling.org, so they are read as public pages. robots.txt has no rule for these paths for every agent and states no usage preferences. Verified on 2026-12-15 with the declared agent and no login: rankings answered HTTP 200 at 23:16:03Z and again at 23:38:47Z, and the recorded probe passed at 23:16:30Z and 23:36:21Z. The index lists 10 ranking sets, each with the date it was last updated and a link to one of its lists at /rankings/{set}/{list}. ranking-list is callable: the 2026-27 high school pound-for-pound list (/rankings/16151342-2026-27-high-school-wrestling-rankings/56631-pound-for-pound, linked from the index) answered HTTP 200 at 23:40:18Z as served HTML, with rank, class year, name, school, state, weight, college commitment and previous rank (Melvin Miller first, list of Oct 20, 2026), and with links to the set's 14 weight-class lists. Earlier guesses (/rankings/16146571-2026-27-ncaa-di-wrestling-rankings on its own and an older list found by web search) answered HTTP 404: set and list ids are retired as lists are reissued, so they are taken from the index. FloSports sells live video and full results by subscription; what the free pages carry beyond rankings was not checked."
+}

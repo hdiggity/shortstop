@@ -1,0 +1,92 @@
+{
+  "id": "telegram-channel-previews",
+  "name": "Telegram public channel previews",
+  "operator": "Telegram",
+  "homepage": "https://telegram.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "channel",
+      "about": "A public Telegram channel's 20 latest posts (clubs, leagues, sports news outlets): text, photos, post time and view count, newest last",
+      "url": "https://t.me/s/{channel}",
+      "format": "html",
+      "params": {
+        "channel": {
+          "type": "slug",
+          "example": "Infopenyistes",
+          "about": "The channel's public username, the part after t.me/ in a link the club, league or outlet publishes on its own site"
+        }
+      }
+    },
+    {
+      "name": "channel-before",
+      "about": "The 20 posts of a public Telegram channel that came before one post, to read further back than the latest",
+      "url": "https://t.me/s/{channel}?before={postId}",
+      "format": "html",
+      "params": {
+        "channel": {
+          "type": "slug",
+          "example": "Infopenyistes",
+          "about": "The channel's public username, the part after t.me/"
+        },
+        "postId": {
+          "type": "int",
+          "example": "80",
+          "about": "A post number from the channel endpoint (data-post=\"<channel>/<number>\"); the posts before it come back"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://t.me/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt, so no objection"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:28:50Z",
+    "url": "https://t.me/s/Infopenyistes",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 127731,
+    "sample_fields": [
+      "tgme_widget_message_text",
+      "tgme_widget_message_date",
+      "tgme_widget_message_views"
+    ]
+  },
+  "status": "verified",
+  "notes": "A public Telegram channel's web preview (t.me/s/<channel>), read as a public page. t.me serves no robots.txt (HTTP 404), so there is no objection, and the responses carried no usage preference. Verified on 2026-12-15 with the declared agent and no login: t.me/s/Infopenyistes, FC Barcelona's channel for its supporters' clubs (the club announces the link at fcbarcelona.com/en/news/4243303), answered HTTP 200 at 23:28:50Z, and again through the channel endpoint at 23:33Z and 23:46:11Z, with its 20 latest posts (numbers 80 to 100, the newest dated 2026-12-03), each with text, photo, time stamp and view count, under a header with the subscriber count. The channel-before endpoint with postId 80 answered HTTP 200 at 23:33Z and 23:46:33Z with posts 59 to 79, dated 2026-01-26 to 2026-09-02. The recorded probe passed again at 23:45:44Z. Both endpoints are callable. The handle in the earlier probe, fcbarcelona, is a personal account, not the club's channel. A private channel, or one whose owner has turned off the web preview, shows no posts, and anyone can claim a username, so take a channel's handle from the club's, league's or outlet's own site. Telegram is strongest for clubs and news outlets outside the US."
+}

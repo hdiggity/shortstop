@@ -1,0 +1,227 @@
+{
+  "id": "datagolf",
+  "name": "Data Golf API",
+  "operator": "Data Golf",
+  "homepage": "https://datagolf.com",
+  "docs": "https://datagolf.com/api-access",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "golf"
+    ],
+    "competitions": [
+      "PGA Tour",
+      "DP World Tour",
+      "LIV Golf",
+      "Korn Ferry Tour",
+      "Major championships"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "odds",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "DATAGOLF_API_KEY"
+    ],
+    "signup": "https://datagolf.com/subscribe",
+    "cost": "paid",
+    "documented": true,
+    "limits": "API access comes with the Scratch PLUS membership: $30 a month (without the historical archive endpoints) or $270 a year (archives included). 45 requests a minute across all endpoints; going over suspends access for 5 minutes. The key goes in the key query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "in-play",
+      "about": "Live finish probabilities (win, top 5, top 10, top 20, make cut) for every golfer in an ongoing PGA Tour, DP World Tour, Korn Ferry or LIV event, from Data Golf's live model, updated every 5 minutes",
+      "url": "https://feeds.datagolf.com/preds/in-play?tour={tour}&odds_format={oddsFormat}&file_format=json&key={DATAGOLF_API_KEY}",
+      "format": "json",
+      "cadence_s": 300,
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "pga",
+            "euro",
+            "opp",
+            "kft",
+            "alt"
+          ],
+          "default": "pga",
+          "example": "pga",
+          "about": "pga, euro (DP World Tour), opp (the PGA Tour's opposite-field event), kft (Korn Ferry), alt (LIV Golf)"
+        },
+        "oddsFormat": {
+          "type": "enum",
+          "values": [
+            "percent",
+            "american",
+            "decimal",
+            "fraction"
+          ],
+          "default": "percent",
+          "example": "percent",
+          "about": "How probabilities and prices are written"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "Golf season schedule for the PGA Tour, DP World Tour, Korn Ferry Tour or LIV Golf: events and ids, courses, locations and winners of completed events",
+      "url": "https://feeds.datagolf.com/get-schedule?tour={tour}&season={season}&file_format=json&key={DATAGOLF_API_KEY}",
+      "format": "json",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "all",
+            "pga",
+            "euro",
+            "kft",
+            "alt"
+          ],
+          "default": "all",
+          "example": "pga",
+          "about": "all, pga, euro (DP World Tour), kft (Korn Ferry), alt (LIV Golf)"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "field",
+      "about": "Field for this week's golf tournament on one tour: players, withdrawals, Monday qualifiers, tee times and start holes",
+      "url": "https://feeds.datagolf.com/field-updates?tour={tour}&file_format=json&key={DATAGOLF_API_KEY}",
+      "format": "json",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "pga",
+            "opp",
+            "euro",
+            "kft",
+            "alt",
+            "upcoming_pga"
+          ],
+          "default": "pga",
+          "example": "pga",
+          "about": "pga, opp (opposite-field event), euro (DP World Tour), kft (Korn Ferry), alt (LIV Golf), upcoming_pga (next week's PGA Tour event)"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "Top 500 golfers in the Data Golf rankings, with each player's skill estimate and Official World Golf Ranking position",
+      "url": "https://feeds.datagolf.com/preds/get-dg-rankings?file_format=json&key={DATAGOLF_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "outrights",
+      "about": "Golf betting odds for this week's event at 11 sportsbooks (win, top 5, top 10, top 20, make or miss cut, first-round leader) beside Data Golf's model probabilities",
+      "url": "https://feeds.datagolf.com/betting-tools/outrights?tour={tour}&market={market}&odds_format={oddsFormat}&file_format=json&key={DATAGOLF_API_KEY}",
+      "format": "json",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "pga",
+            "euro",
+            "kft",
+            "opp",
+            "alt"
+          ],
+          "default": "pga",
+          "example": "pga"
+        },
+        "market": {
+          "type": "enum",
+          "values": [
+            "win",
+            "top_5",
+            "top_10",
+            "top_20",
+            "mc",
+            "make_cut",
+            "frl"
+          ],
+          "default": "win",
+          "example": "win",
+          "about": "mc is miss cut, frl first-round leader"
+        },
+        "oddsFormat": {
+          "type": "enum",
+          "values": [
+            "percent",
+            "american",
+            "decimal",
+            "fraction"
+          ],
+          "default": "decimal",
+          "example": "decimal"
+        }
+      }
+    },
+    {
+      "name": "live-stats",
+      "about": "Live strokes gained (putting, around the green, approach, off the tee, total) and driving distance, accuracy, greens in regulation and scrambling for every player in the current PGA Tour event",
+      "url": "https://feeds.datagolf.com/preds/live-tournament-stats?stats=sg_putt,sg_arg,sg_app,sg_ott,sg_t2g,sg_total,distance,accuracy,gir,scrambling&round={round}&display=value&file_format=json&key={DATAGOLF_API_KEY}",
+      "format": "json",
+      "params": {
+        "round": {
+          "type": "enum",
+          "values": [
+            "event_cumulative",
+            "event_avg",
+            "1",
+            "2",
+            "3",
+            "4"
+          ],
+          "default": "event_avg",
+          "example": "event_avg",
+          "about": "One round, or the event so far as a total or a per-round average"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://feeds.datagolf.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404; datagolf.com/robots.txt, where the documentation lives, is HTTP 404 too"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:38:58Z",
+    "url": "https://feeds.datagolf.com/get-schedule?tour=pga&file_format=json",
+    "status": 403,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 63,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Data Golf's API, documented for outside programs at datagolf.com/api-access (read 2026-12-15), comes with the Scratch PLUS membership, whose prices were read on datagolf.com/subscribe the same day. The keyless request that day answered 403 with the text 'invalid api key', so the host answers the declared agent and only the key is missing. Params from documentation, not called: the enum values are the documentation's own option lists. The API also serves pre-tournament and archived predictions, skill ratings and decompositions, approach stats, DFS projections, matchup and three-ball odds, live hole stats, and historical round, event, odds and DFS data, not listed here. Tier set to aggregator: it gathers round scoring from 22 tours and prices from 11 sportsbooks and adds its own models, rather than holding a tour's rights."
+}

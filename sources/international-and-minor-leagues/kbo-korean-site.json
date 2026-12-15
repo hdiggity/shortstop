@@ -1,0 +1,60 @@
+{
+  "id": "kbo-korean-site",
+  "name": "KBO official site (Korean)",
+  "operator": "Korea Baseball Organization",
+  "homepage": "https://www.koreabaseball.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "KBO League",
+      "KBO Futures League"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "url": "https://www.koreabaseball.com/Schedule/ScoreBoard.aspx",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.koreabaseball.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: robots.txt disallows every path.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "robots.txt on www.koreabaseball.com disallows everything for every agent (checked 2026-12-15), so nothing else on the host was requested and it is not used. That covers the Korean pages, the live game centre and anything else on the host. The English subdomain has a separate robots.txt and is kbo-english-site."
+}

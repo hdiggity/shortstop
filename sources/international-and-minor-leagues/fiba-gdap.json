@@ -1,0 +1,57 @@
+{
+  "id": "fiba-gdap",
+  "name": "FIBA GDAP data API",
+  "operator": "FIBA (International Basketball Federation)",
+  "homepage": "https://gdap-portal.fiba.basketball",
+  "docs": "https://gdap-portal.fiba.basketball/documentation",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "FIBA competitions"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "FIBA_GDAP_KEY"
+    ],
+    "signup": "https://gdap-portal.fiba.basketball/sign-up",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Pull only, no push. The documentation asks for a caching plan: two or three pulls a day long before a competition, every few minutes on game day, every 5 to 10 seconds for live game data only, and once or twice after a game.",
+    "basis": "documented-api"
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://gdap-portal.fiba.basketball/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://gdap-portal.fiba.basketball/terms-of-services",
+    "summary": "Not read. The documentation page links \"FIBA GDAP Terms of Services\"; it was not fetched, so what a subscription allows for showing the data is not known.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Stays a candidate: FIBA documents the API but publishes no base URL, so no endpoint can be listed. On 2026-12-15 the documentation page answered 200 without a login (21:19:33Z): GDAP serves FIBA competition data and FIBA-rule calculations (accumulated player and team statistics), pull only, to callers who are signed in and subscribed to a product; live game data comes from the FIBA LiveStats Integrator (Genius Sports FLS and SwissTiming OVR) in the Live Stat Interface v2 format, the v1 endpoints having been retired on 2025-10-01. The API definition is shown only to signed-in subscribers: the Products & APIs page lists nothing without a login, and the support article on v2 answered 404. The change log names paths such as /v1/games, /v1/games/{gameid}/boxscore, /v1/games/{gameid}/play-by-play, /v1/competitions/{CompetitionId}/games and /v1/teams/{TeamId}/latest-roster, but not the host. Per the sign-up page (seen through a web search, not read), a company representative, or whoever handles the company's relationship with FIBA, submits a registration form; no price is stated. Once someone with an account has the base URL, this becomes a needs-key source with FIBA_GDAP_KEY."
+}

@@ -1,0 +1,153 @@
+{
+  "id": "ufa-stats-api",
+  "name": "UFA stats API",
+  "operator": "Ultimate Frisbee Association",
+  "homepage": "https://www.watchufa.com",
+  "docs": "https://www.docs.ufastats.com/",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ultimate"
+    ],
+    "competitions": [
+      "UFA (formerly AUDL)"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "play-by-play",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "None published. The reference says the API has no authentication or API keys \"at this time\" and that this may change.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "Every UFA (Ultimate Frisbee Association) game of one year: teams, score, status, start time, week, venue and stream link",
+      "url": "https://www.backend.ufastats.com/api/v1/games?date={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "teams",
+      "about": "UFA teams of one year: division, city, name, wins, losses, ties and standing",
+      "url": "https://www.backend.ufastats.com/api/v1/teams?years={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "players",
+      "about": "UFA players of one year: player id, first and last name, and each team they played for with jersey number",
+      "url": "https://www.backend.ufastats.com/api/v1/players?years={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "game-events",
+      "about": "Play-by-play of one UFA game for both teams: every pull, pass, goal, block and turnover, with thrower, receiver and field position",
+      "url": "https://www.backend.ufastats.com/api/v1/gameEvents?gameID={gameId}",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "slug",
+          "example": "2026-08-28-MIN-OAK",
+          "about": "Game id from games (gameID): date, away team and home team"
+        }
+      }
+    },
+    {
+      "name": "player-game-stats",
+      "about": "Every player's statistics in one UFA game: goals, assists, blocks, completions, throwing and receiving yards",
+      "url": "https://www.backend.ufastats.com/api/v1/playerGameStats?gameID={gameId}",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "slug",
+          "example": "2026-08-28-MIN-OAK",
+          "about": "Game id from games (gameID): date, away team and home team"
+        }
+      }
+    },
+    {
+      "name": "player-stats",
+      "about": "Statistics of one UFA player for one year: goals, assists, blocks, completions, yards and the rest of the stat line",
+      "url": "https://www.backend.ufastats.com/api/v1/playerStats?playerIDs={playerId}&years={year}",
+      "format": "json",
+      "params": {
+        "playerId": {
+          "type": "slug",
+          "example": "wfrankenb",
+          "about": "Player id from players or player-game-stats (playerID)"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.backend.ufastats.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The whole file is one line, \"User-agent: * Disallow: /\", with no line break, so the tool reads a group with no rules; read as its author likely meant it, it disallows every path for every agent. The API is called as a documented API either way (access.basis)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms were found for the API. Its reference page answered 200 but is drawn by script, so any usage statement on it was not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:53Z",
+    "url": "https://www.backend.ufastats.com/api/v1/games?date=2026",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 54269,
+    "sample_fields": [
+      "object",
+      "data[].gameID",
+      "data[].awayTeamID",
+      "data[].homeTeamID",
+      "data[].awayScore",
+      "data[].homeScore",
+      "data[].status",
+      "data[].startTimestamp",
+      "data[].updateTimestamp",
+      "data[].location"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's public stats API, documented at www.docs.ufastats.com. The reference, read today from its script bundle, says every call is a GET that returns an array of JSON, with no authentication or keys at this time; it documents teams, players, games, gameEvents, playerGameStats and playerStats. robots.txt on the API host is one malformed line that reads, as meant, as a disallow for every agent; the API is used as a documented API (access.basis), which is why it is verified. Verified on 2026-12-15: games for 2026 answered 200 at the probe re-run (144 games); teams for 2026 (24 teams with records and standing), gameEvents (467 home and 365 away events) and playerGameStats (73 players) for game 2026-08-28-MIN-OAK, and playerStats for wfrankenb in 2026 (25 goals, 35 assists) answered 200. A second check at 21:51-21:56Z found players for 2026 answering 200 with 862 players (id, name, team and jersey number), so it is callable now, and repeated gameEvents, playerStats and teams; the reference, re-read from its script bundle, still says \"At this time, we do not have any authentication or API keys.\" The season runs from spring to late summer, so nothing was live and latency was not measured."
+}

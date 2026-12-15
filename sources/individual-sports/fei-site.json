@@ -1,0 +1,58 @@
+{
+  "kind": "crawl",
+  "tier": "official",
+  "docs": null,
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "id": "fei-site",
+  "name": "FEI",
+  "operator": "Fédération Équestre Internationale",
+  "homepage": "https://www.fei.org",
+  "covers": {
+    "sports": [
+      "equestrian"
+    ],
+    "competitions": [
+      "Olympic equestrian",
+      "FEI World Cup"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.fei.org",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.fei.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for the declared agent"
+  },
+  "status": "blocked",
+  "notes": "On 2026-12-15 robots.txt answered 403 to the declared agent. The edge refuses ShortstopBot, so it is blocked."
+}

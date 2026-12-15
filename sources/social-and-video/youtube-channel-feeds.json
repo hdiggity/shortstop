@@ -1,0 +1,53 @@
+{
+  "id": "youtube-channel-feeds",
+  "name": "YouTube channel RSS feeds",
+  "operator": "Google LLC (YouTube)",
+  "homepage": "https://www.youtube.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "a channel's newest uploads",
+      "url": "https://www.youtube.com/feeds/videos.xml?channel_id={channelId}",
+      "format": "atom"
+    }
+  ],
+  "robots": {
+    "url": "https://www.youtube.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /feeds/videos.xml (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. robots.txt decides: it names /feeds/videos.xml as disallowed for every agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Not requested. robots.txt on www.youtube.com disallows /feeds/videos.xml for every agent, by name (checked again on 2026-12-15). The feed is not a documented API: Google documents the YouTube Data API for outside programs (youtube-data-api), and no YouTube page inviting programs to read this feed was found, so the rule stands and the source is blocked. Following a league's or team's channel therefore goes through the Data API with a key; a single known video can still be named without one (youtube-oembed)."
+}

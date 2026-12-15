@@ -1,0 +1,109 @@
+{
+  "id": "limitless-api",
+  "name": "Limitless Exchange API",
+  "operator": "Limitless Labs",
+  "homepage": "https://limitless.exchange",
+  "docs": "https://docs.limitless.exchange/api-reference/markets/browse-active",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer",
+      "cricket",
+      "esports"
+    ],
+    "competitions": [
+      "EFL Cup",
+      "Coppa Italia",
+      "International cricket"
+    ],
+    "data": [
+      "markets",
+      "odds",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "market reads need no key (security: [] in the OpenAPI document); responses carry cache-control max-age=60, s-maxage=30; trading needs a scoped API token",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports-markets",
+      "about": "Open sports prediction markets on Limitless (football matches, cricket, esports): title, current Yes/No prices, trade type, expiry and slug, one page at a time",
+      "url": "https://api.limitless.exchange/markets/active?automationType=sports&limit={limit}&page={page}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "25",
+          "about": "Markets per page"
+        },
+        "page": {
+          "type": "int",
+          "example": "1",
+          "default": "1"
+        }
+      }
+    },
+    {
+      "name": "market",
+      "about": "One Limitless market by slug: Yes/No prices, volume, expiry, and for a sports match the home and away teams, sport, league and start time (metadata); for multi-outcome groups each outcome's submarket",
+      "url": "https://api.limitless.exchange/markets/{slug}",
+      "format": "json",
+      "params": {
+        "slug": {
+          "type": "slug",
+          "example": "india-vs-sri-lanka-1797156002603",
+          "about": "Market slug from sports-markets (data[].slug)"
+        }
+      }
+    },
+    {
+      "name": "category-counts",
+      "about": "Number of open Limitless markets in each category id",
+      "url": "https://api.limitless.exchange/markets/categories/count",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.limitless.exchange/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: api.limitless.exchange serves no robots.txt."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:32Z",
+    "url": "https://api.limitless.exchange/markets/active?automationType=sports&limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 48884,
+    "sample_fields": [
+      "data[].slug",
+      "data[].title",
+      "data[].categories",
+      "data[].expirationDate",
+      "data[].tradeType",
+      "totalMarketsCount"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Limitless documents its API for outside programs (docs.limitless.exchange API reference: Browse Active Markets, with curl examples and an automationType filter whose values are manual, lumy and sports), api.limitless.exchange serves no robots.txt, and the market routes answered the declared agent without a key today. A central-limit-order-book prediction market on Base. Its OpenAPI document marks the market routes public (security: []); trading needs a scoped API token. Second pass, 21:29 to 21:35Z, three requests to api.limitless.exchange: the probe passed; market (india-vs-sri-lanka-1797156002603) answered with Yes/No prices and metadata naming India and Sri Lanka, cricket and the start time; sports-markets (limit=5, page=1) answered with 83 open sports markets, Inner Circle Esports vs ILLYRIANS first. The reference states no default order, so the about line no longer claims newest first. First pass, probed 2026-12-15T21:19:32Z: automationType=sports returned 83 open sports markets; the first page held esports (Inner Circle Esports vs ILLYRIANS), cricket (India vs Sri Lanka) and football matches (EFL Cup Manchester City vs Bradford, Coppa Italia Bologna vs Palermo) with Yes and No prices. Called today: sports-markets and market (india-vs-sri-lanka-1797156002603, whose metadata carries homeTeam, awayTeam, sportType, leagueNameFull and startMatchTimestampInUTC). category-counts was read once with the declared agent (25 category ids, 285 open markets) and is listed, not callable. Responses carry cache-control public with s-maxage 15 to 30 s. Sports are a small, changing share of the site; most of its volume is crypto price markets. The first pass sent four requests to api.limitless.exchange."
+}

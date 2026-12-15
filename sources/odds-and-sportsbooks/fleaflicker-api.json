@@ -1,0 +1,159 @@
+{
+  "id": "fleaflicker-api",
+  "name": "Fleaflicker API",
+  "operator": "Fleaflicker",
+  "homepage": "https://www.fleaflicker.com",
+  "docs": "https://www.fleaflicker.com/api-docs/index.html",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL"
+    ],
+    "data": [
+      "identity",
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "None published in the API reference. robots.txt asks for 1 s between requests.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "league-standings",
+      "about": "Standings of one Fleaflicker fantasy league (NFL, MLB, NBA or NHL): each team with wins, losses, points for and points against, by division",
+      "url": "https://www.fleaflicker.com/api/FetchLeagueStandings?sport={sport}&league_id={leagueId}&season={season}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "MLB",
+            "NBA",
+            "NHL"
+          ],
+          "default": "NFL",
+          "example": "NFL",
+          "about": "The fantasy sport the league plays"
+        },
+        "leagueId": {
+          "type": "int",
+          "example": "349575",
+          "about": "Fleaflicker league id: the number in the league page address, as in fleaflicker.com/nfl/leagues/349575"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season"
+        }
+      }
+    },
+    {
+      "name": "league-scoreboard",
+      "about": "One week of a Fleaflicker fantasy league: every matchup with both teams, their fantasy scores, who won and whether the score is final",
+      "url": "https://www.fleaflicker.com/api/FetchLeagueScoreboard?sport={sport}&league_id={leagueId}&season={season}&scoring_period={week}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "MLB",
+            "NBA",
+            "NHL"
+          ],
+          "default": "NFL",
+          "example": "NFL",
+          "about": "The fantasy sport the league plays"
+        },
+        "leagueId": {
+          "type": "int",
+          "example": "349575",
+          "about": "Fleaflicker league id: the number in the league page address, as in fleaflicker.com/nfl/leagues/349575"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season"
+        },
+        "week": {
+          "type": "int",
+          "example": "14",
+          "about": "Scoring period: the week number in football (1 to 17 for the 2026 NFL league checked)"
+        }
+      }
+    },
+    {
+      "name": "player-listing",
+      "about": "Players in one Fleaflicker league, sortable by season points, projections or recent form. Not callable: asked without a league id on 2026-12-15 it answered 404, and it was not requested with one",
+      "url": "https://www.fleaflicker.com/api/FetchPlayerListing?sport={sport}&league_id={leagueId}",
+      "format": "json"
+    },
+    {
+      "name": "team-roster",
+      "about": "One team's roster in a Fleaflicker league for a season and week. From the API reference, not requested",
+      "url": "https://www.fleaflicker.com/api/FetchRoster?sport={sport}&league_id={leagueId}&team_id={teamId}&season={season}",
+      "format": "json"
+    },
+    {
+      "name": "matchup-boxscore",
+      "about": "One fantasy matchup in detail, player by player. From the API reference, not requested; fantasy_game_id comes from the scoreboard (games[].id)",
+      "url": "https://www.fleaflicker.com/api/FetchLeagueBoxscore?sport={sport}&league_id={leagueId}&fantasy_game_id={gameId}&scoring_period={week}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.fleaflicker.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api/ (group *); asks 1 s between requests",
+    "crawl_delay_s": 1
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:16:16Z",
+    "url": "https://www.fleaflicker.com/api/FetchLeagueStandings?sport=NFL&league_id=349575&season=2026",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 9566,
+    "sample_fields": [
+      "season",
+      "league.name",
+      "divisions[].teams[].id",
+      "divisions[].teams[].name",
+      "divisions[].teams[].recordOverall.wins",
+      "divisions[].teams[].recordOverall.losses",
+      "divisions[].teams[].pointsFor.value",
+      "divisions[].teams[].pointsAgainst.value"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API: Fleaflicker publishes an API reference (read 2026-12-15, titled \"Fleaflicker API\", \"Our HTTP API\", endpoint https://www.fleaflicker.com/api) with paths for league standings, scoreboards, box scores, rosters, transactions, draft boards, trades and player listings, each taking sport (NFL, MLB, NBA or NHL) and league_id. robots.txt disallows /api/ for crawlers and asks for a second between requests; the registry records that and follows the reference. On 2026-12-15, for a public NFL league (349575), standings for 2026 answered 200 with 14 teams and their records and points, and the week 14 scoreboard answered 200 with 7 final matchups; a second reader re-ran the probe at 21:42Z (pass) and got the same scoreboard again. The league-wide player listing answered 404 without a league id, so it is not callable. Every useful path is about one fantasy league, so a caller needs the league id from the league's page address. Only NFL was requested."
+}

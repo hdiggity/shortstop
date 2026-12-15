@@ -1,0 +1,62 @@
+{
+  "id": "stubhub",
+  "name": "StubHub",
+  "operator": "StubHub",
+  "homepage": "https://www.stubhub.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "tickets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "StubHub home page: resale tickets by event",
+      "url": "https://www.stubhub.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.stubhub.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "StubHub",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:54Z",
+    "url": "https://www.stubhub.com/",
+    "status": 403,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 771,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). robots.txt allows the home page (one group, User-agent: *, and no usage preferences; re-read 2026-12-15 at 21:45Z), but on 2026-12-15 at 21:21Z the declared agent got 403 with a 771-byte DataDome page (x-datadome: protected). Not asked again. StubHub also publishes an API for outside programs: developer.stubhub.com (two pages read on 2026-12-15) documents api.stubhub.net, authenticated with OAuth2 throughout, where public data such as categories, events and listings takes an application-only token. That API is a separate source from this website, is not listed in this registry, and was not called."
+}

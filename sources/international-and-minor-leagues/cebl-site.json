@@ -1,0 +1,70 @@
+{
+  "id": "cebl-site",
+  "name": "CEBL site",
+  "operator": "Canadian Elite Basketball League",
+  "homepage": "https://www.cebl.ca",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "CEBL"
+    ],
+    "data": [
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "CEBL (Canadian Elite Basketball League) schedule and results, built in the browser",
+      "url": "https://www.cebl.ca/games",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.cebl.ca/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); usage: search=yes, ai-input=yes, ai-train=yes",
+    "signals": "search=yes, ai-input=yes, ai-train=yes"
+  },
+  "terms": {
+    "url": "https://irp-cdn.multiscreensite.com/d8d53c44/files/uploaded/Terms%26Conditions.pdf",
+    "summary": "Not read: the site links its terms as a PDF on a third-party host, which was not fetched.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:28:28Z",
+    "url": "https://www.cebl.ca/games",
+    "status": 200,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 308211,
+    "sample_fields": [
+      "CEBL Games",
+      "Canadian Elite Basketball League",
+      "Edmonton Stingers",
+      "Niagara River Lions"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own site. robots.txt grants search, AI input and AI training by Content-Signal, and the games and standings pages answered the declared agent with no login on 2026-12-15, so it is verified. Neither page carries current data in the HTML it serves: games held only the 2025 season as schema.org events (120 games with teams and start times, no scores) and standings only the 2027 playoff format and tie-break rules, the tables being built in the browser. So no endpoint is callable and standings is not listed. The CEBL plays May to August. The league's API is cebl-api and needs a key; a stats hub at cebl-stats-hub.web.app was not requested."
+}

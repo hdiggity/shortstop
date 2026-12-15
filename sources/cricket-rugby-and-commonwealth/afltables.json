@@ -1,0 +1,116 @@
+{
+  "id": "afltables",
+  "name": "AFL Tables",
+  "operator": "AFL Tables",
+  "homepage": "https://afltables.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "australian-football"
+    ],
+    "competitions": [
+      "AFL",
+      "VFL (1897 to 1989)"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "history",
+      "venues",
+      "stats",
+      "rankings",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "season-scores",
+      "about": "Every AFL game of one season (VFL from 1897 to 1989): quarter-by-quarter scores, date, venue, attendance and margin, then the season's ladder and finals",
+      "url": "https://afltables.com/afl/seas/{year}.html",
+      "format": "html",
+      "cadence_s": 86400,
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "Season, 1897 on"
+        }
+      }
+    },
+    {
+      "name": "player-stats",
+      "about": "AFL player statistics for one season, club by club: games, kicks, marks, handballs, disposals, goals, behinds, hit-outs, tackles, clearances, Brownlow votes and more per player",
+      "url": "https://afltables.com/afl/stats/{year}.html",
+      "format": "html",
+      "cadence_s": 86400,
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "Season"
+        }
+      }
+    },
+    {
+      "name": "game-stats",
+      "about": "One AFL game in detail: quarter-by-quarter scores and margins, field umpires, every player's statistics for both clubs and the scoring progression",
+      "url": "https://afltables.com/afl/stats/games/{year}/{gameId}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "Season of the game"
+        },
+        "gameId": {
+          "type": "int",
+          "example": "101620250307",
+          "about": "The two clubs' AFL Tables numbers, lower first, then the date as YYYYMMDD: 01 Adelaide, 03 Carlton, 04 Collingwood, 05 Essendon, 07 Western Bulldogs, 08 Fremantle, 09 Geelong, 10 Hawthorn, 11 Melbourne, 12 North Melbourne, 13 Port Adelaide, 14 Richmond, 15 St Kilda, 16 Sydney, 18 West Coast, 19 Brisbane Lions, 20 Gold Coast, 21 GWS"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://afltables.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page was found and the season page carries no copyright or reuse statement. Reuse rights are unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:35Z",
+    "url": "https://afltables.com/afl/seas/2026.html",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 240511,
+    "sample_fields": [
+      "2026 Season Scores",
+      "Round 1",
+      "Venue:",
+      "Att:"
+    ]
+  },
+  "status": "verified",
+  "notes": "A long-running independent archive of static pages, the VFL from 1897 and the AFL since. robots.txt answers 404 (no rules). Verified on 2026-12-15 with the declared agent and no login: the recorded probe (the 2026 season page) passed again at 23:08Z, and between 23:14Z and 23:15Z the 2025 season page (238 KB: every game's quarter-by-quarter scores, date, venue, attendance and margin, the ladder and the finals), the 2025 player statistics (520 KB, club by club) and Sydney v Hawthorn of 7 March 2025 (quarter scores, field umpires, both clubs' player statistics, scoring progression) answered HTTP 200 with data. Those three are callable. A game id is the two clubs' numbers, lower first, then the date; the club numbers come from the 2025 season page's game links. A history and statistics source, not a live one."
+}

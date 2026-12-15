@@ -1,0 +1,116 @@
+{
+  "id": "live-tennis-eu",
+  "name": "Live Tennis Rankings (live-tennis.eu)",
+  "operator": "live-tennis.eu",
+  "homepage": "https://live-tennis.eu",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ATP Tour",
+      "WTA Tour",
+      "ITF World Tennis Tour"
+    ],
+    "data": [
+      "live",
+      "rankings",
+      "schedule",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "Live, official, forecast and race tennis rankings for ATP and WTA singles and doubles, updated as matches finish",
+      "url": "https://live-tennis.eu/en/{ranking}",
+      "format": "html",
+      "params": {
+        "ranking": {
+          "type": "enum",
+          "values": [
+            "atp-live-ranking",
+            "wta-live-ranking",
+            "atp-doubles-live-ranking",
+            "wta-doubles-live-ranking",
+            "official-atp-ranking",
+            "official-wta-ranking",
+            "forecast-atp-ranking",
+            "forecast-wta-ranking",
+            "atp-race",
+            "wta-race",
+            "atp-race-next-gen",
+            "itf-men-live-ranking",
+            "itf-women-live-ranking"
+          ],
+          "default": "atp-live-ranking",
+          "example": "atp-live-ranking",
+          "about": "Which list: live, official, forecast or race, for ATP (men) or WTA (women), live doubles, or the ITF live rankings"
+        }
+      }
+    },
+    {
+      "name": "atp-live-scores",
+      "about": "ATP live-scores page. The scores sit in an embedded tnnslive.com widget, not in the page served, so it is not read",
+      "url": "https://live-tennis.eu/en/atp-live-scores",
+      "format": "html"
+    },
+    {
+      "name": "atp-schedule",
+      "about": "ATP tournament schedule for the season",
+      "url": "https://live-tennis.eu/en/atp-schedule",
+      "format": "html"
+    },
+    {
+      "name": "atp-draws",
+      "about": "Draws of the men's singles tournaments in progress (ATP Tour, Challenger and ITF events), main draw and qualifying, with set scores by round",
+      "url": "https://live-tennis.eu/en/atp-singles-draws",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://live-tennis.eu/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:43Z",
+    "url": "https://live-tennis.eu/en/atp-live-ranking",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 337883,
+    "sample_fields": [
+      "Live ATP Ranking",
+      "Alexander Zverev",
+      "Jannik Sinner",
+      "Carlos Alcaraz"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. Public pages from an independent live-rankings site. The live ATP and WTA rankings answered the declared agent with 200 HTML (rank, career high, player, age, country, points), again at 21:41Z. Every ranking value is a link in the site's own menu (the ATP page lists the ATP lists, the WTA page the WTA ones); only the live ATP and WTA lists were requested. The men's draws page answered 200 HTML at 21:42Z with the draws of the tournaments in progress (Challenger and ITF events this week) and set scores by round, so atp-draws is callable. The ATP live-scores page answered 200, but its scores come from an iframe (tnnslive.com), not the page served, so it takes no params. The schedule page was not requested."
+}

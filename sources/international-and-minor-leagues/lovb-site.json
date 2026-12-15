@@ -1,0 +1,85 @@
+{
+  "id": "lovb-site",
+  "name": "LOVB (League One Volleyball) site",
+  "operator": "League One Volleyball, Inc.",
+  "homepage": "https://www.lovb.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball"
+    ],
+    "competitions": [
+      "LOVB Pro"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "LOVB Pro (US women's professional volleyball) schedule of the current season: dates, clubs, venues and results. It redirects to the season's own page, /schedule/2026-27 today",
+      "url": "https://www.lovb.com/schedule",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "LOVB Pro standings of one season: each club's position, matches played, wins and losses, and sets and points won and lost",
+      "url": "https://www.lovb.com/{year}/standings",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season ends: 2026 is 2025-26. The 2026-27 table (2027) is empty until its first matches"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.lovb.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.lovb.com/legal/terms-and-conditions",
+    "summary": "The Terms of Service (effective 2022-08-01) list as prohibited: \"use any data mining, robots or similar data gathering or extraction methods\" and \"Use any robot, spider, site search/retrieval application, crawler, scraper, script, browser extension, offline reader or similar data mining, gathering or extraction tools or methods ... not authorized by us to access or otherwise use the Services in any way\". They also forbid publishing, reproducing or displaying the site content.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:47Z",
+    "url": "https://www.lovb.com/schedule",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 1625881,
+    "sample_fields": [
+      "League One Volleyball Schedule",
+      "LOVB Austin",
+      "LOVB Atlanta",
+      "Houston"
+    ]
+  },
+  "status": "verified",
+  "notes": "League One Volleyball's own site. Its pages carry their data as JSON embedded in the HTML rather than as visible text (on /2026/standings, standings[] with position, match_played, wins, lost, sets and points). robots.txt has no rule against these paths. Verified on 2026-12-15: /schedule answered 200 at the probe re-run after redirecting to /schedule/2026-27 (1.6 MB, the clubs and dates in the HTML); /2026/standings answered 200 with the 2025-26 table (LOVB Houston first at 13-7), again at 21:50Z; /standings redirected to /2027/standings, which answered 200 with no table yet. A past season's schedule is not at /schedule/2025-26 (404), so schedule takes no season. No match was live, so latency was not measured."
+}

@@ -1,0 +1,106 @@
+{
+  "id": "steam-web-api",
+  "name": "Steam Web API",
+  "operator": "Valve",
+  "homepage": "https://steamcommunity.com/dev",
+  "docs": "https://steamcommunity.com/dev",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "esports",
+      "dota-2",
+      "counter-strike"
+    ],
+    "competitions": [
+      "Dota 2 and Counter-Strike match and player data"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "STEAM_API_KEY"
+    ],
+    "signup": "https://steamcommunity.com/dev/apikey",
+    "cost": "free",
+    "documented": true,
+    "limits": "Terms: 100,000 calls a day.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "live-league-games",
+      "about": "Every Dota 2 league game being played right now, professional tournaments included: teams, players and heroes, kills, net worth and game time",
+      "url": "https://api.steampowered.com/IDOTA2Match_570/GetLiveLeagueGames/v1/?key={STEAM_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "match-details",
+      "about": "One finished Dota 2 match: winner, duration, both teams' players with heroes, kills, deaths, assists, net worth, items, and the league it belonged to",
+      "url": "https://api.steampowered.com/IDOTA2Match_570/GetMatchDetails/v1/?match_id={matchId}&key={STEAM_API_KEY}",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "9146508213",
+          "about": "Dota 2 match id, as in league-match-history (matches[].match_id) or OpenDota"
+        }
+      }
+    },
+    {
+      "name": "league-match-history",
+      "about": "The most recent matches of one Dota 2 league or tournament, newest first, with match ids, start times and the two teams",
+      "url": "https://api.steampowered.com/IDOTA2Match_570/GetMatchHistory/v1/?league_id={leagueId}&matches_requested={limit}&key={STEAM_API_KEY}",
+      "format": "json",
+      "params": {
+        "leagueId": {
+          "type": "int",
+          "example": "19944",
+          "about": "Valve's league id for the tournament, the same id OpenDota uses (leagueid)"
+        },
+        "limit": {
+          "type": "int",
+          "default": "25",
+          "example": "25",
+          "about": "How many matches, at most 100"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.steampowered.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *); no usage preferences stated. A first read at about 23:05Z on 2026-12-15 got HTTP 502; the file was served at 23:24Z"
+  },
+  "terms": {
+    "url": "https://steamcommunity.com/dev/apiterms",
+    "summary": "Steam Web API Terms of Use (last updated July 2010, read 2026-12-15) let a key holder distribute Steam Data to end users through their own application, cap use at 100,000 calls a day, require the key to stay confidential and Valve's name and links to appear on pages that use the data.",
+    "public_display": "yes",
+    "attribution": "Valve name and links, per the API terms",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:25:57Z",
+    "url": "https://api.steampowered.com/IDOTA2Match_570/GetLiveLeagueGames/v1/",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 168,
+    "sample_fields": [
+      "Forbidden",
+      "key="
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Valve documents the Steam Web API for outside programs on steamcommunity.com/dev (read 2026-12-15): \"All use of the Steam Web API requires the use of an API Key\", obtained through a form after signing in and agreeing to the Steam API Terms of Use, with every call shaped /<interface>/<method>/v<version>/?key=<api key>. So it is a documented API that needs a key. robots.txt on api.steampowered.com disallows every path: recorded, and the documented-api exception applies. One request without a key at 23:25:57Z answered HTTP 403 \"Please verify your key= parameter\", recorded as the probe. params from documentation, not called: the Dota 2 match methods (IDOTA2Match_570) are described on the Valve-hosted WebAPI reference at wiki.teamfortress.com/wiki/WebAPI, which answered the declared agent with a challenge page on 2026-12-15, so method names and parameters are as that reference has long described them; the example match and league ids answered on OpenDota today (see opendota-api). OpenDota covers the same Dota 2 data without a key."
+}

@@ -1,0 +1,67 @@
+{
+  "id": "natural-stat-trick",
+  "name": "Natural Stat Trick",
+  "operator": "Natural Stat Trick",
+  "homepage": "https://www.naturalstattrick.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL",
+      "PWHL"
+    ],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt asks 240 s between requests",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "team-table",
+      "about": "NHL team on-ice stats for a season by situation: Corsi, Fenwick, shots, expected goals, scoring chances, high-danger chances",
+      "url": "https://www.naturalstattrick.com/teamtable.php?fromseason={season}&thruseason={season}&stype=2&sit=5v5&score=all&rate=n&team=all&loc=B&gpf=410&fd=&td=",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.naturalstattrick.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 240 s between requests",
+    "crawl_delay_s": 240
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Natural Stat Trick",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:29Z",
+    "url": "https://www.naturalstattrick.com/teamtable.php?fromseason=20262027&thruseason=20262027&stype=2&sit=5v5&score=all&rate=n&team=all&loc=B&gpf=410&fd=&td=",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 5755,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). robots.txt allows the page (with a 240 s crawl delay), but on 2026-12-15 the declared agent got 403 from Cloudflare with a challenge page (\"Just a moment...\", cf-mitigated: challenge). Not asked again. MoneyPuck (moneypuck) and the NHL's own feeds cover most of the same NHL analytics."
+}

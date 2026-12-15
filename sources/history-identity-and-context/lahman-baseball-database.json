@@ -1,0 +1,76 @@
+{
+  "id": "lahman-baseball-database",
+  "name": "Lahman Baseball Database",
+  "operator": "Society for American Baseball Research (SABR)",
+  "homepage": "https://sabr.org/lahman-database/",
+  "docs": "https://sabr.box.com/shared/static/qtgh1olzcaauz5x234wqx8huixizff8l.txt",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB",
+      "Negro Leagues"
+    ],
+    "data": [
+      "history",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published that were read today",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "download-page",
+      "about": "The release page: which seasons the current version covers, when it was released, and links to the SQL, Access and comma-delimited downloads",
+      "url": "https://sabr.org/lahman-database/",
+      "format": "html"
+    },
+    {
+      "name": "csv-download",
+      "about": "Every MLB season from 1871 (with Negro Leagues statistics) as comma-delimited tables: people, batting, pitching, fielding, teams, standings, managers, awards, Hall of Fame, postseason, and salaries (to 2016)",
+      "url": "https://sabr.box.com/s/y1prhc795jk8zvmelfd3jq7tl389y6cd",
+      "format": "zip"
+    }
+  ],
+  "robots": {
+    "url": "https://sabr.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The download host, sabr.box.com, allows /s/ (the download links) and /shared/ (the readme) (group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Lahman Baseball Database, SABR",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:13Z",
+    "url": "https://sabr.org/lahman-database/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 102798,
+    "sample_fields": [
+      "Comma-delimited version",
+      "1871-2025",
+      "Negro Leagues"
+    ]
+  },
+  "status": "verified",
+  "notes": "The standard historical baseball database, now kept by SABR. The release page answered 200 on 2026-12-15 and passed the probe again at 21:49Z: \"Version 2025, released January 2, 2026\", with \"Byte order markers updated for some CSV files on February 18, 2026\", stats \"from 1871-2025 seasons, including Negro Leagues statistics\", and links to SQL, Microsoft Access and comma-delimited downloads on SABR's Box account (the comma-delimited link is the csv-download endpoint). The readme named in docs (read on 2026-12-15) is headed \"The SABR Lahman Baseball Database 1871-2025, Release Date: Dec 10, 2025\" and describes every table; salaries end in 2016. The zip itself was not downloaded, so its size and file list are not recorded here. Updated once a year after the season, so it holds no current-season data. Nothing is callable: it is one bulk download, better loaded once than read per question. access.basis is public-page: what is read is the release page."
+}

@@ -1,0 +1,90 @@
+{
+  "id": "dp-world-tour",
+  "name": "DP World Tour",
+  "operator": "PGA European Tour (DP World Tour)",
+  "homepage": "https://www.europeantour.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "golf"
+    ],
+    "competitions": [
+      "DP World Tour",
+      "Race to Dubai"
+    ],
+    "data": [
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.europeantour.com",
+      "format": "html"
+    },
+    {
+      "name": "schedule",
+      "about": "DP World Tour golf schedule: the current season's tournaments still to be played, each with dates, course and city, prize fund and Race to Dubai points",
+      "url": "https://www.europeantour.com/dpworld-tour/schedule",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "completed",
+      "about": "DP World Tour golf tournaments already played in one season, each with its winner, dates, course, prize fund and Race to Dubai points",
+      "url": "https://www.europeantour.com/dpworld-tour/schedule?filter=completed&season={season}",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "about": "Season as the tour numbers it: the 2027 season began in November 2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.europeantour.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); the file disallows /api/, /admin/, /cms/, /content/ and a few other paths, so the pages are open and the data API is not"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:48:06Z",
+    "url": "https://www.europeantour.com/dpworld-tour/schedule",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 692916,
+    "sample_fields": [
+      "DP World Tour 2027 Schedule",
+      "Hero Dubai Desert Classic",
+      "Prize Fund",
+      "R2DR"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today as public pages, with less than the site shows in a browser. On 2026-12-15 the schedule page and the completed-events page answered the declared agent 200 with the tournaments in the HTML. Between 22:03Z and 22:04Z both endpoints were called with the registry's call steps (typed URL, robots.txt, declared agent, usage-header check; no Content-Usage or Content-Signal header came back), and the recorded probe passed again at 22:02Z. The schedule (2027 season, event 4 of 42) lists the tournaments still to be played with dates, course and city, prize fund and Race to Dubai points; it does not repeat the ones already played. The completed list for season 2027 held the four events played so far with their winners (Nicolai von Dellingshausen, Joaquin Niemann, David Puig, Julien Sale), and for season 2026 all 43 events with winners, so the season parameter does select a season. Leaderboards are not in the pages: the Nedbank Golf Challenge results page (3 to 6 December 2026) answered 200 with an empty table reading 'Result not available', because the browser fills it from www.europeantour.com/api/, which robots.txt disallows, and the tour documents no API for outside programs. So live scores, leaderboards, stats and rankings are not claimed."
+}

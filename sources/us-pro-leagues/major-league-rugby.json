@@ -1,0 +1,79 @@
+{
+  "id": "major-league-rugby",
+  "name": "Major League Rugby data",
+  "operator": "Major League Rugby",
+  "homepage": "https://www.majorleague.rugby",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [
+      "MLR"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Major League Rugby standings table: played, won, lost, drawn, points for and against, tries for and against, and table points for every club (the 2026 final table until the 2027 season starts)",
+      "url": "https://www.majorleague.rugby/standings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "Major League Rugby fixtures: upcoming matches by week with date, home and away clubs and venue, in the page's embedded data (scores fill in once played)",
+      "url": "https://www.majorleague.rugby/fixtures-and-results",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.majorleague.rugby/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no data endpoint was found to govern.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:17:17Z",
+    "url": "https://www.majorleague.rugby/standings/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 226657,
+    "sample_fields": [
+      "Points For",
+      "Points Against",
+      "Tries For",
+      "Total Points"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on the league site (a Next.js site on LaLiga Tech's platform, images from statics-maker.llt-services.com). robots.txt allows them and they answered the declared agent on 2026-12-15 with no login. /standings/ redirected to /standings and returned HTTP 200 (text/html, 226,657 bytes) with the 2026 table in the HTML: six clubs, Chicago Hounds first at 10-0 with 50 points, and columns P, W, L, D, PF, PA, DIFF, TF, TA, PTS. /fixtures-and-results returned HTTP 200 (277,415 bytes): the visible HTML lists matches by week with '-- : --' for unplayed games, and the embedded page data (__NEXT_DATA__) holds 15 matches of the 2027 season from 2027-03-27 with date, gameweek, venue, home and away team and homeScore and awayScore (null until played). Past results were not in that page, and the old /schedules address answers 404. The API gateway the site's browser code calls (apim-maker.llt-services.com) was not requested. The league is out of season, so live behaviour and latency were not observed. Re-checked at 22:27 to 22:29Z: the probe passed, /standings returned the same six-club table and /fixtures-and-results the same 15 matches of 2027 (Weeks 1 to 8, March 27 to May 16)."
+}

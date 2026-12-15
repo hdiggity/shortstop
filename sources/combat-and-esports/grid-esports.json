@@ -1,0 +1,90 @@
+{
+  "id": "grid-esports",
+  "name": "GRID esports data API",
+  "operator": "GRID (GRID eSports GmbH)",
+  "homepage": "https://grid.gg",
+  "docs": "https://docs.grid.gg/public/documentation",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "esports",
+      "counter-strike",
+      "dota-2",
+      "league-of-legends",
+      "valorant"
+    ],
+    "competitions": [
+      "Tournaments whose organisers license official data to GRID (more than 70 organisers, per GRID)"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "play-by-play",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "GRID_API_KEY"
+    ],
+    "signup": "https://grid.gg/plans/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "GRID's plans page (read 2026-12-15) offers only commercial plans, custom-priced through its sales contact form (rights holders, sportsbooks, prediction exchanges, media); professional LoL and VALORANT teams may ask for free Data Portal access. The old Open Access address (grid.gg/open-access/) now redirects there (308), so the free historical programme recorded earlier is no longer offered on GRID's own pages. Usage limits are set per agreement. The key goes in an x-api-key header (GRID help centre).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "central-data",
+      "about": "GraphQL: series (matches), schedules, tournaments, teams and players; series ids from here feed the other GRID APIs",
+      "url": "https://api-op.grid.gg/central-data/graphql",
+      "format": "graphql"
+    },
+    {
+      "name": "series-state",
+      "about": "GraphQL: the live or final state of one series: score, games, and team and player statistics",
+      "url": "https://api-op.grid.gg/live-data-feed/series-state/graphql",
+      "format": "graphql"
+    },
+    {
+      "name": "file-download-list",
+      "about": "The downloadable files of one series (end state, event logs), on commercial plans only",
+      "url": "https://api.grid.gg/file-download/list/{seriesId}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api-op.grid.gg/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://grid.gg/open-access/",
+    "summary": "Open Access gives approved applicants free official historical data and reserves live data for commercial partners. The full terms of use were not found or read (GRID pages seen via search 2026-12-15).",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://api-op.grid.gg/central-data/graphql",
+    "status": 200,
+    "content_type": "application/json;charset=ISO-8859-1",
+    "bytes": 142,
+    "sample_fields": [
+      "errors[].message",
+      "errors[].extensions.errorType"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: GRID documents its APIs for licensed clients (docs.grid.gg, a script app that was not read; its help centre gives the endpoints listed here), and keys come only with an agreement. Without a key the central data endpoint answered HTTP 200 carrying a GraphQL error, errorType UNAUTHENTICATED, at the 19:48Z probe on 2026-12-15, and the recorded probe answered the same again at about 23:06Z. GRID calls itself an official esports live data platform licensed by publishers and tournament organisers, covering Counter-Strike 2, League of Legends, Dota 2, VALORANT and Rainbow Six Siege. Its two main APIs are GraphQL, which takes the query in a POST body that typed URL parameters cannot carry, so no endpoint here is callable; the file download list is REST but on commercial plans only, and no documented series id could be confirmed, so it takes no parameters; its host api.grid.gg answers robots.txt with a redirect loop (read at about 23:35Z on 2026-12-15), which the tools read as unreachable, so that endpoint rests on GRID's documentation. The free programme the earlier note described has gone from GRID's pages: grid.gg/open-access/ redirects to commercial plans."
+}

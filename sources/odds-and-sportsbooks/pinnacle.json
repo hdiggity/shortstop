@@ -1,0 +1,58 @@
+{
+  "id": "pinnacle",
+  "name": "Pinnacle API",
+  "operator": "Pinnacle",
+  "homepage": "https://www.pinnacle.com",
+  "docs": "https://github.com/pinnacleapi/pinnacleapi-documentation",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "login",
+    "env": [
+      "PINNACLE_USERNAME",
+      "PINNACLE_PASSWORD"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Closed to the general public since 2025-07-23; access only by private arrangement with Pinnacle.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "url": "https://api.pinnacle.com/v1/sports",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.pinnacle.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 451"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the API is closed and the host refuses requests from this location.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: Pinnacle's servers refuse this reader, and the API takes no new users. On 2026-12-15T20:08:13Z api.pinnacle.com answered 451 (\"URL unavailable for legal reasons. You are likely accessing API from a proscribed location\"; the request came from the United States), and robots.txt on the host answered 451 as well. Not asked again. The documentation repository says access to the API suite has been closed to the general public since 2025-07-23, so no account can be opened for it; what remains is private arrangements. The guest API behind the website needs a client key embedded in the site, which the registry counts as a key; it was not called."
+}

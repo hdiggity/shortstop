@@ -1,0 +1,60 @@
+{
+  "id": "fencingtimelive",
+  "name": "FencingTimeLive",
+  "operator": "Fencing Time",
+  "homepage": "https://www.fencingtimelive.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "fencing"
+    ],
+    "competitions": [
+      "USA Fencing national events",
+      "FIE and continental events run on Fencing Time"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "Live fencing tournament results",
+      "url": "https://www.fencingtimelive.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.fencingtimelive.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: Disallow: / for every agent, and no API documentation invites outside programs. Nothing was requested."
+}

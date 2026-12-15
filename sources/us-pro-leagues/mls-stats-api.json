@@ -1,0 +1,104 @@
+{
+  "id": "mls-stats-api",
+  "name": "MLS stats API",
+  "operator": "Major League Soccer",
+  "homepage": "https://www.mlssoccer.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "MLS",
+      "MLS NEXT Pro",
+      "U.S. Open Cup",
+      "Canadian Championship",
+      "Campeones Cup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "MLS soccer matches between two dates in one season, with other competitions of that season (MLS NEXT Pro, U.S. Open Cup, Canadian Championship, Campeones Cup): clubs, kickoff time, stadium, status, minute played and goals",
+      "url": "https://stats-api.mlssoccer.com/matches/seasons/{seasonId}?match_date%5Bgte%5D={from}&match_date%5Blte%5D={to}&per_page=100&sort=planned_kickoff_time:asc",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "seasonId": {
+          "type": "enum",
+          "values": [
+            "MLS-SEA-0001KA",
+            "MLS-SEA-0001K9"
+          ],
+          "default": "MLS-SEA-0001KA",
+          "example": "MLS-SEA-0001KA",
+          "about": "Season: MLS-SEA-0001KA is 2026, MLS-SEA-0001K9 is 2025"
+        },
+        "from": {
+          "type": "date",
+          "example": "2026-10-17",
+          "about": "First match date"
+        },
+        "to": {
+          "type": "date",
+          "example": "2026-10-18",
+          "about": "Last match date; up to 100 matches come back, so keep the range short"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://stats-api.mlssoccer.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.mlssoccer.com/legal/terms-of-service",
+    "summary": "MLS terms of service keep the content for personal, noncommercial use and say users may not \"compile, transmit, distribute, copy, publicly display or otherwise use the Content\" without written permission. Section 5.2 bars spiders, robots and intelligent agents that collect information \"to be used for any commercial purpose\" and names spidering and screen scraping in its rule against harvesting users' contact details; no clause was found that bars non-commercial automated reading outright.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:19:57Z",
+    "url": "https://stats-api.mlssoccer.com/matches/seasons/MLS-SEA-0001K9?match_date%5Bgte%5D=2025-10-18&match_date%5Blte%5D=2025-10-18&per_page=100&sort=planned_kickoff_time:asc",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 9443,
+    "sample_fields": [
+      "schedule[].match_id",
+      "schedule[].competition_id",
+      "schedule[].competition_name",
+      "schedule[].home_team_name",
+      "schedule[].away_team_name",
+      "schedule[].planned_kickoff_time",
+      "schedule[].match_status",
+      "schedule[].home_team_goals",
+      "schedule[].stadium_name",
+      "schedule[].season_id"
+    ]
+  },
+  "status": "verified",
+  "notes": "A JSON feed on an mlssoccer.com host that the league's own site reads, with opaque ids and no documentation for outside programs, so it is read as a public endpoint; robots.txt is absent (HTTP 404). The site's configuration (www.mlssoccer.com/schedule/scores, read once on 2026-12-15) names the current season MLS-SEA-0001KA, which is 2026; MLS-SEA-0001K9 is 2025. Verified on 2026-12-15 at 22:20Z with the declared agent and no login: 2025-10-18 in MLS-SEA-0001K9 (the recorded probe) returned 8 MLS regular-season matches with clubs, stadium, kickoff, result, goals, match_status and minute_of_play, and 2026-10-17 to 2026-10-18 in MLS-SEA-0001KA returned 21 matches. A season id also carries other competitions played that year (MLS NEXT Pro, U.S. Open Cup, Canadian Championship, Campeones Cup, international friendlies, and one named \"MLS Test\"), so filter on competition_id: MLS-COM-000001 is the MLS regular season. Results come 100 to a page, and next_page_token marks more. The 2026 season is over, so live behaviour and latency were not observed, and live is not claimed until a match day is checked. The site lists two later season ids (MLS-SEA-0001KB, MLS-SEA-0002KB) that were not requested."
+}

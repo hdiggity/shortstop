@@ -1,0 +1,127 @@
+{
+  "id": "athletes-unlimited",
+  "name": "Athletes Unlimited stats (auprosports.com)",
+  "operator": "Athletes Unlimited",
+  "homepage": "https://auprosports.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "AU Pro Basketball"
+    ],
+    "data": [
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "seasons",
+      "about": "Every AU Pro Basketball season since 2022 with its season id and start and end dates: the id the leaderboard and player-stats endpoints need",
+      "url": "https://auprosports.com/proxy.php?request=/api/seasons/v2/{sport}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball"
+          ],
+          "default": "basketball",
+          "example": "basketball",
+          "about": "The league: basketball is AU Pro Basketball, the only one read so far"
+        }
+      }
+    },
+    {
+      "name": "leaderboard",
+      "about": "AU Pro Basketball individual leaderboard for one season: every player's rank and total Athletes Unlimited points, with the win, stat and MVP points behind them",
+      "url": "https://auprosports.com/proxy.php?request=/api/leaderboard/v2/{sport}/type/season?season={season}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball"
+          ],
+          "default": "basketball",
+          "example": "basketball",
+          "about": "The league: basketball is AU Pro Basketball, the only one read so far"
+        },
+        "season": {
+          "type": "int",
+          "example": "336",
+          "about": "Season id from the seasons endpoint (data[].seasonId): 336 is 2026, 237 is 2025, 171 is 2024"
+        }
+      }
+    },
+    {
+      "name": "player-stats",
+      "about": "AU Pro Basketball player statistics for one season: games, minutes, points, rebounds, assists, steals, blocks, shooting percentages and per-game averages for every player",
+      "url": "https://auprosports.com/proxy.php?request=/api/stats/v2/{sport}/season/{season}?statTypes={sport}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball"
+          ],
+          "default": "basketball",
+          "example": "basketball",
+          "about": "The league: basketball is AU Pro Basketball, the only one read so far"
+        },
+        "season": {
+          "type": "int",
+          "example": "336",
+          "about": "Season id from the seasons endpoint (data[].seasonId): 336 is 2026, 237 is 2025, 171 is 2024"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://auprosports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no data endpoint was found to govern.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:36:41Z",
+    "url": "https://auprosports.com/proxy.php?request=/api/stats/v2/basketball/season/336?statTypes=basketball",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 85149,
+    "sample_fields": [
+      "data[].firstName",
+      "data[].lastName",
+      "data[].stats[].gamesPlayed",
+      "data[].stats[].points",
+      "data[].stats[].rebounds",
+      "data[].stats[].assists"
+    ]
+  },
+  "status": "verified",
+  "notes": "The stats behind auprosports.com, the WordPress site of AU Pro Basketball and AU Pro Volleyball. Its pages carry empty table roots that the theme's script (wp-content/themes/au/data-tables/build/tables.js) fills in the browser with plain GET requests to the site's own pass-through, /proxy.php?request=/api/..., so it is read as a public endpoint. robots.txt allows /proxy.php (no rule matches, group *; no usage preference stated) and the responses carry no usage header. The script adds k=<32 random letters and digits> to some requests; it is built with Math.random, a cache-buster and not a key, and is left out here. Checked on 2026-12-15 with the declared agent and no login, each answering HTTP 200 with JSON served as text/html: /api/seasons/v2/basketball at 22:36:14Z listed five seasons, 2022 (id 6) to 2026 (id 336, February 4 to March 1); /api/leaderboard/v2/basketball/type/season?season=336 at 22:36:27Z held the completed 2026 leaderboard after game 24, 41 players, Odyssey Sims first with 6,764 points, each with rank, totalPoints and pointTotals (win, stat and MVP points); /api/stats/v2/basketball/season/336?statTypes=basketball at 22:36:41Z (the probe recorded here) held 41 players' season statistics. That was five requests to the host, so the probe was not re-run. The script calls the same routes for volleyball, softball and lacrosse, and has schedule, games and players routes; none of those were requested, so only basketball is callable. Softball now plays as the Athletes Unlimited Softball League on its own site, theausl.com, which was not read. The 2026 season ended March 1, so live behaviour and latency were not observed."
+}

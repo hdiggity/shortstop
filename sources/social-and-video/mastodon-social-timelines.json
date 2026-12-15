@@ -1,0 +1,122 @@
+{
+  "id": "mastodon-social-timelines",
+  "name": "Mastodon hashtag and public timelines (mastodon.social)",
+  "operator": "Mastodon gGmbH",
+  "homepage": "https://mastodon.social",
+  "docs": "https://docs.joinmastodon.org/methods/timelines/",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Mastodon's documentation (docs.joinmastodon.org/api/rate-limits, read 2026-12-15) gives the default as 300 calls in 5 minutes per IP address for every endpoint; each server may set its own, and the X-RateLimit headers on each answer say what is left.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "hashtag",
+      "about": "The newest public Mastodon posts with one hashtag (a team, league or event tag such as nba or worldcup), from mastodon.social and the servers it federates with",
+      "url": "https://mastodon.social/api/v1/timelines/tag/{hashtag}?limit={limit}",
+      "format": "json",
+      "params": {
+        "hashtag": {
+          "type": "slug",
+          "example": "nba",
+          "about": "The tag without the #"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "20",
+          "about": "How many posts, newest first (at most 40)"
+        }
+      }
+    },
+    {
+      "name": "public-timeline",
+      "about": "The newest public posts on mastodon.social, every topic",
+      "url": "https://mastodon.social/api/v1/timelines/public?limit={n}",
+      "format": "json"
+    },
+    {
+      "name": "account-lookup",
+      "about": "Find a Mastodon account by its handle: id, display name, bio, follower and post counts, and whether it is a bot",
+      "url": "https://mastodon.social/api/v1/accounts/lookup?acct={acct}",
+      "format": "json",
+      "params": {
+        "acct": {
+          "type": "slug",
+          "example": "nbaclips",
+          "about": "The account's username on mastodon.social, without the @"
+        }
+      }
+    },
+    {
+      "name": "account-posts",
+      "about": "One Mastodon account's newest posts (a club, reporter or news bot), with time, text and links",
+      "url": "https://mastodon.social/api/v1/accounts/{accountId}/statuses?limit={limit}",
+      "format": "json",
+      "params": {
+        "accountId": {
+          "type": "slug",
+          "example": "116048678756477890",
+          "about": "The account's id from account-lookup (id), digits"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "20",
+          "about": "How many posts, newest first (at most 40)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://mastodon.social/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /api/v1/; the file states no usage preference."
+  },
+  "terms": {
+    "url": "https://mastodon.social/terms-of-service",
+    "summary": "mastodon.social's terms (effective 2026-08-31, read today through /api/v1/instance/terms_of_service) bind registered users and set no rule on automated reading. They warn users that \"anyone, or any computer, might access your Content via RSS aggregators and readers, embed your Content in web pages and other media, or index and store your Content in search engines and databases\". Posts stay their authors' property and the licence they give covers only the server.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:35Z",
+    "url": "https://mastodon.social/api/v1/timelines/tag/nba?limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 18893,
+    "sample_fields": [
+      "[].id",
+      "[].created_at",
+      "[].content",
+      "[].url",
+      "[].language",
+      "[].account.acct",
+      "[].account.display_name",
+      "[].account.bot"
+    ]
+  },
+  "status": "verified",
+  "notes": "One server of thousands: every Mastodon server answers the same documented API under its own host, so robots.txt and limits are checked per server; mastodon.social is the largest. Mastodon documents these methods for outside programs, so it is read as a documented API, and robots.txt allows the API paths. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:13Z the five newest posts tagged #nba, the lookup of the account nbaclips (a bot that posts ESPN's NBA articles, 2,268 posts) and that account's five newest posts answered HTTP 200 with data. Those three endpoints are callable; the server-wide public timeline answers no sports question and takes no parameters. Post bodies are HTML. The hashtag timeline mixes local posts with posts federated from other servers and bridged websites (globalnews.ca and cordcuttersnews.com through web.brid.gy were among today's five), so expect fans, news bots and publishers, few leagues, teams or athletes. account-lookup takes a username on mastodon.social itself: its type admits no @server part, so accounts on other servers are out of reach here."
+}

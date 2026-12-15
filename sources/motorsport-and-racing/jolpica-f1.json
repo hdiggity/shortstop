@@ -1,0 +1,158 @@
+{
+  "id": "jolpica-f1",
+  "name": "Jolpica F1 (Ergast successor)",
+  "operator": "Jolpica (volunteer project)",
+  "homepage": "https://github.com/jolpica/jolpica-f1",
+  "docs": "https://github.com/jolpica/jolpica-f1/tree/main/docs",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "history",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Unauthenticated: burst 4 requests/s, sustained 500 requests/hour, HTTP 429 with Retry-After. The rate-limit doc says these will decrease once API tokens arrive.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "last-race-results",
+      "about": "Full classification of the most recent Formula 1 Grand Prix: position, driver, team, grid, laps, time or status, points and fastest lap",
+      "url": "https://api.jolpi.ca/ergast/f1/current/last/results.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "race-results",
+      "about": "Full classification of one Formula 1 Grand Prix, any season since 1950: position, driver, team, grid, laps, time or status, points and fastest lap",
+      "url": "https://api.jolpi.ca/ergast/f1/{season}/{round}/results.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026",
+          "about": "A year from 1950 on, or current"
+        },
+        "round": {
+          "type": "slug",
+          "example": "23",
+          "about": "Round number within the season (schedule gives each race's round), or last"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "The Formula 1 calendar of one season: every round with Grand Prix name, circuit, country, race date and time, and practice, qualifying and sprint times",
+      "url": "https://api.jolpi.ca/ergast/f1/{season}/races.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026",
+          "about": "A year from 1950 on, or current"
+        }
+      }
+    },
+    {
+      "name": "driver-standings",
+      "about": "Formula 1 drivers' championship standings for one season (after its last race so far): position, driver, team, points and wins",
+      "url": "https://api.jolpi.ca/ergast/f1/{season}/driverstandings.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026",
+          "about": "A year from 1950 on, or current"
+        }
+      }
+    },
+    {
+      "name": "constructor-standings",
+      "about": "Formula 1 constructors' (teams') championship standings for one season: position, team, points and wins",
+      "url": "https://api.jolpi.ca/ergast/f1/{season}/constructorstandings.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026",
+          "about": "A year from 1958 on, or current"
+        }
+      }
+    },
+    {
+      "name": "laps",
+      "about": "Lap-by-lap position and time of every driver in one Formula 1 race, 100 rows a page (offset pages through them)",
+      "url": "https://api.jolpi.ca/ergast/f1/{season}/{round}/laps.json?limit=100&offset={offset}",
+      "format": "json"
+    },
+    {
+      "name": "driver-season-results",
+      "about": "Every race result of one Formula 1 driver in one season: round, Grand Prix, grid, finishing position, laps, time or status and points",
+      "url": "https://api.jolpi.ca/ergast/f1/{season}/drivers/{driverId}/results.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026",
+          "about": "A year from 1950 on, or current"
+        },
+        "driverId": {
+          "type": "slug",
+          "example": "russell",
+          "about": "Driver id as in results and standings (Driver.driverId), such as russell or max_verstappen"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.jolpi.ca/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md",
+    "summary": "Terms of Use (last updated 5 December 2026): free for non-commercial use, with the data under CC BY-NC-SA 4.0, so it may be shown publicly with credit, non-commercially and share-alike. Commercial use needs the maintainers' consent, and wrapping, proxying, mirroring or repackaging the data for paid access is prohibited.",
+    "public_display": "yes",
+    "attribution": "Required by CC BY-NC-SA 4.0: credit Jolpica-F1 and name the licence.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:32:58Z",
+    "url": "https://api.jolpi.ca/ergast/f1/current/last/results.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 13069,
+    "sample_fields": [
+      "MRData.RaceTable.season",
+      "MRData.RaceTable.Races[].raceName",
+      "MRData.RaceTable.Races[].date",
+      "MRData.RaceTable.Races[].Results[].Driver.driverId",
+      "MRData.RaceTable.Races[].Results[].position",
+      "MRData.RaceTable.Races[].Results[].Constructor.name"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API (the project's docs on GitHub list every route and its rate limits) that keeps the Ergast URL shape and response format; its docs ask callers for an identifying user agent, which ShortstopBot is. robots.txt allows every path and says search=yes, ai-train=no, which does not refuse this reader. Checked on 2026-12-15 with the declared agent and no login, in two passes of five requests each. The first: the recorded probe (the last race's results) passed at 22:32:58Z; race-results for 2026 round 23 (the Abu Dhabi Grand Prix, 6 December) returned 22 classified drivers; driver-standings for 2026 returned 25 drivers after round 23 and constructor-standings 11 teams; schedule for 2027 answered 200 with no races, because the 2027 calendar is not in the database yet. The second: the probe passed again at 22:43Z and race-results for 2026 round 23 returned 22 rows at 22:46Z; at 22:48Z schedule for 2026 returned its 23 rounds, last-race-results returned round 23 of 2026 with 22 rows, and driver-season-results for russell in 2026 returned all 23 of his races (first from pole in Australia, fourth in Abu Dhabi). laps was not requested, so it has no params. Results are added after each race; nothing here is live and no latency is documented."
+}

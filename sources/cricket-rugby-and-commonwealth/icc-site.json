@@ -1,0 +1,81 @@
+{
+  "id": "icc-site",
+  "name": "ICC website",
+  "operator": "International Cricket Council",
+  "homepage": "https://www.icc-cricket.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "ICC events",
+      "ICC rankings",
+      "World Test Championship",
+      "ICC Women's Championship",
+      "Cricket World Cup Qualifiers"
+    ],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "url": "https://www.icc-cricket.com/news",
+      "format": "html",
+      "cadence_s": 600,
+      "about": "Latest ICC news: about 20 headlines with their competition and age (squads, rankings moves, awards, event wraps)",
+      "params": {}
+    },
+    {
+      "name": "fixtures-results-page",
+      "url": "https://www.icc-cricket.com/fixtures-results",
+      "format": "html",
+      "about": "Fixtures and results page; its HTML holds only navigation, the matches load from other hosts in the browser"
+    }
+  ],
+  "robots": {
+    "url": "https://www.icc-cricket.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://www.icc-cricket.com/about/the-icc/legal-notices/website-terms-of-use",
+    "summary": "The site terms allow printing one copy and downloading extracts \"for your personal use\", require the ICC to be acknowledged as author, and say no part of the content may be used \"for any commercial purposes without obtaining a licence\". No clause on automated reading was found.",
+    "public_display": "unclear",
+    "attribution": "Acknowledge the ICC as the author of its content",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:21:29Z",
+    "url": "https://www.icc-cricket.com/news",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 636242,
+    "sample_fields": [
+      "Latest News",
+      "Editor&#x27;s Picks",
+      "font-date",
+      "Load more"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 for news only. robots.txt allows every path. The news page answered 200 to the declared agent with about 20 headlines in its HTML text, each with its competition and age (for example the U19 Women's T20 World Cup 2027 squads, the Cricket World Cup Qualifier Play-off day wraps, the ICC Player of the Month for November 2026). Fixtures, scores and rankings are not readable here: the fixtures page (399,837 bytes) and the men's Test batting rankings page (509,412 bytes, answered 200 at 23:21Z) carry only navigation in their text, and the data loads in the browser from Sportz Interactive (assets-icc.sportz.io, with a client id built into the site, which counts as a key and is not used), dapi.icc-cricket.com and feedpublisher-icc.akamaized.net, none of which publishes its paths. So covers.data says news only until a keyless fixtures or rankings call is found. The old Pulselive API is gone (see icc-cricketapi-pulselive). Checked again on 2026-12-15 at 23:38Z and 23:40Z with the declared agent: the recorded probe passed, and the news page answered 200 with 26 headlines in its text (six top stories and 16 latest stories, each with its competition and age, plus four editor's picks) and no usage-preference header."
+}

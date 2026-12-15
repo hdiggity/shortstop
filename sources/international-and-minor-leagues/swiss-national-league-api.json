@@ -1,0 +1,103 @@
+{
+  "id": "swiss-national-league-api",
+  "name": "Swiss National League games API",
+  "operator": "National League AG",
+  "homepage": "https://www.nationalleague.ch",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "National League (Switzerland)"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "venues",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "Every Swiss National League game of the current season, pre-season included: date, status, clubs, score, overtime and shootout flags, game clock, arena, referees and attendance",
+      "url": "https://www.nationalleague.ch/api/games",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Swiss National League standings: rank, games, wins and losses in regulation, overtime and shootout, points, goals for and against, power play and penalty kill, shots, faceoffs, recent form",
+      "url": "https://www.nationalleague.ch/api/teams",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "game",
+      "about": "One Swiss National League game in detail: score by period, goals, penalties and timeouts in order, lineups, player and team statistics, and every shot with its rink position and expected-goals value",
+      "url": "https://www.nationalleague.ch/api/games/{gameId}",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "20271105000195",
+          "about": "Game id from the games endpoint (gameId)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.nationalleague.ch/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: /api/games (group *). The file allows /api/content, /api/games, /api/teams, /api/player and /api/videocenter and disallows the rest of /api; its comment says crawlers have to be allowed to fetch the public read endpoints because the site renders in the browser."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no terms page was located. robots.txt allows this path by name and explains why in a comment, which is the only statement about automated reading that was seen.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:33Z",
+    "url": "https://www.nationalleague.ch/api/games",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 349370,
+    "sample_fields": [
+      "[].gameId",
+      "[].date",
+      "[].status",
+      "[].homeTeamName",
+      "[].awayTeamName",
+      "[].homeTeamResult",
+      "[].awayTeamResult",
+      "[].isOvertime",
+      "[].arena",
+      "[].referees",
+      "[].gameTime"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind nationalleague.ch, on paths robots.txt allows by name. Verified on 2026-12-15: games answered 200 at the probe re-run (434 games, pre-season included: 261 finished, 172 not started, 1 marked \"end\"); /api/teams answered 200 and is the standings table (14 clubs with rank, games, wins and losses in regulation, overtime and shootout, points, goals, special teams, shots, faceoffs and form); /api/games/{gameId} answered 200 for game 20271105000195 (HC Lugano 5 EHC Kloten 1, 2026-12-06) with the score by period, actions, penalties, lineups, player and team statistics and shots, and for tomorrow's game 20271105000197 with the overview and empty event lists. A second check at 21:51-21:54Z repeated game 20271105000195 (its actions hold goals, penalties and timeouts, and shotsHome and shotsAway give each shot's position and expected goals) and /api/teams. No game was in progress, so no live state was seen and latency was not measured. /api/player, /api/content and /api/videocenter are allowed too and were not requested."
+}

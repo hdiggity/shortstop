@@ -1,0 +1,124 @@
+{
+  "id": "manifold-api",
+  "name": "Manifold API (play money)",
+  "operator": "Manifold Markets",
+  "homepage": "https://manifold.markets",
+  "docs": "https://docs.manifold.markets/api",
+  "kind": "search",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "odds",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "500 requests per minute per IP. Endpoints marked \"Requires no auth\" and the public WebSocket topics need no key; anything done as an account needs that account's API key.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Search Manifold's play-money prediction questions by words (a team, player, league or event), open ones with the most liquidity first: question, probability, volume and link",
+      "url": "https://api.manifold.markets/v0/search-markets?term={query}&limit={limit}&filter=open&sort=liquidity",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Super Bowl",
+          "about": "Words to search for"
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "3",
+          "about": "How many questions, up to 1000"
+        }
+      }
+    },
+    {
+      "name": "market",
+      "about": "One Manifold question in full: probability or answers with their probabilities, volume, close time, resolution and description",
+      "url": "https://api.manifold.markets/v0/market/{marketId}",
+      "format": "json",
+      "params": {
+        "marketId": {
+          "type": "slug",
+          "example": "oyapnVL3kBXZdKi1mesu",
+          "about": "Market id from the search endpoint ([].id)"
+        }
+      }
+    },
+    {
+      "name": "probability",
+      "about": "Current probability of one Manifold question (or of each answer for multiple choice), cached for at most a second",
+      "url": "https://api.manifold.markets/v0/market/{marketId}/prob",
+      "format": "json",
+      "params": {
+        "marketId": {
+          "type": "slug",
+          "example": "oyapnVL3kBXZdKi1mesu",
+          "about": "Market id from the search endpoint ([].id)"
+        }
+      }
+    },
+    {
+      "name": "markets",
+      "about": "Every Manifold question, newest first",
+      "url": "https://api.manifold.markets/v0/markets?limit={limit}",
+      "format": "json"
+    },
+    {
+      "name": "real-time-updates",
+      "about": "WebSocket: public topics with market and bet updates",
+      "url": "wss://api.manifold.markets/ws",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.manifold.markets/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the API host serves no robots.txt. manifold.markets itself answers Allow: / for every agent."
+  },
+  "terms": {
+    "url": "https://docs.manifold.markets/terms",
+    "summary": "Terms (last updated 2026-01-31) allow bots and automated tools through the public API within its rate limits and forbid scraping the site any other way. They bar using the site or its content for a revenue-generating or commercial enterprise, and the API docs require a data licence before API data is used to train AI models commercially; academic, personal and non-commercial use is permitted.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:45Z",
+    "url": "https://api.manifold.markets/v0/search-markets?term=NBA&limit=3&filter=open&sort=liquidity",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 2803,
+    "sample_fields": [
+      "[].id",
+      "[].question",
+      "[].probability",
+      "[].volume",
+      "[].isResolved",
+      "[].url",
+      "[].lastUpdatedTime",
+      "[].token"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Manifold documents this API for outside programs (these endpoints are marked \"Requires no auth\") and it answered the declared agent today with no login. It is a play-money prediction market where users write the questions, so prices are crowd forecasts in mana (token MANA), not money odds, and any sport can appear. The recorded probe (search for NBA) passed again at 21:14Z. Called at 21:28Z with the examples: search for \"Super Bowl\" (three open questions, most liquid first, led by one on whether Roger Goodell will be replaced as NFL commissioner, at 40%), market for that question (probability, pool, volume, bettor count, description, topics) and probability for it (0.40). Rechecked at 21:46-21:51Z: the probe passed, search for \"Super Bowl\" led with the same question, probability answered 0.40, and the API page marks search-markets and /prob \"Requires no auth\" and sets 500 requests per minute per IP. Search answers are not cached (Cache-Control: private, no-store); a market is cached 5 s and a probability 1 s. Useful as a sentiment signal next to real-money markets, never as a betting line. The newest-markets list is from the docs and was not requested today, so it takes no params; the WebSocket is a stream and never callable."
+}

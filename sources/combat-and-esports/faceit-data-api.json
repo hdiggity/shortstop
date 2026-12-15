@@ -1,0 +1,154 @@
+{
+  "id": "faceit-data-api",
+  "name": "FACEIT Data API",
+  "operator": "FACEIT",
+  "homepage": "https://www.faceit.com",
+  "docs": "https://docs.faceit.com/docs/data-api/",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "esports",
+      "counter-strike"
+    ],
+    "competitions": [
+      "FACEIT hubs, championships and leagues"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history",
+      "identity",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "FACEIT_API_KEY"
+    ],
+    "signup": "https://developers.faceit.com",
+    "cost": "free",
+    "documented": true,
+    "limits": "Keys are made per app in the App Studio of the FACEIT developer portal (server-side or client-side type) after signing in, and sent in the Authorization header as Bearer and the key, not in the URL. The docs state no price and no rate figure; the reference lists 429 Too many requests among the answers. Lists take offset and limit (championships at most 10 a page, matches and rankings at most 100).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "Every game on FACEIT with its id, the game parameter of the other endpoints",
+      "url": "https://open.faceit.com/data/v4/games",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "championships",
+      "about": "FACEIT championships (tournaments) of one game, ongoing, upcoming or past: name, region, status, prize and dates",
+      "url": "https://open.faceit.com/data/v4/championships?game={game}&type={type}&limit=10",
+      "format": "json",
+      "params": {
+        "game": {
+          "type": "slug",
+          "example": "cs2",
+          "about": "Game id from games, such as cs2"
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "all",
+            "upcoming",
+            "ongoing",
+            "past"
+          ],
+          "default": "ongoing",
+          "example": "ongoing"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One FACEIT player by nickname: player id, country, and skill level and Elo in each game",
+      "url": "https://open.faceit.com/data/v4/players?nickname={nickname}",
+      "format": "json",
+      "params": {
+        "nickname": {
+          "type": "slug",
+          "example": "s1mple",
+          "about": "FACEIT nickname, exactly as written"
+        }
+      }
+    },
+    {
+      "name": "ranking",
+      "about": "FACEIT's global Elo ranking for one game and region: position, nickname, country, Elo and skill level",
+      "url": "https://open.faceit.com/data/v4/rankings/games/{game}/regions/{region}?limit=100",
+      "format": "json",
+      "params": {
+        "game": {
+          "type": "slug",
+          "example": "cs2",
+          "about": "Game id from games, such as cs2"
+        },
+        "region": {
+          "type": "slug",
+          "example": "EU",
+          "about": "Region code, such as EU, NA, SA, OCE or SEA"
+        }
+      }
+    },
+    {
+      "name": "championship-matches",
+      "about": "Every match of one FACEIT championship, by state (all, upcoming, ongoing, past)",
+      "url": "https://open.faceit.com/data/v4/championships/{championshipId}/matches?type={type}&limit=100",
+      "format": "json"
+    },
+    {
+      "name": "championship-results",
+      "about": "Final placings of one FACEIT championship",
+      "url": "https://open.faceit.com/data/v4/championships/{championshipId}/results?limit=100",
+      "format": "json"
+    },
+    {
+      "name": "match",
+      "about": "One FACEIT match: teams and rosters, competition, map, score, start and finish times",
+      "url": "https://open.faceit.com/data/v4/matches/{matchId}",
+      "format": "json"
+    },
+    {
+      "name": "match-stats",
+      "about": "Player and team statistics for one FACEIT match, map by map",
+      "url": "https://open.faceit.com/data/v4/matches/{matchId}/stats",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://open.faceit.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt, so no objection"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Developer terms not read. The docs describe the Data API as access to all publicly available information on faceit.com, with keys created per app in the developer portal (seen via search 2026-12-15).",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://open.faceit.com/data/v4/games",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 123,
+    "sample_fields": [
+      "errors[].message",
+      "errors[].code"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: FACEIT's Data API is documented for outside programs at docs.faceit.com (the Data API page and the v4 reference at docs.faceit.com/api/data, both read on 2026-12-15), with keys made per app in the developer portal after signing in. Without a key the API answered 403 \"You are not authorized to perform this action.\" at the 19:48Z probe that day, so the host answers the declared agent and only the key is missing; that request was not repeated. Params from documentation, not called: the paths, the type values and the page limits are the reference's. The reference gives no example ids, so championship-matches, championship-results, match and match-stats are listed without params until a key can confirm real ids; the examples cs2, EU and s1mple are common values, not the reference's. The reference also covers hubs, leagues, leaderboards, teams, tournaments and player match history, not listed here."
+}

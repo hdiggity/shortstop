@@ -1,0 +1,58 @@
+{
+  "id": "ipl-feeds-bcci",
+  "name": "IPL and BCCI score feeds",
+  "operator": "Board of Control for Cricket in India",
+  "homepage": "https://www.iplt20.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "Indian Premier League"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "competition list feed",
+      "url": "https://scores.iplt20.com/ipl/mc/competition.js",
+      "format": "jsonp"
+    }
+  ],
+  "robots": {
+    "url": "https://scores.iplt20.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 (Access Denied) for robots.txt itself; www.iplt20.com/robots.txt says Allow: /"
+  },
+  "terms": {
+    "url": "https://www.iplt20.com/terms-and-conditions",
+    "summary": "The IPL site terms say its content is \"intended solely for personal use\" and \"You may not reproduce, publish, transmit, distribute, display, modify, create derivative works from ... any of the Content ... without the prior written authorization of the BCCI\". No clause on automated reading was found.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 the score-feed host scores.iplt20.com answered 403 \"Access Denied\" (Akamai) to the declared agent for robots.txt and for the competition feed; an earlier pass the same day recorded the same refusal for a schedule feed. The feed path is from memory. The same files are said to sit in a public storage bucket; that was not requested, because reaching the origin after the edge refused would be working around a block. www.iplt20.com and www.bcci.tv pages answered 200 and their robots.txt files say Allow: /, but no data endpoint on them was checked. Not used."
+}

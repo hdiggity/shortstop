@@ -1,0 +1,132 @@
+{
+  "id": "ecb-site",
+  "name": "ECB website cricket data feed",
+  "operator": "England and Wales Cricket Board (feed served by Pulselive)",
+  "homepage": "https://www.ecb.co.uk",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "England men internationals",
+      "England women internationals",
+      "England Lions",
+      "County Championship",
+      "T20 Blast",
+      "One-Day Cup",
+      "The Hundred"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "history",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "team-fixtures",
+      "about": "Upcoming and live matches for one team in the ECB feed (England men, women, Lions, counties): date, venue, format, tour or competition, match state",
+      "url": "https://cdp.platform.pulselive.com/fixtures?teamIds={teamId}&matchStates=U,L&sort=asc&pageSize=20",
+      "format": "json",
+      "params": {
+        "teamId": {
+          "type": "int",
+          "example": "11",
+          "about": "Team id in this feed: 11 England men, 28 England women; counties have their own (55 Yorkshire, 459 Essex, 471 Sussex). Any fixture names both teams' ids (scheduleEntry.team1.team.id, team2.team.id)"
+        }
+      }
+    },
+    {
+      "name": "team-results",
+      "about": "Completed matches for one team in the ECB feed, latest first, with innings scores and the result",
+      "url": "https://cdp.platform.pulselive.com/fixtures?teamIds={teamId}&matchStates=C&sort=desc&pageSize=20",
+      "format": "json",
+      "params": {
+        "teamId": {
+          "type": "int",
+          "example": "11",
+          "about": "Team id in this feed: 11 England men, 28 England women; counties have their own (55 Yorkshire, 459 Essex, 471 Sussex). Any fixture names both teams' ids (scheduleEntry.team1.team.id, team2.team.id)"
+        }
+      }
+    },
+    {
+      "name": "fixtures-by-date",
+      "about": "Every match in the ECB feed on one date (England teams at every level and English domestic cricket), with teams, venue, state, innings totals and result",
+      "url": "https://cdp.platform.pulselive.com/fixtures?startDate={date}&endDate={date}&sort=asc&pageSize=50",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-09",
+          "about": "The match day"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One match in the ECB feed: teams, venue, tour or competition, match state, innings totals and the result",
+      "url": "https://cdp.platform.pulselive.com/fixtures/{matchId}",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "113452",
+          "about": "Match id from the fixtures endpoints (scheduleEntry.matchId.id)"
+        }
+      }
+    },
+    {
+      "name": "the-hundred-fixtures-page",
+      "about": "The Hundred fixtures page, men and women; its match list is empty out of season",
+      "url": "https://www.thehundred.com/fixtures",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://cdp.platform.pulselive.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the feed host serves no robots.txt (the edge answers 403 for a missing file), and www.ecb.co.uk/robots.txt is HTTP 404, so no file states an objection"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:16:29Z",
+    "url": "https://cdp.platform.pulselive.com/fixtures?teamIds=11&matchStates=U,L&sort=asc&pageSize=20",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 57371,
+    "sample_fields": [
+      "pageInfo.numEntries",
+      "content[].label",
+      "content[].scheduleEntry.matchId.id",
+      "content[].scheduleEntry.matchState",
+      "content[].scheduleEntry.team1.team.fullName"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feed behind the ECB website: its fixtures, results and match-card widgets are filled in the browser from cdp.platform.pulselive.com, the cricket data platform Pulselive runs for the ECB. It has no documentation for outside programs, so it is read as a public endpoint. The site's own pages hold no match data in their HTML (www.ecb.co.uk/england/men/fixtures answered 200 on 2026-12-15 with only the list widget). Neither host has a robots.txt that objects (403 on the feed host, 404 on www.ecb.co.uk). Verified on 2026-12-15 with the declared agent, no login and no extra header (the site's script adds an account header naming the ECB; Shortstop sends none): England men's upcoming and live fixtures (35, starting with the 1st Test against South Africa at the Wanderers on 17 December 2026, match 113400) at 23:14Z and 23:16Z; England men's completed matches, latest first (624), at 23:15Z; every match on 2026-12-09 (two: the CSA Invitation XI warm-up and Pakistan U19 v England U19) at 23:16Z; and match 113452 (England beat a CSA Invitation XI by 311 runs, with both sides' innings totals) at 23:16Z. All answered HTTP 200 with data, so those four endpoints are callable. The match endpoint gives innings totals and the result, not batting and bowling cards; the site's match centre reads a further path its main script does not name, so no scorecard endpoint is listed. The Hundred fixtures page answered 200 earlier the same day with an empty match list (out of season) and is not callable. Competition coverage comes from the ECB site's menus; the checks saw England men, England women, England under-19 and County Championship matches. No match was live, so latency was not measured. Checked again on 2026-12-15 between 23:38Z and 23:40Z with the declared agent: the recorded probe passed; match 113452 (England win by 311 runs, with venue and both sides' innings) and the matches on 2026-12-09 (two) answered 200 through the call tool as their about lines say; and the matches on 2026-06-12 answered 200 with nine, eight Rothesay County Championship games in Divisions 1 and 2 with results and England Women v Sri Lanka Women at the ICC Women's T20 World Cup, so the feed carries county cricket and England women's matches too."
+}

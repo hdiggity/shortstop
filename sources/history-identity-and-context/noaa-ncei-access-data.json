@@ -1,0 +1,105 @@
+{
+  "id": "noaa-ncei-access-data",
+  "name": "NOAA NCEI Access Data Service",
+  "operator": "NOAA National Centers for Environmental Information",
+  "homepage": "https://www.ncei.noaa.gov",
+  "docs": "https://www.ncei.noaa.gov/support/access-data-service-api-user-documentation",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "daily-weather",
+      "about": "Observed daily weather at one station for a date range: high and low temperature, precipitation, snowfall, average wind and fastest 2-minute wind, in US units. For what the weather was on a past game day",
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations={station}&startDate={startDate}&endDate={endDate}&dataTypes=TMAX,TMIN,PRCP,SNOW,AWND,WSF2&units=standard&format=json",
+      "format": "json",
+      "params": {
+        "station": {
+          "type": "slug",
+          "example": "USW00014739",
+          "about": "GHCN-Daily station id; US airport stations are USW000 followed by the WBAN number (USW00014739 is Boston Logan)"
+        },
+        "startDate": {
+          "type": "date",
+          "example": "2026-11-01"
+        },
+        "endDate": {
+          "type": "date",
+          "example": "2026-11-07"
+        }
+      }
+    },
+    {
+      "name": "hourly-weather",
+      "about": "Observed weather reports at one station, roughly hourly, for a past date range (Integrated Surface Database): temperature, dew point, wind direction and speed, visibility, cloud ceiling and sea-level pressure, in ISD coded form (TMP \"+0039,1\" is 3.9 °C). Recent weeks may not be loaded yet: 1-2 November 2026 returned no rows on 2026-12-15",
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=global-hourly&stations={station}&startDate={startDate}&endDate={endDate}&format=json",
+      "format": "json",
+      "params": {
+        "station": {
+          "type": "slug",
+          "example": "72509014739",
+          "about": "Integrated Surface Database station id: the six-digit USAF number then the five-digit WBAN number (72509014739 is Boston Logan)"
+        },
+        "startDate": {
+          "type": "date",
+          "example": "2024-01-13"
+        },
+        "endDate": {
+          "type": "date",
+          "example": "2024-01-14"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.ncei.noaa.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "NOAA National Centers for Environmental Information",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:46Z",
+    "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00014739&startDate=2026-11-01&endDate=2026-11-07&dataTypes=TMAX,TMIN,PRCP,SNOW,AWND,WSF2&units=standard&format=json",
+    "status": 200,
+    "content_type": "application/json;charset=utf-8",
+    "bytes": 888,
+    "sample_fields": [
+      "[].DATE",
+      "[].STATION",
+      "[].TMAX",
+      "[].TMIN",
+      "[].PRCP",
+      "[].AWND"
+    ]
+  },
+  "status": "verified",
+  "notes": "NOAA's documented Access Data Service for observed station weather, keyless. robots.txt allows it. On 2026-12-15 the probe and the daily-weather call for Boston Logan (USW00014739), 2026-11-01 to 2026-11-07, answered 200 with seven daily rows (2026-11-01: high 59 °F, low 40 °F, no precipitation); the probe passed again at 21:49Z. hourly-weather (dataset global-hourly) for Boston Logan (72509014739) answered 200 with an empty list for 2026-11-01 to 2026-11-01 and, at about 21:51Z, for 2026-11-01 to 2026-11-02: no reports for those days had been loaded yet. For 2024-01-13 to 2024-01-14 it answered 200 with 99 reports (00:00Z on the 13th: TMP +0039,1, that is 3.9 °C, and wind 130° at 5.7 m/s), so it is callable with that example. Station ids come from NOAA's station lists, not from these endpoints: GHCN-Daily ids for daily-weather, USAF and WBAN numbers for hourly-weather. Freshness was not measured."
+}

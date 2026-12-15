@@ -1,0 +1,74 @@
+{
+  "id": "linkup-search-api",
+  "name": "Linkup search API",
+  "operator": "Linkup",
+  "homepage": "https://www.linkup.so",
+  "docs": "https://docs.linkup.so",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "LINKUP_API_KEY"
+    ],
+    "signup": "https://app.linkup.so",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "A new account gets $20 of free credit when it signs up with a professional email address, then pay as you go, priced per call by depth (standard or deep) and output type. The key goes in the Authorization: Bearer header; every call is a POST with a JSON body.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Searches Linkup's own web index and returns ranked results or a sourced answer, for news and facts no structured source carries",
+      "url": "https://api.linkup.so/v1/search",
+      "format": "json"
+    },
+    {
+      "name": "fetch",
+      "about": "The text of one web page given its URL, fetched on demand",
+      "url": "https://api.linkup.so/v1/fetch",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.linkup.so/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:48Z",
+    "url": "https://api.linkup.so/v1/search",
+    "status": 404,
+    "content_type": "application/json",
+    "bytes": 90,
+    "sample_fields": [
+      "error.message",
+      "statusCode"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (docs.linkup.so) where every call is a POST with a JSON body and the key in the Authorization: Bearer header, so no endpoint is callable through typed URL parameters and none has params. robots.txt on api.linkup.so is absent (404) and the host answered this agent: a GET of /v1/search with no key answered 404 JSON (\"Cannot GET /v1/search\") at 21:20Z and again at 21:35Z. How it gets results, as a record: Linkup runs its own crawler, LinkupBot (user agent \"LinkupBot/1.0 (LinkupBot for web indexing; https://www.linkup.so/bot; bot@linkup.so)\", from published IP ranges), which \"respects applicable robots.txt rules\" and builds the index the API searches. Pages an API call asks for are fetched on demand as Linkup-User; the page does not say whether Linkup-User reads robots.txt (https://linkup.so/bot, read earlier today)."
+}

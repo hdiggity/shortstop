@@ -1,0 +1,87 @@
+{
+  "id": "hockeyallsvenskan-site",
+  "name": "HockeyAllsvenskan website",
+  "operator": "HockeyAllsvenskan (Swedish second-tier ice hockey league)",
+  "homepage": "https://hockeyallsvenskan.se",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "HockeyAllsvenskan"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "HockeyAllsvenskan (Sweden's second-tier ice hockey league) games: the next game day with round, teams, start time and arena, and, in the page's embedded data, every completed game of the season with final score, score by period and whether it was decided in overtime or a shootout",
+      "url": "https://hockeyallsvenskan.se/pages/matcher",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "stats",
+      "about": "HockeyAllsvenskan standings (games played, wins, overtime wins and losses, losses, goals for and against, goal difference, points), skater leaders (points, goals, assists, plus/minus, ice time, faceoffs, hits, penalty minutes), goalie leaders (save percentage, goals against average, shutouts) and team power play and penalty kill",
+      "url": "https://hockeyallsvenskan.se/pages/stats",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "home",
+      "about": "HockeyAllsvenskan home page: latest games with teams and score, and news",
+      "url": "https://hockeyallsvenskan.se/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://hockeyallsvenskan.se/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:16:45Z",
+    "url": "https://hockeyallsvenskan.se/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 361727,
+    "sample_fields": [
+      "homeTeam",
+      "awayTeam",
+      "teamArena",
+      "shortName",
+      "BIK Karlskoga"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt serves no rules and the site answered the declared agent 200 with no login (www redirects to hockeyallsvenskan.se). The pages are server-rendered by Next.js, with the data in the page's embedded payload. Checked again at 21:33Z through the call path: /pages/matcher showed round 30 (seven games on Wed 16 Dec, 18:00, with arenas) and embedded the season's 199 completed games, 18 Sep to 12 Dec, with final and period scores (LIF 5-2 BIK on 12 Dec); /pages/stats carried the standings for all 14 teams (rank, games_played, wins, losses, overtime wins and losses, goals, goals_against, goal_difference, total_points; Kalmar first on 59), skater and goalie leaders and team statistics. home was not read today, so it takes no params."
+}

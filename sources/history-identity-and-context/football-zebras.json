@@ -1,0 +1,71 @@
+{
+  "id": "football-zebras",
+  "name": "Football Zebras",
+  "operator": "Football Zebras",
+  "homepage": "https://www.footballzebras.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL",
+      "NCAA FBS"
+    ],
+    "data": [
+      "officials",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published that were read today",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Latest NFL and college football officiating news as RSS: weekly NFL referee assignments, bowl and playoff crews, rule interpretations and calls in dispute",
+      "url": "https://www.footballzebras.com/feed/",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.footballzebras.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Football Zebras",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:37Z",
+    "url": "https://www.footballzebras.com/feed/",
+    "status": 200,
+    "content_type": "application/rss+xml; charset=UTF-8",
+    "bytes": 11416,
+    "sample_fields": [
+      "channel.item[].title",
+      "channel.item[].link",
+      "channel.item[].pubDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "An independent site on NFL and college football officiating that posts the NFL's weekly referee assignments. Its RSS feed is a data endpoint the site serves without API documentation, so access.basis is public-endpoint. robots.txt allows the feed. On 2026-12-15 the probe and the call answered 200 with 10 items, the newest \"2026-27 bowl officiating assignments\" and \"Week 15 referee assignments\", both from that day; a second check at 21:47-21:48Z found the same."
+}

@@ -1,0 +1,114 @@
+{
+  "id": "squashinfo",
+  "name": "SquashInfo",
+  "operator": "SquashInfo",
+  "homepage": "https://www.squashinfo.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "squash"
+    ],
+    "competitions": [
+      "PSA World Tour",
+      "PSA World Championships"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings-men",
+      "about": "Current men's PSA world squash rankings: rank, previous rank, highest ranking, country, age",
+      "url": "https://www.squashinfo.com/rankings/men",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "rankings-women",
+      "about": "Current women's PSA world squash rankings: rank, previous rank, highest ranking, country, age",
+      "url": "https://www.squashinfo.com/rankings.php?1=1&gender=2",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "player",
+      "about": "One squash player: profile, world ranking and highest ranking, the last six months of PSA events and matches with game scores (older history needs a login)",
+      "url": "https://www.squashinfo.com/player/{player}",
+      "format": "html",
+      "params": {
+        "player": {
+          "type": "slug",
+          "example": "12106-mostafa-asal",
+          "about": "Player path from the rankings pages (/player/<id>-<name>)"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "Latest squash tournaments (PSA World Tour, Challenger Tour, World Team Championship): name, place and date, each linking to its event page",
+      "url": "https://www.squashinfo.com/results",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "event",
+      "about": "One squash tournament's results round by round: every match with seeds, nations, game scores and duration",
+      "url": "https://www.squashinfo.com/events/{event}",
+      "format": "html",
+      "params": {
+        "event": {
+          "type": "slug",
+          "example": "12031-mens-hong-kong-open-2026",
+          "about": "Event path from results (/events/<id>-<name>)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.squashinfo.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:46Z",
+    "url": "https://www.squashinfo.com/rankings/men",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 23877,
+    "sample_fields": [
+      "PSA World Squash Rankings",
+      "Mostafa Asal",
+      "HWR",
+      "Birthplace"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. Public pages. The men's PSA world rankings (200 HTML, the list of 14 December 2026), the women's rankings (200, first 50 of 133), a player page (Mostafa Asal: profile, ranking, events and matches of the last six months) and the results list (200, events with place and date) answered the declared agent with no login, rechecked from 21:37Z to 21:43Z, and the men's Hong Kong Open 2026 event page answered 200 HTML at 21:43Z with every match from the first round to the final, with seeds, game scores and duration, so event is callable. Full match history on player pages needs a premium login and is not read. The PSA's own site refuses this reader (see psa-squash-tour), so this is where squash rankings are read."
+}

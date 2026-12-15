@@ -1,0 +1,187 @@
+{
+  "id": "euroleague-live-feeds",
+  "name": "EuroLeague live game feeds",
+  "operator": "Euroleague Basketball",
+  "homepage": "https://www.euroleaguebasketball.net",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "EuroLeague",
+      "EuroCup"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "play-by-play",
+      "stats",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "game",
+      "about": "One EuroLeague or EuroCup game as it stands: score, running score at the end of each quarter, game clock, team fouls, timeouts, coaches, referees, arena and a live flag",
+      "url": "https://live.euroleague.net/api/Header?gamecode={gameCode}&seasoncode={competition}{season}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        },
+        "gameCode": {
+          "type": "int",
+          "example": "1",
+          "about": "The game's number within the season (gameCode in euroleague-api's schedule or round-games)"
+        }
+      }
+    },
+    {
+      "name": "boxscore",
+      "about": "Box score of one EuroLeague or EuroCup game: every player's minutes, points, shooting, rebounds, assists, steals, turnovers, blocks, fouls and PIR, with team totals and the score by quarter",
+      "url": "https://live.euroleague.net/api/Boxscore?gamecode={gameCode}&seasoncode={competition}{season}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        },
+        "gameCode": {
+          "type": "int",
+          "example": "1",
+          "about": "The game's number within the season (gameCode in euroleague-api's schedule or round-games)"
+        }
+      }
+    },
+    {
+      "name": "play-by-play",
+      "about": "Every play of one EuroLeague or EuroCup game in order, quarter by quarter: baskets, misses, rebounds, fouls, turnovers and substitutions with clock, player and running score",
+      "url": "https://live.euroleague.net/api/PlaybyPlay?gamecode={gameCode}&seasoncode={competition}{season}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        },
+        "gameCode": {
+          "type": "int",
+          "example": "1",
+          "about": "The game's number within the season (gameCode in euroleague-api's schedule or round-games)"
+        }
+      }
+    },
+    {
+      "name": "shots",
+      "about": "Every shot of one EuroLeague or EuroCup game with court coordinates, shooter, zone, made or missed and the clock: a shot chart",
+      "url": "https://live.euroleague.net/api/Points?gamecode={gameCode}&seasoncode={competition}{season}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        },
+        "gameCode": {
+          "type": "int",
+          "example": "1",
+          "about": "The game's number within the season (gameCode in euroleague-api's schedule or round-games)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://live.euroleague.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms for these feeds were found. The league site answered HTTP 429 for robots.txt and its footer linked only a privacy policy and a cookies policy (see euroleague-api), so nothing that governs automated use or showing the data was read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:10Z",
+    "url": "https://live.euroleague.net/api/Header?gamecode=1&seasoncode=E2026",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 933,
+    "sample_fields": [
+      "Live",
+      "TeamA",
+      "TeamB",
+      "CodeTeamA",
+      "ScoreA",
+      "ScoreB",
+      "ScoreQuarter1A",
+      "GameTime",
+      "RemainingPartialTime",
+      "Quarter",
+      "Referee1"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feeds behind the league's live game centre, keyed by the season and game number that euroleague-api lists. live.euroleague.net serves no robots.txt (404), and all four feeds answered the declared agent with no key on 2026-12-15, so it is verified. Called today for game 1 of the 2026-27 EuroLeague (Crvena Zvezda v Zalgiris, 24/09/2026, final 77-83): game (the Header feed: Live=false, running score by quarter, fouls, timeouts, coaches, referees, arena), boxscore (12 players a side with team totals and points by quarter), play-by-play (148 plays in the first quarter alone) and shots (168 shots with court coordinates and zone). The operator does not document these paths; they match the community wrapper github.com/giasemidis/euroleague_api. Play-by-play is sent with no-cache, the other feeds with max-age=60. The EuroCup (U) answers too: play-by-play for EuroCup game 1 of 2026-27 (Burgos v Cedevita Olimpija) returned every quarter's plays at 21:47Z. No game was live, so latency was not measured."
+}

@@ -1,0 +1,57 @@
+{
+  "id": "formula-e-pulselive",
+  "name": "Formula E Pulselive API",
+  "operator": "Formula E",
+  "homepage": "https://www.fiaformulae.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula E"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "championships",
+      "url": "https://api.formula-e.pulselive.com/formula-e/v1/championships",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.formula-e.pulselive.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ENOTFOUND"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the host does not resolve.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Dead. On 2026-12-15 api.formula-e.pulselive.com did not resolve (the resolver answered SERVFAIL and curl exited 6), and robots.txt reads at about 22:25Z and at 22:42Z failed the same way (ENOTFOUND), so the JSON API that used to sit behind fiaformulae.com is gone from this host. The site itself is listed as formula-e-site."
+}

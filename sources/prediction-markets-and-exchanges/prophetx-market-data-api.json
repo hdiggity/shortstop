@@ -1,0 +1,101 @@
+{
+  "id": "prophetx-market-data-api",
+  "name": "ProphetX Market Data API (affiliate)",
+  "operator": "ProphetX (Prophet Exchange)",
+  "homepage": "https://www.prophetx.co",
+  "docs": "https://docs.prophetx.co/docs/market-data-integration",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA"
+    ],
+    "data": [
+      "markets",
+      "odds",
+      "schedule",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "PROPHETX_AFFILIATE_KEY"
+    ],
+    "signup": "https://docs.prophetx.co/docs/market-data-integration",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "one affiliate key, sent raw in the Authorization header (no Bearer prefix); keys are issued on request by email to ProphetX support. A sandbox runs at api.sandbox.prophetx.dev/partner",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "tournaments",
+      "about": "ProphetX tournaments and leagues that have open events",
+      "url": "https://cash.api.prophetx.co/partner/affiliate/get_tournaments?has_active_events=true",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "sport-events",
+      "about": "ProphetX events (games) in one tournament with start time and status",
+      "url": "https://cash.api.prophetx.co/partner/affiliate/get_sport_events?tournament_id={tournamentId}",
+      "format": "json",
+      "params": {
+        "tournamentId": {
+          "type": "int",
+          "example": "123",
+          "about": "Tournament id from tournaments (the documentation's own example value)"
+        }
+      }
+    },
+    {
+      "name": "markets",
+      "about": "Markets and prices for one ProphetX event: moneyline, spread, totals and props with the available stakes at each price",
+      "url": "https://cash.api.prophetx.co/partner/v4/affiliate/get_markets?event_id={eventId}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "101",
+          "about": "Event id from sport-events (the documentation's own example value)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://cash.api.prophetx.co/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: cash.api.prophetx.co serves no robots.txt."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:32Z",
+    "url": "https://cash.api.prophetx.co/partner/affiliate/get_tournaments?has_active_events=true",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 64,
+    "sample_fields": [
+      "error",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: ProphetX documents this API for outside programs and every request needs an affiliate key that ProphetX issues. Checked again 2026-12-15 by a second pass: cash.api.prophetx.co serves no robots.txt; the documentation (docs.prophetx.co, Market Data Integration) gives https://cash.api.prophetx.co/partner as the production base, /affiliate/get_tournaments with has_active_events, /affiliate/get_sport_events with tournament_id, and /v4/affiliate/get_markets with event_id (v4 is \"Latest, recommended\"), each sent with the raw key in the Authorization header. The recorded 401 was not requested again. ProphetX is a US sports prediction market; its developer hub describes it as a CFTC-regulated DCM and documents five APIs. The Market Data API is the read-only one, meant for partners that display markets, and needs an affiliate key that ProphetX support issues on request by email, sent raw in the Authorization header. One request without a key on 2026-12-15T21:19:32Z answered 401 {\"error\":\"unauthorized\",\"message\":\"Invalid authorization token\"}. The key travels in a header, which a URL placeholder cannot carry. params from documentation, not called; the tournament and event ids are the documentation's own sandbox examples. covers lists the NFL, which the documentation's examples name, and the NBA; the full sport list was not checked."
+}

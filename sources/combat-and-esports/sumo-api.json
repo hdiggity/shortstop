@@ -1,0 +1,168 @@
+{
+  "id": "sumo-api",
+  "name": "Sumo API",
+  "operator": "Sumo-API (community project)",
+  "homepage": "https://sumo-api.com",
+  "docs": "https://sumo-api.com/api-guide",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "sumo"
+    ],
+    "competitions": [
+      "Grand Sumo honbasho (Makuuchi to Jonokuchi)"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Free. The API guide asks callers to use it responsibly and publishes no rate figure.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "basho",
+      "about": "One grand sumo tournament (basho): dates, and the winner (yusho) of every division and the special prizes",
+      "url": "https://sumo-api.com/api/basho/{bashoId}",
+      "format": "json",
+      "params": {
+        "bashoId": {
+          "type": "int",
+          "example": "202611",
+          "about": "The tournament as YYYYMM: grand sumo tournaments are held in January, March, May, July, September and November, so 202611 is November 2026"
+        }
+      }
+    },
+    {
+      "name": "banzuke",
+      "about": "The ranking list (banzuke) of one sumo tournament division: every wrestler's rank and side, and his result against each opponent that tournament with the winning technique",
+      "url": "https://sumo-api.com/api/basho/{bashoId}/banzuke/{division}",
+      "format": "json",
+      "params": {
+        "bashoId": {
+          "type": "int",
+          "example": "202611",
+          "about": "The tournament as YYYYMM: grand sumo tournaments are held in January, March, May, July, September and November, so 202611 is November 2026"
+        },
+        "division": {
+          "type": "enum",
+          "values": [
+            "Makuuchi",
+            "Juryo",
+            "Makushita",
+            "Sandanme",
+            "Jonidan",
+            "Jonokuchi"
+          ],
+          "default": "Makuuchi",
+          "example": "Makuuchi",
+          "about": "Division, top (Makuuchi) to bottom (Jonokuchi)"
+        }
+      }
+    },
+    {
+      "name": "torikumi",
+      "about": "The bouts of one day of a sumo tournament in one division: both wrestlers and their ranks, the winner and the winning technique (kimarite), plus the tournament's winners",
+      "url": "https://sumo-api.com/api/basho/{bashoId}/torikumi/{division}/{day}",
+      "format": "json",
+      "params": {
+        "bashoId": {
+          "type": "int",
+          "example": "202611",
+          "about": "The tournament as YYYYMM: grand sumo tournaments are held in January, March, May, July, September and November, so 202611 is November 2026"
+        },
+        "division": {
+          "type": "enum",
+          "values": [
+            "Makuuchi",
+            "Juryo",
+            "Makushita",
+            "Sandanme",
+            "Jonidan",
+            "Jonokuchi"
+          ],
+          "default": "Makuuchi",
+          "example": "Makuuchi",
+          "about": "Division, top (Makuuchi) to bottom (Jonokuchi)"
+        },
+        "day": {
+          "type": "int",
+          "example": "15",
+          "about": "Tournament day, 1 to 15"
+        }
+      }
+    },
+    {
+      "name": "wrestlers",
+      "about": "Find sumo wrestlers (rikishi) by ring name: id, current rank, stable (heya), birthplace, birth date, height, weight and debut",
+      "url": "https://sumo-api.com/api/rikishis?shikonaEn={shikona}",
+      "format": "json",
+      "params": {
+        "shikona": {
+          "type": "text",
+          "example": "Onosato",
+          "about": "Ring name (shikona) in English letters"
+        }
+      }
+    },
+    {
+      "name": "rikishi-stats",
+      "about": "Career statistics of one sumo wrestler: bouts, wins, losses, absences and tournament wins by division",
+      "url": "https://sumo-api.com/api/rikishi/{rikishiId}/stats",
+      "format": "json"
+    },
+    {
+      "name": "rikishi-matches",
+      "about": "Every bout of one sumo wrestler, newest first, with opponent, result and winning technique",
+      "url": "https://sumo-api.com/api/rikishi/{rikishiId}/matches",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://sumo-api.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); GPTBot, ChatGPT-User, CCBot, Google-Extended, FacebookBot and Omgilibot are disallowed by name; ShortstopBot is not named"
+  },
+  "terms": {
+    "url": "https://sumo-api.com/",
+    "summary": "The home page (read 2026-12-15) says Sumo-API \"is available for sumo-related websites, apps, games, and research, including commercial projects\" and that ordinary use needs no prior permission. It points to usage guidance on attribution, request pacing, data accuracy and third-party rights, which was not read.",
+    "public_display": "yes",
+    "attribution": "Asked for in the usage guidance; credit Sumo-API",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://sumo-api.com/api/basho/202611",
+    "status": 200,
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 1521,
+    "sample_fields": [
+      "date",
+      "startDate",
+      "endDate",
+      "yusho[].type",
+      "yusho[].rikishiId",
+      "yusho[].shikonaEn",
+      "specialPrizes[].type"
+    ]
+  },
+  "status": "verified",
+  "notes": "Sumo-API documents its endpoints for outside programs on its API guide (sumo-api.com/api-guide, read 2026-12-15), so it is read as a documented API. robots.txt allows every path for every agent not named in it. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 22:22Z, and banzuke (November 2026, Makuuchi), torikumi (November 2026, Makuuchi, day 15) and wrestlers (Onosato) answered HTTP 200 with data between 22:29 and 22:30Z. Answers carry JSON with no content type (text/plain at the 19:48Z probe), so read the body as JSON. The home page says the data (rikishi, basho, banzuke, torikumi, kimarite, results back to 1958) is updated with the latest tournament results, and since 2026-11-25 offers webhooks for match updates in every division. rikishi-stats and rikishi-matches are on the guide but were not requested today, so they are not callable. How fast bouts appear during a tournament is unmeasured."
+}

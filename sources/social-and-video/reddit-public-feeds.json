@@ -1,0 +1,59 @@
+{
+  "id": "reddit-public-feeds",
+  "name": "Reddit public RSS and JSON listings",
+  "operator": "Reddit, Inc.",
+  "homepage": "https://www.reddit.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "subreddit feed",
+      "url": "https://www.reddit.com/r/{subreddit}/new/.rss",
+      "format": "atom"
+    },
+    {
+      "name": "subreddit listing",
+      "url": "https://www.reddit.com/r/{subreddit}/new.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.reddit.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. robots.txt alone decides here: it disallows every path for every agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Not requested. www.reddit.com/robots.txt disallows every path for every agent (checked again on 2026-12-15), which covers these keyless .rss feeds and .json listings. They are not a documented API: Reddit documents its Data API for registered apps that sign in with OAuth on oauth.reddit.com (reddit-data-api), not keyless reads of www.reddit.com, so the robots.txt rule stands and the source is blocked."
+}

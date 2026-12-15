@@ -1,0 +1,100 @@
+{
+  "id": "kbo-english-site",
+  "name": "KBO official site (English)",
+  "operator": "Korea Baseball Organization (the site is run for it by sports2i Co., Ltd.)",
+  "homepage": "https://eng.koreabaseball.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "KBO League"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "schedule",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Current KBO League standings in English: the ten clubs with games, wins, losses, draws, percentage, games behind, streak, home and away records, and team batting and pitching averages",
+      "url": "https://eng.koreabaseball.com/Standings/TeamStandings.aspx",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings-on-date",
+      "about": "KBO League standings as they stood on one date, in English: the same table as standings, for any date since March 2010",
+      "url": "https://eng.koreabaseball.com/Standings/TeamStandings.aspx?searchDate={date}",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-08-15",
+          "about": "The day, in Korean time"
+        }
+      }
+    },
+    {
+      "name": "scoreboard",
+      "about": "KBO League scoreboard for one date, in English: each game's ballpark and start time, line score by inning with runs, hits, errors and walks, and the winning, losing and saving pitchers. A date without games says \"No Data Available\"",
+      "url": "https://eng.koreabaseball.com/Schedule/Scoreboard.aspx?searchDate={date}",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-08-15",
+          "about": "The day, in Korean time. The season runs from late March to October"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://eng.koreabaseball.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file disallows /Common/, /Help/, /Member/ and /ws/ only."
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page is linked from the English pages. The Korean site, where the terms would be, disallows all crawling in robots.txt and was not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:36Z",
+    "url": "https://eng.koreabaseball.com/Standings/TeamStandings.aspx",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 26515,
+    "sample_fields": [
+      "KIA",
+      "DOOSAN",
+      "HANWHA",
+      "PCT"
+    ]
+  },
+  "status": "verified",
+  "notes": "The KBO's official English site; its footer says sports2i runs it for the league. robots.txt on this subdomain disallows only /Common/, /Help/, /Member/ and /ws/ (the web-service paths), so the pages listed here may be read. Verified on 2026-12-15: standings answered 200 at the probe re-run with all ten clubs; standings-on-date for 2026-08-15 returned the table as it stood that day; the scoreboard for 2026-08-15 returned each game's line score and the winning, losing and saving pitchers, while the scoreboard with no date said \"No Data Available\" in the off-season. The date picker goes back to 2010-03-01. The season ran from March to October, so nothing was live and latency was not measured. The Korean-language site is a separate manifest, kbo-korean-site."
+}

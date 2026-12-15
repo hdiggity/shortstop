@@ -1,0 +1,154 @@
+{
+  "id": "nfl-com",
+  "name": "NFL.com pages (injuries, transactions, scores)",
+  "operator": "National Football League",
+  "homepage": "https://www.nfl.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "injuries",
+      "transactions",
+      "scores",
+      "schedule",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "injuries",
+      "about": "This week's NFL injury report: every listed player by game, with position, injury, practice participation and game status (out, doubtful, questionable)",
+      "url": "https://www.nfl.com/injuries/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "injuries-week",
+      "about": "The NFL injury report for one regular-season week of a season: every listed player by game, with position, injury, practice participation and game status",
+      "url": "https://www.nfl.com/injuries/league/{season}/reg{week}",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season by its starting year: the 2026 season runs from September 2026 into February 2027"
+        },
+        "week": {
+          "type": "int",
+          "example": "13",
+          "about": "Regular-season week, 1 to 18"
+        }
+      }
+    },
+    {
+      "name": "scores",
+      "about": "NFL scores for the current week: every game with teams, kickoff time, score by quarter, scoring plays and each game's play-by-play (in the page's embedded data; the visible score strip hides scores)",
+      "url": "https://www.nfl.com/scores/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "scores-week",
+      "about": "NFL scores for one regular-season week of a season: every game with teams, kickoff time, score by quarter, scoring plays and each game's play-by-play (in the page's embedded data; the visible score strip hides scores)",
+      "url": "https://www.nfl.com/scores/{season}/week-{week}",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season by its starting year: the 2026 season runs from September 2026 into February 2027"
+        },
+        "week": {
+          "type": "int",
+          "example": "14",
+          "about": "Regular-season week, 1 to 18"
+        }
+      }
+    },
+    {
+      "name": "transactions",
+      "about": "The latest NFL transactions: signings, trades, waivers and reserve-list moves with date, team, player and position",
+      "url": "https://www.nfl.com/transactions/",
+      "format": "html"
+    },
+    {
+      "name": "transactions-month",
+      "about": "NFL transactions of one kind in one month (trades, signings, waivers, reserve-list moves, terminations or other moves): from and to team, date, player, position and the move",
+      "url": "https://www.nfl.com/transactions/league/{type}/{year}/{month}",
+      "format": "html",
+      "params": {
+        "type": {
+          "type": "enum",
+          "values": [
+            "trades",
+            "signings",
+            "waivers",
+            "reserve-list",
+            "terminations",
+            "other"
+          ],
+          "example": "signings",
+          "about": "The kind of move: trades, signings, waivers, reserve-list (injured reserve and other lists), terminations (contracts ended) or other"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "month": {
+          "type": "int",
+          "example": "12",
+          "about": "Month number, 1 to 12, without a leading zero"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.nfl.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.nfl.com/legal/terms/",
+    "summary": "NFL terms (updated 2024-05-16) allow the Services only for individual, non-commercial, informational purposes. Section 1.3 says \"Systematic retrieval of data or other content from the Services, whether to create or compile, directly or indirectly, a collection, compilation, database, or directory, is prohibited absent our express prior written consent\", and the conduct rules bar spiders, robots and intelligent agents that collect information for any commercial purpose.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:10:49Z",
+    "url": "https://www.nfl.com/injuries/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 368498,
+    "sample_fields": [
+      "Player",
+      "Position",
+      "Injuries",
+      "Practice Status",
+      "Game Status"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on nfl.com, not a data feed. robots.txt allows these paths (no rule matches, group *; no usage preference stated) and the site answered the declared agent on 2026-12-15 with no login. /injuries/ returned HTTP 200 (text/html, 368,498 bytes): the Week 14 report for 2026 as team tables (player, position, injuries, practice status, game status) under each game; the recorded probe passed again at 22:27Z. /injuries/league/2026/reg13 returned the Week 13 report (heading 'Injuries - WEEK 13', 28 team tables) although its title tag names the current week. /scores/2026/week-14 returned HTTP 200 (3,855,787 bytes, a Next.js page): the visible score strip reads 'Hidden Score', but the page's embedded data holds all 15 games with kickoff time (gameTime), score by quarter (q1 to q4, ot, total), timeouts, possession, scoring summaries and each game's drives and plays (3,007 play descriptions). /scores/ redirected to /scores and served the current week (Week 14 on 2026-12-15) with the same embedded data. /transactions/league/signings/2026/12 returned the December 2026 signings table (from, to, date, name, position, transaction); the page links trades, signings, waivers, reserve-list, terminations and other in the same pattern, with months written without a leading zero, and only signings was requested. Those reads were at 22:28 to 22:30Z. /transactions/ (the latest moves) was not requested today, so it is not callable. No game was live, so latency was not measured."
+}

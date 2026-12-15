@@ -1,0 +1,182 @@
+{
+  "id": "balldontlie",
+  "name": "BALLDONTLIE",
+  "operator": "BALLDONTLIE LLC",
+  "homepage": "https://www.balldontlie.io",
+  "docs": "https://docs.balldontlie.io/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "mma",
+      "golf",
+      "tennis",
+      "motorsport",
+      "esports",
+      "counter-strike",
+      "valorant",
+      "league-of-legends",
+      "dota-2"
+    ],
+    "competitions": [
+      "NBA",
+      "WNBA",
+      "NCAA basketball",
+      "NCAA women's basketball",
+      "EuroLeague",
+      "EuroCup",
+      "Basketball Champions League",
+      "Liga ACB",
+      "Turkish Basketball Super League",
+      "Greek Basketball League",
+      "Lega Basket Serie A",
+      "Basketball Bundesliga",
+      "LNB Elite",
+      "ABA League",
+      "Lithuanian Basketball League",
+      "VTB United League",
+      "BNXT League",
+      "Israeli Basketball Premier League",
+      "NFL",
+      "NCAA football",
+      "MLB",
+      "NHL",
+      "PGA Tour",
+      "LPGA Tour",
+      "Premier League",
+      "La Liga",
+      "Serie A",
+      "Bundesliga",
+      "Ligue 1",
+      "UEFA Champions League",
+      "MLS",
+      "FIFA World Cup",
+      "ATP Tour",
+      "WTA Tour",
+      "Formula 1"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "odds",
+      "injuries",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "BALLDONTLIE_API_KEY"
+    ],
+    "signup": "https://app.balldontlie.io/signup",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Per league (NBA documentation and home page, read 2026-12-15): Free, $0, 5 requests a minute, teams, players and games only; ALL-STAR, $9.99 a month, 60 a minute, adds player game stats, active players and injuries; GOAT, $39.99 a month, 600 a minute, every endpoint, box scores, standings, leaders, odds, player props and play-by-play among them. ALL-ACCESS is $299.99 a month for every league. Annual billing saves 20%. Each league offers a 7-day GOAT trial held to 5 requests a minute, and the trial needs a payment method at signup. The key goes in the Authorization header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "nba-games",
+      "about": "NBA games on one date: teams, score, period, clock and status (free tier)",
+      "url": "https://api.balldontlie.io/v1/games?dates[]={date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "The game date"
+        }
+      }
+    },
+    {
+      "name": "nba-live-box-scores",
+      "about": "Live NBA box scores for every game on today's slate, team and player stats updated in real time (GOAT tier)",
+      "url": "https://api.balldontlie.io/v1/box_scores/live",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "nba-standings",
+      "about": "NBA regular-season standings for one season: wins, losses and conference and division rank (GOAT tier)",
+      "url": "https://api.balldontlie.io/v1/standings?season={season}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2025",
+          "about": "The year the season starts: 2025 is 2025-26"
+        }
+      }
+    },
+    {
+      "name": "nba-injuries",
+      "about": "Current NBA player injuries with status and description (ALL-STAR tier)",
+      "url": "https://api.balldontlie.io/v1/player_injuries",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "nba-odds",
+      "about": "NBA betting odds from US sportsbooks for games on one date: spread, moneyline and total (GOAT tier)",
+      "url": "https://api.balldontlie.io/v2/odds?dates[]={date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "The game date"
+        }
+      }
+    },
+    {
+      "name": "nfl-games",
+      "about": "NFL games on one date: teams, score, quarter and status (free tier)",
+      "url": "https://api.balldontlie.io/nfl/v1/games?dates[]={date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-13",
+          "about": "The game date"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.balldontlie.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404, so no rules"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The documentation page fetched today links no terms page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:45Z",
+    "url": "https://api.balldontlie.io/v1/games",
+    "status": 401,
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 12,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. A keyless request answered 401 'Unauthorized' (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15), so the API answers this agent and only the key is missing; robots.txt on api.balldontlie.io is a 404, which sets no rules. Params from documentation, not called: paths, parameters and tiers come from the NBA documentation (docs.balldontlie.io) and the NFL documentation (nfl.balldontlie.io), read that day. Because the key travels only in the Authorization header, these URLs carry no key placeholder, and a deployment has to send the header to call them. The home page read that day lists the leagues in covers (18 basketball leagues, the US leagues, MMA, PGA and LPGA golf, eight soccer competitions, ATP and WTA tennis, Formula 1, and Counter-Strike 2, Valorant, League of Legends and Dota 2); only the NBA and NFL paths were read. Free covers teams, players and games at 5 requests a minute, too little for live use: budget for a paid tier per league. The operator also runs an MCP server, described in sources/grounding-and-search-servers/balldontlie-mcp.json."
+}

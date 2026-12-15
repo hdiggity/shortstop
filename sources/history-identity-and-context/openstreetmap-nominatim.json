@@ -1,0 +1,77 @@
+{
+  "id": "openstreetmap-nominatim",
+  "name": "OpenStreetMap Nominatim search",
+  "operator": "OpenStreetMap Foundation",
+  "homepage": "https://nominatim.openstreetmap.org",
+  "docs": "https://nominatim.org/release-docs/latest/api/Search/",
+  "kind": "search",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "venues",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "The OSM Foundation usage policy (operations.osmfoundation.org/policies/nominatim/, not re-read today) allows at most one request a second, from a client that identifies itself, and no bulk geocoding.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "venue-search",
+      "about": "Find a stadium, arena, ballpark, track or course by name: latitude and longitude, full address, OpenStreetMap type, and tags such as sport, opening year, website and Wikidata id",
+      "url": "https://nominatim.openstreetmap.org/search?q={query}&format=jsonv2&limit=5&addressdetails=1&extratags=1",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Wembley Stadium",
+          "about": "Venue name, optionally with the city"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://nominatim.openstreetmap.org/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /search (group *)"
+  },
+  "terms": {
+    "url": "https://operations.osmfoundation.org/policies/nominatim/",
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "© OpenStreetMap contributors (ODbL)",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:55Z",
+    "url": "https://nominatim.openstreetmap.org/search?q=Lambeau%20Field&format=jsonv2&limit=5&addressdetails=1&extratags=1",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 894,
+    "sample_fields": [
+      "[].name",
+      "[].lat",
+      "[].lon",
+      "[].display_name",
+      "[].extratags.sport",
+      "[].extratags.wikidata"
+    ]
+  },
+  "status": "verified",
+  "notes": "OpenStreetMap's geocoder. Its documentation (nominatim.org/release-docs/latest/api/Search/, read on 2026-12-15) gives https://nominatim.openstreetmap.org/search?<params> as the search endpoint, with examples on that host. robots.txt disallows /search (and /reverse, /lookup, /details and /status) for crawlers, with no usage preferences: recorded, and the documented-api exception applies. The OSM Foundation's usage policy limits callers to one request a second and asks them to identify themselves, which the declared agent does; heavy use belongs on a self-hosted Nominatim. On 2026-12-15 the probe for \"Lambeau Field\" answered 200 with the stadium at 44.5010, -88.0620 and tags sport=american_football, wikidata=Q860790, start_date=1957, and it passed again at 21:49Z; the venue-search call for \"Wembley Stadium\" answered 200 with 2 places, the first the stadium (51.5561, -0.2796, wikidata Q128468, opened 2007-03-09), and again at about 21:54Z."
+}

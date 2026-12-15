@@ -1,0 +1,54 @@
+{
+  "id": "underdog-fantasy",
+  "name": "Underdog Fantasy pick'em lines",
+  "operator": "Underdog Sports",
+  "homepage": "https://underdogfantasy.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "over/under lines",
+      "url": "https://api.underdogfantasy.com/beta/v5/over_under_lines",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.underdogfantasy.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: the API serves only current builds of Underdog's own app. On 2026-12-15T20:08:12Z /beta/v5/over_under_lines answered the declared agent 426 with error.api_code \"upgrade_required\" and the text \"Update to the latest version of Underdog to keep going.\" To tell a retired API version from a refusal, the path third-party scrapers name today, /beta/v6/over_under_lines, was asked once at 21:37:49Z with the same agent and headers: it answered the same 426 with the same text, so the server turns away any client that is not its own current app. Shortstop does not pose as another client, so this is a refusal, and neither path was asked again. Underdog publishes no developer API, per a web search."
+}

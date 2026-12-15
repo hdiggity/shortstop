@@ -1,0 +1,124 @@
+{
+  "id": "kambi-offering-api",
+  "name": "Kambi offering API (Unibet instance)",
+  "operator": "Kambi Group plc",
+  "homepage": "https://www.kambi.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NFL",
+      "Premier League"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "league-odds",
+      "about": "Kambi's Unibet book for one league: games with start time and state, and the main bet offer (moneyline) in decimal, fractional and American odds",
+      "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/{sport}/{league}.json?lang=en_GB&market=GB",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "american_football",
+          "about": "Kambi's sport key, lower case with underscores, such as american_football"
+        },
+        "league": {
+          "type": "slug",
+          "example": "nfl",
+          "about": "Kambi's league key under the sport, such as nfl"
+        }
+      }
+    },
+    {
+      "name": "competition-odds",
+      "about": "Kambi's Unibet book for one soccer league or other competition filed under a country, such as the Premier League: matches with start time and full-time result (1X2) prices in decimal, fractional and American odds",
+      "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/{sport}/{region}/{competition}.json?lang=en_GB&market=GB",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "football",
+          "about": "Kambi's sport key: football is soccer"
+        },
+        "region": {
+          "type": "slug",
+          "example": "england",
+          "about": "Kambi's country key, lower case with underscores, such as england"
+        },
+        "competition": {
+          "type": "slug",
+          "example": "premier_league",
+          "about": "Kambi's competition key under the country, such as premier_league"
+        }
+      }
+    },
+    {
+      "name": "event-odds",
+      "about": "Every bet offer Kambi's Unibet book has on one game: moneyline, handicaps, totals and player props, each outcome in decimal, fractional and American odds",
+      "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/betoffer/event/{eventId}.json?lang=en_GB&market=GB",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "1028825060",
+          "about": "Event id from league-odds or competition-odds (events[].event.id)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://eu-offering-api.kambicdn.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 429: the host's AWS load balancer answered robots.txt with 429 and the body \"No access\" on every read today, and answered its root path / the same way (21:42Z), so it serves no robots.txt; the data paths answered 200"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms were found for the feed host. Kambi sells its sportsbook platform and odds feed to operators, and the prices shown belong to the operator whose code is in the path (ub, Unibet, in the probe). That operator's terms were searched for and not found, so nothing read here permits or forbids automated reading.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:24Z",
+    "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/american_football/nfl.json?lang=en_GB&market=GB",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 26690,
+    "sample_fields": [
+      "events[].event.id",
+      "events[].event.name",
+      "events[].event.start",
+      "events[].event.state",
+      "events[].betOffers[].criterion.label",
+      "events[].betOffers[].outcomes[].odds",
+      "events[].betOffers[].outcomes[].oddsAmerican",
+      "events[].betOffers[].outcomes[].changedDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: the JSON feed behind sportsbooks that run on Kambi, read here through Unibet's instance (operator code ub, market GB). Kambi does not document it for outside programs. The robots tool records no robots.txt: the host answered 429 with the body \"No access\" each time robots.txt was asked for today (RFC 9309 reads a 4xx as no file). One request to the host's root path at 21:42Z got the same 9-byte \"No access\" 429, so this is the load balancer's answer for any path outside the API, not a limit on this reader; every data path answered the declared agent 200 keyless, again at 21:36Z, 21:37Z and 21:40Z. Called today: league-odds american_football/nfl (16 games, moneyline including overtime), competition-odds football/england/premier_league (20 matches, full-time 1X2) and event-odds for one NFL game (812 bet offers, 842,138 bytes: totals, spreads, the match line and player props such as touchdown scorers and receiving yards). That example event, Los Angeles Chargers v San Francisco 49ers, starts 2026-12-18T01:15Z, so the example will need a newer id after that game. Prices come as decimal times 1000, fractional and American, with a changedDate per outcome, and are the Unibet book's. Other operator codes and sports were not requested."
+}

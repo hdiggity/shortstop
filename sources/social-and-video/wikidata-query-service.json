@@ -1,0 +1,113 @@
+{
+  "id": "wikidata-query-service",
+  "name": "Wikidata Query Service (SPARQL)",
+  "operator": "Wikimedia Foundation",
+  "homepage": "https://query.wikidata.org",
+  "docs": "https://www.mediawiki.org/wiki/Wikidata_Query_Service/User_Manual",
+  "kind": "search",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "identity",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "A query runs for at most 60 seconds; one client (user agent and IP) gets 60 seconds of processing time a minute and 30 failing queries a minute, beyond which it is throttled with HTTP 429 (user manual, read 2026-12-15). GET answers are cached, so a repeated question is cheap.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sparql",
+      "about": "Any SPARQL query over Wikidata, for a person writing one; not callable, since a free query cannot be checked against a type",
+      "url": "https://query.wikidata.org/sparql?format=json&query={sparql}",
+      "format": "json"
+    },
+    {
+      "name": "search",
+      "about": "Find the Wikidata id of an athlete, team, league or venue by name: the 10 best matches with label and description",
+      "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fitem%20%3FitemLabel%20%3FitemDescription%20WHERE%20%7B%20SERVICE%20wikibase%3Amwapi%20%7B%20bd%3AserviceParam%20wikibase%3Aendpoint%20%22www.wikidata.org%22%3B%20wikibase%3Aapi%20%22EntitySearch%22%3B%20mwapi%3Asearch%20%22{query}%22%3B%20mwapi%3Alanguage%20%22en%22.%20%3Fitem%20wikibase%3AapiOutputItem%20mwapi%3Aitem.%20%3Fnum%20wikibase%3AapiOrdinal%20true.%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fnum%20LIMIT%2010",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "LeBron James",
+          "about": "A name as people write it"
+        }
+      }
+    },
+    {
+      "name": "team-players",
+      "about": "Living players Wikidata lists on one team with no end date, latest start first (the current roster first, then former players whose end date was never entered), with X and Instagram usernames",
+      "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fplayer%20%3FplayerLabel%20%3Fsince%20%3Fx%20%3Finstagram%20WHERE%20%7B%20%3Fplayer%20p%3AP54%20%3Fmembership%20.%20%3Fmembership%20ps%3AP54%20wd%3A{teamId}%20.%20FILTER%20NOT%20EXISTS%20%7B%20%3Fmembership%20pq%3AP582%20%3Funtil%20%7D%20FILTER%20NOT%20EXISTS%20%7B%20%3Fplayer%20wdt%3AP570%20%3Fdied%20%7D%20%3Fplayer%20wdt%3AP31%20wd%3AQ5%20.%20OPTIONAL%20%7B%20%3Fmembership%20pq%3AP580%20%3Fsince%20%7D%20OPTIONAL%20%7B%20%3Fplayer%20wdt%3AP2002%20%3Fx%20%7D%20OPTIONAL%20%7B%20%3Fplayer%20wdt%3AP2003%20%3Finstagram%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20DESC%28%3Fsince%29%20LIMIT%20100",
+      "format": "json"
+    },
+    {
+      "name": "career",
+      "about": "Every team one athlete has played for, with start and end dates, in order",
+      "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fstart%20%3Fend%20WHERE%20%7B%20wd%3A{playerId}%20p%3AP54%20%3Fmembership%20.%20%3Fmembership%20ps%3AP54%20%3Fteam%20.%20OPTIONAL%20%7B%20%3Fmembership%20pq%3AP580%20%3Fstart%20%7D%20OPTIONAL%20%7B%20%3Fmembership%20pq%3AP582%20%3Fend%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fstart",
+      "format": "json",
+      "params": {
+        "playerId": {
+          "type": "slug",
+          "example": "Q36159",
+          "about": "The athlete's Wikidata id from search, such as Q36159 for LeBron James"
+        }
+      }
+    },
+    {
+      "name": "accounts",
+      "about": "The social accounts and website Wikidata records for one athlete, team or league: X, Instagram, Facebook, YouTube, TikTok",
+      "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3FitemLabel%20%3Fx%20%3Finstagram%20%3Ffacebook%20%3Fyoutube%20%3Ftiktok%20%3Fwebsite%20WHERE%20%7B%20BIND%28wd%3A{id}%20AS%20%3Fitem%29%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP2002%20%3Fx%20%7D%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP2003%20%3Finstagram%20%7D%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP2013%20%3Ffacebook%20%7D%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP2397%20%3Fyoutube%20%7D%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP7085%20%3Ftiktok%20%7D%20OPTIONAL%20%7B%20%3Fitem%20wdt%3AP856%20%3Fwebsite%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D",
+      "format": "json",
+      "params": {
+        "id": {
+          "type": "slug",
+          "example": "Q121783",
+          "about": "A Wikidata id from search (an athlete, team or league)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://query.wikidata.org/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /sparql (group *). The v2 host, query-next.wikidata.org, serves the same rule."
+  },
+  "terms": {
+    "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+    "summary": "The data is public domain under CC0 (see wikidata-entity-data). The objection is robots.txt on the query host, not the licence.",
+    "public_display": "yes",
+    "attribution": "None required (CC0).",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:35:00Z",
+    "url": "https://query.wikidata.org/sparql?format=json&query=SELECT%20%3Fteam%20%3FteamLabel%20%3Fstart%20%3Fend%20WHERE%20%7B%20wd%3AQ36159%20p%3AP54%20%3Fmembership%20.%20%3Fmembership%20ps%3AP54%20%3Fteam%20.%20OPTIONAL%20%7B%20%3Fmembership%20pq%3AP580%20%3Fstart%20%7D%20OPTIONAL%20%7B%20%3Fmembership%20pq%3AP582%20%3Fend%20%7D%20SERVICE%20wikibase%3Alabel%20%7B%20bd%3AserviceParam%20wikibase%3Alanguage%20%22en%22.%20%7D%20%7D%20ORDER%20BY%20%3Fstart",
+    "status": 200,
+    "content_type": "application/sparql-results+json",
+    "bytes": 2768,
+    "sample_fields": [
+      "head.vars",
+      "results.bindings[].team.value",
+      "results.bindings[].teamLabel.value",
+      "results.bindings[].start.value"
+    ]
+  },
+  "status": "verified",
+  "notes": "Wikimedia documents this SPARQL endpoint for outside programs (the query service user manual on mediawiki.org, read again on 2026-12-15: queries \"can be submitted directly to the SPARQL endpoint with a GET or POST request to https://query.wikidata.org/sparql\"), so it is read as a documented API although its robots.txt disallows /sparql for every agent. The manual asks clients for a descriptive user agent, which ShortstopBot sends. Verified on 2026-12-15 with the declared agent and no login: search for \"LeBron James\" answered HTTP 200 at 23:34:38Z and again at 23:46:11Z with 10 matches; career of Q36159 (LeBron James), the recorded probe, answered at 23:35:00Z with 5 team memberships and their dates and passed again at 23:45:44Z; accounts of Q121783 (Los Angeles Lakers) answered at 23:35:08Z and again at 23:48:03Z with the team's X, Instagram, Facebook and YouTube names and its website. Those three are callable. team-players of Q121783 answered at 23:35:03Z with 100 rows, but called again at 23:46:33Z and 23:47:28Z it gave no answer within the reader's 25-second limit, so it takes no parameters until it answers in time. Wikidata is edited by anyone and many memberships lack an end date, so treat any membership or handle as a lead to confirm against the team or the account itself. The service is moving to a new backend: this host (v1, Blazegraph) stays up until June 2027 and may degrade from February 2027 (manual); v2 (QLever) answers at query-next.wikidata.org/sparql, does not support the MediaWiki API service that the search endpoint uses (manual), and its robots.txt carries the same rule."
+}

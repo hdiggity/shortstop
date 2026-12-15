@@ -1,0 +1,105 @@
+{
+  "id": "rugby-league-com-match-api",
+  "name": "RFL Rugby League Match Data API",
+  "operator": "Rugby Football League (built by Fluid Creative Media)",
+  "homepage": "https://www.rugby-league.com",
+  "docs": "https://secure.rugby-league.com/api/docs",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rugby-league"
+    ],
+    "competitions": [
+      "Super League"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "officials",
+      "identity",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "RFL_API_KEY",
+      "RFL_API_SECRET"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Calls are limited (no figure given). The docs require middleware that stores what is read and say direct calls from websites or apps may be throttled. Each call needs a fresh signature, valid for 60 seconds",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "url": "https://secure.rugby-league.com/api/matches?sig={RFL_SIGNATURE}&compIDs={compIds}&startDate={startDate}&endDate={endDate}",
+      "format": "json",
+      "about": "Fixtures and results with full match details for chosen competitions and a date range"
+    },
+    {
+      "name": "competitions",
+      "url": "https://secure.rugby-league.com/api/competitions?sig={RFL_SIGNATURE}&year={year}&type=full",
+      "format": "json",
+      "about": "Competitions for a year with their seasons, divisions and teams (the ids other calls take)"
+    },
+    {
+      "name": "league-table",
+      "url": "https://secure.rugby-league.com/api/leaguetable?sig={RFL_SIGNATURE}&divisionID={divisionId}",
+      "format": "json",
+      "about": "Full league table for one division"
+    },
+    {
+      "name": "player-stats",
+      "url": "https://secure.rugby-league.com/api/playerstats?sig={RFL_SIGNATURE}&divisionID={divisionId}",
+      "format": "json",
+      "about": "Player statistics for one division"
+    },
+    {
+      "name": "news",
+      "url": "https://secure.rugby-league.com/api/news?sig={RFL_SIGNATURE}&sl=1",
+      "format": "json",
+      "about": "RFL news articles, with Super League news merged in"
+    },
+    {
+      "name": "match-officials",
+      "url": "https://secure.rugby-league.com/api/matchofficialappointments?sig={RFL_SIGNATURE}",
+      "format": "json",
+      "about": "Referees and match officials appointed to each game"
+    }
+  ],
+  "robots": {
+    "url": "https://secure.rugby-league.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No public terms. The docs say the API is for \"developers who have been granted access with the relevant credentials\" by the RFL, that credentials must not be shared, and that a credential's access level limits which endpoints and detail it can read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:37Z",
+    "url": "https://secure.rugby-league.com/api/docs",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 54168,
+    "sample_fields": [
+      "Rugby League Match Data API"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key on 2026-12-15: a documented API whose page is public (version 1.1, last updated 4 November 2024, read 2026-12-15). There is no signup: the RFL issues an API key and a secret on request. Not callable through Shortstop, so no endpoint takes params: every call carries a fresh signature, an HMAC-SHA256 of the current epoch second keyed with the key and secret, valid for 60 seconds and passed as sig, and the docs' PHP example also sends the key and signature as request headers; the reader only puts fixed keys in a URL. Query names in the URLs are the documented ones. Other documented endpoints: Opta player stats per match, Opta season totals, Opta squads, Super League team records and players. No data endpoint was requested. The Super League site (superleague.co.uk) answered 200 but its match-centre HTML held no match data, so this API is the route to Super League data."
+}

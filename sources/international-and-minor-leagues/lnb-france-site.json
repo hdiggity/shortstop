@@ -1,0 +1,61 @@
+{
+  "id": "lnb-france-site",
+  "name": "LNB France site",
+  "operator": "Ligue Nationale de Basket",
+  "homepage": "https://www.lnb.fr",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "Betclic ÉLITE",
+      "ÉLITE 2",
+      "Espoirs ÉLITE",
+      "Espoirs ÉLITE 2"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home page",
+      "url": "https://lnb.fr/fr",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://lnb.fr/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *). www.lnb.fr serves a file with no rules."
+  },
+  "terms": {
+    "url": "https://lnb.fr/fr/terms-conditions",
+    "summary": "Not readable: the terms page answered 200 but its text is drawn by script, and the HTML served held no terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Stays a candidate: the site answers, but its match data is drawn by script. On 2026-12-15 lnb.fr/fr (21:21:15Z) and the Betclic ÉLITE calendar page (/fr/calendar/betclicelite?did=1&abbrev=PROA&yid=2026&cid=317, 21:21:38Z) answered the declared agent 200, and robots.txt on lnb.fr allows every path. The pages name the competitions (Betclic ÉLITE, ÉLITE 2, Espoirs ÉLITE, Espoirs ÉLITE 2) and link calendar, standings and stats-centre pages, but hold no game: they fetch games from api-prod.lnb.fr, whose calls are not in the page and were not requested. A web search found no documentation for that host."
+}

@@ -1,0 +1,122 @@
+{
+  "id": "hkjc-racing",
+  "name": "Hong Kong Jockey Club racing information",
+  "operator": "The Hong Kong Jockey Club",
+  "homepage": "https://racing.hkjc.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "horse-racing"
+    ],
+    "competitions": [
+      "Hong Kong racing (Sha Tin, Happy Valley)"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "about": "Hong Kong racing (Sha Tin and Happy Valley): the list of meeting dates back through the season, which race-result and meeting-results take, and the current meeting's race 1 result once it is in, with placings, horse, jockey, trainer, draw, weights, running positions, finish time, win odds and dividends. On a race day before the results it says the information will be released shortly",
+      "url": "https://racing.hkjc.com/en-us/local/information/localresults",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "race-result",
+      "about": "Result of one Hong Kong race (Sha Tin or Happy Valley): placings with horse, jockey, trainer, draw, weights, margins, running positions, finish time and win odds, sectional times, dividends and incident report",
+      "url": "https://racing.hkjc.com/en-us/local/information/localresults?racedate={date}&Racecourse={course}&RaceNo={race}",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "YYYY/MM/DD",
+          "example": "2026-12-13",
+          "about": "Meeting date in Hong Kong time; the results endpoint lists past meeting dates"
+        },
+        "course": {
+          "type": "enum",
+          "values": [
+            "ST",
+            "HV"
+          ],
+          "example": "ST",
+          "about": "ST Sha Tin, HV Happy Valley"
+        },
+        "race": {
+          "type": "int",
+          "example": "10",
+          "about": "Race number on the card, from 1"
+        }
+      }
+    },
+    {
+      "name": "meeting-results",
+      "about": "Results of every race at one Hong Kong meeting (Sha Tin or Happy Valley) on one page: race name, class and distance, the first four home with horse, jockey, trainer, weight and draw, and each race's dividends",
+      "url": "https://racing.hkjc.com/en-us/local/information/resultsall?racedate={date}&Racecourse={course}",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "YYYY/MM/DD",
+          "example": "2026-12-13",
+          "about": "Meeting date in Hong Kong time; the results endpoint lists past meeting dates"
+        },
+        "course": {
+          "type": "enum",
+          "values": [
+            "ST",
+            "HV"
+          ],
+          "example": "ST",
+          "about": "ST Sha Tin, HV Happy Valley"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://racing.hkjc.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt"
+  },
+  "terms": {
+    "url": "https://www.hkjc.com/en-us/disclaimer",
+    "summary": "The disclaimer the site footer links says information on .hkjc websites is provided \"as is\" and \"for information purposes only\", with no warranty of accuracy or timeliness, and the footer reserves all rights. The page says nothing on automated reading or on reuse.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:44:11Z",
+    "url": "https://racing.hkjc.com/en-us/local/information/localresults?racedate=2026/12/13&Racecourse=ST&RaceNo=10",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 227102,
+    "sample_fields": [
+      "Race Meeting",
+      "Finish Time",
+      "jockeyprofile?jockeyid="
+    ]
+  },
+  "status": "verified",
+  "notes": "The Club's own results pages, read as public pages; racing.hkjc.com has no robots.txt (404) and answered the declared agent with no login. Checked on 2026-12-15, five requests: the probe then recorded (the results address without parameters) passed at 22:34:55Z; a plain read of the results page showed race 1 of the Sha Tin meeting of 13 December 2026 in the HTML (placings with horse, jockey, trainer, draw, weights, margins, running positions, finish time and win odds, sectional times, dividends, incident report), the meeting dates back through the season, and the site's own links for each race (localresults?racedate=2026/12/13&Racecourse=ST&RaceNo=N) and for the whole meeting (resultsall?racedate=2026/12/13&Racecourse=ST); results, race-result for race 10 and meeting-results for that meeting then answered 200 at 22:35Z with pages of 222, 227 and 305 KB. The callable URLs are the ones the site itself links; the older address (/racing/information/English/Racing/LocalResults.aspx) redirects here. The Club publishes no API. Race cards, sectional-time pages (displaysectionaltime, which takes the date as DD/MM/YYYY), odds and the wagering site were not requested. A second check made five requests between 22:43Z and 22:55Z. That probe passed again at 22:43Z; at 22:44:11Z race-result for race 10 of the 13 December 2026 Sha Tin meeting held all 14 runners with draw, weights, margins, running positions, finish time and win odds, the sectional times and the dividends; at 22:50Z meeting-results for that meeting held each race's name, class and distance with only the first four home (horse, jockey, trainer, weight, draw) and the dividends, without finish times or odds, and its about line now says so. At 22:54:48Z a probe of the address without parameters, looking for result-table fields, failed, and a read at 22:55:00Z showed why: at 06:55 on race day in Hong Kong that address had moved to the Happy Valley meeting of 16 December, which had not run, and the page held the meeting dates and \"Information will be released shortly\" with no result (and no \"Sha Tin\", so the earlier probe's fields would have failed too). The probe now records the 22:44:11Z read of race 10, a past race whose page does not change, with fields only a result table has (Finish Time and the jockey profile links); it was not re-run through the probe tool because the host's five requests were spent, and the fields were checked in that saved response. The results endpoint's about line now says what that address holds on a race day."
+}

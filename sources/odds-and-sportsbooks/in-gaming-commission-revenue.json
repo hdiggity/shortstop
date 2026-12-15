@@ -1,0 +1,74 @@
+{
+  "id": "in-gaming-commission-revenue",
+  "name": "Indiana Gaming Commission monthly revenue reports",
+  "operator": "Indiana Gaming Commission",
+  "homepage": "https://www.in.gov/igc/",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "monthly-revenue",
+      "about": "Indiana Gaming Commission monthly revenue reports for the current year: a link to each month's report as PDF and Excel, with sports wagering handle, revenue and tax by sportsbook and handle by sport (football, basketball, baseball, parlay)",
+      "url": "https://www.in.gov/igc/publications/monthly-revenue/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "archived-monthly-revenue",
+      "about": "Indiana Gaming Commission monthly revenue reports for earlier years. Not requested",
+      "url": "https://www.in.gov/igc/publications/archived-monthly-revenue-reports",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.in.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.in.gov/core/policies.html",
+    "summary": "The state policies page was fetched and holds nothing about robots, scraping, automated access or reuse limits; it grants no explicit licence.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:37Z",
+    "url": "https://www.in.gov/igc/publications/monthly-revenue/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 52139,
+    "sample_fields": [
+      "2026 Monthly Revenue Reports",
+      "Revenue Report",
+      "igc/files/reports"
+    ]
+  },
+  "status": "verified",
+  "notes": "The state regulator's page of monthly revenue reports, each month as a PDF and an Excel workbook; it answered the declared agent 200 on 2026-12-15 with links to January to November 2026, and again at 21:45Z for a second reader (probe pass). The November 2026 workbook, opened twice that day, has two sports wagering sheets (7 SW Tax Summary, 8 SW Details): handle, adjusted gross revenue and tax for each sportsbook (DraftKings, FanDuel, BetMGM, Fanatics, Hard Rock and others, online and retail) and monthly handle by sport (football, basketball, baseball, parlay, other; marked unaudited). The report files follow no fixed address (some sit under /dA/ with a hash, November's name has a space), so only the page is callable and a caller follows the link for the month it wants. Earlier years are on the archived reports page, which was not requested."
+}

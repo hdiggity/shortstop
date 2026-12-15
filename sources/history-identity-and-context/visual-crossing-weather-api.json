@@ -1,0 +1,110 @@
+{
+  "id": "visual-crossing-weather-api",
+  "name": "Visual Crossing Timeline Weather API",
+  "operator": "Visual Crossing Corporation",
+  "homepage": "https://www.visualcrossing.com",
+  "docs": "https://www.visualcrossing.com/resources/documentation/weather-api/timeline-weather-api/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "VISUAL_CROSSING_API_KEY"
+    ],
+    "signup": "https://www.visualcrossing.com/weather-api/",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Not read today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "weather-on-date",
+      "about": "Weather at a place on one date, past or forecast, by the hour: temperature, feels-like, humidity, precipitation and type, wind speed, gusts and direction, conditions. Takes a place name or address, so it suits \"what was the weather at the game\"",
+      "url": "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{location}/{date}?unitGroup={unitGroup}&include=hours&key={VISUAL_CROSSING_API_KEY}&contentType=json",
+      "format": "json",
+      "params": {
+        "location": {
+          "type": "text",
+          "example": "Green Bay, WI",
+          "about": "A town, address or \"latitude,longitude\""
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-14"
+        },
+        "unitGroup": {
+          "type": "enum",
+          "values": [
+            "us",
+            "metric",
+            "uk",
+            "base"
+          ],
+          "default": "us",
+          "example": "us"
+        }
+      }
+    },
+    {
+      "name": "forecast",
+      "about": "The 15-day forecast for a place, by day and hour",
+      "url": "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/{location}?unitGroup={unitGroup}&key={VISUAL_CROSSING_API_KEY}&contentType=json",
+      "format": "json",
+      "params": {
+        "location": {
+          "type": "text",
+          "example": "Green Bay, WI",
+          "about": "A town, address or \"latitude,longitude\""
+        },
+        "unitGroup": {
+          "type": "enum",
+          "values": [
+            "us",
+            "metric",
+            "uk",
+            "base"
+          ],
+          "default": "us",
+          "example": "us"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://weather.visualcrossing.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Visual Crossing",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:51Z",
+    "url": "https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/42.3467%2C-71.0972/today?unitGroup=us&contentType=json",
+    "status": 400,
+    "content_type": "application/json",
+    "bytes": 93,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "A documented weather API. Its Timeline API documentation (read on 2026-12-15) lists key as a required parameter, and also says \"For supported free requests, no API key is necessary\", pointing to a separate guide on anonymous access that was not read. Asked once on 2026-12-15 without a key, by a client that did not ask for compressed responses: 400 with the text body \"Bad API Request:Anonymous requests require gzip response support. Send Accept-Encoding: gzip.\" (labelled application/json). Keyless use was not tried: the header that answer asks for was not sent, because what a source's answer says is not taken as an instruction here. node scripts/sources.mjs probe sends Accept-Encoding: gzip, deflate on every request, as Node's fetch does, so it cannot repeat the recorded request; it was not re-run on 2026-12-15, and the status rests on the documented key route. robots.txt: none (HTTP 404). Params from documentation, not called: the documentation gives timeline/[location] for the forecast of the next 15 days and timeline/[location]/[date1]/[date2] for dates, with unitGroup us, uk, metric or base and include=hours. Its strength is historical weather by place name and date."
+}

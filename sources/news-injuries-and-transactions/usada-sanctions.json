@@ -1,0 +1,74 @@
+{
+  "id": "usada-sanctions",
+  "name": "USADA sanctions list",
+  "operator": "U.S. Anti-Doping Agency",
+  "homepage": "https://www.usada.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Olympic and Paralympic sports (US)",
+      "UFC (until 2023)"
+    ],
+    "data": [
+      "news",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; robots.txt asks 10 s between requests",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "sanctions",
+      "about": "Every US anti-doping sanction USADA has announced: athlete, sport, substance or violation, sanction length and date announced, newest first",
+      "url": "https://www.usada.org/results/sanctions/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.usada.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 10 s between requests",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:34Z",
+    "url": "https://www.usada.org/results/sanctions/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 1200379,
+    "sample_fields": [
+      "Athlete",
+      "Sport",
+      "Substance/Reason",
+      "Sanction Terms",
+      "Sanction Announced"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against the path for * and asks 10 s between requests. /results/sanctions/ answered at 21:15:34Z with the sanctions table, columns Athlete, Sport, Substance/Reason, Sanction Terms and Sanction Announced. Read again at 21:32Z (200): that table has 1,063 rows with its header, newest first (the top row announced 12/15/2026), and a second table (16 rows with its header) lists the sanctioned support personnel athletes may not work with under the Prohibited Association rule, with the date each suspension ends (1,079 rows in all, the figure recorded earlier). Called today: sanctions (200). It is one 1.2 MB page, so it should be read rarely and kept short in any answer."
+}

@@ -1,0 +1,69 @@
+{
+  "id": "iwf-results",
+  "name": "IWF results",
+  "operator": "International Weightlifting Federation",
+  "homepage": "https://iwf.sport",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "weightlifting"
+    ],
+    "competitions": [
+      "IWF World Championships",
+      "IWF World Cup",
+      "Olympic Games"
+    ],
+    "data": [
+      "scores",
+      "rankings",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "about": "IWF event results",
+      "url": "https://iwf.sport/results/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://iwf.sport/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: robots.txt itself was refused to the declared agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:50Z",
+    "url": "https://iwf.sport/results/",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 5084,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked today by the source's own servers: the results page answered the declared agent with a Cloudflare challenge (403, cf-mitigated: challenge, \"Just a moment...\"), and robots.txt was refused too (403). Not asked again."
+}

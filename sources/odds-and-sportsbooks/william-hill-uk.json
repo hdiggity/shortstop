@@ -1,0 +1,71 @@
+{
+  "id": "william-hill-uk",
+  "name": "William Hill (UK sportsbook)",
+  "operator": "William Hill (evoke plc)",
+  "homepage": "https://sports.williamhill.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer",
+      "horse-racing",
+      "tennis",
+      "golf",
+      "darts",
+      "snooker",
+      "rugby-union",
+      "cricket"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "football",
+      "about": "William Hill football betting page with match prices",
+      "url": "https://sports.williamhill.com/betting/en-gb/football",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://sports.williamhill.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: /betting/en-gb/* (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:25:29Z",
+    "url": "https://sports.williamhill.com/betting/en-gb/football",
+    "status": 404,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 10542,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "robots.txt allows the betting pages, but the server does not serve them to this reader: the football page answered with a redirect away from the UK site to williamhill.com/usa, which answered 404 (server: CloudFront, then nginx). It is a refusal by location, so it is what a reader outside Great Britain gets. Asked once; not asked again. William Hill's US sportsbook is Caesars, which has its own manifest (caesars-sportsbook)."
+}

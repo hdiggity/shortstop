@@ -1,0 +1,92 @@
+{
+  "id": "legabasket-site",
+  "name": "Lega Basket Serie A website",
+  "operator": "Lega Società di Pallacanestro Serie A (LBA)",
+  "homepage": "https://www.legabasket.it",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "LBA Serie A"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "LBA Serie A (Italy) current round: every game with date, arena, teams and final or live score, in the page's embedded __NEXT_DATA__ JSON (props.pageProps.dehydratedState)",
+      "url": "https://www.legabasket.it/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "team-stats",
+      "about": "LBA Serie A team statistics for the season: points, rebounds, assists and shooting percentages per team",
+      "url": "https://www.legabasket.it/statistiche/squadre",
+      "format": "html"
+    },
+    {
+      "name": "player-stats",
+      "about": "LBA Serie A player statistics for the season: points, rebounds, assists, efficiency",
+      "url": "https://www.legabasket.it/statistiche/giocatori",
+      "format": "html"
+    },
+    {
+      "name": "game",
+      "about": "One LBA Serie A game: box score and play-by-play",
+      "url": "https://www.legabasket.it/game/{gameId}/{slug}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.legabasket.it/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 2 s between requests",
+    "crawl_delay_s": 2
+  },
+  "terms": {
+    "url": "https://www.legabasket.it/termini-e-condizioni",
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:16:45Z",
+    "url": "https://www.legabasket.it/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 490110,
+    "sample_fields": [
+      "__NEXT_DATA__",
+      "home_final_score",
+      "visitor_final_score",
+      "h_team_name",
+      "match_datetime"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15 for the home page: robots.txt allows (asks 2 s between requests; kept) and the site answered the declared agent 200 with no login. The home page embeds the current LBA Serie A round in its __NEXT_DATA__ JSON (props.pageProps.dehydratedState, query get-serie-a-info: matches[] with match_datetime, h_team_name, v_team_name, home_final_score, visitor_final_score, game_status); today round 11, e.g. Dolomiti Energia Trentino 89-86 Bertram Derthona Tortona on 2026-12-12. The team and player statistics pages answered 200 but their HTML carries only SEO fields (the tables load in the browser from an API that was not looked for), so they take no params. game needs both the id and the slug from the home page and was not read. Four requests to the host in all. Checked again at 21:33Z through the call path: the home page's __NEXT_DATA__ carried round 11 (eight games on 12-13 Dec with arena (plant_name) and town, referees and broadcasters; Openjobmetis Varese 114-82 Maxima Roma among them)."
+}

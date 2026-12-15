@@ -1,0 +1,114 @@
+{
+  "id": "fantasycalc-api",
+  "name": "FantasyCalc values API",
+  "operator": "FantasyCalc",
+  "homepage": "https://fantasycalc.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "player-values",
+      "about": "Fantasy football trade values for NFL players in one league format (redraft or dynasty, one QB or superflex, PPR): value, overall and position rank, 30-day trend, and each player's Sleeper, ESPN, MyFantasyLeague and Fleaflicker ids",
+      "url": "https://api.fantasycalc.com/values/current?isDynasty={isDynasty}&numQbs={numQbs}&numTeams={numTeams}&ppr={ppr}",
+      "format": "json",
+      "params": {
+        "isDynasty": {
+          "type": "enum",
+          "values": [
+            "false",
+            "true"
+          ],
+          "default": "false",
+          "example": "false",
+          "about": "true for dynasty-league values, false for this season only (redraft)"
+        },
+        "numQbs": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "Starting quarterbacks: 2 for superflex or two-QB leagues"
+        },
+        "numTeams": {
+          "type": "int",
+          "default": "12",
+          "example": "12",
+          "about": "Teams in the league"
+        },
+        "ppr": {
+          "type": "enum",
+          "values": [
+            "0",
+            "0.5",
+            "1"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "Points per reception: 1 full PPR, 0.5 half PPR, 0 standard"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.fantasycalc.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms of use and no API documentation were found. The site is script-rendered and its shell, fetched once, carried no terms link or text; a web search found none either. Nothing states what reuse is allowed.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:45Z",
+    "url": "https://api.fantasycalc.com/values/current?isDynasty=false&numQbs=1&numTeams=12&ppr=1",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 147987,
+    "sample_fields": [
+      "[].player.name",
+      "[].player.position",
+      "[].player.sleeperId",
+      "[].player.mflId",
+      "[].player.espnId",
+      "[].value",
+      "[].overallRank",
+      "[].positionRank",
+      "[].trend30Day"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: api.fantasycalc.com serves no robots.txt (404), and the values endpoint answered the declared agent 200 keyless: redraft, one QB, 12 teams, full PPR gave 190 players (147,987 bytes); dynasty, superflex, 10 teams, half PPR gave 423 (330,625 bytes). Each row has the player's value, overall and position rank, 30-day trend and ids on Sleeper, MyFantasyLeague, ESPN, Fleaflicker and FFPC, so it doubles as a cross-platform id map. FantasyCalc does not document the API."
+}

@@ -1,0 +1,72 @@
+{
+  "id": "easycredit-bbl-site",
+  "name": "easyCredit BBL site",
+  "operator": "Basketball Bundesliga GmbH",
+  "homepage": "https://www.easycredit-bbl.de",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "easyCredit BBL (Basketball Bundesliga)"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. Pages are cached for 60 seconds (s-maxage=60).",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "easyCredit BBL (German Basketball Bundesliga) standings: rank, wins, losses, points for and against, home and away records and streak for every club, in German, with the table as JSON in the page data",
+      "url": "https://www.easycredit-bbl.de/saison/tabelle",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.easycredit-bbl.de/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": "https://www.easycredit-bbl.de/impressum",
+    "summary": "Not read. The only legal page linked from the standings page is the Impressum, and the host's three requests were spent on robots.txt, a wrong path and the probe.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:26:29Z",
+    "url": "https://www.easycredit-bbl.de/saison/tabelle",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 459810,
+    "sample_fields": [
+      "Aktuelle Tabelle",
+      "ALBA BERLIN",
+      "__NEXT_DATA__",
+      "teamName"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own site, a Next.js app in German. robots.txt allows every path and states no usage preference, and the standings page answered the declared agent with no login on 2026-12-15, so it is verified: its __NEXT_DATA__ block carries the 2026-27 table (18 clubs, FC Bayern Basketball first at 10-1 on a five-game winning streak) with home and away records, points for and against and each club's game results. The schedule pages (/saison/spielplaene_liga-pokalspiele and its main-round page, which cms.easycredit-bbl.de redirects to easycredit-bbl.de) answered 200 but build their games in the browser: the HTML served says no games were found, so no schedule endpoint is listed. The pages load their data from api.basketball-bundesliga.de, which was not requested. The statistics pages (/statistiken/teams, /statistiken/spieler) were not requested."
+}

@@ -1,0 +1,73 @@
+{
+  "id": "ibjjf",
+  "name": "IBJJF site",
+  "operator": "International Brazilian Jiu-Jitsu Federation",
+  "homepage": "https://ibjjf.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "brazilian-jiu-jitsu"
+    ],
+    "competitions": [
+      "IBJJF World, Pan, European and Brazilian Nationals championships"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "about": "IBJJF championship calendar page: a script shell that loads its events from calendar-data",
+      "url": "https://ibjjf.com/events/calendar",
+      "format": "html"
+    },
+    {
+      "name": "calendar-data",
+      "about": "The JSON the calendar page loads (infosite_events): refused to the declared agent",
+      "url": "https://ibjjf.com/api/v1/events/calendar.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://ibjjf.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); the file disallows only /admin and /wp-content/*"
+  },
+  "terms": {
+    "url": "https://ibjjf.com/terms-of-use",
+    "summary": "Legal Terms (read 2026-12-15): section 3 has users warrant they \"will not access the Services through automated or non-human means, whether through a bot, script or otherwise\"; prohibited activities include data mining, robots and scrapers; content may not be aggregated, republished or publicly displayed.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:20:19Z",
+    "url": "https://ibjjf.com/api/v1/events/calendar.json",
+    "status": 406,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 18,
+    "sample_fields": [
+      "error"
+    ]
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). robots.txt allows every path used here. On 2026-12-15 the calendar page answered the declared agent with HTTP 200 at 23:20:01Z but holds no events: it is a script shell whose bundle (read at 23:20:09Z) loads them from /api/v1/events/calendar.json, and that request answered 406 {\"error\":\"Denied\"} at 23:20:19Z. The site's own script adds an X-Requested-With header to that request; Shortstop sends its declared agent and nothing dressed up, so the refusal stands and it was not asked again. The results and rankings pages and the separate bracket system were not checked."
+}

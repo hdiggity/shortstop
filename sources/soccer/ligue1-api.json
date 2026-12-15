@@ -1,0 +1,86 @@
+{
+  "id": "ligue1-api",
+  "name": "Ligue 1 site API",
+  "operator": "Ligue de Football Professionnel (LFP)",
+  "homepage": "https://ligue1.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Ligue 1"
+    ],
+    "data": [
+      "rankings",
+      "stats",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Ligue 1 table for one season: each club's name, short name and three-letter code, rank, points, played, wins, draws, losses, goals for and against, yellow and red cards, and its last five results",
+      "url": "https://ma-api.ligue1.fr/championship-standings/1/general?season={season}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 for 2026/27"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://ma-api.ligue1.fr/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://ligue1.com/en/legal/cgu",
+    "summary": "The LFP's terms for its sites and app grant only the right to consult and use them for personal purposes, and say any total or partial reproduction of the site or its elements needs the LFP's prior written authorisation. The page read says nothing about automated access and does not name the API host.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:14:29Z",
+    "url": "https://ma-api.ligue1.fr/championship-standings/1/general?season=2026",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 37476,
+    "sample_fields": [
+      "competitionType",
+      "season",
+      "standings.1.clubId",
+      "standings.1.clubIdentity.name",
+      "standings.1.rank",
+      "standings.1.points",
+      "standings.1.played",
+      "standings.1.wins",
+      "standings.1.draws",
+      "standings.1.losses",
+      "standings.1.forGoals",
+      "standings.1.againstGoals"
+    ]
+  },
+  "status": "verified",
+  "notes": "The backend of ligue1.com, open with no key and not documented by the LFP (access.basis public-endpoint). The API host has no robots.txt (HTTP 404) and answered the declared agent, so it is verified. On 2026-12-15 the recorded probe passed at 22:10Z, and standings answered 200 for season 2026 at 22:14Z (14 matchdays played: Paris Saint-Germain 35 points, Olympique de Marseille 27, Paris FC 24) and for 2025 at 22:13Z (34 matchdays: Paris Saint-Germain champions on 76 points). The standings object is keyed by rank (standings.1 to standings.18); each entry carries clubIdentity with the club's name, short name and trigram (an earlier note that clubs appear only as ids was wrong), points, played, wins, draws, losses, goals, cards, the last five results (seasonResults: opponent id, home or away, score and result letter) and a win, draw or loss letter for every matchday of the season (allSeasonResults; null where the club has not played). Rechecked at 22:28Z (the probe passed) and 22:33Z (standings for 2026 answered 200 with the same 18 clubs and fields); an earlier note had the two lists the wrong way round. season is the year the season starts (2026 for 2026/27). Only championship 1 (Ligue 1) was requested. No path for fixtures or match scores was found: the ligue1.com page, build manifest and calendar chunk read today do not name the API's other paths."
+}

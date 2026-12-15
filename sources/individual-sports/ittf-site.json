@@ -1,0 +1,57 @@
+{
+  "id": "ittf-site",
+  "name": "ITTF",
+  "operator": "International Table Tennis Federation",
+  "homepage": "https://www.ittf.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "table-tennis"
+    ],
+    "competitions": [
+      "ITTF World Championships",
+      "Olympic table tennis"
+    ],
+    "data": [
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.ittf.com",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.ittf.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for the declared agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 robots.txt answered 403 to the declared agent: the edge refuses ShortstopBot, so it is blocked and was not asked again. World Table Tennis (www.worldtabletennis.com, manifest wtt) runs the professional events and is listed separately."
+}

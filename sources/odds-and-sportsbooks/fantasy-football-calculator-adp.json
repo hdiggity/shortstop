@@ -1,0 +1,102 @@
+{
+  "id": "fantasy-football-calculator-adp",
+  "name": "Fantasy Football Calculator ADP API",
+  "operator": "Fantasy Football Calculator",
+  "homepage": "https://fantasyfootballcalculator.com",
+  "docs": "https://help.fantasyfootballcalculator.com/article/42-adp-rest-api",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "The help page asks callers not to call the API too frequently and says the data updates once a day.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "adp",
+      "about": "NFL fantasy football average draft position (ADP) from mock drafts: each player's ADP, earliest and latest pick, times drafted, position, team and bye week, by scoring format, league size and season",
+      "url": "https://fantasyfootballcalculator.com/api/v1/adp/{scoring}?teams={teams}&year={year}",
+      "format": "json",
+      "params": {
+        "scoring": {
+          "type": "enum",
+          "values": [
+            "standard",
+            "ppr",
+            "half-ppr",
+            "2qb"
+          ],
+          "default": "ppr",
+          "example": "standard",
+          "about": "Scoring format of the mock drafts: standard (non-PPR), ppr, half-ppr or 2qb (two-quarterback leagues)"
+        },
+        "teams": {
+          "type": "enum",
+          "values": [
+            "8",
+            "10",
+            "12",
+            "14"
+          ],
+          "default": "12",
+          "example": "12",
+          "about": "Number of teams in the mock drafts"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The NFL season the drafts were for"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://fantasyfootballcalculator.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api/ (group *)"
+  },
+  "terms": {
+    "url": "https://help.fantasyfootballcalculator.com/article/42-adp-rest-api",
+    "summary": "The operator's help page (last updated 2018-07-17) says: \"Use of the ADP REST API is free for personal and commercial use\", asks for attribution \"in the form of a link or mention of some kind\", and asks callers not to call it too frequently.",
+    "public_display": "yes",
+    "attribution": "a link to or mention of Fantasy Football Calculator",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 86400,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:30Z",
+    "url": "https://fantasyfootballcalculator.com/api/v1/adp/standard?teams=12&year=2026",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 30147,
+    "sample_fields": [
+      "meta.total_drafts",
+      "players[].name",
+      "players[].position",
+      "players[].adp",
+      "players[].high",
+      "players[].bye"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API: the operator's help page (read 2026-12-15) says \"The ADP data is available via a REST API with a JSON-formatted response\", gives the example path, says use is free for personal and commercial use with a link or mention, and asks callers not to call it often because the data updates once a day. robots.txt disallows /api/ for crawlers, which the registry records but which does not override that documentation. On 2026-12-15 six calls answered 200 with ADP for the 2026 season: standard (12 teams), half-PPR (12 and 8 teams), PPR (10 and 14 teams) and 2QB (12 teams), so every scoring format and league size in the lists has answered; a second reader re-ran the probe at 21:41Z (pass) and made the 14-team (733 drafts) and 8-team (357 drafts) calls. The body is JSON served as text/html. Each answer names its draft window (meta.start_date to meta.end_date, early to mid September for 2026), so in-season it reflects preseason drafts. Dynasty answered Success with an empty player list for 2026 and is left out; rookie was not requested."
+}

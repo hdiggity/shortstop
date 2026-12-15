@@ -1,0 +1,66 @@
+{
+  "id": "vsin",
+  "name": "VSiN betting splits",
+  "operator": "VSiN (Vegas Stats & Information Network)",
+  "homepage": "https://www.vsin.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA Football",
+      "NCAA Basketball"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "betting splits",
+      "url": "https://data.vsin.com/betting-splits/?bookid={book}&view={league}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://data.vsin.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: the site's edge refuses the declared agent. On 2026-12-15T20:08:15Z the betting splits page on data.vsin.com answered 403 with a Cloudflare challenge (\"Just a moment...\", cf-mitigated: challenge), although robots.txt has no rule against the path. A refusal is the answer, so it was not asked again. The path is from memory and may not be the current one; the challenge came before any routing. VSiN has been owned by its founders' Musburger Media since DraftKings sold it back in July 2024."
+}

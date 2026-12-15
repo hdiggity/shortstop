@@ -1,0 +1,118 @@
+{
+  "id": "oddsportal",
+  "name": "OddsPortal",
+  "operator": "Livesport s.r.o.",
+  "homepage": "https://www.oddsportal.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NFL",
+      "Premier League"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "schedule",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "league-odds",
+      "about": "OddsPortal's upcoming games for one league with, for each outcome, the average and best price across bookmakers, the bookmaker offering the best price, the opening price and the latest move",
+      "url": "https://www.oddsportal.com/{sport}/{country}/{league}/",
+      "format": "html",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "american-football",
+          "about": "OddsPortal's sport path, as in its site addresses: american-football, basketball, baseball, hockey, football (soccer), tennis"
+        },
+        "country": {
+          "type": "slug",
+          "example": "usa",
+          "about": "The country or region path the league sits under, such as usa, england, spain or europe"
+        },
+        "league": {
+          "type": "slug",
+          "example": "nfl",
+          "about": "The league path, such as nfl, nba, mlb, nhl, premier-league or champions-league"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "OddsPortal's recent results for one league: final and period scores, with the average and best closing odds for each outcome",
+      "url": "https://www.oddsportal.com/{sport}/{country}/{league}/results/",
+      "format": "html",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "american-football",
+          "about": "OddsPortal's sport path, as in its site addresses: american-football, basketball, baseball, hockey, football (soccer), tennis"
+        },
+        "country": {
+          "type": "slug",
+          "example": "usa",
+          "about": "The country or region path the league sits under, such as usa, england, spain or europe"
+        },
+        "league": {
+          "type": "slug",
+          "example": "nfl",
+          "about": "The league path for the current season, such as nfl, nba, mlb, nhl, premier-league or champions-league. Past seasons carry years (nfl-2024-2025), and robots.txt closes every season through 2024"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.oddsportal.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.oddsportal.com/terms/",
+    "summary": "Terms of use: content is \"for your personal use only\" and \"You may not use the Website or our content for commercial purposes\"; \"You must not burden our server on which the Website is hosted with automated requests\"; and \"you are not permitted to use our content available on the Website by embedding, aggregating, scraping or recreating it without our express consent\" (2.11). Governed by Czech law.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:18Z",
+    "url": "https://www.oddsportal.com/american-football/usa/nfl/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1517475,
+    "sample_fields": [
+      "initialOddsMap",
+      "avgOdds",
+      "maxOdds",
+      "maxOddsProviderName",
+      "maxOddsOpening",
+      "home-name",
+      "away-name",
+      "date-start-timestamp"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt has no rule against the league pages, and they answered the declared agent 200 with the data in the page's embedded JSON. Called today: american-football/usa/nfl (65 games; an initialOddsMap gives per outcome the average and best price, the bookmaker offering the best, the opening price and the last move), football/england/premier-league (20 matches) and american-football/usa/nfl/results (50 finished games with final and quarter scores, venue, and the average and best closing odds per outcome). Rechecked at 21:37Z and 21:40Z: the NFL results page again (50 games) and basketball/usa/nba (839,269 bytes; per outcome the best and average price, the best provider, its opening and previous price and the direction of the last move, in maxOddsOpening, maxOddsPrevious and maxOddsMovement). robots.txt closes paths containing -1998 through -2024, so past seasons' results pages such as /american-football/usa/nfl-2024-2025/results/ are disallowed while the current season's are not. Other paths follow the site's own navigation (/hockey/usa/nhl/, /tennis/...) and were not requested. Pages run 0.9 to 1.5 MB. The page's copyright line reads \"(c) LiveSport s.r.o. 2007 - 2026\"."
+}

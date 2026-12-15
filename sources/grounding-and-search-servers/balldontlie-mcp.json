@@ -1,0 +1,120 @@
+{
+  "id": "balldontlie-mcp",
+  "name": "BALLDONTLIE MCP server",
+  "operator": "BALLDONTLIE",
+  "homepage": "https://www.balldontlie.io",
+  "docs": "https://github.com/balldontlie-api/mcp",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "golf",
+      "motorsport",
+      "mma",
+      "counter-strike",
+      "dota-2",
+      "league-of-legends",
+      "valorant"
+    ],
+    "competitions": [
+      "NBA",
+      "WNBA",
+      "NCAA men's basketball",
+      "NCAA women's basketball",
+      "NFL",
+      "NCAA football",
+      "MLB",
+      "College baseball",
+      "NHL",
+      "Premier League",
+      "La Liga",
+      "Bundesliga",
+      "Serie A",
+      "Ligue 1",
+      "UEFA Champions League",
+      "MLS",
+      "FIFA World Cup",
+      "ATP",
+      "WTA",
+      "PGA Tour",
+      "Formula 1",
+      "MMA"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "odds",
+      "injuries",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "BALLDONTLIE_API_KEY"
+    ],
+    "signup": "https://app.balldontlie.io/signup",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Every MCP request needs a BALLDONTLIE API key in the Authorization: Bearer header; the key's plan decides which tools answer and how fast (the REST plans: Free 5 requests a minute per league, paid tiers more; see the balldontlie manifest). Only /health and /.well-known/mcp-config answer without a key.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "mcp",
+      "about": "Model Context Protocol server (JSON-RPC over POST) with 529 tools for 27 BALLDONTLIE APIs: NBA, WNBA, NFL, MLB, NHL, college sports, European soccer, MLS, World Cup, ATP, WTA, PGA, F1, MMA and esports",
+      "url": "https://mcp.balldontlie.io/mcp",
+      "format": "mcp"
+    },
+    {
+      "name": "health",
+      "about": "Server status: service name, version, tool count and deployed revision",
+      "url": "https://mcp.balldontlie.io/health",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://mcp.balldontlie.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:23:21Z",
+    "url": "https://mcp.balldontlie.io/health",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 134,
+    "sample_fields": [
+      "status",
+      "service",
+      "version",
+      "tools",
+      "revision"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: the official hosted MCP server for the BALLDONTLIE API (the REST source is the balldontlie manifest), documented in its README (github.com/balldontlie-api/mcp, read earlier today): the tools are generated from the public OpenAPI specifications, every MCP request needs a key, and initialization and tool listing check the key first. robots.txt on mcp.balldontlie.io is absent (404). /health answered 200 JSON without a key at 21:23Z ({\"status\":\"ok\",\"service\":\"balldontlie-mcp-server\",\"version\":\"1.2.0\",\"tools\":529,...}) and again at 21:35Z. A GET of /mcp answered 404 (\"Cannot GET /mcp\") at 21:20Z because MCP is POSTed JSON-RPC. Nothing is callable through typed URL parameters: an agent that speaks MCP connects to it directly with its own key, and /health reports on the server, not on sport. Sports are from the README's list of specifications."
+}

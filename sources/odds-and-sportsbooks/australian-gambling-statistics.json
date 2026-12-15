@@ -1,0 +1,75 @@
+{
+  "id": "australian-gambling-statistics",
+  "name": "Australian gambling statistics",
+  "operator": "Queensland Government Statistician's Office (Queensland Treasury)",
+  "homepage": "https://www.qgso.qld.gov.au",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "gambling-statistics",
+      "about": "Australia's official yearly gambling statistics by state and territory (Queensland Treasury): links the current edition's XLSX and PDF tables of turnover, expenditure and government revenue by product, 1999-00 to 2024-25, where wagering counts racing and sports betting together, and total turnover and expenditure by state since 1975-76",
+      "url": "https://www.qgso.qld.gov.au/statistics/theme/society/gambling/australian-gambling-statistics",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "state-tables-xlsx",
+      "about": "The 41st edition's state and territory tables as one XLSX workbook: turnover, expenditure and government revenue by product for each state, wagering (racing and sports betting together) as one product",
+      "url": "https://www.qgso.qld.gov.au/issues/2646/australian-gambling-statistics-41st-edn-1999-00-2024-25-state-tables.xlsx",
+      "format": "xlsx"
+    }
+  ],
+  "robots": {
+    "url": "https://www.qgso.qld.gov.au/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:28:17Z",
+    "url": "https://www.qgso.qld.gov.au/statistics/theme/society/gambling/australian-gambling-statistics",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 91651,
+    "sample_fields": [
+      "Australian gambling statistics",
+      "41st edition",
+      "Total gambling turnover",
+      "state-tables.xlsx"
+    ]
+  },
+  "status": "verified",
+  "notes": "The yearly national series Queensland Treasury compiles for every state and territory. The page answered the declared agent with no login and carried the 41st edition (published 11 August 2026, 1999-00 to 2024-25), its summary and state tables as XLSX and PDF, and a total gambling turnover series by state from 1975-76. Re-checked 2026-12-15 around 21:40Z: the page answered 200 with the same edition. The state tables and product tables workbooks were opened (both 200): their products are casinos, gaming machines, interactive gaming, keno, lotteries, minor gaming and wagering, and wagering counts racing and sports betting together (notes such as \"Includes Sports Bookmakers, On course, Betting exchange and Totalisator\"). Sports betting is not a gambling type of its own here, as an earlier note said, so a question about Australian sports betting alone is not answered by this series."
+}

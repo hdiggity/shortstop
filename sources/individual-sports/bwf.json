@@ -1,0 +1,73 @@
+{
+  "id": "bwf",
+  "name": "BWF Badminton",
+  "operator": "Badminton World Federation",
+  "homepage": "https://bwfbadminton.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "badminton"
+    ],
+    "competitions": [
+      "BWF World Tour",
+      "BWF World Tour Finals",
+      "BWF World Championships",
+      "Thomas & Uber Cup",
+      "Sudirman Cup",
+      "Olympic badminton"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://bwfbadminton.com",
+      "format": "html"
+    },
+    {
+      "name": "world-tour-calendar",
+      "url": "https://bwfworldtour.bwfbadminton.com/calendar/",
+      "format": "html"
+    },
+    {
+      "name": "tournament-data",
+      "url": "https://extranet-lv.bwfbadminton.com/api/vue-grouped-year-tournaments",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://extranet-lv.bwfbadminton.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *) on the host the BWF sites load their tournament, live score and ranking data from. bwf.tournamentsoftware.com/robots.txt disallows /tournament/ and /ranking/. bwfbadminton.com and bwfworldtour.bwfbadminton.com allow their pages (no rule matches, group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt where the data lives. On 2026-12-15 the BWF World Tour calendar page (bwfworldtour.bwfbadminton.com/calendar/) answered the declared agent 200, but it is a Vue template: tournament names, dates and live scores are filled in by the browser from extranet-lv.bwfbadminton.com (/api/vue-grouped-year-tournaments, /api/match-center/vue-current-live), whose robots.txt disallows every path. BWF documents no API for outside programs, so the documented-API exception does not apply. The other home of BWF results, bwf.tournamentsoftware.com, disallows its /tournament/ and /ranking/ paths. Nothing beyond the calendar page and robots.txt files was requested."
+}

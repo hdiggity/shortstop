@@ -1,0 +1,57 @@
+{
+  "id": "espn-site-api-rugby",
+  "name": "ESPN site API (rugby)",
+  "operator": "ESPN (Disney)",
+  "homepage": "https://www.espn.com/rugby/",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [
+      "Six Nations"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard for a league",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/rugby/{leagueId}/scoreboard",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://site.api.espn.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The edge refused the declared agent, so the terms were not needed to decide.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 site.api.espn.com answered 403 \"Access Denied\" to the declared agent for robots.txt and for the rugby scoreboard of league 180659 (Six Nations). The multi-sport manifest espn-site-api records the same refusal on every path. Not used."
+}

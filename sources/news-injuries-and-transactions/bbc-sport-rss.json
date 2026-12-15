@@ -1,0 +1,112 @@
+{
+  "id": "bbc-sport-rss",
+  "name": "BBC Sport RSS feeds",
+  "operator": "British Broadcasting Corporation",
+  "homepage": "https://www.bbc.co.uk/sport",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Premier League",
+      "Champions League",
+      "Six Nations",
+      "Formula 1",
+      "Wimbledon",
+      "The Ashes"
+    ],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; the feed sets ttl 15 (minutes)",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "BBC Sport top stories across every sport: headline, summary, link and time, newest first",
+      "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+      "format": "rss",
+      "cadence_s": 900,
+      "params": {}
+    },
+    {
+      "name": "sport-news",
+      "about": "BBC Sport news for one sport (football, cricket, rugby, tennis, golf, Formula 1 and more): headlines, transfer and injury stories",
+      "url": "https://feeds.bbci.co.uk/sport/{sport}/rss.xml",
+      "format": "rss",
+      "cadence_s": 900,
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "cricket",
+            "rugby-union",
+            "rugby-league",
+            "tennis",
+            "golf",
+            "formula1",
+            "athletics",
+            "cycling",
+            "boxing",
+            "snooker",
+            "darts",
+            "horse-racing",
+            "american-football",
+            "basketball"
+          ],
+          "example": "football",
+          "about": "The BBC Sport section, as in its web address (bbc.co.uk/sport/<section>)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://feeds.bbci.co.uk/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:32Z",
+    "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+    "status": 200,
+    "content_type": "text/xml; charset=utf-8",
+    "bytes": 49817,
+    "sample_fields": [
+      "rss.channel.lastBuildDate",
+      "rss.channel.ttl",
+      "rss.channel.item[].title",
+      "rss.channel.item[].description",
+      "rss.channel.item[].link",
+      "rss.channel.item[].guid",
+      "rss.channel.item[].pubDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against the feed path for *, and the top-stories feed answered the declared agent at 21:15:32Z with RSS 2.0: 62 items, lastBuildDate 10 s before the request, ttl 15, the newest story 2,397 s old. Called today with the examples: news (200) and sport-news with sport=football (200, channel described as BBC Sport - Football; 200 again at 21:29Z). Two more values were called at 21:29-21:30Z: darts (200, a darts story first) and american-football (200, BBC Sport - American Football, an NFL story first). The other sport values follow the BBC Sport section names and were not requested. Freshness is unknown: the age of the newest story says nothing about lag behind events."
+}

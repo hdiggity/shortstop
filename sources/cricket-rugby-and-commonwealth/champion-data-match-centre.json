@@ -1,0 +1,122 @@
+{
+  "id": "champion-data-match-centre",
+  "name": "Champion Data match centre feed",
+  "operator": "Champion Data",
+  "homepage": "https://www.championdata.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "netball",
+      "rugby-league"
+    ],
+    "competitions": [
+      "Suncorp Super Netball",
+      "ANZ Premiership",
+      "Constellation Cup",
+      "netball internationals",
+      "Telstra NRL Premiership",
+      "NRLW",
+      "State of Origin"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "live",
+      "venues",
+      "history",
+      "stats",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "Every competition in Champion Data's match centre, 2009 on, with the id the other endpoints take: Super Netball, ANZ Premiership, Constellation Cup, netball internationals, NRL, NRLW, State of Origin",
+      "url": "https://mc.championdata.com/data/competitions.json",
+      "format": "json",
+      "cadence_s": 86400,
+      "params": {}
+    },
+    {
+      "name": "fixture",
+      "about": "Fixture and results for one netball or rugby league competition season: every match with round, teams, score, period, start time and venue",
+      "url": "https://mc.championdata.com/data/{competitionId}/fixture.json",
+      "format": "json",
+      "cadence_s": 60,
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "13022",
+          "about": "Competition id from the competitions endpoint (competitionDetails.competition[].id): 12949 Super Netball 2026, 13022 ANZ Premiership 2026, 12999 NRL Premiership 2026"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One netball match in detail: team and player statistics for the match and by quarter, substitutions and every goal in the score flow",
+      "url": "https://mc.championdata.com/data/{competitionId}/{matchId}.json",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "13022",
+          "about": "Competition id from the competitions endpoint"
+        },
+        "matchId": {
+          "type": "int",
+          "example": "130221003",
+          "about": "Match id from the fixture endpoint (fixture.match[].matchId): the competition id, then the round and the match number as two digits each"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://mc.championdata.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://netball.com.au/terms-of-use",
+    "summary": "No terms were found for this host. It feeds the Netball Australia match centre, whose \"Conditions of Use - Online Systems\" (a PDF effective March 2026, linked from the page above) could not be read here; a web search shows the earlier version barred collecting content from Netball Australia's online systems by automated means. Whether that reaches Champion Data's host is not stated, and Champion Data's own terms were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:47:06Z",
+    "url": "https://mc.championdata.com/data/12949/fixture.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 49818,
+    "sample_fields": [
+      "fixture.match[].matchId",
+      "fixture.match[].matchStatus",
+      "fixture.match[].roundNumber",
+      "fixture.match[].homeSquadName",
+      "fixture.match[].awaySquadName",
+      "fixture.match[].homeSquadScore",
+      "fixture.match[].awaySquadScore",
+      "fixture.match[].period",
+      "fixture.match[].utcStartTime",
+      "fixture.match[].venueName"
+    ]
+  },
+  "status": "verified",
+  "notes": "The match-centre feed of Champion Data, the sports statistics company (Super Netball's official provider, by general knowledge), served without documentation for outside programs, so it is read as a public endpoint. robots.txt answers 404 (no rules). Verified on 2026-12-15 with the declared agent and no login: the recorded probe (2026 Super Netball fixture) passed again at 23:08Z, and between 23:13Z and 23:14Z the competition list (319 competitions from 2009 to 2026: 2026 Super Netball 12949 and its finals 12950, ANZ Premiership 13022, Constellation Cup 13179, Telstra NRL Premiership 12999, NRLW 13019, State of Origin 13009), the 2026 ANZ Premiership fixture (30 matches, all complete), the 2026 NRL Premiership fixture (204 matches, all complete) and the match file of Southern Steel v Mainland Tactix (round 10, 14 June 2026: team and player statistics overall and by quarter, substitutions, every goal in the score flow) answered HTTP 200 with data. Those three endpoints are callable. Rugby league match files were not requested, so the match endpoint is described for netball only. Seasons are over, so nothing live was measured; answers carry cache-control max-age=1."
+}

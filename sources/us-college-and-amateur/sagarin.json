@@ -1,0 +1,84 @@
+{
+  "id": "sagarin",
+  "name": "Jeff Sagarin ratings",
+  "operator": "Jeff Sagarin",
+  "homepage": "https://sagarin.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NCAA FBS",
+      "NCAA FCS",
+      "NFL"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "college-football-ratings",
+      "about": "Jeff Sagarin's computer ratings of every NCAA Division I college football team, FBS and FCS: rating, record, strength of schedule, record against top teams, conference averages",
+      "url": "https://sagarin.com/sports/cfsend.htm",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "college-basketball-ratings",
+      "about": "Jeff Sagarin's men's college basketball ratings, frozen at the 2022-23 final (through April 3, 2023): history only",
+      "url": "https://sagarin.com/sports/cbsend.htm",
+      "format": "html"
+    },
+    {
+      "name": "nfl-ratings",
+      "about": "Jeff Sagarin's computer ratings of every NFL team: rating, won-lost record, strength of schedule, division averages, and teams listed by division",
+      "url": "https://sagarin.com/sports/nflsend.htm",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://sagarin.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page or reuse notice was found on the two pages read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:53:18Z",
+    "url": "https://sagarin.com/sports/cfsend.htm",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 155338,
+    "sample_fields": [
+      "COLLEGE FOOTBALL",
+      "through results of",
+      "CONFERENCE AVERAGES"
+    ]
+  },
+  "status": "verified",
+  "notes": "Jeff Sagarin's own ratings site: plain preformatted text inside HTML. The host serves no robots.txt (404), so nothing objects, and on 2026-12-15 the recorded probe (re-run at 22:15Z and 22:29Z) and calls answered the declared agent with no login, so it is verified. college-football-ratings read \"2026 COLLEGE FOOTBALL through results of DECEMBER 12 SATURDAY - WEEK 15\" earlier that day, and nfl-ratings read \"NFL 2026 Ratings through results of 2026 DECEMBER 14 MONDAY - WEEK 14\" again at 22:31Z. The site says it is the only place his updated ratings appear, no longer on USA Today. The men's college basketball page still shows the 2022-23 final ratings (through April 3, 2023; re-read at 22:31Z), so it has no params: do not use it for current basketball. The index (sports/sports.html) also links NBA, NHL, baseball, MLS and Indiana high-school ratings pages, which were not requested."
+}

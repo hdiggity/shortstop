@@ -1,0 +1,67 @@
+{
+  "id": "track-wrestling",
+  "name": "Trackwrestling",
+  "operator": "FloSports (Trackwrestling)",
+  "homepage": "https://www.trackwrestling.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "wrestling"
+    ],
+    "competitions": [
+      "US youth, high school and college tournaments"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "The Trackwrestling home page, a script shell that sends the browser into the session-based results app",
+      "url": "https://www.trackwrestling.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.trackwrestling.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not located: the page shell that was served links no terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:56:24Z",
+    "url": "https://www.trackwrestling.com/",
+    "status": 200,
+    "content_type": "text/html;charset=ISO-8859-1",
+    "bytes": 2432,
+    "sample_fields": [
+      "Trackwrestling"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Trackwrestling, the tournament management and results platform many US wrestling events use, has belonged to FloSports since February 2021 (bought from NBC's SportsEngine, as FloWrestling announced). The home page answers the declared agent with no login (the recorded probe passed again at 23:23:46Z on 2026-12-15) but is a 2,432-byte shell that sets a serialized session string and sends the browser to TWHome.jsp?loadBalanced=true. Brackets and results load inside that session-based JSP app, whose URLs carry per-session values, so no stable route to call was found. It stays a candidate until a session-free route to results is found. robots.txt allows every path, and no refusal by the servers is on record."
+}

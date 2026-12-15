@@ -1,0 +1,83 @@
+{
+  "id": "nflverse-games",
+  "name": "nflverse NFL games file",
+  "operator": "nflverse",
+  "homepage": "https://github.com/nflverse/nfldata",
+  "docs": "https://github.com/nflverse/nfldata/blob/master/DATASETS.md",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "odds",
+      "venues",
+      "weather",
+      "officials",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published beyond those of GitHub raw file hosting",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "Every NFL game since 1999 plus the rest of the current season in one CSV (about 2.2 MB): date and kickoff, teams, final score, betting lines (spread, total, moneylines and their odds), rest days, stadium, roof, surface, temperature, wind, referee, head coaches, starting quarterbacks, and game ids for NFL GSIS, ESPN, PFR and PFF",
+      "url": "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
+      "format": "csv",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://raw.githubusercontent.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "nflverse",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:04Z",
+    "url": "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv",
+    "status": 200,
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 2195710,
+    "sample_fields": [
+      "game_id",
+      "gameday",
+      "home_score",
+      "spread_line",
+      "total_line",
+      "stadium",
+      "roof",
+      "temp",
+      "wind",
+      "referee"
+    ]
+  },
+  "status": "verified",
+  "notes": "nflverse's games file, one row per NFL game with schedule, result, betting lines, venue, weather and officials. Its columns are documented in the repository's DATASETS.md (read on 2026-12-15), which shows programs reading this repository's files with read_csv; that page's Games section is out of date (it says the data begins in 2006, gives an older address and names a few columns since renamed), but it describes most columns, including spread_line, total_line, roof, temp, wind and referee. So access.basis is documented-api. raw.githubusercontent.com has no robots.txt (404). On 2026-12-15 the probe and the games call answered 200 (2.2 MB): 7,548 games from 1999 to the end of the 2026 regular season (2026_18_DAL_WAS on 2027-01-10), with 208 of 2026's 272 games scored, the latest 2026_14_PIT_JAX from 2026-12-14. That game's referee, temperature and wind were still empty a day later, so those columns fill in after the fact. The probe passed again at 21:49Z, and a call and a full read at about 21:56Z gave the same counts. nflverse's other data (play-by-play, rosters, player stats, officials) is published as GitHub release downloads, a path GitHub's robots.txt disallows (Disallow: /*/*/download/*), so it is not listed."
+}

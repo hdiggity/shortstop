@@ -1,0 +1,62 @@
+{
+  "id": "betmgm",
+  "name": "BetMGM Sportsbook",
+  "operator": "BetMGM, LLC",
+  "homepage": "https://sports.betmgm.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "nfl-page",
+      "about": "BetMGM's New Jersey NFL page: an application shell with no odds in its HTML",
+      "url": "https://www.nj.betmgm.com/en/sports/football-11/betting/usa-9/nfl-35",
+      "format": "html"
+    },
+    {
+      "name": "fixtures-api",
+      "about": "The odds API behind the page, which the site calls with an access id kept in its own code. Asked without one on 2026-12-15, it answered 403",
+      "url": "https://www.nj.betmgm.com/cds-api/bettingoffer/fixtures?lang=en-us&country=US&userCountry=US&subdivision=US-NJ&fixtureTypes=Standard&state=Latest&offerMapping=Filtered&sportIds=11&competitionIds=35&skip=0&take=50",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.nj.betmgm.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for the NFL page or for /cds-api/; sports.nj.betmgm.com, which redirects there, has no rule for the page either"
+  },
+  "terms": {
+    "url": "https://help.nj.betmgm.com/en/general-information/legal-matters/general-terms-and-conditions",
+    "summary": "New Jersey Terms of Service (last updated 2026-09-16) license the services for \"personal, entertainment use\" and say \"You may not use the Services or any intellectual property contained therein for any commercial purpose\" (section 7); section 26 adds \"You agree not to reproduce, duplicate, copy, sell, resell or exploit for any commercial purposes, any portion of the Platforms, the Software or the Services\". Bots and \"AI Software\" are barred as unfair practices in play, and the Unfair Advantage Policy says \"BetMGM prohibits the use of AI on its platform\". No clause names scraping or reading as such.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Refused by its own servers. On 2026-12-15 the New Jersey NFL page answered the declared agent 200 (188,961 bytes, 21:33:05Z) as an application shell with no odds in its HTML. The prices come from the site's odds API, which it calls with an access id kept in its own code; that id counts as a key and is never borrowed. Asked once without it at 21:36:26Z (/cds-api/bettingoffer/fixtures on the same host, NFL), the API answered 403 with a BetMGM block page served by Cloudflare (9,886 bytes). Not asked again. robots.txt has no rule against either path. Re-checked at 21:59:52Z: the page again answered 200 (188,961 bytes) with no team name or price in its HTML; the API was not asked again."
+}

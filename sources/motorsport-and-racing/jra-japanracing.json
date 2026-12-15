@@ -1,0 +1,93 @@
+{
+  "id": "jra-japanracing",
+  "name": "Horse Racing in Japan (JRA English site)",
+  "operator": "Japan Racing Association",
+  "homepage": "https://japanracing.jp",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "horse-racing"
+    ],
+    "competitions": [
+      "JRA racing"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "news",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "leading-jockeys",
+      "about": "JRA (Japan Racing Association) leading jockeys for the current year, top 20: rank, 1st to 5th places and unplaced, stakes race wins, total rides, win, top-2 and top-3 ratios, lifetime wins and earnings in yen",
+      "url": "https://jra.jp/JRAEN/AP/leading/jockeys",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "leading-trainers",
+      "about": "JRA leading trainers for the current year: rank, wins, places, runners, ratios and prize money",
+      "url": "https://jra.jp/JRAEN/AP/leading/trainers",
+      "format": "html"
+    },
+    {
+      "name": "race-card-and-results",
+      "about": "JRA Race Card & Results in English: race cards the day before and official results about 20 minutes after each race; meetings are chosen through a posted form, so no plain address returns one race",
+      "url": "https://jra.jp/JRAEN/AP/common/main",
+      "format": "html"
+    },
+    {
+      "name": "home-page",
+      "about": "Horse Racing in Japan, the JRA's English site: graded races, news and statistics",
+      "url": "https://japanracing.jp/en/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://jra.jp/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) on jra.jp, where the English race card, results and rankings live; japanracing.jp/robots.txt serves no rules"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:35:09Z",
+    "url": "https://jra.jp/JRAEN/AP/leading/jockeys",
+    "status": 200,
+    "content_type": "text/html;charset=ISO-8859-1",
+    "bytes": 50430,
+    "sample_fields": [
+      "Leading Jockeys",
+      "LDResultTable-row-base",
+      "Unplaced",
+      "Rides",
+      "Earnings"
+    ]
+  },
+  "status": "verified",
+  "notes": "The Japan Racing Association's own English pages, read as public pages. robots.txt on jra.jp matches no rule (group *) and japanracing.jp's serves none, and both answered the declared agent with no login, so nothing refuses this reader. Re-checked on 2026-12-15 between 23:34Z and 23:37Z with the declared agent, four requests to jra.jp, all HTTP 200: the leading jockeys page holds the 2026 table as of 13 December 2026 (Christophe Lemaire first on 168 wins from 587 rides), and the call tool read it at 23:36Z. That endpoint is callable. Its column headings are split across tags in the HTML (Total and Rides sit in separate tags), so the probe's sample fields are now strings that appear in the page as served; the fields recorded before (Total Rides, Win Ratio, Earnings (JPY)) made the probe fail. The leading trainers page has the same form and was not requested today, so it takes no parameters yet. An earlier check the same day found that japanracing.jp's results link (/en/racing/result/index.html) redirects to jra.jp's JRA Race Card & Results app, which fills a meeting's card or results only after a posted form (raceYear, then a race day), so no plain address returns one race and none is callable; the year, racecourse and training-centre filters on the rankings are posted forms too."
+}

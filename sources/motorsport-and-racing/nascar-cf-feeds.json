@@ -1,0 +1,146 @@
+{
+  "id": "nascar-cf-feeds",
+  "name": "NASCAR cacher and live feeds",
+  "operator": "NASCAR",
+  "homepage": "https://www.nascar.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "NASCAR Cup Series",
+      "NASCAR O'Reilly Auto Parts Series (formerly Xfinity Series)",
+      "NASCAR Craftsman Truck Series"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "schedule",
+      "scores",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "race-list",
+      "about": "Every NASCAR Cup, O'Reilly Auto Parts (formerly Xfinity) and Craftsman Truck Series race of one season (series_1, series_2, series_3): race id, name, track, date and, once run, the winner, lead changes, cautions and margin of victory",
+      "url": "https://cf.nascar.com/cacher/{year}/race_list_basic.json",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "live-feed",
+      "about": "The NASCAR national-series race on track now: running order with each car's position, laps, gap, last and best lap and pit stops, plus flag state and laps to go. Idle between races (race_id -1, no vehicles)",
+      "url": "https://cf.nascar.com/live/feeds/live-feed.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "weekend-feed",
+      "about": "One NASCAR race weekend in detail: practice, qualifying and race results, stage results, leaders and cautions",
+      "url": "https://cf.nascar.com/cacher/{year}/{seriesId}/{raceId}/weekend-feed.json",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "seriesId": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3"
+          ],
+          "example": "1",
+          "about": "1 Cup Series, 2 O'Reilly Auto Parts (formerly Xfinity) Series, 3 Craftsman Truck Series"
+        },
+        "raceId": {
+          "type": "int",
+          "example": "5593",
+          "about": "race_id from race-list (series_N[].race_id)"
+        }
+      }
+    },
+    {
+      "name": "lap-times",
+      "about": "Lap-by-lap times and running positions of every car in one NASCAR race",
+      "url": "https://cf.nascar.com/cacher/{year}/{seriesId}/{raceId}/lap-times.json",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "seriesId": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3"
+          ],
+          "example": "1",
+          "about": "1 Cup Series, 2 O'Reilly Auto Parts (formerly Xfinity) Series, 3 Craftsman Truck Series"
+        },
+        "raceId": {
+          "type": "int",
+          "example": "5593",
+          "about": "race_id from race-list (series_N[].race_id)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://cf.nascar.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 with Amazon S3's AccessDenied XML, the bucket's answer for a file it does not serve, not a challenge page; RFC 9309 reads an unavailable (4xx) robots.txt as no rules, and the data paths answered the declared agent"
+  },
+  "terms": {
+    "url": "https://www.nascar.com/?p=479105",
+    "summary": "Could not be read by the declared agent: www.nascar.com answered HTTP 403 with a challenge page for both robots.txt and the terms page. A search result titles this URL \"NASCAR Digital Media Services Network Terms of Use\" and shows a \"Prohibited Use\" heading whose wording was not seen. The feeds are undocumented, so reuse rights are unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 31,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T22:29:26Z",
+    "url": "https://cf.nascar.com/cacher/2026/race_list_basic.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 270007,
+    "sample_fields": [
+      "series_1[].race_id",
+      "series_1[].race_name",
+      "series_1[].track_name",
+      "series_1[].race_date",
+      "series_2[].race_id",
+      "series_3[].race_id",
+      "series_1[].winner_driver_id"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind nascar.com, served without documentation, so it is read as a public endpoint. robots.txt on this host answers HTTP 403 (no rules), and every data path answered the declared agent with no login; www.nascar.com itself answers it with a 403 challenge page, so nothing is read there. Checked on 2026-12-15, five requests: at 22:28:56Z race-list for 2026 returned 40 Cup, 33 O'Reilly Auto Parts and 25 Truck races with results summaries; at 22:29:10Z weekend-feed for race 5593 (the Cook Out Clash at Bowman Gray, 4 February) returned the race with 38 result rows, 17 caution segments, 12 leader stints and the qualifying run; at 22:29:17Z live-feed answered in its idle state (race_id -1, no vehicles, flag_state 9) because nothing races in December, so the running order was not seen; the recorded probe passed at 22:29:26Z; at 22:29:35Z lap-times for race 5593 returned 23 cars with 201 laps each and the flag on every lap. The live feed's own clock (time_of_day_os) has read 31 to 34 seconds behind the request on idle checks, with a CDN age of about 30 s; that is the latency recorded, not yet timed during a race. Series ids: 1 Cup, 2 O'Reilly Auto Parts (the Xfinity Series until 2025), 3 Craftsman Truck. A second check at 22:43Z and 22:46Z: the probe passed again and weekend-feed for race 5593 returned the race with 38 result rows, 17 caution segments, 12 leader stints and the qualifying run. The 403 on robots.txt came from AmazonS3 through CloudFront as an AccessDenied XML document, not a challenge aimed at this reader."
+}

@@ -1,0 +1,65 @@
+{
+  "id": "thescore",
+  "name": "theScore",
+  "operator": "theScore (PENN Entertainment)",
+  "homepage": "https://www.thescore.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "golf",
+      "tennis",
+      "mma",
+      "motorsport"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "news",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "app API events by league",
+      "url": "https://api.thescore.com/{league}/events",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.thescore.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. A web search found only the terms of theScore Bet, the sportsbook, not of the media app.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: api.thescore.com disallows every path for every agent (checked again 2026-12-15), and theScore publishes no documentation for this API, so the documented-API exception does not apply. The app API was not requested. The endpoint path and the sport list are from prior knowledge. The website www.thescore.com was not evaluated."
+}

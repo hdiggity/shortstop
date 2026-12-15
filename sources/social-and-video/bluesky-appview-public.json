@@ -1,0 +1,122 @@
+{
+  "id": "bluesky-appview-public",
+  "name": "Bluesky public AppView API",
+  "operator": "Bluesky Social, PBC",
+  "homepage": "https://bsky.app",
+  "docs": "https://bsky.network/docs/bluesky-api",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "video",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Bluesky's rate-limit page (bsky.network/docs/rate-limits, read 2026-12-15) says this host takes no authentication, is cached, is the one to use for public web use cases, and has \"generous rate-limits\", with no number given. robots.txt says HTTP 429 is the back-off signal and that a handful of concurrent requests should be ok.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "author-feed",
+      "about": "One Bluesky account's newest posts (a league, team, reporter or athlete): text, time, links, images and video, and reply, repost and like counts",
+      "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor={actor}&limit={limit}",
+      "format": "json",
+      "params": {
+        "actor": {
+          "type": "slug",
+          "example": "espn.com",
+          "about": "The account's Bluesky handle, without the @: a domain such as espn.com, or name.bsky.social"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many posts, newest first (at most 100)"
+        }
+      }
+    },
+    {
+      "name": "profile",
+      "about": "One Bluesky account's profile: display name, description, follower and post counts, and verification status, to tell an official account from a fan",
+      "url": "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={actor}",
+      "format": "json",
+      "params": {
+        "actor": {
+          "type": "slug",
+          "example": "espn.com",
+          "about": "The account's Bluesky handle, without the @"
+        }
+      }
+    },
+    {
+      "name": "post-thread",
+      "about": "One Bluesky post with its replies, as on its bsky.app page (bsky.app/profile/<handle>/post/<postId>)",
+      "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getPostThread?uri=at://{actor}/app.bsky.feed.post/{postId}",
+      "format": "json",
+      "params": {
+        "actor": {
+          "type": "slug",
+          "example": "espn.com",
+          "about": "The author's Bluesky handle, without the @"
+        },
+        "postId": {
+          "type": "slug",
+          "example": "3muznlkmspz2x",
+          "about": "The post's record key: the last part of its bsky.app address or of feed[].post.uri in author-feed"
+        }
+      }
+    },
+    {
+      "name": "list-feed",
+      "about": "Posts from the accounts on one curated Bluesky list",
+      "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getListFeed?list={at_uri}&limit={n}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://public.api.bsky.app/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *). The file itself says: \"Crawling the public parts of the API is allowed. HTTP 429 ('backoff') status codes are used for rate-limiting. Up to a handful concurrent requests should be ok.\" It has no Content-Signal line and names no agent."
+  },
+  "terms": {
+    "url": "https://bsky.social/about/support/tos",
+    "summary": "Bluesky's Terms of Service (last updated 14 August 2025, read today) cover use of the Bluesky app and say nothing on automated reading of its public endpoints; they say other applications on the AT Protocol run under their own terms. The API host's own robots.txt states that crawling the public parts of the API is allowed. Posts stay their authors' content: users license Bluesky, not third parties, to display them. The developer guidelines and rate-limit pages on docs.bsky.app were not read (both addresses answered with redirect stubs).",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:34Z",
+    "url": "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=espn.com&limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 12038,
+    "sample_fields": [
+      "feed[].post.uri",
+      "feed[].post.author.handle",
+      "feed[].post.author.verification.verifiedStatus",
+      "feed[].post.record.text",
+      "feed[].post.record.createdAt",
+      "feed[].post.indexedAt",
+      "feed[].post.likeCount"
+    ]
+  },
+  "status": "verified",
+  "notes": "The Bluesky read host that needs no login. Bluesky documents it for outside programs (its developer documentation moved from docs.bsky.app to bsky.network/docs), so it is read as a documented API; robots.txt allows every path and states no usage preference. Verified on 2026-12-15 with the declared agent: the recorded probe passed again at 23:06Z, and between 23:10Z and 23:11Z espn.com's five newest posts, its profile (ESPN, 311,694 followers, verification valid) and the thread of its post 3muznlkmspz2x (25 replies) answered HTTP 200 with data. A second check at 23:25Z to 23:27Z read the documentation page (bsky.network/docs/bluesky-api, Bluesky's guide for outside programs to its API) and the rate-limit page, which names public.api.bsky.app as the host that takes no authentication and asks developers to use it for public web use cases; the probe passed again, the profile (311,694 followers, verification valid) and the thread (27 replies counted, 25 returned) answered HTTP 200. Those three endpoints are callable; the list feed was not requested and takes no parameters. Each post has its text, creation and index times, reply, repost, like and quote counts, any link card, images or video (an HLS playlist on video.bsky.app), and the author's verification status, which is how to tell an official account. The thread call takes the author's handle in the post address, which this host resolves itself. espn.com posts rarely here (its five newest ran from June to September 2026), so check how active an account is before relying on it. Post search (app.bsky.feed.searchPosts) is not listed: developers report this host refuses it without a login, and it was not requested. For posts as they happen use bluesky-jetstream."
+}

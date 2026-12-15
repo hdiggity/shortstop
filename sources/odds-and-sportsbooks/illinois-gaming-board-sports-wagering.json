@@ -1,0 +1,74 @@
+{
+  "id": "illinois-gaming-board-sports-wagering",
+  "name": "Illinois Gaming Board sports wagering reports",
+  "operator": "Illinois Gaming Board",
+  "homepage": "https://igb.illinois.gov",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "sports-reports",
+      "about": "How the Illinois monthly sports wagering reports work (from March 2020, PDF or CSV), with the report request form embedded; the page itself carries no figures",
+      "url": "https://igb.illinois.gov/sports-wagering/sports-reports.html",
+      "format": "html"
+    },
+    {
+      "name": "monthly-report-form",
+      "about": "Form that returns Illinois monthly sports wagering reports (detail, detail by sport, tax summary; all wagering activity or completed events) as PDF or CSV for a range of months from 2020; the data comes back only on a form POST",
+      "url": "https://igbapps.illinois.gov/SportsReports_AEM.aspx",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://igbapps.illinois.gov/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404. igb.illinois.gov/robots.txt: Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:43Z",
+    "url": "https://igbapps.illinois.gov/SportsReports_AEM.aspx",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 12883,
+    "sample_fields": [
+      "Sports Wagering Monthly Reports",
+      "Sport Detail Report",
+      "Tax Summary Report",
+      "CSV"
+    ]
+  },
+  "status": "verified",
+  "notes": "Both regulator pages answered the declared agent with no login (sports-reports.html 200, 76770 bytes; the embedded igbapps form 200). The form offers Detail and Sport Detail reports for all wagering activity, and Tax Summary, Detail and Sport Detail reports for completed events, for months from 2020 to 2026, as PDF or CSV, but returns them only on an ASP.NET form POST (method post, __VIEWSTATE), which Shortstop's reader does not make, so no endpoint is callable. Kept as a record of where Illinois's official handle and revenue figures live. Re-checked 2026-12-15 around 21:39Z: both pages answered 200 again; sports-reports.html carries only the description and the embedded form, no figures, and the earlier \"cash or accrual\" wording was replaced with the form's own report types."
+}

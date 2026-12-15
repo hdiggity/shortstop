@@ -1,0 +1,100 @@
+{
+  "id": "cricsheet-downloads",
+  "name": "Cricsheet ball-by-ball downloads",
+  "operator": "Cricsheet",
+  "homepage": "https://cricsheet.org",
+  "docs": "https://cricsheet.org/downloads/",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "Test matches",
+      "One-day internationals",
+      "T20 internationals",
+      "Indian Premier League",
+      "Big Bash League",
+      "The Hundred",
+      "Pakistan Super League",
+      "Caribbean Premier League",
+      "SA20",
+      "International League T20",
+      "T20 Blast",
+      "County Championship",
+      "Sheffield Shield",
+      "other T20 leagues"
+    ],
+    "data": [
+      "play-by-play",
+      "scores",
+      "history",
+      "officials",
+      "venues",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published; prefer the small \"recently added\" zips to the full archives",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "recently-added-zip",
+      "about": "Ball-by-ball JSON of every cricket match Cricsheet added in the last 2 days (Tests, ODIs, T20Is, IPL and other T20 leagues), one file per match in a zip",
+      "url": "https://cricsheet.org/downloads/recently_added_2_json.zip",
+      "format": "zip of json",
+      "cadence_s": 86400
+    },
+    {
+      "name": "downloads",
+      "about": "Cricsheet's full download index: every archive by match type, competition, team, country and year, in JSON, CSV, YAML and XML",
+      "url": "https://cricsheet.org/downloads/",
+      "format": "html"
+    },
+    {
+      "name": "match-counts",
+      "about": "Which cricket competitions Cricsheet holds ball-by-ball data for, with the number of matches in each (Tests, ODIs, T20Is, IPL, Big Bash, The Hundred, PSL, county and domestic cricket)",
+      "url": "https://cricsheet.org/matches/",
+      "format": "html",
+      "cadence_s": 86400,
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://cricsheet.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://cricsheet.org/licensing/",
+    "summary": "Open data. The Licensing page, as returned by a web search of cricsheet.org on 2026-12-15 (not fetched here: three-request budget), says the JSON, YAML and CSV match files are under the Open Data Commons Attribution License and the XML files under CC BY 4.0, so public use is allowed with credit. The home page, fetched today, links Licensing and announces \"A License for match data\" (7 October 2026).",
+    "public_display": "yes",
+    "attribution": "Credit Cricsheet (cricsheet.org) and keep the licence notice with the data",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 86400,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:35Z",
+    "url": "https://cricsheet.org/downloads/recently_added_2_json.zip",
+    "status": 200,
+    "content_type": "application/zip",
+    "bytes": 156003,
+    "sample_fields": [
+      "README.txt",
+      ".json"
+    ]
+  },
+  "status": "verified",
+  "notes": "Not live: completed matches only, as zip archives of one JSON file per match, which Cricsheet documents for outside programs (format at cricsheet.org/format/json/), so it is read as a documented API. robots.txt allows every path. Verified on 2026-12-15 with the declared agent and no login: the recorded probe (the 2-day recently-added JSON zip) passed again at 23:08Z, and at 23:13Z and 23:14Z the download index (306 KB of HTML) and the match data page (ball-by-ball data for 23,605 matches: 932 Tests, 3,268 ODIs, 5,935 T20 internationals, 1,243 IPL matches and dozens of other competitions, each with its count) answered HTTP 200. Only the match data page is callable: Shortstop's reader does not open zip files, and the download index lists the same archives at twenty times the size. The zip held 23 matches at 19:44Z, the newest dated 2026-12-14, so it runs about a day behind play; match dates carry no time, so the figure is coarse. Inside each match JSON (format 1.3.0): meta.data_version, info.dates[], info.event.name, info.match_type, info.teams[], info.officials.umpires[], info.venue, info.outcome, innings[].team, innings[].overs[].deliveries[].batter. The probe can only check the zip by its file names. The site withholds 388 matches involving Afghanistan."
+}

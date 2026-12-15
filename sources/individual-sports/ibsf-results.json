@@ -1,0 +1,60 @@
+{
+  "id": "ibsf-results",
+  "name": "IBSF results",
+  "operator": "International Bobsleigh and Skeleton Federation",
+  "homepage": "https://www.ibsf.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "bobsleigh"
+    ],
+    "competitions": [
+      "IBSF World Cup",
+      "IBSF World Championships"
+    ],
+    "data": [
+      "scores",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "about": "Bobsleigh and skeleton results",
+      "url": "https://www.ibsf.org/en/results",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.ibsf.org/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /en/result (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: for every agent it disallows /en/result and /en/races-and-results, which together cover the IBSF results pages (robots tool, re-checked 2026-12-15 21:40Z), and the IBSF publishes no API documentation for outside programs. Nothing was requested in this check. An earlier pass the same day had requested /en/races-and-results (19:55Z) and got 401 Authorization Required from nginx, so the servers refuse this reader as well."
+}

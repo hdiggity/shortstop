@@ -1,0 +1,60 @@
+{
+  "id": "khl-site",
+  "name": "KHL site",
+  "operator": "Kontinental Hockey League",
+  "homepage": "https://en.khl.ru",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "KHL"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "url": "https://en.khl.ru/calendar/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://en.khl.ru/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for the declared user agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site refuses the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked at its edge. On 2026-12-15 both robots.txt and /calendar/ answered HTTP 403 to the declared user agent; the page served was titled \"403\". Shortstop does not disguise itself, so this source is not used."
+}

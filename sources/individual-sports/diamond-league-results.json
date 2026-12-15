@@ -1,0 +1,118 @@
+{
+  "id": "diamond-league-results",
+  "name": "Wanda Diamond League results archive",
+  "operator": "Diamond League AG (results by Swiss Timing)",
+  "homepage": "https://www.diamondleague.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "athletics"
+    ],
+    "competitions": [
+      "Wanda Diamond League"
+    ],
+    "data": [
+      "scores",
+      "history",
+      "rankings",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "seasons",
+      "about": "Every season with results in the Diamond League archive (2004 to 2026 today)",
+      "url": "https://ath-wdl-archive.azureedge.net/seasons.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "diamond-race",
+      "about": "Diamond League standings for one season: points, rank, wins and qualification by discipline for men and women, with each meeting's top eight",
+      "url": "https://ath-wdl-archive.azureedge.net/{season}/diamond_race.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year, from seasons"
+        }
+      }
+    },
+    {
+      "name": "meetings",
+      "about": "The Diamond League meetings of one season, as the names the meeting endpoint takes (shanghai, rome, oslo, zurich, brussels and so on)",
+      "url": "https://ath-wdl-archive.azureedge.net/{season}/meetings.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year, from seasons"
+        }
+      }
+    },
+    {
+      "name": "meeting",
+      "about": "Every result of one Diamond League meeting: each discipline with places, athletes, nationality and marks",
+      "url": "https://ath-wdl-archive.azureedge.net/{season}/{meeting}.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year, from seasons"
+        },
+        "meeting": {
+          "type": "slug",
+          "example": "shanghai",
+          "about": "Meeting name from meetings (JsonNames[]), e.g. doha, rome, oslo, zurich, brussels"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://ath-wdl-archive.azureedge.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt on the archive host. www.diamondleague.com: no rule matches (group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:24:40Z",
+    "url": "https://ath-wdl-archive.azureedge.net/2026/diamond_race.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 322976,
+    "sample_fields": [
+      "Data.Men",
+      "Data.Women",
+      "Data.Men.100m.Athletes[].Points",
+      "Data.Men.100m.Athletes[].Rank",
+      "Data.Men.100m.Meetings[].First"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. The Diamond League's own results archive: diamondleague.com embeds Swiss Timing's archive app (wdl-archive.liveresults.swisstiming.com), which reads these files from ath-wdl-archive.azureedge.net. Not documented: the paths come from the app's script. seasons.json (200, 2004 to 2026), 2026/diamond_race.json (200 JSON, 322,976 bytes: points, rank, wins and qualification by discipline for men and women, and each meeting's top eight), 2026/meetings.json (200, fifteen meeting names and nothing else) and 2026/shanghai.json (200, results by discipline with rank, athlete, nation, mark, wind, Diamond Race points and links to the official PDFs) answered the declared agent with no login, and again at 21:41Z. The 2026 season is over, so nothing live was seen."
+}

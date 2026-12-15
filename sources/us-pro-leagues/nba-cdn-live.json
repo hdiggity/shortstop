@@ -1,0 +1,20 @@
+{
+  "id": "nba-cdn-live",
+  "name": "NBA live data CDN",
+  "operator": "National Basketball Association",
+  "homepage": "https://www.nba.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": { "sports": ["basketball"], "competitions": ["NBA"], "data": ["live", "play-by-play", "scores"] },
+  "access": { "auth": "none", "env": [], "signup": null, "cost": "free", "documented": false, "limits": "" },
+  "endpoints": [
+    { "name": "today's scoreboard", "url": "https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json", "format": "json" }
+  ],
+  "robots": { "url": "https://cdn.nba.com/robots.txt", "verdict": "unreachable", "checked": "2026-12-15", "note": "connection reset for the declared user agent" },
+  "terms": { "url": null, "summary": "Not read.", "public_display": "unclear", "attribution": "", "checked": "2026-12-15" },
+  "freshness": { "latency_s": null, "basis": "unknown" },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 the CDN reset every connection from the declared ShortstopBot user agent, robots.txt included. Shortstop does not disguise itself, so this source is not used."
+}

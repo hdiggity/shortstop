@@ -1,0 +1,59 @@
+{
+  "id": "sportsbookreviewsonline",
+  "name": "SportsbookReviewsOnline odds archives",
+  "operator": "SportsbookReviewsOnline.com",
+  "homepage": "https://www.sportsbookreviewsonline.com",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA Football",
+      "NCAA Basketball"
+    ],
+    "data": [
+      "odds",
+      "history",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.sportsbookreviewsonline.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no page of the site answered.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Appears gone. On 2026-12-15 the NFL archive page (/scoresoddsarchives/nfl/nfloddsarchives.htm, 20:08:16Z) and the home page (20:13:14Z, and again at 21:37:49Z) all answered the declared agent 404 with the same 200-byte \"404 Not Found\" page from the server behind Cloudflare, and a web search turned up no live page on the domain. It used to offer season-by-season spreadsheets of opening and closing lines. Whether a browser sees the same was not tested, so a refusal dressed as a 404 cannot be ruled out; either way it is not usable."
+}

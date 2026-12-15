@@ -1,0 +1,61 @@
+{
+  "id": "ehf-livescore-api",
+  "name": "EHF live score API",
+  "operator": "European Handball Federation (EHF)",
+  "homepage": "https://www.eurohandball.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "handball"
+    ],
+    "competitions": [
+      "EHF Champions League",
+      "EHF European League",
+      "EHF EURO"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "live score matches of a competition",
+      "url": "https://ehfcl.eurohandball.com/umbraco/api/livescoreapi/GetLiveScoreMatches/{competitionId}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://ehfcl.eurohandball.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /umbraco/ (group *); asks 5 s between requests. The same rule and delay are in robots.txt on ehfel.eurohandball.com and ehfeuro.eurohandball.com.",
+    "crawl_delay_s": 5
+  },
+  "terms": {
+    "url": "https://www.iubenda.com/terms-and-conditions/30710801",
+    "summary": "Not read. The EHF sites link their terms on iubenda.com, whose own robots.txt disallows /terms-and-conditions/, so the page was not fetched.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt. The EHF competition sites (ehfcl.eurohandball.com for the Champions League, ehfel.eurohandball.com for the European League, ehfeuro.eurohandball.com for the EHF EURO) load their scores and results from /umbraco/api/livescoreapi/GetLiveScoreMatches/<competition id> on the same host (138648 on the Champions League men's page and 117735 on the EURO page when they were read earlier on 2026-12-15). On 2026-12-15 robots.txt on all three hosts disallows /umbraco/ for every agent. The EHF publishes no documentation inviting outside programs to call this API (a search found only commercial resellers of EHF data), so it is a feed the websites happen to load, not a documented API, and the path rule stands. The JSON was never requested. The pages also carry an API key attribute for a widget, which Shortstop does not use. That leaves European club and national-team handball without a usable official live source."
+}

@@ -1,0 +1,66 @@
+{
+  "id": "ma-gaming-commission-revenue",
+  "name": "Massachusetts Gaming Commission revenue reports",
+  "operator": "Massachusetts Gaming Commission",
+  "homepage": "https://massgaming.com",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "revenue-reports",
+      "about": "Massachusetts Gaming Commission revenue page: links to each licensed sportsbook's monthly sports wagering revenue report (PDF), beside the casino revenue reports",
+      "url": "https://massgaming.com/regulations/revenue/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://massgaming.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the revenue page links no terms-of-use page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:13Z",
+    "url": "https://massgaming.com/regulations/revenue/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 89509,
+    "sample_fields": [
+      "Sports-Wagering-Revenue-Report"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt has no rule against the page, and it answered the declared agent 200 (89,509 bytes). It links one monthly sports wagering revenue report per licensee as a PDF under /wp-content/uploads/: for October 2026, three casino (Category 1) licensees, Encore Boston Harbor, MGM Springfield and Plainridge Park, and seven mobile (Category 3) ones, Bally's, BetMGM, Caesars, DraftKings, Fanatics, FanDuel and theScore Bet. The PDFs were not downloaded. There is no single statewide file on the page, so a statewide figure means reading each licensee's report."
+}

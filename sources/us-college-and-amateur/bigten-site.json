@@ -1,0 +1,60 @@
+{
+  "id": "bigten-site",
+  "name": "Big Ten Conference site",
+  "operator": "Big Ten Conference",
+  "homepage": "https://bigten.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Big Ten"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; robots.txt asks for 5 s between requests (Crawl-delay: 5) and visits only between 01:00 and 06:45 UTC (Visit-time: 0100-0645)"
+  },
+  "endpoints": [
+    {
+      "name": "mbb-standings",
+      "url": "https://bigten.org/mbb/standings/",
+      "format": "html",
+      "about": "Big Ten men's basketball standings (a guessed path, not yet confirmed)"
+    }
+  ],
+  "robots": {
+    "url": "https://bigten.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); asks 5 s between requests, visits only 0100-0645 UTC. The same group disallows /images/, /documents/, /admin/, /services/, /site/, script, style and image files and *print=true*; no usage preference is stated.",
+    "crawl_delay_s": 5
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no page was requested.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Not checked yet, only because of the hour. robots.txt allows the pages for every agent but asks for 5 s between requests and for visits only between 01:00 and 06:45 UTC (Visit-time: 0100-0645). The robots tool read the file at 23:06Z and again at 23:28Z on 2026-12-15 (it had crashed on the Brotli-encoded body earlier that day). Both reads fell outside those hours, so no page was requested, and the tools refuse to read one before 01:00Z. The standings path is a guess. It can be probed inside the visiting hours."
+}

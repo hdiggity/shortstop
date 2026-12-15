@@ -1,0 +1,56 @@
+{
+  "id": "fbref",
+  "name": "FBref",
+  "operator": "Sports Reference LLC",
+  "homepage": "https://fbref.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "Premier League stats page",
+      "url": "https://fbref.com/en/comps/9/Premier-League-Stats",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://fbref.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge challenges robots.txt too"
+  },
+  "terms": {
+    "url": "https://www.sports-reference.com/data_use.html",
+    "summary": "Sports Reference's data-use page bars automated access (scripts, bots, scrapers, data miners) that affects site performance unless it has given written permission, bars building competing databases or services from its data, and bars copying or using any content to train, prompt or instruct AI models in any manner. Its bot-traffic page limits FBref to ten requests a minute and says no API is offered because the data is licensed from third parties.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers. On 2026-12-15 both robots.txt and the Premier League stats page answered HTTP 403 with a Cloudflare challenge (cf-mitigated: challenge) to the declared user agent. A refusal is the answer, so neither was asked again."
+}

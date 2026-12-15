@@ -1,0 +1,69 @@
+{
+  "id": "aga-revenue-tracker",
+  "name": "AGA Commercial Gaming Revenue Tracker",
+  "operator": "American Gaming Association",
+  "homepage": "https://www.americangaming.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "revenue-tracker",
+      "about": "The American Gaming Association's latest quarterly summary of US commercial gaming revenue: national sports betting revenue, handle and hold for the quarter and the latest month, beside casino and iGaming revenue and state gaming taxes, with a link to the annual full report",
+      "url": "https://www.americangaming.org/resources/commercial-gaming-revenue-tracker/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.americangaming.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.americangaming.org/terms-of-use/",
+    "summary": "Terms of use license the sites \"solely for your own personal use and not for republication, distribution\" or other use, bar commercial use, and forbid any \"scraper\", \"robot\", \"bot\", \"spider\", \"data mining\" or other automated device or methodology \"to access, acquire, copy, or monitor any portion of the Sites\" (section 5, Site Use).",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:12Z",
+    "url": "https://www.americangaming.org/resources/commercial-gaming-revenue-tracker/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 186348,
+    "sample_fields": [
+      "Commercial Gaming Revenue Tracker",
+      "sports betting",
+      "handle",
+      "Full Report"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt has no rule against the page, and it answered the declared agent 200 (186,348 bytes, 21:22:12Z) with the Q3 2026 national summary in prose: sports betting revenue of $3.58 billion on handle of $38.15 billion (hold 9.4 percent), September's monthly figures, casino and iGaming revenue and state tax receipts. The full report it links (a PDF) was not opened. The same figures come first-hand, state by state, from the regulators listed in this folder."
+}

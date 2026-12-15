@@ -1,0 +1,62 @@
+{
+  "id": "michigan-gaming-control-board-revenue",
+  "name": "Michigan Gaming Control Board revenue reports",
+  "operator": "Michigan Gaming Control Board",
+  "homepage": "https://www.michigan.gov/mgcb",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "revenues-and-wagering-tax",
+      "about": "Michigan casino, online gaming and sports betting revenue and wagering tax reports",
+      "url": "https://www.michigan.gov/mgcb/detroit-casinos/resources/revenues-and-wagering-tax-information",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.michigan.gov/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the declared agent the robots file itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:10Z",
+    "url": "https://www.michigan.gov/mgcb/detroit-casinos/resources/revenues-and-wagering-tax-information",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 470,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "michigan.gov refuses the declared agent at its edge: a request for the MGCB revenue page answered 403 with Akamai's \"Access Denied\" (server: AkamaiGHost), and robots.txt answered 403 as well. The MGCB publishes monthly online sports betting handle and gross receipts by operator in press releases on the same host (michigan.gov/mgcb/news); those were not asked. Asked once."
+}

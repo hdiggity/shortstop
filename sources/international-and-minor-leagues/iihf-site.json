@@ -1,0 +1,63 @@
+{
+  "id": "iihf-site",
+  "name": "IIHF site",
+  "operator": "International Ice Hockey Federation",
+  "homepage": "https://www.iihf.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "IIHF World Championship",
+      "IIHF World Junior Championship",
+      "IIHF Women's World Championship"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "url": "https://www.iihf.com/en/events",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.iihf.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 429 for the declared user agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site challenges the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked at its edge. On 2026-12-15 both robots.txt and /en/events answered HTTP 429 to the declared user agent; the page served was a \"Vercel Security Checkpoint\", a browser check a bot cannot pass. Shortstop does not disguise itself, so this source is not used."
+}

@@ -1,0 +1,148 @@
+{
+  "id": "overtime-v2-api",
+  "name": "Overtime V2 API",
+  "operator": "Overtime (Thales)",
+  "homepage": "https://www.overtimemarkets.xyz",
+  "docs": "https://docs.overtime.io/overtime-v2-integration",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer",
+      "basketball",
+      "american-football",
+      "canadian-football",
+      "ice-hockey",
+      "baseball",
+      "tennis",
+      "table-tennis",
+      "volleyball",
+      "handball",
+      "water-polo",
+      "cricket",
+      "rugby-union",
+      "rugby-league",
+      "australian-football",
+      "lacrosse",
+      "golf",
+      "darts",
+      "snooker",
+      "curling",
+      "mma",
+      "boxing",
+      "esports"
+    ],
+    "competitions": [
+      "FIFA World Cup",
+      "UEFA Champions League",
+      "EPL",
+      "La Liga",
+      "Serie A",
+      "Bundesliga",
+      "Ligue 1",
+      "NFL",
+      "NCAA Football",
+      "CFL",
+      "NHL",
+      "UFC",
+      "NRL",
+      "Six Nations"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "markets",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "sports, live scores and games info are open; the markets, live markets, quote and stream routes need an approved x-api-key header, which Overtime issues only to partners it approves",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "leagues",
+      "about": "Every league Overtime lists (674 today, from the NFL, NBA, NHL and UFC to soccer, volleyball, handball, darts and esports leagues worldwide), keyed by league id, with sport, label, scoring type and period type",
+      "url": "https://api.overtime.io/overtime-v2/sports",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "live-scores",
+      "about": "Live and recent scores of every game Overtime follows, across soccer, basketball, hockey, tennis, esports and more (games finished in the last few days stay in the list): score, period, status and score by period per game id",
+      "url": "https://api.overtime.io/overtime-v2/live-scores",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "live-score",
+      "about": "The live or final score of one game on Overtime by its game id: home and away score, period, clock and score by period",
+      "url": "https://api.overtime.io/overtime-v2/live-scores/{gameId}",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "slug",
+          "example": "0x3230323631323132433035463341413200000000000000000000000000000000",
+          "about": "Overtime game id: the 0x-prefixed key of an entry in live-scores"
+        }
+      }
+    },
+    {
+      "name": "game-info",
+      "about": "One game on Overtime: status, tournament name, home and away teams with score and score by period, and when it finished",
+      "url": "https://api.overtime.io/overtime-v2/games-info/{gameId}",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "slug",
+          "example": "0x3230323631323132433035463341413200000000000000000000000000000000",
+          "about": "Overtime game id: the 0x-prefixed key of an entry in live-scores"
+        }
+      }
+    },
+    {
+      "name": "markets",
+      "about": "Open markets and odds for one chain (10 is Optimism); needs an approved key in the x-api-key header",
+      "url": "https://api.overtime.io/overtime-v2/networks/10/markets",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.overtime.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: api.overtime.io serves no robots.txt."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://api.overtime.io/overtime-v2/sports",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 178306,
+    "sample_fields": [
+      "1.label",
+      "1.sport",
+      "11.label",
+      "16.label"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified for its open routes: Overtime documents the V2 API for outside programs (docs.overtime.io, Overtime V2 integration: \"In order to ensure easy integration with external partners Overtime V2 API is created\"), api.overtime.io serves no robots.txt, and the sports, live-scores and games-info routes answered the declared agent without a key today. The same page says access to the API is restricted to approved keys, but marks only markets, live markets, liquidity, user history, quote data and the two streams as protected. Second pass, 21:29 to 21:34Z, four requests to api.overtime.io: the probe passed; game-info and live-score answered for the example game (Team Spirit at home in DreamLeague, completed, home 1, away 2); /sports listed 674 leagues: soccer 376, basketball 66, volleyball 47, futures 34, hockey 29, handball 23, esports 15, tennis 13, darts 12, cricket 11, rugby 9, baseball 8, then table tennis, water polo, American and Canadian football (NCAA, NFL, UFL, CFL), fighting (UFC, PFL, boxing), curling, lacrosse, Australian rules, snooker and golf; Formula 1 and MotoGP are listed hidden, so motorsport is not in covers. game-info carries no start time, so its about line no longer claims one. First pass: Overtime is an on-chain sportsbook (formerly Thales) whose odds come from OpticOdds. Its docs mark sports, live scores and games info as open, and the markets, live markets, quote and stream routes as protected by an x-api-key header that Overtime issues only to partners it approves (not for personal, arbitrage or trading projects); the odds endpoint is listed and not callable, and access.auth is none for the open routes. Probed 2026-12-15T21:17:53Z: /sports returned 674 leagues keyed by id (1 NCAA Football, 2 NFL, 3 MLB, 4 NBA, 6 NHL, 7 UFC, 11 EPL, 16 UEFA Champions League and so on). Called today: leagues, live-scores (509 KB: a map of game id to score, period and score by period, games finished in the last few days included), live-score and game-info for game 0x3230...3200 (a DreamLeague match, completed, Team Spirit at home). The first pass sent five requests to api.overtime.io. Latency was not measured."
+}

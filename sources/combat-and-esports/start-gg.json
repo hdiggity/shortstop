@@ -1,0 +1,74 @@
+{
+  "id": "start-gg",
+  "name": "start.gg GraphQL API",
+  "operator": "start.gg",
+  "homepage": "https://www.start.gg",
+  "docs": "https://developer.start.gg/docs/intro",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports",
+      "fighting-games"
+    ],
+    "competitions": [
+      "Super Smash Bros., Street Fighter, Tekken and other community and circuit brackets"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "STARTGG_API_TOKEN"
+    ],
+    "signup": "https://start.gg/admin/profile/developer",
+    "cost": "free",
+    "documented": true,
+    "limits": "Rate limits page (read 2026-12-15): no more than an average of 80 requests per 60 seconds, and at most 1,000 objects per request, nested objects included. Authentication page (read 2026-12-15): tokens are made on the Developer Settings page of an account, expire after a year, and are sent as Authorization: Bearer. No price is stated, so the cost is recorded as free.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "graphql",
+      "about": "GraphQL: tournaments, events, brackets (phases and phase groups), sets with scores and standings, players and entrants, for fighting games, Smash and other community brackets",
+      "url": "https://api.start.gg/gql/alpha",
+      "format": "graphql"
+    }
+  ],
+  "robots": {
+    "url": "https://api.start.gg/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No API terms page was found on 2026-12-15; only the documented rate limit was confirmed. Display and reuse rules are unstated here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://api.start.gg/gql/alpha",
+    "status": 400,
+    "content_type": "application/json",
+    "bytes": 91,
+    "sample_fields": [
+      "success",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: start.gg documents its GraphQL API for outside programs at developer.start.gg (the authentication and rate-limit pages read on 2026-12-15), and a token is made on the developer settings page of a logged-in account. A GET without a token answered 400 {\"success\":false,\"message\":\"Invalid authentication token\"} at the 19:48Z probe that day, and the recorded probe answered the same again at about 23:06Z, so the host answers the declared agent and only the token is missing. The API is GraphQL only: the query goes in a POST body that typed URL parameters cannot carry, so no endpoint is callable. The main home of fighting-game and Smash brackets, with sets updating as organisers report them."
+}

@@ -1,0 +1,79 @@
+{
+  "id": "ibkr-forecastex-web-api",
+  "name": "Interactive Brokers Web API: ForecastEx event contracts",
+  "operator": "Interactive Brokers (ForecastEx LLC)",
+  "homepage": "https://forecasttrader.interactivebrokers.com",
+  "docs": "https://www.interactivebrokers.com/docs/web-api/v1/endpoints/event-contracts/markets-and-strikes",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA"
+    ],
+    "data": [
+      "markets",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "login",
+    "env": [
+      "IBKR_WEB_API_TOKEN"
+    ],
+    "signup": "https://www.interactivebrokers.com/en/home.php",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "the Web API needs an Interactive Brokers account and a brokerage session (Client Portal gateway or OAuth); ForecastEx contracts use exchange FORECASTX",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "contract-market",
+      "about": "Every ForecastEx contract under one event market: market name and symbol, and each YES and NO contract's conid, strike, strike label and expiry. No prices: those come from the Web API's market-data snapshot for the conids",
+      "url": "https://api.ibkr.com/v1/api/forecast/contract/market?underlyingConid={underlyingConid}&exchange=FORECASTX",
+      "format": "json",
+      "params": {
+        "underlyingConid": {
+          "type": "int",
+          "example": "766914406",
+          "about": "Contract id of the event's underlying market. The example is the documentation's own, a politics market (Georgia Governor Democratic Primary); a sports market has its own id"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.ibkr.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: api.ibkr.com serves no robots.txt."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:32Z",
+    "url": "https://api.ibkr.com/v1/api/forecast/contract/market?underlyingConid=766914406&exchange=FORECASTX",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 49,
+    "sample_fields": [
+      "error",
+      "statusCode"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Interactive Brokers documents this Web API route for outside programs and it needs an IBKR account's brokerage session. Checked again 2026-12-15 by a second pass: api.ibkr.com serves no robots.txt; the documentation page (Event Contracts, Markets and Strikes) describes GET /forecast/contract/market with the query parameters underlyingConid and exchange, its own example being underlyingConid=766914406&exchange=FORECASTX. Its documented answer is the market (market_name, symbol, payout) and its contracts (conid, side Y or N, expiration, strike, strike_label, expiry_label), with no bid, ask or last, so the about line no longer promises prices: the page says YES and NO contracts each have their own bid, ask and last, which the Web API serves through its market-data snapshot for those conids (not listed here). The recorded 401 was not requested again. ForecastEx is Interactive Brokers' CFTC-registered event-contract exchange, traded through IBKR accounts and the ForecastTrader site; December 2025 reports describe NFL and NBA game contracts on its sports tab. The Web API's event-contract routes need a brokerage session: one request without one on 2026-12-15T21:19:32Z answered 401 {\"error\":\"No valid lb criteria\",\"statusCode\":401}. The session comes from the Client Portal gateway or OAuth, which a URL placeholder cannot carry. params from documentation, not called; the conid is the documentation's own example. covers lists the sports in those reports, not checked against live listings."
+}

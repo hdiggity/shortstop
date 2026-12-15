@@ -1,0 +1,133 @@
+{
+  "id": "opendota-api",
+  "name": "OpenDota API",
+  "operator": "OpenDota",
+  "homepage": "https://www.opendota.com",
+  "docs": "https://docs.opendota.com",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports",
+      "dota-2"
+    ],
+    "competitions": [
+      "Dota 2 pro and public matches"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "stats",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "No key needed. Response headers on 2026-12-15 read x-rate-limit-remaining-minute: 58 and x-rate-limit-remaining-day: 2990 after a handful of calls; the API spec says a registered key raises the limits.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "live",
+      "about": "Dota 2 games being played right now (pro league games and top public games): teams, kill score, game clock, gold lead, players and heroes",
+      "url": "https://api.opendota.com/api/live",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "pro-matches",
+      "about": "The 100 most recent professional Dota 2 matches: league, teams, winner, kill score, duration and start time",
+      "url": "https://api.opendota.com/api/proMatches",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "match",
+      "about": "One Dota 2 match in full detail: each player's hero, kills, deaths, assists, net worth and items, gold and experience lead over time, objectives and team fights",
+      "url": "https://api.opendota.com/api/matches/{matchId}",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "9146508213",
+          "about": "Match id from pro-matches or live (match_id)"
+        }
+      }
+    },
+    {
+      "name": "leagues",
+      "about": "Every Dota 2 league and tournament OpenDota knows, with its league id and tier",
+      "url": "https://api.opendota.com/api/leagues",
+      "format": "json"
+    },
+    {
+      "name": "teams",
+      "about": "Dota 2 teams ranked by OpenDota's Elo-style rating (top 1,000), with wins, losses, tag and last match time",
+      "url": "https://api.opendota.com/api/teams",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "league-matches",
+      "about": "Every match of one Dota 2 tournament (league): team ids, winner, kill score, duration and start time",
+      "url": "https://api.opendota.com/api/leagues/{leagueId}/matches",
+      "format": "json",
+      "params": {
+        "leagueId": {
+          "type": "int",
+          "example": "19944",
+          "about": "League id from pro-matches (leagueid), live (league_id) or leagues (leagueid)"
+        }
+      }
+    },
+    {
+      "name": "openapi-spec",
+      "about": "The API's own OpenAPI description of every path",
+      "url": "https://api.opendota.com/api",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.opendota.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file also disallows named AI training crawlers; ShortstopBot is not named.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://www.opendota.com/api-keys",
+    "summary": "The API spec served at api.opendota.com/api (read 2026-12-15) says the API can be used without a key and that a registered key raises limits and usage; it points to this API page for the rules, which was not read. Display and attribution rules were not confirmed.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 81,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://api.opendota.com/api/live",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 115305,
+    "sample_fields": [
+      "[].match_id",
+      "[].game_time",
+      "[].radiant_score",
+      "[].dire_score",
+      "[].radiant_lead",
+      "[].last_update_time",
+      "[].league_id",
+      "[].team_name_radiant",
+      "[].players[].hero_id"
+    ]
+  },
+  "status": "verified",
+  "notes": "The OpenDota API is documented for outside programs at docs.opendota.com (its OpenAPI description is served at api.opendota.com/api), so it is read as a documented API. robots.txt allows every path; its Content-Signal says search=yes, ai-train=no, which does not refuse this reader. Checked on 2026-12-15 with the declared agent and no login: the recorded probe of /api/live passed again at 22:22Z, and pro-matches, match 9146508213 (EPL Masters 2026), teams and league-matches for league 19944 answered HTTP 200 with data between 22:24 and 22:25Z. In /live, the newest last_update_time at the 19:48Z probe was 81 s behind the clock but the median entry was close to an hour old, so filter on last_update_time; only 3 of the 100 entries were league (pro) games. league-matches gives team ids with the names often null; names come from pro-matches or teams. The leagues list and the spec were not requested today, so they are not callable."
+}

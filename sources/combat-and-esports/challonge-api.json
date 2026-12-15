@@ -1,0 +1,120 @@
+{
+  "id": "challonge-api",
+  "name": "Challonge API",
+  "operator": "Challonge",
+  "homepage": "https://challonge.com",
+  "docs": "https://challonge.apidog.io",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports"
+    ],
+    "competitions": [
+      "Community-run brackets"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "CHALLONGE_API_KEY"
+    ],
+    "signup": "https://challonge.com/settings/developer",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free up to 500 requests a month; more needs a paid plan, and since 6 July 2026 free apps over the limit get 429 (Getting Started page, read 2026-12-15). Usage and upgrades are in the developer portal, connect.challonge.com. API v2.1 wants the headers Content-Type: application/vnd.api+json and Accept: application/json, and with an API v1 key, Authorization-Type: v1 and Authorization set to the key; the key does not go in the URL. API v1 itself is deprecated.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "tournament",
+      "about": "One Challonge bracket tournament: name, game, format, state, start and finish times and number of participants",
+      "url": "https://api.challonge.com/v2.1/tournaments/{tournament}.json",
+      "format": "json",
+      "params": {
+        "tournament": {
+          "type": "slug",
+          "example": "10230",
+          "about": "Tournament id (recommended) or the URL path of a challonge.com tournament, such as single_elim for challonge.com/single_elim"
+        }
+      }
+    },
+    {
+      "name": "matches",
+      "about": "Matches of one Challonge bracket tournament by state: the two players or teams, round, scores and winner",
+      "url": "https://api.challonge.com/v2.1/tournaments/{tournament}/matches.json?state={state}",
+      "format": "json",
+      "params": {
+        "tournament": {
+          "type": "slug",
+          "example": "10230",
+          "about": "Tournament id (recommended) or the URL path of a challonge.com tournament, such as single_elim for challonge.com/single_elim"
+        },
+        "state": {
+          "type": "enum",
+          "values": [
+            "pending",
+            "open",
+            "complete"
+          ],
+          "default": "complete",
+          "example": "complete",
+          "about": "pending (players not yet decided), open (ready to play) or complete"
+        }
+      }
+    },
+    {
+      "name": "v1-own-tournaments",
+      "about": "Deprecated API v1: the tournaments of the key holder",
+      "url": "https://api.challonge.com/v1/tournaments.json",
+      "format": "json"
+    },
+    {
+      "name": "v1-tournament",
+      "about": "Deprecated API v1: one tournament",
+      "url": "https://api.challonge.com/v1/tournaments/{tournament}.json",
+      "format": "json"
+    },
+    {
+      "name": "v1-matches",
+      "about": "Deprecated API v1: the matches of one tournament",
+      "url": "https://api.challonge.com/v1/tournaments/{tournament}/matches.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.challonge.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://challonge.com/terms_of_service",
+    "summary": "Not read: the terms page answered 403 with a Cloudflare challenge to the declared user agent on 2026-12-15.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://api.challonge.com/v1/tournaments.json",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 37,
+    "sample_fields": [
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Challonge documents API v2.1 for outside programs at challonge.apidog.io (Getting Started, Authorization, Get Tournament and List Matches read on 2026-12-15); the old v1 reference address now redirects there, and v1 is marked deprecated. Without a key the v1 endpoint answered 401 {\"error\": \"authentication required\"} at the 19:48Z probe that day, so the API host answers the declared agent and only the key is missing; that request was not repeated. robots.txt on the API host allows every path, with search=yes, ai-train=no. Params from documentation, not called: the state values are the reference's and the example tournament id (10230) is the v1 reference's own. The reference offers a v1 key for authorization on behalf of your own account, and the v1 reference describes a tournament record as one created with your account, so a key may read only its holder's tournaments: that limits Challonge to brackets a deployment runs itself. The main site, challonge.com, answered the declared agent with a 403 Cloudflare challenge on 2026-12-15 and was not asked again; the API host is separate and answered."
+}

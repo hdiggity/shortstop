@@ -1,0 +1,85 @@
+{
+  "id": "strava-api",
+  "name": "Strava API",
+  "operator": "Strava, Inc.",
+  "homepage": "https://www.strava.com",
+  "docs": "https://developers.strava.com",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "cycling",
+      "athletics",
+      "triathlon"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "STRAVA_CLIENT_ID",
+      "STRAVA_CLIENT_SECRET"
+    ],
+    "signup": "https://www.strava.com/settings/api",
+    "cost": "free",
+    "documented": true,
+    "limits": "Per app by default: 200 requests every 15 minutes and 2,000 a day overall, of which 100 and 1,000 for reads. A new app starts in Single Player Mode (only its developer's own account), can raise itself to 10 connected athletes from the API settings, and needs Strava's review for more (rate-limit page, read 2026-12-15). Tokens come from an athlete's OAuth consent and go in the Authorization header, not the URL. A new base URL, https://api-v3.strava.com, replaces https://www.strava.com/api/v3 and is available from 2027-01-04 (changelog, read 2026-12-15).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "athlete",
+      "about": "The signed-in athlete's own profile; not callable, since it answers no sports question",
+      "url": "https://www.strava.com/api/v3/athlete",
+      "format": "json"
+    },
+    {
+      "name": "segment",
+      "about": "One Strava segment, a stretch of road or trail that riders and runners time themselves on (a famous climb, say): name, sport, distance, average and maximum grade, elevation, city and country",
+      "url": "https://www.strava.com/api/v3/segments/{segmentId}",
+      "format": "json",
+      "params": {
+        "segmentId": {
+          "type": "int",
+          "example": "229781",
+          "about": "The number in a segment's link, strava.com/segments/<segmentId>"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.strava.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api/ (group *). The file also disallows every path for named AI crawlers (ClaudeBot, Google-Extended, GPTBot, Meta-ExternalAgent); ShortstopBot is not named, and the file states no usage preferences."
+  },
+  "terms": {
+    "url": "https://www.strava.com/legal/api",
+    "summary": "Strava's API Agreement (effective 2026-06-01, read today) says: \"Strava Data provided by a specific user can only be displayed or disclosed in your Developer Application to that user. Strava Data related to other users, even if such data is publicly viewable on the Strava Platform, may not be displayed or disclosed.\"",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:31:05Z",
+    "url": "https://www.strava.com/api/v3/segments/229781",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 107,
+    "sample_fields": [
+      "message",
+      "errors[].field",
+      "errors[].code"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Strava documents API v3 for outside programs at developers.strava.com (\"a publicly available interface that allows developers to access Strava data\"; the home page, the reference, the rate-limit page and the changelog read on 2026-12-15), so it is read as a documented API although www.strava.com's robots.txt disallows /api/ for every agent. Without a token the segment path answered HTTP 401 (\"Authorization Error\", access_token invalid) at 23:31:05Z, so the host answers the declared agent and only the token is missing; that request was not repeated. Little of it answers sports questions: it reads the data of athletes who connect their own Strava accounts, a new app reaches only its developer's account, the club activities, members and admins endpoints were removed on 2026-09-01 (Get Club and List Athlete Clubs remain), and Explore Segments has been limited to approved Extended Access Tier developers since then (changelog). A public segment is the one thing worth reading. Params from documentation, not called: the segment path (GET /segments/{id}) is the reference's, and the example segment 229781, Hawk Hill, is the one its sample responses use."
+}

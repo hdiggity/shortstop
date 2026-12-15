@@ -1,0 +1,146 @@
+{
+  "id": "afl-api-v2",
+  "name": "AFL match API (aflapi.afl.com.au)",
+  "operator": "Australian Football League",
+  "homepage": "https://www.afl.com.au",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "australian-football"
+    ],
+    "competitions": [
+      "Toyota AFL Premiership",
+      "NAB AFLW",
+      "VFL Premiership",
+      "VFLW",
+      "WAFL Premiership",
+      "SANFL Premiership",
+      "Talent League"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "history",
+      "venues",
+      "identity",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "Every competition on the AFL's own match API with its competitionId: 1 AFL Premiership, 3 AFLW, 7 VFL, 11 VFLW, 12 WAFL, 14 SANFL, Talent League and more",
+      "url": "https://aflapi.afl.com.au/afl/v2/competitions?pageSize=50",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "seasons",
+      "about": "The ten most recent seasons of one AFL competition, newest first, each with the compSeasonId the round-matches and ladder endpoints need",
+      "url": "https://aflapi.afl.com.au/afl/v2/competitions/{competitionId}/compseasons",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "1",
+          "default": "1",
+          "about": "Competition id from the competitions endpoint: 1 AFL Premiership, 3 AFLW, 7 VFL, 11 VFLW"
+        }
+      }
+    },
+    {
+      "name": "round-matches",
+      "about": "AFL fixture and results for one round of one season: teams, goals, behinds and total score, venue, start time (UTC) and match status",
+      "url": "https://aflapi.afl.com.au/afl/v2/matches?competitionId={competitionId}&compSeasonId={compSeasonId}&roundNumber={round}&pageSize=50",
+      "format": "json",
+      "cadence_s": 60,
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "1",
+          "default": "1",
+          "about": "Competition id from the competitions endpoint: 1 AFL Premiership, 3 AFLW"
+        },
+        "compSeasonId": {
+          "type": "int",
+          "example": "85",
+          "about": "Season id from the seasons endpoint (compSeasons[].id): 85 is the 2026 AFL Premiership, 102 the 2027"
+        },
+        "round": {
+          "type": "int",
+          "example": "1",
+          "about": "Round number; finals continue the count after the last home-and-away round"
+        }
+      }
+    },
+    {
+      "name": "ladder",
+      "about": "AFL ladder for one season after its latest round: position, played, wins, losses, draws, points, points for and against, percentage and form for every club",
+      "url": "https://aflapi.afl.com.au/afl/v2/compseasons/{compSeasonId}/ladders",
+      "format": "json",
+      "params": {
+        "compSeasonId": {
+          "type": "int",
+          "example": "85",
+          "about": "Season id from the seasons endpoint (compSeasons[].id): 85 is the 2026 AFL Premiership"
+        }
+      }
+    },
+    {
+      "name": "matches-oldest-first",
+      "about": "Every match of one AFL competition from 2012 on, oldest first, a page at a time",
+      "url": "https://aflapi.afl.com.au/afl/v2/matches?competitionId={competitionId}&pageSize={limit}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://aflapi.afl.com.au/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.afl.com.au/terms",
+    "summary": "Not read: the terms link in the afl.com.au footer answered 404 to the declared agent on 2026-12-15. No terms name this API, so what the AFL allows is unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:47:06Z",
+    "url": "https://aflapi.afl.com.au/afl/v2/matches?competitionId=1&pageSize=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 5720,
+    "sample_fields": [
+      "meta.pagination.numEntries",
+      "matches[].id",
+      "matches[].providerId",
+      "matches[].compSeason.name",
+      "matches[].round.roundNumber",
+      "matches[].home.team.name",
+      "matches[].home.score.totalScore",
+      "matches[].away.score.totalScore",
+      "matches[].venue.name",
+      "matches[].utcStartTime",
+      "matches[].status"
+    ]
+  },
+  "status": "verified",
+  "notes": "The fixture, results and ladder feed behind afl.com.au, served without documentation for outside programs, so it is read as a public endpoint. robots.txt answers 404 (no rules). Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:08Z, and between 23:09Z and 23:10Z the competitions list (18 competitions: 1 AFL Premiership, 3 AFLW, 7 VFL, 11 VFLW, 12 WAFL, 14 SANFL), the seasons of competition 1 (the newest ten of 16; 85 is 2026, 102 is 2027), round 1 of 2026 (nine games, all CONCLUDED, with goals, behinds and totals) and the 2026 ladder (18 clubs after round 24, with percentage, points and form) answered HTTP 200 with data. Those four endpoints are callable. The oldest-first match list is the probe's path and stays uncallable: it pages from 2012, so it answers no current question. The season, round and ladder paths are the ones the fitzRoy R package uses. Answers carry cache-control max-age=120. It is the off-season, so nothing live was measured. Player and match statistics sit on a different host that needs the site's own token (see afl-official-api)."
+}

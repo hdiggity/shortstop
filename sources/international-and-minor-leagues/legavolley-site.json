@@ -1,0 +1,117 @@
+{
+  "id": "legavolley-site",
+  "name": "Lega Pallavolo Serie A site",
+  "operator": "Lega Pallavolo Serie A",
+  "homepage": "https://www.legavolley.it",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball"
+    ],
+    "competitions": [
+      "SuperLega",
+      "Serie A2",
+      "Serie A3",
+      "Coppa Italia SuperLega"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "about": "SuperLega (Italian men's Serie A) calendar for the season, round by round (Giornata), with dates, clubs and results of games played, in Italian",
+      "url": "https://www.legavolley.it/calendario/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "results",
+      "about": "The current round (Giornata) of one Italian men's volleyball competition (SuperLega, Serie A2, Serie A3, Coppa Italia): each match's result and set scores, then the table up to that round, in Italian. Earlier SuperLega rounds are in calendar",
+      "url": "https://www.legavolley.it/risultati/?IdCampionato={competition}",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "int",
+          "default": "999",
+          "example": "999",
+          "about": "Competition id for 2026/27: 999 SuperLega regular season, 991 SuperLega play-offs, 1015 Coppa Italia SuperLega, 1000 Serie A2, 1001 and 1002 Serie A3 groups, 980 European cups"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Standings of one Italian men's volleyball competition, in Italian: points, matches played, won and lost, results by score (3-0 to 0-3), sets and rally points won and lost with their ratios, and the date of the last update",
+      "url": "https://www.legavolley.it/classifica/?IdCampionato={competition}",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "int",
+          "default": "999",
+          "example": "999",
+          "about": "Competition id for 2026/27: 999 SuperLega regular season, 991 SuperLega play-offs, 1015 Coppa Italia SuperLega, 1000 Serie A2, 1001 and 1002 Serie A3 groups, 980 European cups"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One Italian men's volleyball match, in Italian: result, set-by-set scores, date, venue, referees, MVP and each player's serve, reception, attack and block figures",
+      "url": "https://www.legavolley.it/match/{matchId}",
+      "format": "html",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "40285",
+          "about": "Match id from calendar or results (the /match/ link of a game)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.legavolley.it/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file disallows /statistiche/, /rendimento/, /pillole/, /confronti/, /matchdaily and /wp-admin/."
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page was found linked from the calendar page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:46Z",
+    "url": "https://www.legavolley.it/calendario/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 272384,
+    "sample_fields": [
+      "SuperLega",
+      "Giornata",
+      "Perugia",
+      "Trento"
+    ]
+  },
+  "status": "verified",
+  "notes": "The men's Serie A league's own site, plain HTML in Italian. robots.txt disallows /statistiche/, /rendimento/, /pillole/, /confronti/, /matchdaily and /wp-admin/, none of them listed here. Verified on 2026-12-15: the calendar answered 200 at the probe re-run; the SuperLega standings (competition 999) answered 200, updated 13/12/2026 with Sir Susa Scai Perugia first on 30 points; match 40285 (Rana Verona 0, Cucine Lube Civitanova 3, 17/10/2026) answered 200 with set scores, venue, referees, MVP and each player's figures. The SuperLega results answered 200 with the current round only (the 11th, 20/12/2026, one match already played) and the table up to it: the page's round picker sends internal round ids (IdFase, IdGiornata) that this manifest does not take, so earlier SuperLega rounds come from calendar. A second check at 21:50-21:56Z repeated standings, results and match. Competition ids change each season and are in the competition menu of the results and standings pages. The season is in progress; no match was followed live, so latency was not measured."
+}

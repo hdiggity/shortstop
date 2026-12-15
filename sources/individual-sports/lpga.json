@@ -1,0 +1,108 @@
+{
+  "id": "lpga",
+  "name": "LPGA",
+  "operator": "Ladies Professional Golf Association",
+  "homepage": "https://www.lpga.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "golf"
+    ],
+    "competitions": [
+      "LPGA Tour"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.lpga.com",
+      "format": "html"
+    },
+    {
+      "name": "leaderboard",
+      "about": "LPGA Tour leaderboard for the event in progress, or the results of the latest one finished: position, player, country and score to par",
+      "url": "https://www.lpga.com/leaderboard",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "tournament-results",
+      "about": "Final results of the latest edition of one LPGA Tour event: champion, winning score and prize money, and every finisher with position, country, score to par and Race to CME Globe points",
+      "url": "https://www.lpga.com/tournaments/{tournament}/results",
+      "format": "html",
+      "params": {
+        "tournament": {
+          "type": "slug",
+          "example": "ford-championship",
+          "about": "The event's slug as in its lpga.com address (ford-championship, kpmg-womens-pga-championship and so on)"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One LPGA Tour player's profile: career and season wins, official earnings, top-10 and top-25 finishes, a short bio and latest news",
+      "url": "https://www.lpga.com/athletes/{player}/{playerId}/overview",
+      "format": "html",
+      "params": {
+        "player": {
+          "type": "slug",
+          "example": "hyo-joo-kim",
+          "about": "The player's name as a slug, as in links from results and leaderboards"
+        },
+        "playerId": {
+          "type": "int",
+          "example": "98236",
+          "about": "The player's LPGA id, from the same link (/athletes/hyo-joo-kim/98236/overview)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.lpga.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:43:42Z",
+    "url": "https://www.lpga.com/tournaments/ford-championship/results",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 842308,
+    "sample_fields": [
+      "Hyo Joo Kim",
+      "Nelly Korda",
+      "TO PAR",
+      "Ford Championship"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today: the tour's own pages, server-rendered with the data, answered the declared agent with no login, and robots.txt allows every path. On 2026-12-15 tournament-results answered 200 for the Ford Championship (champion Hyo Joo Kim at -28 and $337,500; the visible table lists the top ten with position, country, score to par and points, and the page data carries the whole field), leaderboard answered 200 by redirecting to the latest event's results (the Grant Thornton Invitational, a mixed team event, between seasons) and player answered 200 for Hyo Joo Kim (9 career wins, $13.8M career earnings, season wins, top 10s and top 25s). No event was live, so the leaderboard's live state and latency were not seen. Schedule and stats pages were not found in the served links and are not listed. A second check at 22:00-22:05Z the same day passed the probe and read player and leaderboard again with the same results; a tournament page shows its latest edition (Grant Thornton: the 2026 result, with the 2027 dates), and its URL takes no year, so the tournament-results about line now says latest edition."
+}

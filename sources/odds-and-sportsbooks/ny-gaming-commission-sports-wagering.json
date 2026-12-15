@@ -1,0 +1,81 @@
+{
+  "id": "ny-gaming-commission-sports-wagering",
+  "name": "New York State Gaming Commission sports wagering reports",
+  "operator": "New York State Gaming Commission",
+  "homepage": "https://gaming.ny.gov",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "revenue-reports",
+      "about": "New York State Gaming Commission revenue reports page: links to the statewide mobile sports wagering reports, weekly and monthly, in Excel and PDF, beside the casino reports",
+      "url": "https://gaming.ny.gov/revenue-reports",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "sports-wagering-weekly",
+      "about": "New York statewide mobile sports wagering by week (Excel, one sheet per fiscal year since 2021-22): handle and gross gaming revenue for each week ending",
+      "url": "https://gaming.ny.gov/statewide-sports-wagering-weekly-report-excel",
+      "format": "xlsx",
+      "params": {}
+    },
+    {
+      "name": "sports-wagering-monthly",
+      "about": "New York statewide mobile sports wagering by month (Excel, one sheet per fiscal year since 2021-22): handle, gross gaming revenue and the taxes paid from it",
+      "url": "https://gaming.ny.gov/statewide-sports-wagering-monthly-report-excel",
+      "format": "xlsx",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://gaming.ny.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://gaming.ny.gov/disclaimer",
+    "summary": "The disclaimer page reserves all rights (\"© 2024 New York State Gaming Commission. All rights reserved\"), limits use of the Lottery's trademarks and says the site's information is believed accurate. It says nothing about automated reading and grants no reuse licence.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:14Z",
+    "url": "https://gaming.ny.gov/revenue-reports",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 43628,
+    "sample_fields": [
+      "statewide-sports-wagering-weekly-report-excel",
+      "statewide-sports-wagering-monthly-report-excel"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt has no rule against the pages, and all three answered the declared agent 200. The index (43,628 bytes) links the statewide mobile sports wagering reports, weekly and monthly, in Excel and PDF. The two Excel addresses redirect to the current upload (under /system/files/documents/2026/12/) and came back as workbooks (677,305 and 671,831 bytes) with one sheet per fiscal year since 2021-22: the weekly one with handle and gross gaming revenue by week ending, the monthly one with handle, gross gaming revenue and the tax shares. They are statewide totals; no sportsbook is broken out."
+}

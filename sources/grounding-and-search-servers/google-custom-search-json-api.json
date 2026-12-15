@@ -1,0 +1,68 @@
+{
+  "id": "google-custom-search-json-api",
+  "name": "Google Custom Search JSON API",
+  "operator": "Google",
+  "homepage": "https://developers.google.com/custom-search",
+  "docs": "https://developers.google.com/custom-search/v1/overview",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "GOOGLE_CSE_API_KEY",
+      "GOOGLE_CSE_ENGINE_ID"
+    ],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Closed to new customers. Existing customers: 100 free queries a day, then billed, until the service ends on 2027-01-01."
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Results from a Programmable Search Engine for a query (closed to new customers)",
+      "url": "https://www.googleapis.com/customsearch/v1",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.googleapis.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://developers.google.com/terms",
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:15Z",
+    "url": "https://www.googleapis.com/customsearch/v1?q=nfl",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 699,
+    "sample_fields": [
+      "error.code",
+      "error.status"
+    ]
+  },
+  "status": "dead",
+  "notes": "Recorded as dead even though it still answers existing customers: Google's overview page (https://developers.google.com/custom-search/v1/overview, read at 21:32Z) says \"The Custom Search JSON API is closed to new customers\", that existing customers \"have until January 1, 2027 to transition to an alternative solution\" (17 days after this check), and that the service is discontinued on that date. No new deployment can get a key. The page offers Vertex AI Search only for searching up to 50 domains, and asks anyone who needs whole-web search to contact Google. A GET with no key answered 403 PERMISSION_DENIED JSON at 21:21Z and again at 21:32Z. Its results came from Google Search's index (Googlebot, which obeys robots.txt). For Google-grounded answers, see gemini-google-search-grounding."
+}

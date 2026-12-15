@@ -1,0 +1,138 @@
+{
+  "id": "uscho-scoreboard",
+  "name": "USCHO college hockey scores, standings and polls",
+  "operator": "U.S. College Hockey Online (USCHO.com)",
+  "homepage": "https://www.uscho.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NCAA Division I men's ice hockey",
+      "NCAA Division I women's ice hockey",
+      "NCAA Division II and III men's ice hockey",
+      "NCAA Division III women's ice hockey",
+      "USCHO.com polls"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "venues",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "USCHO's older Schedule and Results page: NCAA Division I men's college hockey games around one date with score, period and arena, but the date lags (on 2026-12-15 it still showed the 12/10 and 12/11 games, without the 12/11 scores); scores is the current page",
+      "url": "https://www.uscho.com/scoreboard",
+      "format": "html"
+    },
+    {
+      "name": "scores",
+      "about": "NCAA college hockey games of the current game day and the next few in one division (D-I men, D-I women, D-III men, D-III women): the two teams, score once played, start time, arena, conferences, records and national ranks",
+      "url": "https://www.uscho.com/gameday/{division}",
+      "format": "html",
+      "params": {
+        "division": {
+          "type": "enum",
+          "values": [
+            "division-i-men",
+            "division-i-women",
+            "division-iii-men",
+            "division-iii-women"
+          ],
+          "default": "division-i-men",
+          "example": "division-i-men",
+          "about": "NCAA division and gender as USCHO writes it; division-iii-men also carries Division II men"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "NCAA college hockey conference standings for one division (D-I men, D-I women, D-III men, D-III women): conference and overall wins, losses, ties, points and goals for every team",
+      "url": "https://www.uscho.com/standings/{division}",
+      "format": "html",
+      "params": {
+        "division": {
+          "type": "enum",
+          "values": [
+            "division-i-men",
+            "division-i-women",
+            "division-iii-men",
+            "division-iii-women"
+          ],
+          "default": "division-i-men",
+          "example": "division-i-men",
+          "about": "NCAA division and gender as USCHO writes it; division-iii-men also carries Division II men"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "The weekly USCHO.com college hockey poll for one division: the ranked teams with record, points, first-place votes and last week's rank",
+      "url": "https://www.uscho.com/rankings/{poll}",
+      "format": "html",
+      "params": {
+        "poll": {
+          "type": "enum",
+          "values": [
+            "d-i-mens-poll",
+            "d-i-womens-poll",
+            "d-iii-mens-poll",
+            "d-iii-womens-poll"
+          ],
+          "default": "d-i-mens-poll",
+          "example": "d-i-mens-poll",
+          "about": "Which poll: Division I men, Division I women, Division III men, Division III women"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.uscho.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file is User-agent: * with an empty Disallow"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page was found: the page data links only a privacy policy.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:10:09Z",
+    "url": "https://www.uscho.com/scoreboard",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 418349,
+    "sample_fields": [
+      "hscore",
+      "vscore",
+      "home_name",
+      "vis_name",
+      "starttime",
+      "arena_name"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15: robots.txt (User-agent: * with an empty Disallow) allows every path, and the pages answered ShortstopBot 200 with their data. Each page is a server-rendered app that carries its data as HTML-escaped JSON in the data-page attribute of the app root. A second check at 22:44-22:46Z: the probe passed again; scores (/gameday/division-i-men) answered 200 and held the Division I men's games of 2026-12-15 (Holy Cross at Dartmouth, 6:30 ET, Thompson Arena), 12/16, 12/18, 12/19 and 12/28 in props.games.res, keyed by date, with home_name, vis_name, hscore, vscore, starttime, arena_name, conferences, records and ranks, so it is now callable; the site menu gives the same four division paths for gameday and standings, and the four poll paths. rankings gave the Division I men's poll of 2026-12-14 (props.content.data: rnk, shortname, record, pts, first_pv, prev_rnk), Providence first; standings (props.content.data, by conference code) gave conference and overall W-L-T, points and goals for and against. scoreboard (/scoreboard) is an older WordPress page, Schedule and Results: at 22:45Z it still carried only the games of 12/10 and 12/11, and the 12/11 games had no scores, while its own list of game days includes 12/12, 12/13, 12/15 and 12/16 and every other page carried the 12/15 games. An earlier note called 12/10 and 12/11 the last games before the exam break; that was wrong. So scoreboard is kept without params and is no longer callable. It is still the probe URL, since it answers with the same game fields. How quickly scores change during a game was not checked."
+}

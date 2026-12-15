@@ -1,0 +1,67 @@
+{
+  "id": "pa-gaming-control-board-revenue",
+  "name": "Pennsylvania Gaming Control Board revenue reports",
+  "operator": "Pennsylvania Gaming Control Board",
+  "homepage": "https://gamingcontrolboard.pa.gov",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "revenue-reports",
+      "about": "Pennsylvania Gaming Control Board revenue page: links to the fiscal-year monthly sports wagering report summary and fantasy contest revenue report (Excel and PDF), with the other gaming revenue reports",
+      "url": "https://gamingcontrolboard.pa.gov/news-and-transparency/revenue",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://gamingcontrolboard.pa.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the revenue page links no terms-of-use page, and none was looked for elsewhere on the site.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:14Z",
+    "url": "https://gamingcontrolboard.pa.gov/news-and-transparency/revenue",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 95901,
+    "sample_fields": [
+      "Monthly%20Sports%20Wagering%20Report%20Summary",
+      "Fantasy%20Contest%20Monthly%20Revenue%20Report"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt has no rule against the page, and it answered the declared agent 200 (95,901 bytes). It links the fiscal-year workbooks \"FY26-27 Monthly Sports Wagering Report Summary\" and \"FY26-27 Fantasy Contest Monthly Revenue Report\", each as .xlsx and .pdf under /sites/default/files/2026-11/, beside the slot, table game and VGT revenue reports. The files were not downloaded, and their names change with the fiscal year and upload month, so the page has to be read to find them."
+}

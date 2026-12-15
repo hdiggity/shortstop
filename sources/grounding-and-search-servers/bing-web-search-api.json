@@ -1,0 +1,67 @@
+{
+  "id": "bing-web-search-api",
+  "name": "Bing Web Search API",
+  "operator": "Microsoft",
+  "homepage": "https://www.microsoft.com/en-us/bing/apis",
+  "docs": "https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "BING_SEARCH_API_KEY"
+    ],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Retired 2025-08-11: no key works and none is issued. Before that, a free instance allowed 1,000 transactions a month at 3 a second, with paid tiers above it."
+  },
+  "endpoints": [
+    {
+      "name": "web-search",
+      "about": "Bing web results for a query (retired)",
+      "url": "https://api.bing.microsoft.com/v7.0/search",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.bing.microsoft.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:13Z",
+    "url": "https://api.bing.microsoft.com/v7.0/search?q=nfl",
+    "status": 401,
+    "content_type": "",
+    "bytes": 224,
+    "sample_fields": [
+      "error.code",
+      "error.message"
+    ]
+  },
+  "status": "dead",
+  "notes": "Dead: Microsoft's lifecycle notice (https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement, read at 21:32Z) says the Bing Search APIs were retired on 2025-08-11, every existing instance was decommissioned, and the product can no longer be used or signed up for. It sends former users to Grounding with Bing Search in Azure AI Agents, which feeds web results into a model's answer instead of returning raw results, and needs an Azure subscription. The old homepage now shows that product, and says Grounding with Bing is being replaced by Web IQ, which powers the web search tool in the Microsoft Foundry Responses API. The old pricing page (microsoft.com/en-us/bing/apis/pricing) answered 404 at 21:33Z; search-engine copies of it list the free instance recorded in access.limits. The API host still answers: a GET with no key returned 401 JSON (\"Access denied due to invalid subscription key or wrong API endpoint\") at 21:21Z and again at 21:32Z, which is not a working API. Its results came from Bing's own index."
+}

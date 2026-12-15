@@ -1,0 +1,94 @@
+{
+  "id": "iff-floorball-site",
+  "name": "IFF floorball site (events)",
+  "operator": "International Floorball Federation (IFF)",
+  "homepage": "https://floorball.sport",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "floorball"
+    ],
+    "competitions": [
+      "World Floorball Championships (WFC)",
+      "U19 World Floorball Championships",
+      "IFF Champions Cup",
+      "The World Games"
+    ],
+    "data": [
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "Upcoming international floorball events (World Floorball Championships, U19 championships and qualifiers, IFF Champions Cup) with their dates",
+      "url": "https://floorball.sport/upcoming-events/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "world-ranking",
+      "about": "IFF world ranking of national floorball teams, men, women, under-19 or 3v3: rank and country, and for 3v3 separate women's and men's tables with points from the last three 3v3 championships",
+      "url": "https://floorball.sport/rankings/{ranking}/",
+      "format": "html",
+      "params": {
+        "ranking": {
+          "type": "enum",
+          "values": [
+            "mens-wfc-rankings",
+            "womens-wfc-rankings",
+            "mens-u19-wfc-rankings",
+            "womens-u19-wfc-rankings",
+            "3v3-wfc-rankings"
+          ],
+          "default": "mens-wfc-rankings",
+          "example": "mens-wfc-rankings",
+          "about": "Which ranking: men, women, men's under-19, women's under-19, or 3v3 (women and men on one page)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://floorball.sport/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preference stated. The file has an empty Disallow for every agent."
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms of use were found: the page links only a privacy policy.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:32:03Z",
+    "url": "https://floorball.sport/upcoming-events/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 175778,
+    "sample_fields": [
+      "Upcoming Events",
+      "Champions Cup",
+      "WFC"
+    ]
+  },
+  "status": "verified",
+  "notes": "The federation's WordPress site. robots.txt has an empty Disallow for every agent and states no usage preference, and the events page answered the declared agent with no login on 2026-12-15, so it is verified. events lists the upcoming international events with their dates (IFF Champions Cup 2027 in January, the U19 qualifiers and championships, the Women's WFC in December 2027); /events/ redirects there, so the probe now asks for it directly. The world rankings are the five pages under /rankings/ that every page's navigation links to. On 2026-12-15 the men's page (47 nations, Sweden first, rank and country only) and the 3v3 page (women's and men's tables with total points and placings at the 2024 to 2026 3v3 championships) answered the declared agent, so world-ranking is callable; the women's and under-19 pages were not requested. Match results and live statistics are in the IFF app (app.floorball.sport), not requested."
+}

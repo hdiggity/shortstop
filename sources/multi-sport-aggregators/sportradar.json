@@ -1,0 +1,162 @@
+{
+  "id": "sportradar",
+  "name": "Sportradar developer APIs",
+  "operator": "Sportradar",
+  "homepage": "https://developer.sportradar.com",
+  "docs": "https://developer.sportradar.com/getting-started/docs/authentication",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "golf",
+      "motorsport",
+      "cricket",
+      "rugby-union",
+      "rugby-league",
+      "mma",
+      "esports"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "injuries",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTRADAR_API_KEY"
+    ],
+    "signup": "https://marketplace.sportradar.com/signup",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Trial keys: 1,000 requests per rolling 30 days at 1 request a second, for 30 days (developer docs, read through a web search on 2026-12-15). Production access is a paid contract. Each application on an account has one master key valid across every product on it. The key goes in the x-api-key header; keys in the URL query (api_key=) are deprecated and will be rejected from 2027-02-17 (authentication page, read 2026-12-15).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "nfl-season-schedule",
+      "about": "NFL schedule for one season and season type: every game with teams, venue, broadcast and status",
+      "url": "https://api.sportradar.com/nfl/official/trial/v7/en/games/{year}/{seasonType}/schedule.json",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "PRE",
+            "REG",
+            "PST"
+          ],
+          "default": "REG",
+          "example": "REG",
+          "about": "Preseason, regular season or postseason"
+        }
+      }
+    },
+    {
+      "name": "nfl-play-by-play",
+      "about": "NFL play-by-play for one game: every play with possession, field position and player stats",
+      "url": "https://api.sportradar.com/nfl/official/trial/v7/en/games/{gameId}/pbp.json",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "slug",
+          "example": "2148ee07-5ef0-4225-ab7b-7e90828916cb",
+          "about": "Sportradar game id (a UUID), from the schedule"
+        }
+      }
+    },
+    {
+      "name": "nba-daily-schedule",
+      "about": "NBA games on one date with teams, venue, broadcast and status",
+      "url": "https://api.sportradar.com/nba/trial/v8/en/games/{date}/schedule.json",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "YYYY/MM/DD",
+          "example": "2026-12-14",
+          "about": "The league game day, not the UTC day"
+        }
+      }
+    },
+    {
+      "name": "nba-game-summary",
+      "about": "NBA game summary: top-level box score with team and player game stats",
+      "url": "https://api.sportradar.com/nba/trial/v8/en/games/{gameId}/summary.json",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "slug",
+          "example": "1f730a9a-8221-48ff-a259-ac2103fb58b0",
+          "about": "Sportradar game id (a UUID), from the daily schedule"
+        }
+      }
+    },
+    {
+      "name": "nhl-daily-schedule",
+      "about": "NHL games on one date with teams, venue, broadcast and status",
+      "url": "https://api.sportradar.com/nhl/trial/v7/en/games/{date}/schedule.json",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "YYYY/MM/DD",
+          "example": "2026-12-14",
+          "about": "The league game day, not the UTC day"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.sportradar.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404, so no rules"
+  },
+  "terms": {
+    "url": "https://developer.sportradar.com/sportradar-updates/page/terms-and-conditions",
+    "summary": "The master terms define a free trial as 'non-commercial use ... for internal testing and evaluation purposes only' and say a trial customer may not use the products for 'any commercial use or any use involving publication or display of the Data or Content in any form or media'. A paid order form licenses display on the properties it names and requires a 'powered by Sportradar' logo there.",
+    "public_display": "no",
+    "attribution": "A 'powered by Sportradar' logo on the properties of a paid contract.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:56Z",
+    "url": "https://api.sportradar.com/nfl/official/trial/v7/en/games/2026/REG/schedule.json",
+    "status": 403,
+    "content_type": "",
+    "bytes": 245,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. A keyless request answered 403 with an 'Authentication Error' page and no content type (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15); robots.txt on api.sportradar.com is a 404, which sets no rules. Params from documentation, not called: paths and example game ids come from the NFL v7 play-by-play and NBA v8 game summary reference pages on developer.sportradar.com, read that day, and the NHL v7 daily schedule from Sportradar's reference as a web search surfaced it. Because the key goes only in the x-api-key header, these URLs carry no key placeholder, and a deployment has to send the header to call them. The URLs use the trial access level; a production key replaces trial with production in the path. Push feeds are contract only. sources/motorsport-and-racing/sportradar-racing.json describes the racing APIs of the same vendor."
+}

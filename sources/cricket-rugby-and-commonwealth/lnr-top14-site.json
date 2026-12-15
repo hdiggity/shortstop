@@ -1,0 +1,105 @@
+{
+  "id": "lnr-top14-site",
+  "name": "Top 14 official site (LNR)",
+  "operator": "Ligue Nationale de Rugby",
+  "homepage": "https://top14.lnr.fr",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [
+      "Top 14"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "current-round",
+      "about": "Top 14 (French rugby union) fixtures and results of the current round: date, kick-off time, teams with league position, score, in French",
+      "url": "https://top14.lnr.fr/calendrier-et-resultats",
+      "format": "html",
+      "cadence_s": 3600,
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Top 14 table (classement): position, points, played, won, drawn, lost, bonus points, points for and against, difference, form and next match for every club, in French; the table sits inside a template element, which a reader of the page's words drops",
+      "url": "https://top14.lnr.fr/classement",
+      "format": "html",
+      "cadence_s": 3600
+    },
+    {
+      "name": "round",
+      "about": "Top 14 fixtures and results of one round (journée) of one season, with date, kick-off, teams with position and score, in French",
+      "url": "https://top14.lnr.fr/calendrier-et-resultats/{season}/j{round}",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026-2027",
+          "default": "2026-2027",
+          "about": "Season as two years joined by a hyphen"
+        },
+        "round": {
+          "type": "int",
+          "example": "11",
+          "about": "Round (journée) number, 1 to 26"
+        }
+      }
+    },
+    {
+      "name": "match-sheet",
+      "about": "One Top 14 match sheet (feuille de match); its tries and cards sit in page attributes, not in the page's words",
+      "url": "https://top14.lnr.fr/feuille-de-match/{season}/j{round}/{match}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://top14.lnr.fr/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://top14.lnr.fr/page/cgu",
+    "summary": "The LNR terms grant no right beyond consulting the sites: reproduction is allowed only \"aux fins exclusives d'information pour un usage personnel et strictement privé\", every other reproduction or use is expressly forbidden, and any use of the content needs the LNR's prior express authorization. No clause on robots or automated reading was found.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:39Z",
+    "url": "https://top14.lnr.fr/calendrier-et-resultats",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 166795,
+    "sample_fields": [
+      "Calendrier et résultats",
+      "Journée",
+      "Feuille de match",
+      "TOP 14"
+    ]
+  },
+  "status": "verified",
+  "notes": "The LNR's own Top 14 site, server-rendered HTML in French. robots.txt allows every path read here. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:08Z and 23:33Z, and at 23:36Z and 23:37Z the current round (round 12 of 2026-2027, 19 and 20 December, not yet played, with kick-off times, broadcasters and each club's position) and round 11 (seven results, such as Stade Toulousain 29, Racing 92 12) answered HTTP 200 with data that Shortstop's page reader keeps. Those two are callable. The table page and the Toulouse v Racing 92 match sheet answer HTTP 200 too, but the reader cannot see their data, so neither takes parameters. The table (14 clubs, Pau and Toulouse level on 37 points after 11 rounds) is in the raw page, but inside a template element (the Général tab), which the reader drops: read through it on 2026-12-15 at 23:36Z, the table page gave its headings and not one club, so it was made uncallable that day. The match sheet holds its tries and yellow cards only inside page attributes; its address is the round, then the match id and the two clubs (11895-toulouse-racing-92). Each club's league position also shows beside its name on the round pages. Pages run 150 to 260 KB."
+}

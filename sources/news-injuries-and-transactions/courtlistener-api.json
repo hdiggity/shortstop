@@ -1,0 +1,67 @@
+{
+  "id": "courtlistener-api",
+  "name": "CourtListener REST API",
+  "operator": "Free Law Project",
+  "homepage": "https://www.courtlistener.com",
+  "docs": "https://www.courtlistener.com/help/api/rest/",
+  "kind": "search",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "COURTLISTENER_API_TOKEN"
+    ],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "free account token, sent in an Authorization header; limits on the documentation page (not read today)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Search US federal court cases (dockets and filings in the RECAP archive of PACER) by keyword: athlete lawsuits, league antitrust cases, NIL disputes",
+      "url": "https://www.courtlistener.com/api/rest/v4/search/?q={query}&type=r",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.courtlistener.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: robots.txt itself answered 403 to the declared agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.courtlistener.com/api/rest/v4/search/?q=NCAA&type=r",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 58,
+    "sample_fields": [
+      "detail"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key: the v4 search API answered HTTP 401 (detail: Authentication credentials were not provided.), and did again when re-checked on 2026-12-15 at 21:31Z. A token comes with a free CourtListener account and is sent in an Authorization header, which a URL placeholder cannot carry, so no endpoint is made callable. robots.txt itself answered HTTP 403 to the declared agent (again at 21:25Z), which counts as no robots.txt, while the API answered with JSON rather than a refusal. type=r searches federal cases from the RECAP archive; court opinions, state courts included, are type=o. Useful for athlete, league, NIL and NCAA court cases."
+}

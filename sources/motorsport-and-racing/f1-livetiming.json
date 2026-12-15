@@ -1,0 +1,57 @@
+{
+  "id": "f1-livetiming",
+  "name": "Formula 1 live timing feeds",
+  "operator": "Formula One Digital Media (Formula 1)",
+  "homepage": "https://www.formula1.com",
+  "docs": null,
+  "kind": "stream",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "live",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "session-index",
+      "url": "https://livetiming.formula1.com/static/{year}/Index.json",
+      "format": "json",
+      "about": "Index of one season's sessions on the live timing host; answered 401 to the declared agent"
+    }
+  ],
+  "robots": {
+    "url": "https://livetiming.formula1.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": "https://www.formula1.com/en/information/legal-notices.7egvZU48hzrypubGBNcQKt",
+    "summary": "The legal notices say site material is \"for your personal, non-commercial use only\" and that users agree not to \"distribute copy extract or commercially exploit such material or content\". They name \"live timing data, historical race data\" as protected by copyright and database rights, and the F1 App section bars using the app \"in an automated manner\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 the static session index (https://livetiming.formula1.com/static/2026/Index.json) answered HTTP 401 with an empty body to the declared agent, where no key is expected: a refusal by the source's own servers, so this source is blocked and was not requested again. robots.txt on the same host answered HTTP 403, which sets no rules. The SignalR stream on the same host was not requested. openf1 and jolpica-f1 cover Formula 1."
+}

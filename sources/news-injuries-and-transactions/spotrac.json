@@ -1,0 +1,70 @@
+{
+  "id": "spotrac",
+  "name": "Spotrac",
+  "operator": "Spotrac",
+  "homepage": "https://www.spotrac.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "MLS"
+    ],
+    "data": [
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "NFL contracts",
+      "url": "https://www.spotrac.com/nfl/contracts/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.spotrac.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the robots.txt read too"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.spotrac.com/nfl/contracts/",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 919,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked (servers): the declared agent was refused at the edge. /nfl/contracts/ answered HTTP 403 from CloudFront at 21:15:33Z (919 bytes, 'Request blocked'), and robots.txt answered 403 as well. Not asked again."
+}

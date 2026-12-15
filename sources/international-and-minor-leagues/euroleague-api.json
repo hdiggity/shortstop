@@ -1,0 +1,188 @@
+{
+  "id": "euroleague-api",
+  "name": "EuroLeague API",
+  "operator": "Euroleague Basketball",
+  "homepage": "https://www.euroleaguebasketball.net",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "EuroLeague",
+      "EuroCup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "identity",
+      "venues",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. The schedule answer is cached for two hours (Cache-Control max-age=7200), standings and player statistics for 60 seconds.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Every game of one EuroLeague or EuroCup season: date, round, both clubs, final score, quarter partials, venue, referees, attendance and whether it has been played (large: the whole season)",
+      "url": "https://api-live.euroleague.net/v2/competitions/{competition}/seasons/{competition}{season}/games",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        }
+      }
+    },
+    {
+      "name": "round-games",
+      "about": "The games of one round of a EuroLeague or EuroCup season: start time, both clubs, score, quarter partials, venue and whether each has been played",
+      "url": "https://api-live.euroleague.net/v2/competitions/{competition}/seasons/{competition}{season}/games?roundNumber={round}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        },
+        "round": {
+          "type": "int",
+          "example": "10",
+          "about": "Round number within the season, from 1 (the schedule endpoint gives each game's round)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "EuroLeague or EuroCup standings as they stood after one round: position, games played, wins, losses, points for and against, home and away records, last-five form, for every club (EuroCup clubs carry their group)",
+      "url": "https://api-live.euroleague.net/v3/competitions/{competition}/seasons/{competition}{season}/rounds/{round}/basicstandings",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        },
+        "round": {
+          "type": "int",
+          "example": "10",
+          "about": "The round the table is taken after: the latest played round gives the current standings"
+        }
+      }
+    },
+    {
+      "name": "player-stats",
+      "about": "Season statistics of every EuroLeague or EuroCup player: games, minutes, points, rebounds, assists, steals, blocks, shooting and PIR, per game or as totals",
+      "url": "https://api-live.euroleague.net/v3/competitions/{competition}/statistics/players/traditional?SeasonMode=Single&SeasonCode={competition}{season}&statisticMode={mode}&limit=400",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "E",
+            "U"
+          ],
+          "default": "E",
+          "example": "E",
+          "about": "E for the EuroLeague, U for the EuroCup"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is the 2026-27 season"
+        },
+        "mode": {
+          "type": "enum",
+          "values": [
+            "PerGame",
+            "Accumulated"
+          ],
+          "default": "PerGame",
+          "example": "PerGame",
+          "about": "PerGame for averages, Accumulated for season totals"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api-live.euroleague.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms for the API were found. The league site (www.euroleaguebasketball.net, which redirected to www.euroleaguebasketball.com) answered HTTP 429 for robots.txt, and the page it served for /en/terms-and-conditions was a 404 whose footer linked only a privacy policy and a cookies policy. Nothing that governs automated use or showing the data was read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:30Z",
+    "url": "https://api-live.euroleague.net/v2/competitions/E/seasons/E2026/games",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 763763,
+    "sample_fields": [
+      "total",
+      "data[].identifier",
+      "data[].gameCode",
+      "data[].utcDate",
+      "data[].played",
+      "data[].local.club.code",
+      "data[].local.score",
+      "data[].road.score",
+      "data[].venue.name",
+      "data[].gameStatus"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own competition API. api-live.euroleague.net serves no robots.txt (404) and answered the declared agent with no key on 2026-12-15, so it is verified. Called today: schedule for the 2026-27 EuroLeague (competition E, season 2026: all 380 games, each with round, UTC and local start, both clubs with score and quarter partials, venue, referees, attendance and status), round-games for round 10 (10 games, all played), standings after round 10 (20 clubs) and player-stats per game (229 players). The host also serves a Swagger UI (/swagger/index.html) with v1, v2 and v3 definitions, but all three list no paths to an anonymous reader and declare an API-key header, so the operator documents nothing publicly: access.basis is public-endpoint and the paths come from the community wrapper github.com/giasemidis/euroleague_api. The EuroCup is competition U on the same paths and answered too, checked later the same day: round-games for round 1 (16 games, all played), standings after round 10 (32 clubs, each with its group) and player-stats per game (359 players, under the limit of 400). Live clock, box score, play-by-play and shots are in euroleague-live-feeds."
+}

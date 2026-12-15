@@ -1,0 +1,91 @@
+{
+  "id": "letour-race-centre",
+  "name": "Tour de France official site",
+  "operator": "Amaury Sport Organisation",
+  "homepage": "https://www.letour.fr",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cycling"
+    ],
+    "competitions": [
+      "Tour de France"
+    ],
+    "data": [
+      "scores",
+      "rankings",
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.letour.fr",
+      "format": "html"
+    },
+    {
+      "name": "rankings",
+      "about": "Tour de France general classification after the latest stage, the final standings once the race is over: rank, rider, number, team, total time, gap and time bonuses, with the list of stages",
+      "url": "https://www.letour.fr/en/rankings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "stage-result",
+      "about": "Result of one stage of the current or last Tour de France: rank, rider, team, stage time, gap, bonuses and penalties, with the stage's start and finish towns and distance",
+      "url": "https://www.letour.fr/en/rankings/stage-{stage}",
+      "format": "html",
+      "params": {
+        "stage": {
+          "type": "int",
+          "example": "20",
+          "about": "Stage number, 1 to 21"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.letour.fr/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:49:18Z",
+    "url": "https://www.letour.fr/en/rankings",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 709849,
+    "sample_fields": [
+      "General ranking",
+      "Rankings - Stage",
+      "Total distance covered",
+      "Gap"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today as public pages. On 2026-12-15 two pages of letour.fr answered the declared agent 200 with the tables in the HTML: the rankings page, which showed the 2026 Tour's final general classification after stage 21 (Tadej Pogacar first in 73h 56' 26'', Remco Evenepoel second at 6' 26'', Isaac del Toro third), and the stage 20 page, which showed that stage's result (Le Bourg d'Oisans to Alpe d'Huez, 170.9 km, won by Richard Carapaz). The points, mountains, youth and team classifications load into the page through /en/ajax/ranking/ calls with a per-page hash, so only the first table of each page is claimed. The live race centre (racecenter.letour.fr) was not looked at beyond its robots.txt, which served no rules, so live data is not claimed; the race runs in July. A guess at /en/overall-ranking answered 404."
+}

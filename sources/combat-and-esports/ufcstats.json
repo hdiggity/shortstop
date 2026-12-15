@@ -1,0 +1,57 @@
+{
+  "id": "ufcstats",
+  "name": "UFC Stats",
+  "operator": "Ultimate Fighting Championship",
+  "homepage": "https://ufcstats.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "mma"
+    ],
+    "competitions": [
+      "UFC"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "completed-events",
+      "url": "https://ufcstats.com/statistics/events/completed",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://ufcstats.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "None published on the site that could be reached; UFC's own terms (ufc.com/terms) bar robots and any automatic device.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "robots.txt allows it, but on 2026-12-15 the declared user agent was redirected to www.ufcstats.com and got HTTP 200 with a 2,978-byte \"Checking your browser... This site requires JavaScript\" page and no data. Shortstop does not run challenge scripts or disguise itself, so the fight-by-fight statistics are closed to it."
+}

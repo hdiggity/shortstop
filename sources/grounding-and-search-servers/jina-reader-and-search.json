@@ -1,0 +1,75 @@
+{
+  "id": "jina-reader-and-search",
+  "name": "Jina AI Reader and Search",
+  "operator": "Jina AI",
+  "homepage": "https://jina.ai",
+  "docs": "https://jina.ai/reader/",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "JINA_API_KEY"
+    ],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Reader (r.jina.ai) answers 20 requests a minute per IP with no key and 500 a minute with a free key (jina.ai/reader rate table, read earlier today); Search (s.jina.ai) needs a key.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "reader",
+      "about": "Any web page as Markdown, fetched with a browser engine: prepend r.jina.ai to the page URL",
+      "url": "https://r.jina.ai/{url}",
+      "format": "text"
+    },
+    {
+      "name": "search",
+      "about": "Web search results with each page read as Markdown",
+      "url": "https://s.jina.ai/?q={query}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://r.jina.ai/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *); s.jina.ai/robots.txt says the same"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:26Z",
+    "url": "https://s.jina.ai/?q=nfl",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 349,
+    "sample_fields": [
+      "code",
+      "name",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. robots.txt on r.jina.ai and s.jina.ai disallows / for every agent, but Jina documents both for programs (https://jina.ai/reader/, read today: \"Use r.jina.ai to read a URL and fetch its content\", \"Simply prepend https://s.jina.ai/?q= to your query\"), so it is a documented API and robots.txt is recorded as it stands. Its rate table gives r.jina.ai 20 requests a minute without a key and s.jina.ai no keyless tier. A GET of s.jina.ai/?q=nfl with no key answered 401 JSON (AuthenticationRequiredError: \"Please provide a valid API key via Authorization header\") at 21:37Z: it asks for a key and does not refuse this agent. Neither endpoint is callable here: search takes its key in a header, and the reader takes a whole page address, which no typed parameter accepts. Re-judged on 2026-12-15 from blocked: the earlier block rested on how the reader fetches other sites, which is not one of the things that decide a status here (robots.txt, usage preferences and the source's own servers), and none of those refuses this reader. As a record: the reader fetches with a browser engine, checks robots.txt only when the caller sends X-Robots-Txt, and offers X-User-Agent to \"Override the browser User-Agent string. Useful for accessing sites that require specific browsers or block crawlers\" (same page). The page does not say where s.jina.ai's search results come from."
+}

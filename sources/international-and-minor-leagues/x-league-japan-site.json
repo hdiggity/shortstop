@@ -1,0 +1,87 @@
+{
+  "id": "x-league-japan-site",
+  "name": "X League site",
+  "operator": "X League (Japan American football association for company and club teams)",
+  "homepage": "https://www.xleague.jp",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "X League",
+      "Rice Bowl"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "X League (Japan American football) upcoming games, in Japanese: date, kickoff time, teams, stadium and tickets, Rice Bowl included",
+      "url": "https://www.xleague.jp/schedule",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "results",
+      "about": "X League (Japan American football) results of the current season, in Japanese: every finished top-division (X1 Super) game round by round with date, kickoff, teams, final score and stadium, Rice Bowl tournament games and forfeits included",
+      "url": "https://www.xleague.jp/score",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "X League (Japan American football) top-division (X1 Super) standings with wins, losses, ties, points for and against, the week-by-week results grid, the Rice Bowl tournament bracket with scores and team stat rankings, in Japanese",
+      "url": "https://www.xleague.jp/standings",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.xleague.jp/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *). The whole file is that rule; xleague.jp serves the same file."
+  },
+  "terms": {
+    "url": "https://www.xleague.jp/terms",
+    "summary": "The terms (set 2026-04-14, revised 2026-05-02; Japanese) say users may not copy, repost, alter, distribute or publicly transmit the content without the association's prior written consent, except for private use and where the law allows. The list of prohibited acts covers unlawful acts, interfering with the service, unauthorized access and ticket resale; it does not mention automated reading.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:11:16Z",
+    "url": "https://xleague.jp/schedule",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 56158,
+    "sample_fields": [
+      "富士通",
+      "パナソニック",
+      "amefootlive"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: the schedule, standings and results pages answered the declared agent 200 with no login, server-rendered in Japanese. Re-checked that evening: the recorded probe passed at 21:37:03Z through the redirect from xleague.jp to www.xleague.jp, the standings page answered at 21:38:35Z and the results page at 21:38:47Z (called again through the tool at about 21:41Z). The schedule page lists upcoming games with date, kickoff, teams and stadium: on 2026-12-15 only the Rice Bowl on 2027-01-03, Panasonic Impulse against Fujitsu Frontiers at Tokyo Dome. The standings page carries the X1 Super table (games, wins, losses, ties, percentage, points, points for and against), a second table for Rice Bowl qualification, the week-by-week results grid (each team's score in every round; the earlier about line called it a head-to-head grid), the Rice Bowl tournament bracket with scores and team stat rankings. The results page lists every finished X1 Super game of the 2026 season, newest first and grouped by round (Rice Bowl semifinals and quarterfinals, autumn series rounds 5 to 11, spring series rounds 1 to 4), each with date, kickoff, teams, score and stadium, forfeits marked; it is now callable. Single game pages (/score/<id>), the X1 Area, X2 and X3 pages on xleague-nfa.jp and the live-scoring host live.amefootlive.jp were not requested."
+}

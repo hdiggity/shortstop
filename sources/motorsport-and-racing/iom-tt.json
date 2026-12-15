@@ -1,0 +1,76 @@
+{
+  "id": "iom-tt",
+  "name": "Isle of Man TT results pages",
+  "operator": "Isle of Man TT Races (Isle of Man Department for Enterprise)",
+  "homepage": "https://www.iomttraces.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "Isle of Man TT"
+    ],
+    "data": [
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "results-index",
+      "about": "Isle of Man TT results for one year: each qualifying session and race day with links to the start list, result, lap-by-lap and fastest-lap PDFs for every class",
+      "url": "https://www.iomttraces.com/racing/page/{year}-results/",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "TT year; the event runs in late May and early June"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.iomttraces.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found: the footer links cookie, privacy, ticketing, competition and live-pass policies but no general terms of use for the site.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:36:25Z",
+    "url": "https://www.iomttraces.com/racing/page/2026-results/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 45961,
+    "sample_fields": [
+      "2026 Results",
+      "Supersport",
+      "Lap by Lap"
+    ]
+  },
+  "status": "verified",
+  "notes": "The TT's official results index, a public page; robots.txt allows it. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed at 22:36:25Z and again at 22:43:43Z, and results-index answered 200 for 2026 (45,961 bytes, at 22:36Z and again at 22:44:08Z) and for 2025 (46,968 bytes). The 2026 page lists five qualifying sessions from 26 May and three race days from 31 May (Superbike, two Supersport races, a Sportbike race and a one-lap Senior TT) with links named Start List, Results, Lap by Lap and Fast Laps. Those links point at PDFs on iom-tt-races.s3.eu-west-1.amazonaws.com (seen from their addresses; none was requested), a format the reader does not read, so an agent gets the sessions, races and links, not the times inside them. The event runs once a year (the 2027 dates on the page are 31 May to 12 June), and its live timing during race week is a separate service that was not examined."
+}

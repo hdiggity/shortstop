@@ -1,0 +1,135 @@
+{
+  "id": "scoresandodds",
+  "name": "ScoresAndOdds",
+  "operator": "Better Collective",
+  "homepage": "https://www.scoresandodds.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA Football",
+      "NCAA Basketball",
+      "WNBA"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scores-and-odds",
+      "about": "One league's games today (the current week for the NFL): score or start time, opening line for games not yet played, line movement, and the current spread (puck line or run line), total and moneyline. NFL, NBA, MLB, NHL, college football, college basketball, WNBA",
+      "url": "https://www.scoresandodds.com/{league}",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "ncaaf",
+            "ncaab",
+            "wnba"
+          ],
+          "example": "nba",
+          "about": "League: ncaaf is college football, ncaab college basketball"
+        }
+      }
+    },
+    {
+      "name": "nfl-week",
+      "about": "Every NFL game of one week, past or coming: final or live score or start time, opening line for games not yet played, line movement, and the spread, total and moneyline",
+      "url": "https://www.scoresandodds.com/nfl?week={week}",
+      "format": "html",
+      "params": {
+        "week": {
+          "type": "slug",
+          "example": "2026-reg-14",
+          "about": "Season, phase and week, as in the page's week picker: 2026-reg-14 is week 14 of the 2026 regular season, 2026-pre-1 a preseason week, 2026-post-1 the first playoff round"
+        }
+      }
+    },
+    {
+      "name": "scores-and-odds-by-date",
+      "about": "One league's games on one day, past or coming: score or start time, opening line for games not yet played, line movement, and the spread (puck line or run line), total and moneyline. NBA, MLB, NHL, college basketball, WNBA",
+      "url": "https://www.scoresandodds.com/{league}?date={date}",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "mlb",
+            "nhl",
+            "ncaab",
+            "wnba"
+          ],
+          "example": "nhl",
+          "about": "League: ncaab is college basketball"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-16",
+          "about": "The game day"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.scoresandodds.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:49Z",
+    "url": "https://www.scoresandodds.com/nfl",
+    "status": 200,
+    "content_type": "text/html;charset=UTF-8",
+    "bytes": 380879,
+    "sample_fields": [
+      "current-spread",
+      "current-total",
+      "current-moneyline",
+      "team-name"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15. At 21:37:49Z /nfl answered the declared agent 200 (380,879 bytes) with the week-15 NFL board: for every game the rotation numbers, records, opening line, line movement and the current spread, total and moneyline, plus live game state. An earlier request at 20:08:14Z had answered 404 with the site's own error page reading \"Invalid week parameter provided.\": an application error while the NFL week was being worked out, not a refusal, and it did not recur, so the source was re-judged by robots.txt and the server's answer alone. robots.txt has no rule against these paths, query strings included, and states no usage preferences; no response carried a Content-Signal or Content-Usage header. The dated and weekly pages carry a robots meta tag of noindex, which asks search engines not to index them; nothing here keeps an index. Called today with their examples: scores-and-odds (nba: 200, that night's NBA board), nfl-week (2026-reg-14: 200, final scores with the closing lines) and scores-and-odds-by-date (nhl, 2026-12-16: 200, that night's games with moneyline, total and puck line). The probe was re-run and passed at 21:41Z. Linked from every page but not requested: /{league}/odds, /{league}/consensus-picks and /{league}/props. Pages are server-rendered HTML. VegasInsider, also Better Collective's, runs on the same platform."
+}

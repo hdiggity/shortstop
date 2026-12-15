@@ -1,0 +1,117 @@
+{
+  "id": "podcast-index-api",
+  "name": "Podcast Index API",
+  "operator": "Podcast Index LLC",
+  "homepage": "https://podcastindex.org",
+  "docs": "https://podcastindex-org.github.io/docs-api/",
+  "kind": "search",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "PODCASTINDEX_API_KEY",
+      "PODCASTINDEX_API_SECRET"
+    ],
+    "signup": "https://api.podcastindex.org/signup",
+    "cost": "free",
+    "documented": true,
+    "limits": "None published in the API documentation read today. Every request is signed with four headers: User-Agent, X-Auth-Key, X-Auth-Date (Unix time) and Authorization, a SHA-1 hash of key, secret and that time.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "podcast-search",
+      "about": "Find podcasts by words in the title, author or owner (a team, league or sports show): Podcast Index feed id, title, author, feed URL and Apple Podcasts id",
+      "url": "https://api.podcastindex.org/api/1.0/search/byterm?q={query}&max={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "nba",
+          "about": "Words to search for"
+        },
+        "limit": {
+          "type": "int",
+          "example": "10",
+          "default": "10",
+          "about": "How many shows, at most 1000"
+        }
+      }
+    },
+    {
+      "name": "podcast-episodes",
+      "about": "Newest episodes of one podcast by its Podcast Index feed id: title, publish time, description, length and audio link",
+      "url": "https://api.podcastindex.org/api/1.0/episodes/byfeedid?id={feedId}&max={limit}",
+      "format": "json",
+      "params": {
+        "feedId": {
+          "type": "int",
+          "example": "75075",
+          "about": "Feed id from podcast-search (feeds[].id); 75075 is the documentation's own example"
+        },
+        "limit": {
+          "type": "int",
+          "example": "10",
+          "default": "10",
+          "about": "How many episodes, newest first"
+        }
+      }
+    },
+    {
+      "name": "episodes-by-apple-id",
+      "about": "Newest episodes of one podcast by its Apple Podcasts id, the id itunes-search returns as collectionId: title, publish time, description, length and audio link",
+      "url": "https://api.podcastindex.org/api/1.0/episodes/byitunesid?id={appleId}&max={limit}",
+      "format": "json",
+      "params": {
+        "appleId": {
+          "type": "int",
+          "example": "1043699613",
+          "about": "Apple Podcasts id; 1043699613 is The Bill Simmons Podcast"
+        },
+        "limit": {
+          "type": "int",
+          "example": "10",
+          "default": "10",
+          "about": "How many episodes, newest first"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.podcastindex.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the documentation address returned only a loader page to a non-browser client, and no terms page was reached today.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:38Z",
+    "url": "https://api.podcastindex.org/api/1.0/search/byterm?q=nba",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 142,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: an open directory of podcasts and their episodes, with an API documented for outside programs at podcastindex-org.github.io/docs-api (its source read today on github.com/Podcastindex-org/docs-api). Keys are free (\"Register for a free API key\"; the API site's Sign Up page is api.podcastindex.org/signup). Every request is signed in headers (key, Unix time and a SHA-1 hash of key, secret and time), so the key never goes in a URL and the server has to sign each call. Without credentials the recorded probe, a search, answered 401 again at 23:22Z and 23:45Z (\"Authorization header value either not set or blank\"). api.podcastindex.org serves a robots.txt with no rules. Three endpoints are callable, params from documentation, not called: podcast search by words, a podcast's newest episodes by Podcast Index feed id, and the same by Apple Podcasts id, which joins it to itunes-search and itunes-lookup. The documentation states no rate limit."
+}

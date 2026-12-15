@@ -1,0 +1,70 @@
+{
+  "id": "formula-e-site",
+  "name": "Formula E results and standings pages",
+  "operator": "Formula E Operations",
+  "homepage": "https://www.fiaformulae.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula E"
+    ],
+    "data": [
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "about": "Formula E season calendar from the official results page: round, city and date of each E-Prix. The standings tables and race results on that page are filled in by script and are not in its HTML",
+      "url": "https://www.fiaformulae.com/en/results-and-standings",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.fiaformulae.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://www.fiaformulae.com/en/terms-and-conditions",
+    "summary": "Site terms: \"Material may not be copied, reproduced, republished, downloaded, posted, broadcast or transmitted in any way except for your own personal non-commercial home use. Any other use requires prior written permission.\" Nothing addresses automated reading.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:54:01Z",
+    "url": "https://www.fiaformulae.com/en/results-and-standings",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 215210,
+    "sample_fields": [
+      "Results and Standings",
+      "round-selector-tile-1",
+      "roundSelectorTile__location",
+      "roundSelectorTile__date"
+    ]
+  },
+  "status": "verified",
+  "notes": "Formula E's official site, read as a public page; robots.txt allows every path except /api/, /en/my-account and /en/logout. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed at 22:36:25Z and calendar answered 200 (215,210 bytes) at 22:36:28Z. A second check read calendar again at 22:44:08Z: the HTML holds the round list of the season the page labels 2027 (season 13 in its links), 21 rounds from Mexico City on 16 January 2027 to Tokyo on 25 July 2027, each with round, city and date; the driver, team and manufacturer tables and the race results are filled in by script, so this page gives the calendar and nothing else. The probe's fields were the page's tab labels, which would be there with no calendar, so they now name the round tiles themselves (round-selector-tile-1 and the tiles' location and date), and the probe passed with them at 22:54:01Z. The site pulls its data through contentfulproxy.stadion.io, which was not probed. /en/results redirects here. The old JSON API is listed, dead, as formula-e-pulselive."
+}

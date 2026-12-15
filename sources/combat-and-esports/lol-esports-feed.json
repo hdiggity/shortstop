@@ -1,0 +1,71 @@
+{
+  "id": "lol-esports-feed",
+  "name": "LoL Esports site feed",
+  "operator": "Riot Games",
+  "homepage": "https://lolesports.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "esports",
+      "league-of-legends"
+    ],
+    "competitions": [
+      "Riot-run professional leagues and international events"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "LOLESPORTS_API_KEY"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "live",
+      "about": "League of Legends esports matches live now, from the feed behind lolesports.com (needs the site's own key, which Shortstop does not use)",
+      "url": "https://esports-api.lolesports.com/persisted/gw/getLive?hl=en-US",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://esports-api.lolesports.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no terms are published for this feed.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://esports-api.lolesports.com/persisted/gw/getLive?hl=en-US",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 23,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "blocked",
+  "notes": "Without a key the gateway answered 403 {\"message\":\"Forbidden\"}, robots.txt included. The key lolesports.com itself sends is embedded in its public pages; Shortstop counts that as a key and does not use it, and Riot offers no signup for this feed, so it is blocked, not needs-key. The official route for LoL esports data is GRID (see grid-esports). The live-stats host feed.lolesports.com answered 403 to a robots.txt request and was not probed further."
+}

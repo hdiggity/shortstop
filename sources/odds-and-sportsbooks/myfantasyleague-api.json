@@ -1,0 +1,101 @@
+{
+  "id": "myfantasyleague-api",
+  "name": "MyFantasyLeague API",
+  "operator": "MyFantasyLeague.com",
+  "homepage": "https://www.myfantasyleague.com",
+  "docs": "https://api.myfantasyleague.com/2026/api_info",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "odds",
+      "injuries",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "The API reference, as search results quote it, says the player database updates at most once a day and advises reading the full player list no more often. MFL gives registered API clients more bandwidth; none is registered here.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "nfl-schedule",
+      "about": "NFL games for one week of a season: kickoff time, seconds left, both teams with home or away, score and point spread",
+      "url": "https://api.myfantasyleague.com/{year}/export?TYPE=nflSchedule&W={week}&JSON=1",
+      "format": "json"
+    },
+    {
+      "name": "injuries",
+      "about": "NFL injury report for one week: each injured player's MFL id and injury status (names come from the players endpoint)",
+      "url": "https://api.myfantasyleague.com/{year}/export?TYPE=injuries&W={week}&JSON=1",
+      "format": "json"
+    },
+    {
+      "name": "adp",
+      "about": "NFL fantasy football average draft position across recent MyFantasyLeague drafts: each player's MFL id, rank and average pick, with the number of drafts counted",
+      "url": "https://api.myfantasyleague.com/{year}/export?TYPE=adp&JSON=1",
+      "format": "json"
+    },
+    {
+      "name": "players",
+      "about": "Every NFL player and team unit in MyFantasyLeague's database for a season: MFL id, name, position and NFL team. Turns the ids in the injuries and adp answers into names; large, and updated at most once a day",
+      "url": "https://api.myfantasyleague.com/{year}/export?TYPE=players&JSON=1",
+      "format": "json"
+    },
+    {
+      "name": "player",
+      "about": "One player by MFL id with details (birthdate, height, weight, college, draft year). From the API reference, not requested",
+      "url": "https://api.myfantasyleague.com/{year}/export?TYPE=players&PLAYERS={playerId}&DETAILS=1&JSON=1",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.myfantasyleague.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /2026/ (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the API pages sit under the path robots.txt disallows.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://api.myfantasyleague.com/2026/export?TYPE=nflSchedule&W=14&JSON=1",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 6420,
+    "sample_fields": [
+      "nflSchedule.week",
+      "nflSchedule.matchup[].kickoff",
+      "nflSchedule.matchup[].gameSecondsRemaining",
+      "nflSchedule.matchup[].team[].id",
+      "nflSchedule.matchup[].team[].isHome",
+      "nflSchedule.matchup[].team[].score",
+      "nflSchedule.matchup[].team[].spread"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Candidate: lowered from verified on 2026-12-15 by a second reader, because the one thing that would let it be read is unconfirmed. robots.txt on the API host (and on www.myfantasyleague.com) disallows /2026/, the path every export call and the API's own reference (/2026/api_info) sit under, so it is usable only as a documented API, which rests on that reference inviting outside programs. The first pass saw this only through search results and did not open the page. The second reader could not open it either without going against robots.txt, found no copy at a path robots.txt allows (/api_info answered 404, and the home page does not mention an API), and had no web search left to repeat the search-result reading. The export API itself answers the declared agent: on 2026-12-15 the recorded week 14 schedule probe passed at 21:42Z and the week 14 injury report answered 200 with 485 entries, and earlier that day ADP (72 players from 5 drafts) and the full player list answered too. Once a person reading /2026/api_info, or the operator, confirms it invites programs, this becomes verified again with year and week params on nfl-schedule and injuries and a year param on adp and players. League pages, standings and live scoring for a single league need its league id and were not looked at."
+}

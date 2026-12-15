@@ -1,0 +1,60 @@
+{
+  "id": "ncaa-graphql-sdataprod",
+  "name": "NCAA.com GraphQL gateway (sdataprod)",
+  "operator": "National Collegiate Athletic Association (NCAA.com is run by Turner Sports Interactive)",
+  "homepage": "https://www.ncaa.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NCAA championships sports, all divisions"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "play-by-play",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "unknown"
+  },
+  "endpoints": [
+    {
+      "name": "graphql-gateway",
+      "url": "https://sdataprod.ncaa.com/",
+      "format": "json",
+      "about": "The GraphQL gateway behind ncaa.com scoreboards and game pages (persisted queries)"
+    }
+  ],
+  "robots": {
+    "url": "https://sdataprod.ncaa.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "HTTP 500, again at 23:06Z and 23:28Z"
+  },
+  "terms": {
+    "url": "https://www.ncaa.com/tos",
+    "summary": "The NCAA.com terms (the site is run by Turner Sports Interactive for the NCAA) say NCAA Content, which they define to include statistics and updated scores, may not be reproduced, published, transmitted or used for commercial purposes without permission. No clause on robots or automated access was found in them.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Not checked, because its robots.txt cannot be read: it answered HTTP 500 on 2026-12-15, again at 23:06Z and 23:28Z. RFC 9309 reads an unreachable robots.txt as disallowing everything, so no data request was made. This is the GraphQL service ncaa.com's scoreboards and game pages load since the casablanca files stopped (see ncaa-casablanca); it takes undocumented persisted-query hashes and is not documented for outside programs. It can be probed once robots.txt answers with rules or a 4xx."
+}

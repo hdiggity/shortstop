@@ -1,0 +1,76 @@
+{
+  "id": "chadwick-register",
+  "name": "Chadwick Baseball Bureau person register",
+  "operator": "Chadwick Baseball Bureau",
+  "homepage": "https://github.com/chadwickbureau/register",
+  "docs": "https://github.com/chadwickbureau/register",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB",
+      "Minor League Baseball",
+      "NPB",
+      "college baseball"
+    ],
+    "data": [
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published beyond those of GitHub raw file hosting",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "people-shard",
+      "about": "One of 16 shards of the person register (people-0.csv to people-f.csv, by the first character of key_person): each person's ids at MLBAM, Retrosheet, Baseball-Reference (major and minor), FanGraphs, NPB, Sports-Reference NFL/NBA/NHL and Wikidata, with name, birth and death dates and first and last seasons played, managed or umpired",
+      "url": "https://raw.githubusercontent.com/chadwickbureau/register/master/data/people-{shard}.csv",
+      "format": "csv"
+    }
+  ],
+  "robots": {
+    "url": "https://raw.githubusercontent.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Chadwick Baseball Bureau",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:00Z",
+    "url": "https://raw.githubusercontent.com/chadwickbureau/register/master/data/people-0.csv",
+    "status": 200,
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 4271763,
+    "sample_fields": [
+      "key_person",
+      "key_mlbam",
+      "key_retro",
+      "key_bbref",
+      "key_fangraphs",
+      "key_wikidata",
+      "name_last",
+      "name_first"
+    ]
+  },
+  "status": "verified",
+  "notes": "The register that ties one baseball person to every id system. Its README (github.com/chadwickbureau/register, read on 2026-12-15) documents the files for reuse: the people index in 16 files, data/people-0.csv through data/people-f.csv, a public extract of the full register updated roughly once a week, under the Open Data Commons Attribution License. So access.basis is documented-api. raw.githubusercontent.com has no robots.txt (404). The probe read shard 0 on 2026-12-15: 200, 4.3 MB, 32,966 people, of whom 8,629 carry an MLBAM id, 1,657 a Retrosheet id, 1,544 a Baseball-Reference id, 1,360 a FanGraphs id, 1,320 a Wikidata id and 500 an NPB id; only 11 carry a Sports-Reference NFL id, 6 an NBA id and none an NHL id, so it is a baseball register. The probe passed again at 21:49Z and a full read at about 21:57Z gave the same counts. Nothing is callable: a question names a player, not a shard, so the register is for loading whole (16 files, about 70 MB if the shards are alike) and matching ids offline, not for reading per question. Only shard 0 was requested today."
+}

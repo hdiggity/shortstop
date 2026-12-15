@@ -1,0 +1,59 @@
+{
+  "id": "oddsshark",
+  "name": "OddsShark",
+  "operator": "OddsShark",
+  "homepage": "https://www.oddsshark.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA Football",
+      "NCAA Basketball"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.oddsshark.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 410"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site no longer serves its own pages.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Gone as a site of its own. On 2026-12-15T20:08:14Z www.oddsshark.com/nfl/odds answered 301 to https://www.covers.com/sport/football/nfl/odds#oddsshark, and its robots.txt answered 410 Gone. The redirect was seen directly; no announcement of the merger was found by web search. See covers."
+}

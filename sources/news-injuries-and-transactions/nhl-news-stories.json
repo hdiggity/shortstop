@@ -1,0 +1,83 @@
+{
+  "id": "nhl-news-stories",
+  "name": "NHL.com news stories (Forge content API)",
+  "operator": "National Hockey League",
+  "homepage": "https://www.nhl.com/news",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Newest NHL.com news stories from the league itself: headline, summary, date, tags (team ids, topics, season), slug and the story's own address on this API",
+      "url": "https://forge-dapi.d3.nhle.com/v2/content/en-us/stories?tags.slug=news&$limit={limit}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "5",
+          "about": "How many stories, newest first"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://forge-dapi.d3.nhle.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://forge-dapi.d3.nhle.com/v2/content/en-us/stories?tags.slug=news&$limit=5",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 22691,
+    "sample_fields": [
+      "pagination",
+      "items[].title",
+      "items[].headline",
+      "items[].summary",
+      "items[].contentDate",
+      "items[].selfUrl",
+      "items[].tags"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt allows / for * with usage search=yes, ai-train=no; a no to training alone does not refuse this reader. The stories query answered at 21:15:33Z with JSON: 5 items with title, headline, summary, contentDate, tags and selfUrl, the newest a game preview dated 20:10Z; pagination.maxItems read 100. Called today: news with limit=5 (200, again at 21:30Z with the same fields). Two stories read in full at 21:35Z showed that selfUrl is the story's address on this API (/v2/content/en-us/stories/<slug>), not an nhl.com page, and that tags are team ids (teamid-1), topics (game-preview, nhl-edge) and the season (2026-27), with no player tags in those two; the about line was corrected to say so. This is the content service behind nhl.com/news, undocumented, on a different host from api-web.nhle.com (us-pro-leagues); its videos are in social-and-video/nhl-forge-video."
+}

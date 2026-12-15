@@ -1,0 +1,137 @@
+{
+  "id": "x-api",
+  "name": "X API v2",
+  "operator": "X Corp.",
+  "homepage": "https://x.com",
+  "docs": "https://docs.x.com/x-api",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "news",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "X_BEARER_TOKEN"
+    ],
+    "signup": "https://console.x.com",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Pay per use, no subscription (pricing page, read 2026-12-15): credits are bought up front in the Developer Console and charged per resource returned, $0.005 a post read and $0.010 a user read, with at most 3 million post reads a billing month on this plan; prices may change and the console shows the current ones. The bearer token goes in the Authorization header, not the URL.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search-recent",
+      "about": "Search X (Twitter) posts from the last 7 days, newest or most relevant first: text, time, likes and reposts, and the author's username",
+      "url": "https://api.x.com/2/tweets/search/recent?query={query}&max_results={limit}&sort_order={order}&tweet.fields=created_at,public_metrics,author_id,lang&expansions=author_id&user.fields=username,name,verified",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "from:NBA",
+          "about": "Search words; from:<account> keeps one account's posts, and words can be added after it"
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "10",
+          "about": "Posts to return, 10 to 100; each post returned is charged"
+        },
+        "order": {
+          "type": "enum",
+          "values": [
+            "recency",
+            "relevancy"
+          ],
+          "default": "recency",
+          "example": "recency"
+        }
+      }
+    },
+    {
+      "name": "user",
+      "about": "One X account by its username: numeric id, name, bio, follower and post counts, verified flag",
+      "url": "https://api.x.com/2/users/by/username/{username}?user.fields=description,public_metrics,verified,created_at",
+      "format": "json",
+      "params": {
+        "username": {
+          "type": "slug",
+          "example": "NBA",
+          "about": "The account name without the @"
+        }
+      }
+    },
+    {
+      "name": "user-posts",
+      "about": "One X account's latest posts (a league, team, reporter or athlete), without replies or reposts: text, time, likes and reposts",
+      "url": "https://api.x.com/2/users/{userId}/tweets?max_results={limit}&exclude=replies,retweets&tweet.fields=created_at,public_metrics",
+      "format": "json",
+      "params": {
+        "userId": {
+          "type": "slug",
+          "example": "19923144",
+          "about": "The account's numeric id from the user endpoint (data.id); 19923144 is @NBA"
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "10",
+          "about": "Posts to return, 5 to 100; each post returned is charged"
+        }
+      }
+    },
+    {
+      "name": "post",
+      "about": "One X post by its id: text, time, likes, reposts and author",
+      "url": "https://api.x.com/2/tweets/{postId}?tweet.fields=created_at,public_metrics,author_id&expansions=author_id&user.fields=username,name",
+      "format": "json",
+      "params": {
+        "postId": {
+          "type": "slug",
+          "example": "463440424141459456",
+          "about": "The number at the end of a post's link, x.com/<account>/status/<postId>"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.x.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "The developer agreement was not read today. X's pricing page (docs.x.com/x-api/getting-started/pricing, read today) says the API \"uses pay-per-usage pricing with no subscriptions\": credits are purchased in the Developer Console and each endpoint is priced separately.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:31:05Z",
+    "url": "https://api.x.com/2/tweets/search/recent?query=nba",
+    "status": 401,
+    "content_type": "application/problem+json",
+    "bytes": 99,
+    "sample_fields": [
+      "title",
+      "status",
+      "detail"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key, and it is paid: X documents API v2 for outside programs at docs.x.com (the introduction and pricing pages read on 2026-12-15, and the recent-search reference read earlier that day), so it is read as a documented API although api.x.com's robots.txt disallows every path for every agent. Without a token the recent-search path answered HTTP 401 application/problem+json (\"Unauthorized\") at 23:31:05Z, so the host answers the declared agent and only the token is missing; that request was not repeated. Params from documentation, not called: search-recent's query, max_results (10 to 100, default 10) and sort_order are from the recent-search reference; the user path is the introduction page's own example (/2/users/by/username/xdevelopers); the user-posts path with max_results 5 to 100 and exclude=replies,retweets, and the post path /2/tweets/{id}, match docs.x.com's reference pages as a web search showed them on 2026-12-15 (the pages themselves were not opened); the account id 19923144 for @NBA is recalled and matched only by a third-party analytics site; the example post is the oEmbed documentation's. Every post or user returned is charged, so keep limits low. X is still where most leagues, teams, reporters and athletes post first; without a key, one post an agent already has a link to can be read through x-oembed."
+}

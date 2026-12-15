@@ -1,0 +1,98 @@
+{
+  "id": "nhl-records",
+  "name": "NHL Records API",
+  "operator": "National Hockey League",
+  "homepage": "https://records.nhl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "franchises",
+      "about": "Every NHL franchise past and present: id, full name, team abbreviation, and first and last season",
+      "url": "https://records.nhl.com/site/api/franchise",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "draft",
+      "about": "NHL entry draft picks for one year and round: overall pick, team, player, position, birth date, country and the amateur club and league he was drafted from",
+      "url": "https://records.nhl.com/site/api/draft?cayenneExp=draftYear={year}%20and%20roundNumber={round}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2015",
+          "about": "Draft year"
+        },
+        "round": {
+          "type": "int",
+          "default": "1",
+          "example": "1",
+          "about": "Round number (seven rounds since 2005)"
+        }
+      }
+    },
+    {
+      "name": "franchise-totals",
+      "about": "All-time totals of every NHL team, one row each for regular season and playoffs: games, wins, losses, ties, points, goals for and against, Stanley Cups, playoff series won and lost",
+      "url": "https://records.nhl.com/site/api/franchise-team-totals",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://records.nhl.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served: the path returns the site's HTML page"
+  },
+  "terms": {
+    "url": "https://www.nhl.com/info/terms-of-service",
+    "summary": "NHL terms of service (last updated 2025-10-29) allow access, use and display only for non-commercial, informational, personal use, bar distributing or retransmitting the content, and bar \"unauthorized spidering, scraping, or harvesting\" and \"unauthorized automated means to compile information\". records.nhl.com serves no robots.txt rules and no content signals of its own, so nothing on this host says whether automated reading is authorized.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:21:19Z",
+    "url": "https://records.nhl.com/site/api/franchise",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 7273,
+    "sample_fields": [
+      "data[].id",
+      "data[].fullName",
+      "data[].teamAbbrev",
+      "data[].firstSeasonId",
+      "total"
+    ]
+  },
+  "status": "verified",
+  "notes": "The data behind records.nhl.com, served without documentation for outside programs, so it is read as a public endpoint; the host serves no robots.txt rules (the path returns the site's HTML page). Verified on 2026-12-15 at 22:21Z with the declared agent and no login: /franchise (the recorded probe) returned 40 franchises with first and last season ids, the 2015 first round of the draft returned 30 picks with Connor McDavid first overall, and /franchise-team-totals returned 120 rows of all-time regular-season and playoff totals. /franchise-skater-records, a path named in community documentation, answered HTTP 404 and is not listed. The site's record, trophy and award tables use other paths that were not requested. History only, no live data."
+}

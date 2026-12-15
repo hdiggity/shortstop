@@ -1,0 +1,79 @@
+{
+  "id": "sidearm-live-stats",
+  "name": "Sidearm live stats game feed",
+  "operator": "Sidearm Sports (Learfield), for its member schools",
+  "homepage": "https://sidearmsports.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NCAA, NAIA and NJCAA schools on Sidearm"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "play-by-play",
+      "officials",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "game",
+      "about": "One school's current or most recent game in one sport from its Sidearm live stats: score, period, clock, period scores, last plays, officials, venue, team records",
+      "url": "https://sidearmstats.com/{school}/{sport}/game.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://sidearmstats.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 600 s between requests, visits only 0100-0645 UTC",
+    "crawl_delay_s": 600
+  },
+  "terms": {
+    "url": "https://sidearmsports.com/terms-of-service",
+    "summary": "The Sidearm Sports terms, linked from the site footer, say the contents are for personal, noncommercial use and that Content may not be published, reproduced, distributed, displayed or otherwise exploited (sections 2.1 to 2.3, 4.2). They name RSS and API among the Services and carry no clause on robots or automated access.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:58Z",
+    "url": "https://sidearmstats.com/washington/mbball/game.json",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 4338,
+    "sample_fields": [
+      "Game.HasStarted",
+      "Game.IsComplete",
+      "Game.Period",
+      "Game.ClockSeconds",
+      "Game.NcaaGameId",
+      "Game.HomeTeam.Score",
+      "Game.VisitingTeam.Score",
+      "Game.HomeTeam.PeriodScores",
+      "Game.LastPlays"
+    ]
+  },
+  "status": "candidate",
+  "notes": "The JSON behind a school's Sidearm live stats page. robots.txt allows the path but asks for 600 s between requests and for visits only between 01:00 and 06:45 UTC. The one answer on record (the probe at 19:46Z on 2026-12-15) gave the declared agent the listed fields with no login: washington/mbball held the last game played (UCLA 91, Washington 78 on 12/13/2026, IsComplete true) with period scores, clock, officials, venue, records and the last plays. It was made outside those hours, and re-checks at 22:12Z and 22:29Z were skipped by the probe tool as outside them, so the answer could not be reproduced within the host's rules: it is a candidate, not verified, as of 2026-12-15. A probe made between 01:00 and 06:45 UTC can verify it, and a call of game school=washington sport=mbball in that window can give it params. The registry has no field for visiting hours, so the server could not keep to them either. Between games the file holds the previous game; latency during a live game was not measured. Only this school and sport were requested: other school slugs (ClientAbbrev) and sport short names are believed to follow the same shape but were not checked, and other sports may use different fields."
+}

@@ -1,0 +1,105 @@
+{
+  "id": "uci-site",
+  "name": "UCI",
+  "operator": "Union Cycliste Internationale",
+  "homepage": "https://www.uci.org",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cycling"
+    ],
+    "competitions": [
+      "UCI WorldTour",
+      "UCI Women's WorldTour",
+      "World Championships",
+      "UCI Cyclo-cross World Cup",
+      "Olympic cycling"
+    ],
+    "data": [
+      "rankings",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.uci.org",
+      "format": "html"
+    },
+    {
+      "name": "team-rankings",
+      "about": "UCI road cycling team rankings, men's and women's teams (the three-season technical ranking behind WorldTour licences), every weekly update of the season: rank, team, team code, country and points",
+      "url": "https://www.uci.org/api/rankings/technical",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "calendar-upcoming",
+      "about": "Every upcoming race on the UCI calendar in all disciplines (road, track, mountain bike, cyclo-cross, BMX and more), day by day for the next 16 months: race name, discipline, venue, country, dates and a details link",
+      "url": "https://www.uci.org/api/calendar/upcoming",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "calendar-past",
+      "about": "Races already run on the UCI calendar, by month",
+      "url": "https://www.uci.org/api/calendar/past",
+      "format": "json"
+    },
+    {
+      "name": "rider-rankings",
+      "about": "One UCI individual, team or nation ranking for a discipline, category and season",
+      "url": "https://www.uci.org/api/rankings/details?DisciplineCode={discipline}&SeasonYear={season}&Category={category}&rankingType={rankingType}&rankingId={rankingId}",
+      "format": "json"
+    },
+    {
+      "name": "race-results",
+      "about": "Results of one race on the UCI calendar",
+      "url": "https://www.uci.org/api/calendar/results/{eventCode}?discipline={discipline}&raceType={raceType}&raceName={raceName}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.uci.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:46:57Z",
+    "url": "https://www.uci.org/api/rankings/technical",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 732009,
+    "sample_fields": [
+      "mensResults[].rankingDate",
+      "mensResults[].results[].teamName",
+      "mensResults[].results[].totalPoints",
+      "womensResults[].results[].rank"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today through the JSON API the UCI's own site calls (www.uci.org/api, named in its scripts as apiUrl; undocumented, so public-endpoint). robots.txt allows every path. On 2026-12-15 team-rankings answered 200 (36 weekly men's and women's team rankings of the 2026 season to 18 October, UAE Team Emirates XRG first among men's teams) and calendar-upcoming answered 200 (16 months of races in every discipline from 15 December 2026). Pages on www.uci.org load rankings and calendars in the browser, so the HTML carries no data. The site's scripts also call calendar/past, rankings/details (DisciplineCode, SeasonYear, Category, rankingType, rankingId) and calendar/results/{eventCode}; those were not called today, so they take no params. The calendar link in the site's menu goes to uci-competition.tech.uci.ch, which robots.txt allows and which was not read."
+}

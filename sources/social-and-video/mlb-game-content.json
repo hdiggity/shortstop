@@ -1,0 +1,79 @@
+{
+  "id": "mlb-game-content",
+  "name": "MLB game content (highlight clips and broadcasts)",
+  "operator": "MLB Advanced Media",
+  "homepage": "https://www.mlb.com/video",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB"
+    ],
+    "data": [
+      "video",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "game-content",
+      "about": "Highlight videos with playback links, recap and preview articles, and the MLB.TV and audio broadcast listings for one MLB game",
+      "url": "https://statsapi.mlb.com/api/v1/game/{gamePk}/content",
+      "format": "json",
+      "params": {
+        "gamePk": {
+          "type": "int",
+          "example": "775296",
+          "about": "MLB game id (gamePk), from the MLB Stats API schedule (mlb-stats-api: dates[].games[].gamePk)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://statsapi.mlb.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the host serves no robots.txt, so nothing objects."
+  },
+  "terms": {
+    "url": "https://gdx.mlb.com/components/copyright.txt",
+    "summary": "The notice every answer names (read today) says: \"Only individual, non-commercial, non-bulk use of the Materials is permitted and any other use of the Materials is prohibited without prior written authorization from MLBAM.\" MLB's site terms were not read here; the mlb-stats-api manifest records their rule against automated scripts.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:38Z",
+    "url": "https://statsapi.mlb.com/api/v1/game/775296/content",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 923153,
+    "sample_fields": [
+      "highlights.highlights.items[].headline",
+      "highlights.highlights.items[].date",
+      "highlights.highlights.items[].duration",
+      "highlights.highlights.items[].playbacks[].name",
+      "highlights.highlights.items[].playbacks[].url",
+      "media.epg[].title"
+    ]
+  },
+  "status": "verified",
+  "notes": "The video and editorial side of the host that mlb-stats-api (us-pro-leagues) covers, on a path that manifest does not list. MLB Advanced Media does not document it for outside programs, so it is read as a public endpoint; the host has no robots.txt. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:09Z game 775296 (2024 World Series Game 5, Dodgers at Yankees) answered HTTP 200 with 62 highlight clips, a recap article and the game's broadcasts (media.epg). The one endpoint is callable. Each clip has headline, blurb, time, duration and playback URLs in several formats (mp4Avc, hlsCloud and others) on MLB's media host mlb-cuts-diamond.mlb.com; editorial holds the preview, recap and wrap articles when they exist (only the recap did for this game); media.epg lists the game's MLB.TV and audio broadcasts. It is the off-season, so how fast clips appear during a game was not measured. The search behind MLB Film Room was not looked at."
+}

@@ -1,0 +1,162 @@
+{
+  "id": "openf1",
+  "name": "OpenF1",
+  "operator": "OpenF1 (community project, unofficial)",
+  "homepage": "https://openf1.org",
+  "docs": "https://openf1.org/docs/",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "play-by-play",
+      "rankings",
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free tier: up to 3 requests per second and 30 per minute, no login, every session from 2023 on. Data counts as live, and is closed to the free tier, from 30 minutes before a session starts until 30 minutes after it ends; live access is the paid sponsor tier (EUR 9.90 a month, see openf1-live).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sessions",
+      "about": "Formula 1 sessions of one season, 2023 on (races by default, or qualifying, sprint or a practice): session key, meeting key, circuit, country, start and end time. The session key is what every other OpenF1 endpoint asks for",
+      "url": "https://api.openf1.org/v1/sessions?year={year}&session_name={sessionName}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season, 2023 or later"
+        },
+        "sessionName": {
+          "type": "enum",
+          "values": [
+            "Race",
+            "Qualifying",
+            "Sprint",
+            "Sprint Qualifying",
+            "Practice 1",
+            "Practice 2",
+            "Practice 3"
+          ],
+          "default": "Race",
+          "example": "Race"
+        }
+      }
+    },
+    {
+      "name": "session-result",
+      "about": "Final classification of one Formula 1 session (race, sprint, qualifying or practice): position, driver number, laps, time or gap to the winner, points, and whether the driver did not finish, start or qualify",
+      "url": "https://api.openf1.org/v1/session_result?session_key={sessionKey}",
+      "format": "json",
+      "params": {
+        "sessionKey": {
+          "type": "slug",
+          "example": "11234",
+          "about": "session_key from the sessions endpoint, or latest for the most recent session"
+        }
+      }
+    },
+    {
+      "name": "race-control",
+      "about": "Race control messages of one Formula 1 session in order: flags, safety car and virtual safety car, penalties, investigations, track limits, with lap and time",
+      "url": "https://api.openf1.org/v1/race_control?session_key={sessionKey}",
+      "format": "json",
+      "params": {
+        "sessionKey": {
+          "type": "slug",
+          "example": "11234",
+          "about": "session_key from the sessions endpoint, or latest for the most recent session"
+        }
+      }
+    },
+    {
+      "name": "drivers-championship",
+      "about": "Formula 1 drivers' championship after one race (OpenF1 beta): each driver's position and points before and after that race. Race sessions only",
+      "url": "https://api.openf1.org/v1/championship_drivers?session_key={sessionKey}",
+      "format": "json",
+      "params": {
+        "sessionKey": {
+          "type": "slug",
+          "example": "11234",
+          "about": "session_key of a race from the sessions endpoint, or latest"
+        }
+      }
+    },
+    {
+      "name": "laps",
+      "about": "Every lap one driver drove in one Formula 1 session: lap time, the three sector times, speed-trap speeds, and whether it was a pit-out lap",
+      "url": "https://api.openf1.org/v1/laps?session_key={sessionKey}&driver_number={driverNumber}",
+      "format": "json",
+      "params": {
+        "sessionKey": {
+          "type": "slug",
+          "example": "11234",
+          "about": "session_key from the sessions endpoint, or latest for the most recent session"
+        },
+        "driverNumber": {
+          "type": "int",
+          "example": "63",
+          "about": "The driver's race number, as in session-result (driver_number)"
+        }
+      }
+    },
+    {
+      "name": "intervals",
+      "about": "Gap to the leader and to the car ahead for every driver through one Formula 1 race, about every four seconds (races only, a large answer)",
+      "url": "https://api.openf1.org/v1/intervals?session_key={sessionKey}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.openf1.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 400: no robots.txt is served, so nothing refuses this reader"
+  },
+  "terms": {
+    "url": "https://openf1.org/",
+    "summary": "The site footer licenses OpenF1 under CC BY-NC-SA 4.0. Its FAQ says the API is \"intended for educational purposes, personal learning projects, research, and non-commercial fan engagement\" and that other uses need the project's agreement; both tiers are labelled personal use. Whether a public search service counts is not settled by the page.",
+    "public_display": "unclear",
+    "attribution": "Not required; the FAQ says a link back to openf1.org is appreciated. CC BY-NC-SA 4.0 asks for credit and share-alike.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 1800,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T22:28:01Z",
+    "url": "https://api.openf1.org/v1/sessions?year=2026&session_name=Race",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 8984,
+    "sample_fields": [
+      "[].session_key",
+      "[].session_name",
+      "[].date_start",
+      "[].meeting_key",
+      "[].circuit_short_name",
+      "[].country_name",
+      "[].year"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API (openf1.org/docs): Formula 1 session data rebuilt from the sport's timing feed, free and without login for every session from 2023 on. Its robots.txt answers HTTP 400, so nothing there refuses this reader. Checked on 2026-12-15 with the declared agent and no login, five calls at 22:28Z, all 200 with data: sessions (the recorded probe's URL) returned the 25 races of 2026, the first the Australian Grand Prix on 8 March (session 11234); for that race session-result returned 22 drivers (car 63, George Russell, first after 58 laps with 25 points), race-control 169 messages, drivers-championship 22 rows, and laps the 58 laps of car 63. intervals was not requested (a full race is thousands of rows), so it is listed without params. The free tier is historical: data is closed from 30 minutes before a session until 30 minutes after it ends, so a fact is at least 30 minutes old once its session is over, which is the latency recorded; live data is the paid tier (see openf1-live). OpenF1 is unofficial and says it does not own the data. A second check: the probe passed again at 22:43Z, session-result for session 11234 returned 22 rows at 22:46Z, and drivers-championship for that race returned 22 rows (car 63 first on 25 points) at 22:50Z."
+}

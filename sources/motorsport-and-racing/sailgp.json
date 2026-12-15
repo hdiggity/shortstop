@@ -1,0 +1,90 @@
+{
+  "id": "sailgp",
+  "name": "SailGP",
+  "operator": "SailGP (F50 League)",
+  "homepage": "https://sailgp.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "sailing"
+    ],
+    "competitions": [
+      "SailGP"
+    ],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Latest SailGP stories and videos, newest first: headline, type (news or video), publish date, image and link to the story on sailgp.com, six to a page",
+      "url": "https://sailgp.com/api/fetchNewsApi?lang=en&page={page}&perpage=6",
+      "format": "json",
+      "params": {
+        "page": {
+          "type": "int",
+          "example": "1",
+          "default": "1",
+          "about": "Page of stories, six to a page, newest first"
+        }
+      }
+    },
+    {
+      "name": "results-page",
+      "about": "SailGP results and season standings page; the table arrives over a socket that needs the site's token, so the HTML holds no results",
+      "url": "https://sailgp.com/results/2026/season-championship/",
+      "format": "html"
+    },
+    {
+      "name": "site",
+      "about": "SailGP home page",
+      "url": "https://sailgp.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://sailgp.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found. The guessed path /general/terms-conditions/ answered HTTP 200 with the site's not-found page, and a search surfaced only the privacy, cookie, store and loyalty-programme terms, none of which addresses reading the site by machine.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:14:29Z",
+    "url": "https://sailgp.com/api/fetchNewsApi?lang=en&page=1&perpage=6",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 4823,
+    "sample_fields": [
+      "total",
+      "items[].heading",
+      "items[].url",
+      "items[].publishDate",
+      "items[].pageType"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified for news only. robots.txt allows every path (Allow: / for group *), the news feed included, and the site answered the declared agent with no login. An earlier check the same day found that /results/ and /results/2026/season-championship/ answer HTTP 200 as Next.js shells with no results in the HTML, and the site's script (_next/static/chunks/commons-6ef9b966755a3da9.js) shows why: the leaderboard and season standings arrive over a WebSocket opened with a token written into that script. A token embedded in a public site is still a key, and a stream is not callable, so results, standings and live race data are not read here. The same script reads the site's own news feed (/api/fetchNewsApi), an undocumented endpoint, so it is read as a public endpoint. Re-checked on 2026-12-15 between 23:34Z and 23:38Z with the declared agent, three requests, all HTTP 200: the recorded probe passed, and the call tool read pages 1 and 2 (6 items each of 3,746 stories and videos, newest dated 2026-12-15). That endpoint is callable. Responses carry cache-control max-age=10."
+}

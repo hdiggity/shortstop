@@ -1,0 +1,74 @@
+{
+  "id": "nbc-sports",
+  "name": "NBC Sports",
+  "operator": "NBC Sports (NBCUniversal)",
+  "homepage": "https://www.nbcsports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "golf",
+      "motorsport",
+      "cycling"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "video",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "league scores page",
+      "url": "https://www.nbcsports.com/{league}/scores",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.nbcsports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /{league}/scores; asks 10 s between requests. For every agent the file disallows /api/, /app/, /cms/, /delivery/graphql/, /graphql/delivery/, /form/, /auth/ and /login. No usage preferences.",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": "https://www.nbcsports.com/terms-use",
+    "summary": "The NBC Sports Terms of Use (effective December 3, 2021, updated June 28, 2023) say 'You may not use any software robot, spider, crawler, or other data gathering or extraction tool, whether automated or manual, to access, acquire, copy, monitor, scrape or aggregate Content or any portion of our Services.' The parent NBCUniversal terms repeat it and add a ban on any commercial use.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:16:36Z",
+    "url": "https://www.nbcsports.com/nba/scores",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1032723,
+    "sample_fields": [
+      "ScoreTicker",
+      "widgets.media.sportradar.com"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Checked 2026-12-15 and not usable as the reader is built. robots.txt allows the league pages (it asks 10 s between requests) and nothing refused the declared agent. https://www.nbcsports.com/nba/scores now answers 301 to the NBA hub page, /nba (seen at 22:49:55Z); the recorded probe followed that redirect and got 200 (1,032,723 bytes at 22:16:36Z). The hub holds no scores: they are drawn in the browser by a Sportradar widget (us.common.ScoreTicker, loaded by script from widgets.media.sportradar.com), and the rest of the page is articles, video and a team menu. Reads of the whole page at 22:17:12Z and 22:50:20Z found no game score in the HTML, and the site's own /api/ paths are disallowed by robots.txt. Stays a candidate until a server-rendered page or feed with the data is found. The sport list is from prior knowledge."
+}

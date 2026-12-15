@@ -1,0 +1,79 @@
+{
+  "id": "little-league",
+  "name": "Little League International",
+  "operator": "Little League Baseball, Inc.",
+  "homepage": "https://www.littleleague.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball",
+      "softball"
+    ],
+    "competitions": [
+      "Little League World Series"
+    ],
+    "data": [
+      "schedule",
+      "news",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "world-series",
+      "about": "Little League World Series hub (baseball and softball): dates, tournament calendar and news for the next World Series",
+      "url": "https://www.littleleague.org/world-series/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "news",
+      "about": "Little League International news, newest first: World Series, regional tournaments, rules and programme announcements",
+      "url": "https://www.littleleague.org/feed",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.littleleague.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.littleleague.org/downloads/terms-of-use/",
+    "summary": "The terms of use (a PDF, last updated July 1, 2025) grant a limited, personal licence to use the services as intended and say content may not be used beyond what the terms allow. They say nothing about automated reading or about showing the content elsewhere.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:58Z",
+    "url": "https://www.littleleague.org/world-series/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 161833,
+    "sample_fields": [
+      "World Series",
+      "TOURNAMENT CALENDAR",
+      "World Series Dates"
+    ]
+  },
+  "status": "verified",
+  "notes": "Little League International's own site; it runs Little League baseball and softball and the World Series. robots.txt has no rule against these paths and states no usage preference, and on 2026-12-15 the recorded probe (re-run at 22:17Z and 22:29Z) and calls of world-series and news (the last at 22:31Z) answered the declared agent with no login, so it is verified. In December the World Series section shows the 2027 tournament dates and calendar; brackets and scores appear there during the tournaments each August and could not be checked now. The news feed was current (latest item 15 December 2026)."
+}

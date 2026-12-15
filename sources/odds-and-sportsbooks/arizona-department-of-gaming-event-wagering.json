@@ -1,0 +1,62 @@
+{
+  "id": "arizona-department-of-gaming-event-wagering",
+  "name": "Arizona Department of Gaming event wagering reports",
+  "operator": "Arizona Department of Gaming",
+  "homepage": "https://gaming.az.gov",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "reports",
+      "about": "Arizona event wagering (sports betting) and fantasy sports reports by month",
+      "url": "https://gaming.az.gov/resources/reports",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://gaming.az.gov/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the declared agent the robots file itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:10Z",
+    "url": "https://gaming.az.gov/resources/reports",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 5154,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "The site refuses the declared agent: the reports page answered 403 with a Cloudflare \"Just a moment...\" challenge (server: cloudflare), and robots.txt answered 403. Asked once."
+}

@@ -1,0 +1,137 @@
+{
+  "id": "world-archery",
+  "name": "World Archery",
+  "operator": "World Archery",
+  "homepage": "https://www.worldarchery.sport",
+  "docs": "https://api.worldarchery.org/v3/API/",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "archery"
+    ],
+    "competitions": [
+      "World Cup",
+      "World Championships",
+      "Olympic archery"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published; 10 items per call unless RBP is set",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.worldarchery.sport",
+      "format": "html"
+    },
+    {
+      "name": "world-rankings",
+      "about": "Archery world rankings from World Archery: rank, previous rank, points and athlete (name, WA id, country) for recurve or compound, men or women",
+      "url": "https://api.worldarchery.org/v3/WORLDRANKINGS/?CatCode={category}&RBP={limit}",
+      "format": "json",
+      "params": {
+        "category": {
+          "type": "enum",
+          "values": [
+            "RM",
+            "RW",
+            "CM",
+            "CW"
+          ],
+          "default": "RM",
+          "example": "RM",
+          "about": "RM recurve men, RW recurve women, CM compound men, CW compound women"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "10",
+          "about": "How many ranked athletes to return, from the top"
+        }
+      }
+    },
+    {
+      "name": "competitions",
+      "about": "Archery competitions recognised by World Archery between two dates (World Cup stages, championships, para series, national events): name, level, place, dates, whether results are posted, and the competition id",
+      "url": "https://api.worldarchery.org/v3/COMPETITIONS/?StartDate={startDate}&EndDate={endDate}&SortBy=DATE&RBP={limit}",
+      "format": "json",
+      "params": {
+        "startDate": {
+          "type": "date",
+          "example": "2026-04-01",
+          "about": "First day of the window"
+        },
+        "endDate": {
+          "type": "date",
+          "example": "2026-06-30",
+          "about": "Last day of the window"
+        },
+        "limit": {
+          "type": "int",
+          "default": "50",
+          "example": "50",
+          "about": "Most competitions to return"
+        }
+      }
+    },
+    {
+      "name": "athlete",
+      "about": "One archer's World Archery biography: name, country, birth date, category, current and best world ranking",
+      "url": "https://api.worldarchery.org/v3/ATHLETEBIOGRAPHY/?Id={athleteId}",
+      "format": "json",
+      "params": {
+        "athleteId": {
+          "type": "int",
+          "example": "5107",
+          "about": "World Archery athlete id, as in world-rankings (items[].Athlete.Id)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.worldarchery.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served on the API host; www.worldarchery.sport/robots.txt has no rule that matches this reader (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:42:32Z",
+    "url": "https://api.worldarchery.org/v3/WORLDRANKINGS/?CatCode=RM&RBP=10",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 1959,
+    "sample_fields": [
+      "pageInfo.totalResults",
+      "items[].Rnk",
+      "items[].Points",
+      "items[].Athlete.Id"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today as a documented API: World Archery publishes its v3 reference at api.worldarchery.org/v3/API/ (about 80 methods covering rankings, competitions, matches, medallists, schedule, records and live scoring), and robots.txt on the API host has no rules. On 2026-12-15 world-rankings answered 200 (recurve men: 1,366 ranked, list issued 2026-12-14, Brady Ellison first), athlete answered 200 for Ellison (biography, rankings, career stats) and competitions answered 200 (442 recognised competitions from 1 April to 30 June 2026). Parameters come from the WORLDRANKINGS and COMPETITIONS reference pages read that day. Other methods (IndividualMatches, CompetitionMedallists, MedalsTable, Schedule, Live, Records) were not read or called, so they are not listed."
+}

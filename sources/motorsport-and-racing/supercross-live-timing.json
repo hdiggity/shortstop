@@ -1,0 +1,57 @@
+{
+  "id": "supercross-live-timing",
+  "name": "Monster Energy Supercross live timing feed",
+  "operator": "Feld Motor Sports",
+  "homepage": "https://www.supercrosslive.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "AMA Supercross Championship"
+    ],
+    "data": [
+      "live",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "race-results",
+      "about": "Live race results feed of the live timing host; not read, robots.txt refuses",
+      "url": "https://live.amasupercross.com/xml/sx/RaceResults.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://live.amasupercross.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *); live.supercrosslive.com serves the same rule"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: robots.txt already refuses.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "robots.txt on the live timing host live.amasupercross.com, and on live.supercrosslive.com, disallows every path for all agents (Disallow: / in group *), read again on 2026-12-15, so the feed is blocked and was not requested. Feld Motor Sports documents no API for outside programs. The outdoor series' feed has the same shape on a host with no robots.txt: see pro-motocross-live-timing."
+}

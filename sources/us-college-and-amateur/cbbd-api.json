@@ -1,0 +1,157 @@
+{
+  "id": "cbbd-api",
+  "name": "CollegeBasketballData API",
+  "operator": "Rad Sports Analytics LLC (CollegeBasketballData.com)",
+  "homepage": "https://collegebasketballdata.com",
+  "docs": "https://api.collegebasketballdata.com",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NCAA men's basketball"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "play-by-play",
+      "history",
+      "rankings",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "CFBD_API_KEY"
+    ],
+    "signup": "https://collegebasketballdata.com/key",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free key: 1,000 calls a month, historical and core endpoints. Tier 1 ($1/month): 5,000 and the live scoreboard. Tier 2 ($5/month): 30,000 and live play-by-play. Tier 3 ($10/month): 75,000 and GraphQL. Up to Tier 6 ($30/month): 500,000. One key and one shared monthly quota cover the football and basketball APIs. The key goes in an Authorization: Bearer header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Live NCAA men's college basketball scoreboard: every game today with status, period, clock, score, TV and betting line (needs a paid tier)",
+      "url": "https://api.collegebasketballdata.com/scoreboard",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "games",
+      "about": "One NCAA men's college basketball team's games in a season: dates, opponents, venues, final scores by half, tournament and seed",
+      "url": "https://api.collegebasketballdata.com/games?season={season}&team={team}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "default": "2027",
+          "about": "The season by its spring year: 2027 is the 2026-27 season"
+        },
+        "team": {
+          "type": "text",
+          "example": "Duke",
+          "about": "School name as CollegeBasketballData writes it (Duke, Michigan State, St. John's)"
+        }
+      }
+    },
+    {
+      "name": "play-by-play",
+      "about": "Every play of one NCAA men's college basketball game with clock, score, win probability, players on the floor and shot details",
+      "url": "https://api.collegebasketballdata.com/plays/game/{gameId}",
+      "format": "json"
+    },
+    {
+      "name": "rankings",
+      "about": "AP or Coaches Poll for NCAA men's college basketball, every week of a season, with rank, points and first-place votes",
+      "url": "https://api.collegebasketballdata.com/rankings?season={season}&pollType={poll}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "default": "2027",
+          "about": "The season by its spring year: 2027 is the 2026-27 season"
+        },
+        "poll": {
+          "type": "enum",
+          "values": [
+            "ap",
+            "coaches"
+          ],
+          "default": "ap",
+          "example": "ap",
+          "about": "ap is the AP Top 25, coaches the Coaches Poll"
+        }
+      }
+    },
+    {
+      "name": "lines",
+      "about": "Betting lines for one NCAA men's college basketball team's games in a season: spread, total and moneyline by sportsbook, with the final score",
+      "url": "https://api.collegebasketballdata.com/lines?season={season}&team={team}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "default": "2027",
+          "about": "The season by its spring year: 2027 is the 2026-27 season"
+        },
+        "team": {
+          "type": "text",
+          "example": "Duke",
+          "about": "School name as CollegeBasketballData writes it (Duke, Michigan State, St. John's)"
+        }
+      }
+    },
+    {
+      "name": "ratings",
+      "about": "Adjusted offensive, defensive and net efficiency ratings and ranks for every NCAA Division I men's basketball team in a season",
+      "url": "https://api.collegebasketballdata.com/ratings/adjusted?season={season}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "default": "2027",
+          "about": "The season by its spring year: 2027 is the 2026-27 season"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.collegebasketballdata.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://collegebasketballdata.com/terms",
+    "summary": "The Rad Sports Analytics terms (effective 2026-08-12, one text for both sites) allow commercial use on every tier, private caching, and displaying reasonable portions of factual API data as part of a larger product (section 4). They forbid passing the data on as a standalone dataset, raw feed, proxy or substitute API, and forbid scraping and excessive polling.",
+    "public_display": "yes",
+    "attribution": "Appreciated, not required",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:56Z",
+    "url": "https://api.collegebasketballdata.com/games?season=2027",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 107,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (the OpenAPI document behind its Swagger page, version 1.33.0, read 2026-12-15). Without a key /games answered 401 and asked for a Bearer key, again when the probe was repeated at 22:18Z. The key is sent as Authorization: Bearer {CFBD_API_KEY}, a header, not in the URL; a deployment must add that header for these endpoints to answer. Params from documentation, not called: /games takes season, team, date range, status and tournament (up to 3,000 games); /plays/game/{gameId} takes a game id from /games; /rankings takes season and pollType (ap, coaches); /scoreboard needs Patreon Tier 1 or higher. play-by-play has no params yet: its game id comes from /games, and no real id can be given as an example until a key exists. The CollegeFootballData tiers page says one key and one monthly quota cover both sports, so this names the same variable as cfbd-api; the 401 message points to CollegeBasketballData.com for registration, so confirm that one key works on both hosts once a key exists. A second check at 22:44-22:50Z: the probe answered 401 again; the getting-started page and the OpenAPI document (version 1.33.0) behind /swagger show the bearer header and the parameters used here (games: season, team; rankings: season, pollType ap or coaches; lines: season, team; ratings/adjusted: season; plays/game/{gameId}). Its own example names the variable CBBD_API_KEY; this manifest keeps CFBD_API_KEY on the strength of the shared-key statement above."
+}

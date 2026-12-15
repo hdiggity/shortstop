@@ -1,0 +1,83 @@
+{
+  "id": "cba-china-site",
+  "name": "CBA China site",
+  "operator": "Chinese Basketball Association (CBA League)",
+  "homepage": "https://www.cbaleague.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "CBA"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "CBA (Chinese Basketball Association) season schedule and results: every game of the season with date, time, round, home and visiting teams (names in Chinese), score, status, quarter and clock",
+      "url": "https://portal-server.cbaleague.com/home/home_schedules",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "CBA (Chinese Basketball Association) standings: each team's rank, wins, losses, winning percentage, home and away record, last ten, form, points for and against, with team names in Chinese and English",
+      "url": "https://portal-server.cbaleague.com/team/rank?ranktype=",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://portal-server.cbaleague.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the data host serves no robots.txt (www.cbaleague.com answers 404 too)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the page served is a script shell with no links to terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:25:52Z",
+    "url": "https://portal-server.cbaleague.com/home/home_schedules",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 282789,
+    "sample_fields": [
+      "code",
+      "data[].ScheduleID",
+      "data[].dates",
+      "data[].HomeTeamName",
+      "data[].HomeTeamScore",
+      "data[].VisitingTeamName",
+      "data[].Status"
+    ]
+  },
+  "status": "verified",
+  "notes": "Promoted from candidate on 2026-12-15. The site's pages are a script shell; its script names the league's own data host, portal-server.cbaleague.com, and the calls it makes. Two of them answered the declared agent 200 with JSON and no login: /home/home_schedules (21:25:28Z, again at 21:25:52Z, and the probe passed at 21:26:00Z) holds all 490 games of the 2026-27 season, from the cup stage on 2026-10-09 to 2027-04-07, each with date, time, round, home and visiting team names, ids and records, score, status, quarter and clock (that evening's round-14 games were final); /team/rank (21:25:34Z) holds the 20 teams with rank, wins, losses, winning percentage, home and away record, last ten, form and points for and against. Re-checked the same evening: the probe passed at 21:37:04Z, and both endpoints were called through the tool at about 21:39Z and answered 200 JSON (20 teams; 490 games, each with date, time, round, group, status, score, quarter, minutes and seconds). Schedule team names are in Chinese; the standings also carry an English name and code for each team (TeamENName, TeamENAlias). The league does not document these calls. No game was live at probe time, so whether the clock fields update during play was not seen. The data site the script links (www.cbaleague.com/data/) and the news calls (/news/list) were not requested."
+}

@@ -1,0 +1,69 @@
+{
+  "id": "acc-site",
+  "name": "Atlantic Coast Conference site",
+  "operator": "Atlantic Coast Conference",
+  "homepage": "https://theacc.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "ACC"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "ACC standings for one sport: conference and overall record, home, away, neutral, streak and last 10 (Sidearm sport code such as mbball for men's basketball)",
+      "url": "https://theacc.com/standings.aspx?path={sport}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://theacc.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); asks 5 s between requests, visits only 0100-0645 UTC",
+    "crawl_delay_s": 5
+  },
+  "terms": {
+    "url": "https://sidearmsports.com/terms-of-service",
+    "summary": "The Sidearm Sports terms, linked from the site footer, say the contents are for personal, noncommercial use and that Content may not be published, reproduced, distributed, displayed or otherwise exploited (sections 2.1 to 2.3, 4.2). They name RSS and API among the Services and carry no clause on robots or automated access.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:57Z",
+    "url": "https://theacc.com/standings.aspx?path=mbball",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 547662,
+    "sample_fields": [
+      "Basketball Standings",
+      "Atlantic Coast Conference",
+      "Streak"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Conference site on the Sidearm platform. robots.txt allows the path but asks for 5 s between requests and for visits only between 01:00 and 06:45 UTC. The one answer on record (the probe at 19:46Z on 2026-12-15) gave the declared agent the 2026-27 men's basketball standings table with no login (conference and overall record, home, away, neutral, streak, last 10), but it was made outside those hours. Re-checks at 22:12Z and 22:29Z were skipped by the probe tool as outside the visiting hours, so the answer could not be reproduced within the host's rules: it is a candidate, not verified, as of 2026-12-15. A probe made between 01:00 and 06:45 UTC can verify it, and a call of standings in that window (path=mbball and one more sport code) can give it params. The registry has no field for visiting hours, so the server could not keep to them either. Only path=mbball was requested; other sports' codes, schedules and scores sit on sibling pages that were not checked."
+}

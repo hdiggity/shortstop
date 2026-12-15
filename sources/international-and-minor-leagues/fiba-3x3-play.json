@@ -1,0 +1,69 @@
+{
+  "id": "fiba-3x3-play",
+  "name": "FIBA 3x3 play site",
+  "operator": "FIBA (International Basketball Federation)",
+  "homepage": "https://fiba3x3.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "3x3-basketball"
+    ],
+    "competitions": [
+      "FIBA 3x3 World Tour",
+      "FIBA 3x3 World Cup",
+      "FIBA 3x3 Nations League",
+      "FIBA 3x3 rankings"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "FIBA 3x3 events, results and player rankings",
+      "url": "https://play.fiba3x3.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://play.fiba3x3.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:54Z",
+    "url": "https://play.fiba3x3.com/",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 919,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). On 2026-12-15T21:18:54Z play.fiba3x3.com answered the declared agent 403 from CloudFront (\"Request blocked. We can't connect to the server for this app or website at this time\", x-cache: Error from cloudfront); robots.txt answered 403 too. One request, not retried. This is the 3x3 events and rankings site, a different host from fiba.basketball (see fiba-site)."
+}

@@ -1,0 +1,93 @@
+{
+  "id": "polymarket-sports-ws",
+  "name": "Polymarket sports results WebSocket",
+  "operator": "Polymarket",
+  "homepage": "https://polymarket.com",
+  "docs": "https://docs.polymarket.com/market-data/realtime-data#sports-stream",
+  "kind": "stream",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "esports"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "college football",
+      "college basketball",
+      "Copa del Rey",
+      "EFL",
+      "ITF tennis",
+      "Counter-Strike 2",
+      "Dota 2",
+      "Valorant"
+    ],
+    "data": [
+      "live",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "None published. The server sends the text frame \"ping\" every 5 s and closes the connection unless \"pong\" comes back within 10 s.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "games-stream",
+      "about": "WebSocket: every active game Polymarket tracks, pushed as it changes with no subscribe message: teams, score, period, elapsed time, live and ended flags",
+      "url": "wss://sports-api.polymarket.com/ws",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://sports-api.polymarket.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the host serves no robots.txt (checked again at 21:14Z)."
+  },
+  "terms": {
+    "url": "https://polymarket.com/tos",
+    "summary": "Terms of Use (effective 2026-08-11) bind anyone \"connecting via an API\". They bar \"data mining tools, robots, crawlers, or similar data gathering and extraction tools to scrape or otherwise remove data from the Site, any other Interface, or Features\", and bar any use of Polymarket data \"directly or through an API\" by capital-markets firms (the list names financial technology companies) or by a \"market data distributor\" unless Polymarket agrees in writing, as well as reselling or redistributing the data to them. The developer docs separately describe these read APIs as public, with no authentication and published rate limits; nothing in the terms grants public display.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:14:18Z",
+    "url": "wss://sports-api.polymarket.com/ws",
+    "status": 101,
+    "content_type": "",
+    "bytes": 13324,
+    "sample_fields": [
+      "gameId",
+      "leagueAbbreviation",
+      "homeTeam",
+      "awayTeam",
+      "status",
+      "score",
+      "period",
+      "elapsed",
+      "live",
+      "ended"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Candidate, because the registry's verified status needs a 2xx HTTP probe, which a WebSocket upgrade (101) cannot give, and the probe tool skips wss; nothing refuses it. Polymarket documents this socket as public, robots.txt is absent, and earlier today the declared user agent got HTTP 101 with no login and, in a 9 s connection, 57 game updates (36 with live true) across English and Spanish soccer, ITF and Challenger tennis, Counter-Strike 2, Dota 2 and Valorant. It was not connected again in this check. robots.txt still answered 404 at 21:46Z, and the docs page, which has moved to market-data/realtime-data (the old address redirects there), was read at 21:54Z: it gives this address, a server ping every 5 s with pong due within 10 s, and the warning that the data may be delayed or wrong. Each message is one game object with no envelope; score is one \"home-away\" string and period values depend on the sport (1H, Q4, End 3, 2/3). The docs list status values for NFL, NHL, MLB, NBA, college football and basketball, soccer, esports and tennis, and warn that the data is informational and may be delayed or wrong. Messages carry no timestamp, so latency was not measured. A stream is never callable; the same game state is readable over HTTPS in polymarket-gamma-api events."
+}

@@ -1,0 +1,78 @@
+{
+  "id": "tfrrs",
+  "name": "TFRRS (Track & Field Results Reporting System)",
+  "operator": "DirectAthletics, Inc. (owned by FloSports since 2023)",
+  "homepage": "https://www.tfrrs.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "athletics",
+      "cross-country"
+    ],
+    "competitions": [
+      "NCAA, NAIA and NJCAA track and field and cross country"
+    ],
+    "data": [
+      "scores",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "url": "https://www.tfrrs.org/",
+      "format": "html",
+      "about": "The newest meets with results on TFRRS: date, meet, state and venue"
+    },
+    {
+      "name": "latest-results",
+      "url": "https://www.tfrrs.org/results.rss",
+      "format": "rss",
+      "about": "The newest college track and field and cross country meet results posted to TFRRS (NCAA, NAIA, NJCAA): meet name, date and link to the full results"
+    },
+    {
+      "name": "meet-results",
+      "about": "Full results of one college track and field or cross country meet on TFRRS, by event",
+      "url": "https://www.tfrrs.org/results/{meetId}/{meetName}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.tfrrs.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preference is stated"
+  },
+  "terms": {
+    "url": "https://www.flosports.tv/terms-of-service/",
+    "summary": "Not read: the page links the FloSports terms, and that page served ShortstopBot only a script shell (71 characters of text). They have to be read in a browser before this source is used.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:12:45Z",
+    "url": "https://www.tfrrs.org/results/97458/Art_Kadish_Elm_City_Challenge",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 1175,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers. On 2026-12-15 at 23:12Z a meet results page (/results/97458/Art_Kadish_Elm_City_Challenge, taken from the results feed) answered the declared agent with HTTP 403 \"Access denied\" (1,175 bytes, through CloudFront): the page says TFRRS does not allow automated access to its pages, naming scrapers, bots, scripts and crawlers, and points to DirectAthletics support for data access. robots.txt has no rule against these paths. The results feed (results.rss) answered HTTP 200 at 23:12Z and the home page earlier that day, but they carry only meet names, dates and links to the result pages that refuse, so nothing is callable and nothing more was requested. TFRRS is the results and rankings platform the NCAA, NAIA and NJCAA use for track and field, so the tier is licensed; DirectAthletics has been part of FloSports since June 2023."
+}

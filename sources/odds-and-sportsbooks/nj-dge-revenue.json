@@ -1,0 +1,97 @@
+{
+  "id": "nj-dge-revenue",
+  "name": "New Jersey Division of Gaming Enforcement monthly revenue results",
+  "operator": "New Jersey Division of Gaming Enforcement",
+  "homepage": "https://www.njoag.gov/about/divisions-and-offices/division-of-gaming-enforcement-home/",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "monthly-release",
+      "about": "New Jersey Division of Gaming Enforcement's monthly revenue release (PDF): sports wagering gross revenue for the month and year to date, beside casino and internet gaming win",
+      "url": "https://www.nj.gov/oag/ge/docs/Financials/PressRelease{year}/{Month}{year}.pdf",
+      "format": "pdf",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Year of the month reported"
+        },
+        "Month": {
+          "type": "enum",
+          "values": [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December"
+          ],
+          "example": "October",
+          "about": "Month reported, in English with a capital letter; a release appears in the middle of the following month"
+        }
+      }
+    },
+    {
+      "name": "sports-wagering-reports",
+      "about": "New Jersey Division of Gaming Enforcement's page of monthly sports wagering revenue reports (tax returns by licensee); its host refuses this reader, so it is not called",
+      "url": "https://www.njoag.gov/about/divisions-and-offices/division-of-gaming-enforcement-home/financial-and-statistical-information/monthly-sports-wagering-revenue-reports/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.nj.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). robots.txt on www.njoag.gov, the host of the second endpoint, has no rule against it either."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the state site's legal statement was not fetched.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:29Z",
+    "url": "https://www.nj.gov/oag/ge/docs/Financials/PressRelease2026/October2026.pdf",
+    "status": 200,
+    "content_type": "application/pdf",
+    "bytes": 372049,
+    "sample_fields": [
+      "%PDF"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15 for the monthly releases on www.nj.gov: robots.txt has no rule against them, and the October and September 2026 releases answered the declared agent 200 as PDFs (372,049 and 437,525 bytes). The October release, dated November 17, 2026, gives sports wagering gross revenue of $116.3 million for the month and $864.6 million for the year to date, with casino and internet gaming win beside it. Rechecked at 21:37Z and 21:40Z: the October 2026 release again, and the December 2025 release at the same pattern under PressRelease2025 (323,873 bytes), so the address holds across years. The sports wagering reports page on www.njoag.gov answered the declared agent 403 with an Imperva Incapsula \"Request unsuccessful\" page at 21:22:14Z, so it stays listed without params and was not asked again. An older address, /oag/ge/financialandstatisticalinfo.html, answered 404 in an earlier check."
+}

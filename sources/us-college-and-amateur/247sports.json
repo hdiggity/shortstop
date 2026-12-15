@@ -1,0 +1,59 @@
+{
+  "id": "247sports",
+  "name": "247Sports",
+  "operator": "247Sports (CBS Sports)",
+  "homepage": "https://247sports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball"
+    ],
+    "competitions": [
+      "college recruiting",
+      "transfer portal"
+    ],
+    "data": [
+      "rankings",
+      "news",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "composite team recruiting rankings",
+      "url": "https://247sports.com/season/{year}-football/compositeteamrankings/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://247sports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any page could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: on 2026-12-15 the 2027 composite team rankings page answered the declared ShortstopBot agent with 403 and an empty body. robots.txt has no rule against the path, so the refusal came from the server, not the file. Not worked around, and nothing else was requested."
+}

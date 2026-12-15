@@ -1,0 +1,147 @@
+{
+  "id": "sec-site",
+  "name": "Southeastern Conference site",
+  "operator": "Southeastern Conference",
+  "homepage": "https://www.secsports.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "SEC"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "about": "Latest Southeastern Conference (SEC) game results in one sport, newest first: date and time, both teams with home and winner, final score, venue and city, conference-game flag",
+      "url": "https://www.secsports.com/api/schedule-events?filter%5Bschedule.sport_id%5D={sportId}&filter%5Bpast%5D=true&sort=-datetime&per_page=25&include=firstOpponent.school,secondOpponent.school,schedule.sport",
+      "format": "json",
+      "cadence_s": 300,
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "6",
+            "2",
+            "3",
+            "1",
+            "10",
+            "9",
+            "14",
+            "8",
+            "19",
+            "20"
+          ],
+          "example": "2",
+          "about": "The SEC's sport id: 6 football, 2 men's basketball, 3 women's basketball, 1 baseball, 10 softball, 9 soccer, 14 volleyball, 8 gymnastics, 19 men's tennis, 20 women's tennis"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "Southeastern Conference (SEC) games in one sport from a date onward, earliest first (up to 50): date and time, both teams, home team, venue and city, status (scheduled, live, completed) and the score once played",
+      "url": "https://www.secsports.com/api/schedule-events?filter%5Bschedule.sport_id%5D={sportId}&filter%5Bdatetime_gte%5D={date}T05%3A00%3A00.000Z&sort=datetime&per_page=50&include=firstOpponent.school,secondOpponent.school,schedule.sport",
+      "format": "json",
+      "cadence_s": 300,
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "6",
+            "2",
+            "3",
+            "1",
+            "10",
+            "9",
+            "14",
+            "8",
+            "19",
+            "20"
+          ],
+          "example": "2",
+          "about": "The SEC's sport id: 6 football, 2 men's basketball, 3 women's basketball, 1 baseball, 10 softball, 9 soccer, 14 volleyball, 8 gymnastics, 19 men's tennis, 20 women's tennis"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-16",
+          "about": "The first day to list: games from 05:00 UTC that day onward, which is midnight US Eastern time (the site's own time zone) in winter and 1 a.m. in summer"
+        }
+      }
+    },
+    {
+      "name": "sports",
+      "about": "Every sport on secsports.com with the id the other endpoints take",
+      "url": "https://www.secsports.com/api/sports?per_page=100&sort=name",
+      "format": "json"
+    },
+    {
+      "name": "standings",
+      "about": "Conference standings for one SEC sport season; scheduleId is a game's schedule_id in the results endpoint (331 is 2026-27 men's basketball)",
+      "url": "https://www.secsports.com/api/schedules/{scheduleId}/standings?include=school,schedule.sport",
+      "format": "json"
+    },
+    {
+      "name": "all-teams-schedule-page",
+      "url": "https://www.secsports.com/all-teams-schedule",
+      "format": "html"
+    },
+    {
+      "name": "sport-page",
+      "url": "https://www.secsports.com/sport/{sport}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.secsports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for the pages or /api/; the * group disallows only */cms-wmt, */null and */undefined. The file shuts out CCBot, ChatGPT-User, anthropic-ai, Omgilibot, Omgili, FacebookBot and Bytespider by name; ShortstopBot is not named, and no usage preference is stated."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the request budget for this host was spent finding the right paths.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:15:25Z",
+    "url": "https://www.secsports.com/api/schedule-events?filter%5Bschedule.sport_id%5D=2&filter%5Bpast%5D=true&sort=-datetime&per_page=25&include=firstOpponent.school,secondOpponent.school,schedule.sport",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 100297,
+    "sample_fields": [
+      "data[].first_opponent_name",
+      "data[].first_opponent_score",
+      "data[].second_opponent_name",
+      "data[].datetime",
+      "data[].status",
+      "data[].venue"
+    ]
+  },
+  "status": "verified",
+  "notes": "The conference's own site. Its pages are a script shell (Laravel and Inertia, built by WMT) that fetch schedules, scores and standings from the site's own JSON API (/api/schedule-events, /api/schedules/{id}/standings, /api/sports), served without documentation for outside programs, so it is read as a public endpoint. robots.txt allows these paths for every agent and states no usage preference; it shuts out CCBot, ChatGPT-User, anthropic-ai and four other bots by name, not ShortstopBot. Verified on 2026-12-15 with the declared agent and no login: the men's basketball sport page answered HTTP 200 at 23:13Z (menus only, no scores in the HTML), /api/sports at 23:14Z (25 sports and their ids), and calls of results (the 25 latest men's basketball results, Arkansas 101, UTA 71 on Dec. 13 first; 2,736 in all) and schedule (from 2026-12-16: 50 of 191 games, Georgia vs. UWG first) answered HTTP 200 at 23:15Z, so those two are callable. The sportId values come from /api/sports. Checked again on 2026-12-15 with the declared agent: the recorded probe passed at 23:28Z; schedule for men's basketball from 2026-12-16 answered HTTP 200 at 23:29Z (50 of 191, Georgia vs. UWG first); /api/sports answered HTTP 200 at 23:29Z (25 sports, and each of the ten sportId values names the sport the about line gives it); results for football (sportId 6) answered HTTP 200 at 23:30Z (25 of 1,731, Georgia 34, Texas 17 on Dec. 5 first, every one completed). The standings endpoint and the two pages were not called today, and the sports endpoint was read only to check the ids, so none of them takes parameters. Times in the API are UTC; the site's own time zone is America/New_York."
+}

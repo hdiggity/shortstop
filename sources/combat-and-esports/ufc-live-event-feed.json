@@ -1,0 +1,95 @@
+{
+  "id": "ufc-live-event-feed",
+  "name": "UFC live event feed",
+  "operator": "Ultimate Fighting Championship (Zuffa, LLC)",
+  "homepage": "https://www.ufc.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "mma"
+    ],
+    "competitions": [
+      "UFC"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "stats",
+      "officials",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "event-live",
+      "about": "One UFC event, live or after: every bout's status and result (method, round, time, judges' scores), fighters with records, weigh-ins and corners, the bout and round in progress with the round clock, and each bout's key moments (knockdowns, takedowns, round starts and ends)",
+      "url": "https://d29dxerjsp82wz.cloudfront.net/api/v3/event/live/{eventId}.json",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "1349",
+          "about": "UFC event id: the number after # in an event link on ufc.com/events (ufc-335#1349 is UFC 335), also event_fmid on the event page"
+        }
+      }
+    },
+    {
+      "name": "fight-live",
+      "about": "One UFC bout, live or after: strikes landed and attempted by target and position, significant-strike accuracy, knockdowns, takedowns, submission attempts and control time for each fighter, in total and round by round, with the result, referee and rules",
+      "url": "https://d29dxerjsp82wz.cloudfront.net/api/v3/fight/live/{fightId}.json",
+      "format": "json",
+      "params": {
+        "fightId": {
+          "type": "int",
+          "example": "13207",
+          "about": "Bout id from event-live (LiveEventDetail.FightCard[].FightId)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://d29dxerjsp82wz.cloudfront.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.ufc.com/terms",
+    "summary": "Terms of Use at ufc.com/terms (read 2026-12-15), section \"Your Use of the Site\": \"You may not use any 'deep-link', 'page-scrape', 'robot', 'spider' or other automatic device, program, algorithm or methodology ... to access, acquire, copy or monitor any portion of the Site or any Content\". They also bar entering any part of the site into a database and limit display to non-commercial, personal use on a single computer.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:09:49Z",
+    "url": "https://d29dxerjsp82wz.cloudfront.net/api/v3/event/live/1349.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 65768,
+    "sample_fields": [
+      "LiveEventDetail.EventId",
+      "LiveEventDetail.Status",
+      "LiveEventDetail.FightCard[].FightId",
+      "LiveEventDetail.FightCard[].Result.Method",
+      "LiveEventDetail.FightCard[].Fighters[].Outcome.Outcome"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON feed ufc.com's event pages read for live card state (the pages set ufcLiveStatsApi to this host), served without documentation for outside programs, so it is read as a public endpoint. The host has no robots.txt (404). Checked on 2026-12-15 with the declared agent and no login: event-live for event 1349 (UFC 335: Oliveira vs. Lopes, 12 December 2026, status Final, 13 bouts with method, round, time, judges' scores, records and a key-moment timeline per bout) answered HTTP 200 with data at 23:09:49Z, and fight-live for bout 13207 (Lopes over Oliveira by KO/TKO at 0:58 of round 1, with per-fighter and per-round strike, takedown and control-time statistics) at 23:10:04Z; the recorded probe and a call of fight-live through the registry tool passed again at 23:10:33Z. Event ids are the number after # in event links on ufc.com/events, and bout ids come from event-live. During a card, LiveFightId, LiveRoundNumber and LiveRoundElapsedTime name the bout and round in progress; no card was live during the check, so latency was not measured. Responses carried no cache-control header."
+}

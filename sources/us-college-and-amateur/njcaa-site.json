@@ -1,0 +1,59 @@
+{
+  "id": "njcaa-site",
+  "name": "NJCAA",
+  "operator": "National Junior College Athletic Association",
+  "homepage": "https://www.njcaa.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NJCAA"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "url": "https://www.njcaa.org/",
+      "format": "html",
+      "about": "The NJCAA home page: a script shell with no data in the HTML"
+    }
+  ],
+  "robots": {
+    "url": "https://www.njcaa.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference is stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site serves only a script shell, so no terms link could be found without a browser.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Nothing to call yet, though nothing refuses it. robots.txt allows every path. On 2026-12-15 between 23:17Z and 23:18Z the home page (855 bytes, an empty div#root), its script bundle and the site document it loads (/data/site.json, 72 KB of page layout and settings) answered the declared agent with HTTP 200. The site runs on the Ardor Sports Hub platform: news and galleries come from api.ardorsportshub.com, and scores and live stats from an AWS AppSync GraphQL service that takes an API key written into the public site settings. Shortstop does not use a key it was not issued, and the news calls need the platform's tenant id, so no endpoint is listed as callable. NJCAA statistics on njcaastats.prestosports.com are refused at the edge (see prestosports)."
+}

@@ -1,0 +1,184 @@
+{
+  "id": "cbs-sports",
+  "name": "CBS Sports",
+  "operator": "CBS Interactive (Paramount)",
+  "homepage": "https://www.cbssports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "golf",
+      "tennis",
+      "mma",
+      "motorsport"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "WNBA",
+      "NCAA football",
+      "NCAA basketball"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "news",
+      "stats",
+      "injuries",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Today's CBS Sports scoreboard page for one US league (NFL: the current week): every game with teams, score or start time, and status",
+      "url": "https://www.cbssports.com/{league}/scoreboard/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "wnba",
+            "college-football",
+            "college-basketball"
+          ],
+          "example": "nba"
+        }
+      }
+    },
+    {
+      "name": "scoreboard-date",
+      "about": "CBS Sports scoreboard page for one NBA, NHL, MLB or WNBA game day: final scores, live scores or start times",
+      "url": "https://www.cbssports.com/{league}/scoreboard/{date}/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "nhl",
+            "mlb",
+            "wnba"
+          ],
+          "example": "nhl"
+        },
+        "date": {
+          "type": "date",
+          "format": "YYYYMMDD",
+          "example": "2026-12-14",
+          "about": "The game day, US Eastern"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "CBS Sports standings page for one league: wins, losses, percentage and games behind, by division and conference",
+      "url": "https://www.cbssports.com/{league}/standings/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "wnba"
+          ],
+          "example": "nfl"
+        }
+      }
+    },
+    {
+      "name": "injuries",
+      "about": "CBS Sports injury report for one league: injured players by team with position, injury and expected return",
+      "url": "https://www.cbssports.com/{league}/injuries/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl"
+          ],
+          "example": "nba"
+        }
+      }
+    },
+    {
+      "name": "news",
+      "about": "CBS Sports headlines RSS feed for one league: latest news stories with title, link, summary and time",
+      "url": "https://www.cbssports.com/rss/headlines/{league}/",
+      "format": "rss",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball"
+          ],
+          "example": "nba"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.cbssports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for the scoreboard, standings, injuries and /rss/headlines/ paths; no usage preference stated. The file also disallows GPTBot, a named training crawler; ShortstopBot is not named."
+  },
+  "terms": {
+    "url": "https://www.viacomcbs.legal/us/en/cbsi/terms-of-use",
+    "summary": "Paramount's Terms of Use (effective May 27, 2025) allow viewing content only 'for personal, non-commercial purposes', forbid using 'any software, device, internet site, web-based service or other means' to download, store in a database, archive or otherwise copy any part of the content, and forbid unauthorized spidering, scraping, data mining or harvesting of content and any other unauthorized automated means of gathering data.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:10:44Z",
+    "url": "https://www.cbssports.com/nba/scoreboard/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 700093,
+    "sample_fields": [
+      "SportsEvent",
+      "single-score-card",
+      "team-name-link",
+      "game-status"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt on www.cbssports.com has no rule against these paths and states no usage preference, and every page requested answered the declared agent with 200 and the data. The probe (NBA scoreboard, 22:10Z) held the day's two games as score cards with team links, game status and SportsEvent JSON-LD. Called that day with the examples: scoreboard-date (NHL 2026-12-14: five final scores by period), standings (NFL: 32 teams by division), injuries (NBA: 29 team tables with position, injury, injury status and date updated) and news (NBA headlines RSS: 36 items with title, link, description and pubDate). The pages are server-rendered HTML of 0.65 to 1.2 MB; the RSS feed is 37 KB. Enum values other than the examples follow the same URL pattern and were not each requested. The page footer reads 'CBS Interactive Inc.' The sports beyond the US leagues (soccer, golf, tennis, MMA, motorsport) are from prior knowledge and have no callable endpoint here. A second check the same day found robots.txt unchanged; the probe passed again at 22:48Z, and scoreboard-date (NHL 2026-12-14: five finals, among them Panthers 3, Flyers 4 after a shootout), news (36 RSS items with title, link, description and pubDate), injuries (29 team tables) and standings (NFL: 32 teams in AFC and NFC tables) answered 200 with the examples at 22:49-22:57Z, with no usage-preference header and robots meta 'index, follow'."
+}

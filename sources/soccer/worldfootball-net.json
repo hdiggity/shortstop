@@ -1,0 +1,54 @@
+{
+  "id": "worldfootball-net",
+  "name": "worldfootball.net",
+  "operator": "worldfootball.net",
+  "homepage": "https://www.worldfootball.net",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [],
+    "data": [
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "home page",
+      "url": "https://www.worldfootball.net/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.worldfootball.net/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site challenges the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers. On 2026-12-15 the home page answered HTTP 403 with a Cloudflare challenge (cf-mitigated: challenge) to the declared user agent, although robots.txt was served and allows the path. A refusal is the answer, so it was not asked again."
+}

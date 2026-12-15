@@ -1,0 +1,98 @@
+{
+  "id": "dakar-live",
+  "name": "Dakar Rally live rankings API",
+  "operator": "Amaury Sport Organisation (A.S.O.)",
+  "homepage": "https://www.dakar.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rallying",
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "Dakar Rally",
+      "World Rally-Raid Championship"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "categories",
+      "about": "The categories of one Dakar Rally edition as the live rankings site lists them (for 2026: Bike, Car, Classic and Dakar Future Mission 1000), each with the label the stages endpoint takes and its last stage",
+      "url": "https://www.dakar.live.worldrallyraidchampionship.com/api/category-{year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The edition, by the year it starts in January"
+        }
+      }
+    },
+    {
+      "name": "stages",
+      "about": "Every stage of one Dakar Rally category in one edition: stage number, start and end dates, timezone, distances and special-stage sectors",
+      "url": "https://www.dakar.live.worldrallyraidchampionship.com/api/stage-{year}-{category}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The edition, by the year it starts in January"
+        },
+        "category": {
+          "type": "slug",
+          "example": "M",
+          "about": "Category label from the categories endpoint ([].label), such as M for bikes"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.dakar.live.worldrallyraidchampionship.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": "https://storage-aso.lequipe.fr/ASO/motorSports_dak/terms-and-conditions-dakar.pdf",
+    "summary": "Terms and Conditions of Use for www.dakar.com (last updated 21 April 2026) forbid \"Using any robot, Agentic AI, digital agent, offline reader, website extraction/search tool or any other manual or automated mechanism or process enabling the extraction, indexing or scanning of Data\" without A.S.O.'s express written authorisation, and forbid reproducing site elements or moving them to a third-party site without prior written consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:29:46Z",
+    "url": "https://www.dakar.live.worldrallyraidchampionship.com/api/category-2026",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 2664,
+    "sample_fields": [
+      "[].reference",
+      "[].label",
+      "[].lastStage",
+      "[].categoryLangs[].text"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind the Dakar live rankings site (A.S.O.), served without documentation for outside programs, so it is read as a public endpoint. The host's robots.txt has no rules, which is no objection. Status judged on 2026-12-15 by robots.txt and the servers' answers: with the declared agent and no login, categories for 2026 answered HTTP 200 at 22:29Z with the edition's 4 categories, and stages for the 2026 bikes (M) answered HTTP 200 at 22:30Z with 15 stages, each with dates, timezone, length and special-stage sectors. Rechecked at 22:51Z: both answered HTTP 200 again; the 2026 categories are labelled M (Bike), A (Car), K (Classic) and F (Dakar Future Mission 1000), with no separate truck category, so the categories about line no longer names trucks. Data is served from /api/{bind}; the site's main script builds the binds category-{year}, stage-{year}-{label} and vehicles-{year}-{...}. The rankings load from binds named in scripts that were not read today, so no ranking endpoint is listed yet; the script also points to a classic results site at dkc{year}.jbtc.be, not checked. Between rallies the API holds the last edition; the 2027 rally runs 9 to 23 January."
+}

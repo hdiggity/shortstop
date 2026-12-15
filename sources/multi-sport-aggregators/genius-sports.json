@@ -1,0 +1,97 @@
+{
+  "id": "genius-sports",
+  "name": "Genius Sports",
+  "operator": "Genius Sports",
+  "homepage": "https://www.geniussports.com",
+  "docs": "https://developer.geniussports.com/",
+  "kind": "stream",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "basketball",
+      "3x3-basketball",
+      "soccer",
+      "volleyball",
+      "american-football",
+      "ice-hockey"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "license",
+    "env": [
+      "GENIUS_SPORTS_API_KEY"
+    ],
+    "signup": null,
+    "cost": "paid",
+    "documented": true,
+    "limits": "Licence by contract, no public price. The API key issued at signup sets what each customer may read and its quota; list calls return 10 records by default and at most 500.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "competition-matches",
+      "about": "Every match of one basketball competition: date, teams, venue, status and result (Warehouse REST API)",
+      "url": "https://api.wh.geniussports.com/v1/basketball/competitions/{competitionId}/matches",
+      "format": "json"
+    },
+    {
+      "name": "live-matches",
+      "about": "The matches of one basketball competition in progress now (Warehouse REST API)",
+      "url": "https://api.wh.geniussports.com/v1/basketball/competitions/{competitionId}/matcheslive",
+      "format": "json"
+    },
+    {
+      "name": "match",
+      "about": "One basketball match in detail (Warehouse REST API)",
+      "url": "https://api.wh.geniussports.com/v1/basketball/matches/{matchId}",
+      "format": "json"
+    },
+    {
+      "name": "match-actions",
+      "about": "Every action of one basketball match in order: the play-by-play (Warehouse REST API)",
+      "url": "https://api.wh.geniussports.com/v1/basketball/matches/{matchId}/actions",
+      "format": "json"
+    },
+    {
+      "name": "standings",
+      "about": "Standings of one basketball competition (Warehouse REST API)",
+      "url": "https://api.wh.geniussports.com/v1/basketball/competitions/{competitionId}/standings",
+      "format": "json"
+    },
+    {
+      "name": "team-match-statistics",
+      "about": "Team statistics for one basketball match (Warehouse REST API)",
+      "url": "https://api.wh.geniussports.com/v1/basketball/statistics/teammatch/matches/{matchId}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.wh.geniussports.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the Warehouse API host serves no robots.txt. The documentation host (developer.geniussports.com) answers robots.txt with 403, a missing file on its static host, while its pages answered the declared agent 200."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Commercial licence only; the terms are in the contract and were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a licence: Genius Sports documents its APIs in public at developer.geniussports.com (read 2026-12-15): a Data Warehouse REST API (host api.wh.geniussports.com, one reference per sport: basketball, 3x3 basketball, football (soccer), volleyball, American football, ice hockey), a Streaming read API for live event-by-event data, a LiveStats in-arena feed and a Fixtures API v2 with Swagger pages. Every Warehouse call takes the key in an x-api-key header; the docs keep an ak query parameter only for backward compatibility and call it deprecated and not a safe way to pass the key. So the endpoints listed (paths from the basketball reference, read today) get no params: a typed URL cannot carry the header, and nothing was called. Access and quota come with a key issued under contract; no self-serve signup or price was found."
+}

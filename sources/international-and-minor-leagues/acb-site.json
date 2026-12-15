@@ -1,0 +1,79 @@
+{
+  "id": "acb-site",
+  "name": "Liga ACB site",
+  "operator": "ACEB, S.A.U. (Asociación de Clubs de Baloncesto)",
+  "homepage": "https://acb.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "Liga Endesa (Liga ACB)"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Liga Endesa (Spain, Liga ACB) basketball standings: position, games, wins, losses, win percentage, points for and against, home and away records, each club's last and next game, in Spanish",
+      "url": "https://acb.com/es/liga/clasificacion",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "games",
+      "about": "Liga Endesa (Spain, Liga ACB) basketball games of the current round: both clubs with their place and record, recent head-to-heads, status and the score once played, in Spanish; tip-off times (UTC) are only in the page data",
+      "url": "https://acb.com/es/liga/partidos",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://acb.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": "https://acb.com/es/liga/aviso-legal",
+    "summary": "The legal notice lets a user view the site and make private copies for personal use, and use it \"exclusivamente con fines periodísticos\" as long as the content is kept intact and the site is named as the source. Any other use, distribution, reproduction or public communication needs ACEB's prior express consent. No clause about automated reading was found.",
+    "public_display": "unclear",
+    "attribution": "Name acb.com (ACEB, S.A.U.) as the original source.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:25:29Z",
+    "url": "https://acb.com/es/liga/clasificacion",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 975402,
+    "sample_fields": [
+      "Liga Endesa",
+      "Real Madrid",
+      "Unicaja",
+      "Valencia Basket"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own site, in Spanish. robots.txt allows every path for every agent and states no usage preference, and both pages answered the declared agent with no login on 2026-12-15, so it is verified. www.acb.com redirects to acb.com, where the old results path (/resultados-clasificacion/ver) now lands on the standings, so the probe was moved to the standings URL. standings carries the 2026-27 table after round 12 (Real Madrid 12-0) with points for and against, home and away records and each club's last and next game; games carried the next round's nine games (round 13, not started when called) with each club's place and record and the season's round list; its tip-off times are only in the page data (startDateTime, UTC, 19 and 20 December), while the visible text shows placeholder dates (rechecked at 21:51Z). A calendar page (/es/liga/calendario) was not requested. The league's JSON API is acb-api and needs a token."
+}

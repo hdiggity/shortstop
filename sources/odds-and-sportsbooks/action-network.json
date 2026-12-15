@@ -1,0 +1,100 @@
+{
+  "id": "action-network",
+  "name": "Action Network odds and public betting",
+  "operator": "Action Network Inc (Better Collective)",
+  "homepage": "https://www.actionnetwork.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "WNBA",
+      "NCAA Football",
+      "NCAA Basketball"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "public-betting",
+      "about": "Public betting splits for one league's games from Action Network: each sportsbook's moneyline, spread and total, and on every side the share of bets and the share of money",
+      "url": "https://www.actionnetwork.com/{league}/public-betting",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "ncaaf",
+            "nba",
+            "ncaab",
+            "wnba",
+            "nhl",
+            "mlb",
+            "soccer"
+          ],
+          "example": "nfl",
+          "about": "The league, as in Action Network's own addresses; soccer lists games from several leagues on one page"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.actionnetwork.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The separate API host, api.actionnetwork.com, says Disallow: / and is not read."
+  },
+  "terms": {
+    "url": "https://www.actionnetwork.com/terms",
+    "summary": "Terms of Use (last updated 2018-02-08) allow browsing \"solely for your personal use\" and say: you may not use any \"deep-link\", \"page-scrape\", \"robot\", \"spider\" or other automatic device, program, algorithm or methodology \"to access, acquire, copy or monitor any portion of the Site\". Copying, republishing or public display needs written consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:58Z",
+    "url": "https://www.actionnetwork.com/nfl/public-betting",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1870030,
+    "sample_fields": [
+      "scoreboardResponse",
+      "bet_info",
+      "tickets",
+      "money",
+      "num_bets",
+      "start_time",
+      "full_name"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt on www.actionnetwork.com has no rule against the public betting pages, and they answered the declared agent 200 with the data in the page's embedded JSON (scoreboardResponse.games[]): per game, each book's moneyline, spread and total, and per side bet_info with the share of tickets and of money. Called today: nfl (16 games, 1,870,030 bytes), nba (2 games) and soccer (4 games from Serie A, the Bundesliga and MLS); rechecked at 21:37Z with nhl (11 games, 1,430,102 bytes, ten books each with moneyline, spread and total and a ticket and money share on every side). robots.txt disallows any address with a query string (Disallow: /*?*), so only the plain league paths are listed. The other leagues in the list are linked from the same page's navigation and were not requested. The site's JSON API on api.actionnetwork.com is undocumented and its robots.txt says Disallow: /, so it is not listed and was never requested. Pages run 0.9 to 1.9 MB, heavy for frequent reads. The footer reads \"© Action Network Inc\" and says Action Network is part of Better Collective."
+}

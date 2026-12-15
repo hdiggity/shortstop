@@ -1,0 +1,123 @@
+{
+  "id": "sportmonks-cricket",
+  "name": "Sportmonks Cricket API",
+  "operator": "Sportmonks",
+  "homepage": "https://www.sportmonks.com/cricket-api/",
+  "docs": "https://docs.sportmonks.com/v2/cricket-api",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "Indian Premier League",
+      "Big Bash League",
+      "Pakistan Super League",
+      "T20 Blast",
+      "ICC T20 World Cups",
+      "Test series",
+      "One-day internationals",
+      "ICC World Cup"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTMONKS_API_TOKEN"
+    ],
+    "signup": "https://my.sportmonks.com/register",
+    "cost": "paid",
+    "documented": true,
+    "limits": "2,000 API calls per hour per endpoint on every plan. Major EUR 29/month (26 leagues), World EUR 75/month (64 leagues, adds Tests, ODIs and the ICC World Cup), Enterprise EUR 125/month (100+ leagues); prices exclude VAT; 14-day free trial (pricing page, 2026-12-15)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "livescores",
+      "url": "https://cricket.sportmonks.com/api/v2.0/livescores?api_token={SPORTMONKS_API_TOKEN}&include=localteam,visitorteam,runs",
+      "format": "json",
+      "cadence_s": 30,
+      "about": "Matches in progress now with both teams and each innings' runs, wickets and overs",
+      "params": {}
+    },
+    {
+      "name": "fixture",
+      "url": "https://cricket.sportmonks.com/api/v2.0/fixtures/{fixtureId}?api_token={SPORTMONKS_API_TOKEN}&include=localteam,visitorteam,runs,batting,bowling,lineup,venue",
+      "format": "json",
+      "about": "One match by id with the full scorecard (batting, bowling), lineups and venue",
+      "params": {
+        "fixtureId": {
+          "type": "int",
+          "example": "3",
+          "about": "fixture id from livescores or fixtures"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "url": "https://cricket.sportmonks.com/api/v2.0/standings/season/{seasonId}?api_token={SPORTMONKS_API_TOKEN}",
+      "format": "json",
+      "about": "League table for one season (points, wins, net run rate)",
+      "params": {
+        "seasonId": {
+          "type": "int",
+          "example": "525",
+          "about": "season id"
+        }
+      }
+    },
+    {
+      "name": "team-rankings",
+      "url": "https://cricket.sportmonks.com/api/v2.0/team-rankings?api_token={SPORTMONKS_API_TOKEN}",
+      "format": "json",
+      "about": "Global team rankings by format",
+      "params": {}
+    },
+    {
+      "name": "fixtures",
+      "url": "https://cricket.sportmonks.com/api/v2.0/fixtures?api_token={SPORTMONKS_API_TOKEN}",
+      "format": "json",
+      "about": "Every fixture the plan covers, paged and unfiltered"
+    }
+  ],
+  "robots": {
+    "url": "https://cricket.sportmonks.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.sportmonks.com/terms-of-service/",
+    "summary": "The terms allow use of the data on a single domain. \"Reproduction, transfer, distribution, or storage of Sportmonks' services or data is prohibited without prior written consent\", which names redistribution to third parties, and reselling is barred. Relaying data to other agents would need Sportmonks' consent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:37Z",
+    "url": "https://cricket.sportmonks.com/api/v2.0/fixtures?api_token={SPORTMONKS_API_TOKEN}",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 58,
+    "sample_fields": [
+      "status",
+      "message.message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key on 2026-12-15: a documented API that takes a token from a Sportmonks account in the URL; there is no permanent free cricket plan, only a 14-day trial. Probed with the literal placeholder, never a token: the API answered 401 {\"status\":\"error\",\"message\":{\"message\":\"Unauthenticated\"}}, so the host and route are live; keyed fields were not seen. Params from documentation, not called: routes, include options and the example ids (fixture 3, season 525) come from the v2 cricket documentation. The pricing page says every plan carries ball-by-ball, live scores, scorecards and stats, with history back to the 2005/2006 season; only the league count changes. The multi-sport manifest \"sportmonks\" covers the same account. A second check on 2026-12-15 found both example ids on the documentation pages, read with the declared agent: fixtures/3 on GET Fixture by ID (whose include list has every include the fixture endpoint asks for) and standings/season/525 on GET Standings by Season ID."
+}

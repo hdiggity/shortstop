@@ -1,0 +1,150 @@
+{
+  "id": "rolex-sydney-hobart",
+  "name": "Rolex Sydney Hobart Yacht Race results feed",
+  "operator": "Cruising Yacht Club of Australia",
+  "homepage": "https://www.rolexsydneyhobart.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "sailing"
+    ],
+    "competitions": [
+      "Rolex Sydney Hobart Yacht Race"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "race",
+      "about": "One Rolex Sydney Hobart Yacht Race: start and finish times, status (pre-race, running or completed) and its result categories (line honours, IRC overall, PHS, double handed, Corinthian, veterans, Sydney 38) with their ids and divisions",
+      "url": "https://feeds.cycaracing.com/v2/races/{raceId}",
+      "format": "json",
+      "params": {
+        "raceId": {
+          "type": "int",
+          "example": "185",
+          "about": "Race id: 185 is the 2025 race, 199 the 2026 race that starts on 26 December 2026"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "Sydney Hobart standings or final results in one category: each yacht's position, division, distance to go, speed and course, elapsed or estimated time, handicap result and status",
+      "url": "https://feeds.cycaracing.com/v2/races/{raceId}/categories/{categoryId}/results/at/{snapshot}",
+      "format": "json",
+      "params": {
+        "raceId": {
+          "type": "int",
+          "example": "185",
+          "about": "Race id: 185 is the 2025 race, 199 the 2026 race that starts on 26 December 2026"
+        },
+        "categoryId": {
+          "type": "int",
+          "example": "1052",
+          "about": "Category id from the race endpoint (categories[].id): for 2025, 1052 IRC overall (decides the Tattersall Cup), 1051 line honours, 1054 double handed IRC, 1053 PHS"
+        },
+        "snapshot": {
+          "type": "slug",
+          "example": "final",
+          "about": "final once the race is over, live while it runs, or a race-local time as yyyyMMddHHmm on a 10-minute boundary (for example 202512271200)"
+        }
+      }
+    },
+    {
+      "name": "leaders",
+      "about": "The yachts leading each Sydney Hobart category (line honours, IRC overall and the others) at a moment of the race or at the finish",
+      "url": "https://feeds.cycaracing.com/v2/races/{raceId}/at/{snapshot}/leaders",
+      "format": "json",
+      "params": {
+        "raceId": {
+          "type": "int",
+          "example": "185",
+          "about": "Race id: 185 is the 2025 race, 199 the 2026 race that starts on 26 December 2026"
+        },
+        "snapshot": {
+          "type": "slug",
+          "example": "final",
+          "about": "final once the race is over, live while it runs, or a race-local time as yyyyMMddHHmm on a 10-minute boundary (for example 202512271200)"
+        }
+      }
+    },
+    {
+      "name": "summary",
+      "about": "Race clock and fleet summary at a moment of the race",
+      "url": "https://feeds.cycaracing.com/v2/races/{raceId}/at/{snapshot}/summary",
+      "format": "json"
+    },
+    {
+      "name": "entries",
+      "about": "The yachts entered: name, sail number, owner, skipper, type and length",
+      "url": "https://feeds.cycaracing.com/v2/races/{raceId}/entries",
+      "format": "json"
+    },
+    {
+      "name": "approaching-finish",
+      "about": "Yachts approaching the finish in Hobart while the race runs",
+      "url": "https://feeds.cycaracing.com/v2/races/{raceId}/at/live/approaching-finish",
+      "format": "json"
+    },
+    {
+      "name": "year-series",
+      "about": "The Cruising Yacht Club of Australia's race series in one year, to find a race's id",
+      "url": "https://feeds.cycaracing.com/v2/years/{year}/series",
+      "format": "json"
+    },
+    {
+      "name": "standings-page",
+      "about": "Standings page for one race year on rolexsydneyhobart.com, filled by script from the feed above",
+      "url": "https://www.rolexsydneyhobart.com/race/{year}/results",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://feeds.cycaracing.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 on the feed host, which is no objection; www.rolexsydneyhobart.com/robots.txt has Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found: the page links a privacy policy but no terms of use.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:17:05Z",
+    "url": "https://feeds.cycaracing.com/v2/races/185/categories/1052/results/at/final",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 97693,
+    "sample_fields": [
+      "[].nameRace",
+      "[].sailNumber",
+      "[].status",
+      "[].catPlace",
+      "[].correctedTime"
+    ]
+  },
+  "status": "verified",
+  "notes": "The race organiser's own results feed (feeds.cycaracing.com, version 2), which the standings pages on rolexsydneyhobart.com read in the browser; its paths come from the site's script (/_astro/feedsV2.7uXYYd2L.js). It is served without documentation for outside programs, so it is read as a public endpoint. The feed host has no robots.txt (HTTP 404) and the site's robots.txt allows every path, so nothing refuses this reader. Re-checked on 2026-12-15 between 23:34Z and 23:38Z with the declared agent and no login, five requests to the feed, all HTTP 200 with data: the recorded probe passed; the results endpoint with its examples gave the 2025 IRC overall final results (103 yachts, Min River (DH) first, the Tattersall Cup winner); and the call tool read the 2025 race (raceId 185, completed, 10 categories), the 2025 leaders at the finish (15 yachts) and the 2026 race (raceId 199, pre-race, start 26 December 2026 13:00 Sydney time, 10 categories). Race, results and leaders are callable. Category ids change from race to race (the 2026 line honours category is 1154), so take them from the race endpoint. The summary, entries, approaching-finish and year-series paths come from the same script and were not requested today, so they take no parameters yet. Positions come from GPS transceivers on the yachts; standings start about three hours after the start. Finished races are served immutable; the coming race carries max-age=2. No race was running, so latency was not measured."
+}

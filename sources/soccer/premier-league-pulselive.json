@@ -1,0 +1,176 @@
+{
+  "id": "premier-league-pulselive",
+  "name": "Premier League match API (Pulselive)",
+  "operator": "Premier League",
+  "homepage": "https://www.premierleague.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "history",
+      "rankings",
+      "venues",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. Responses carried cache-control max-age=5 (current API) and max-age=30 (older API).",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "season-matches",
+      "about": "Premier League matches of one season in kickoff order: kickoff time, matchweek, period, clock, half-time and full-time score, ground",
+      "url": "https://sdp-prem-prod.premier-league-prod.pulselive.com/api/v2/matches?competition=8&season={season}&_limit={limit}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "default": "2026",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is 2026/27"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "10",
+          "about": "How many matches, counted from the first match of the season (this endpoint takes no page token)"
+        }
+      }
+    },
+    {
+      "name": "matchweek",
+      "about": "Every Premier League match of one matchweek (round): kickoff, period, clock, half-time and full-time score, ground",
+      "url": "https://sdp-prem-prod.premier-league-prod.pulselive.com/api/v2/matches?competition=8&season={season}&matchweek={matchweek}&_limit=20",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "default": "2026",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is 2026/27"
+        },
+        "matchweek": {
+          "type": "int",
+          "example": "15",
+          "about": "Matchweek number, 1 to 38"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "The newest finished Premier League matches, latest first: final score, kickoff, matchweek, ground, attendance",
+      "url": "https://footballapi.pulselive.com/football/fixtures?comps=1&pageSize={limit}&sort=desc&statuses=C&page={page}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "5",
+          "about": "How many matches per page"
+        },
+        "page": {
+          "type": "int",
+          "default": "0",
+          "example": "0",
+          "about": "Page number, 0 for the newest; later pages go back through earlier seasons"
+        }
+      }
+    },
+    {
+      "name": "fixtures",
+      "about": "The next scheduled Premier League matches, soonest first: kickoff time, teams, matchweek, ground",
+      "url": "https://footballapi.pulselive.com/football/fixtures?comps=1&pageSize={limit}&sort=asc&statuses=U&page=0",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "5",
+          "about": "How many matches"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "The Premier League table for one season: position, played, won, drawn, lost, goals for and against, goal difference, points",
+      "url": "https://footballapi.pulselive.com/football/standings?compSeasons={compSeason}&altIds=true&detail=2",
+      "format": "json",
+      "params": {
+        "compSeason": {
+          "type": "int",
+          "default": "841",
+          "example": "841",
+          "about": "Premier League season id: 841 is 2026/27; results carry it as content[].gameweek.compSeason.id"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One Premier League match in detail: final and half-time score, clock, ground, attendance, match officials and both teams' line-ups",
+      "url": "https://footballapi.pulselive.com/football/fixtures/{fixtureId}?altIds=true",
+      "format": "json",
+      "params": {
+        "fixtureId": {
+          "type": "int",
+          "example": "129068",
+          "about": "Match id from results or fixtures (content[].id)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://sdp-prem-prod.premier-league-prod.pulselive.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404; footballapi.pulselive.com/robots.txt is also HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.premierleague.com/en/terms-and-conditions",
+    "summary": "The Premier League Terms of Use, which also name the Fantasy game, let a visitor download and print material for private and personal use and forward it with a credit. Any other use, commercial use included, and any reproduction, re-use or redistribution, such as building a database from it, needs prior written approval. The page read says nothing about automated access.",
+    "public_display": "no",
+    "attribution": "Credit the Premier League as the source and give the address www.premierleague.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:47:24Z",
+    "url": "https://sdp-prem-prod.premier-league-prod.pulselive.com/api/v2/matches?competition=8&season=2026&_limit=3",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1821,
+    "sample_fields": [
+      "pagination._next",
+      "data[].matchId",
+      "data[].kickoff",
+      "data[].matchWeek",
+      "data[].period",
+      "data[].clock",
+      "data[].homeTeam.name",
+      "data[].homeTeam.score",
+      "data[].awayTeam.name",
+      "data[].awayTeam.score",
+      "data[].ground"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: the two backends of premierleague.com have no robots.txt (both HTTP 404) and answered the declared agent with no key on 2026-12-15. The operator documents neither, so access.basis is public-endpoint. The recorded probe passed again at 22:08Z. Called today: season-matches (200, the first 10 matches of 2026/27, matchweek 1), matchweek (200, the 10 matches of matchweek 15), results (200, newest first: Hull City 2-0 Tottenham Hotspur on 14 Dec 2026, out of 13,316 finished matches), fixtures (200, 230 matches still to play), standings (200, the 20-team 2026/27 table) and match (200, 30 KB for match 129068: half-time score, clock, officials, line-ups). The current API (sdp-prem-prod) counts a season by the year it starts (2026 is 2026/27) and pages with the pagination._next token; the older API (footballapi.pulselive.com) numbers seasons with its own ids (compSeason 841 is 2026/27, carried on every match as gameweek.compSeason.id) and returns ids as numbers. Responses carried cache-control max-age=5 (current API) and max-age=30 (older API). No match was in play during the calls, so live speed was not measured. Checked again at 22:35-22:39Z: the probe passed; season-matches for 2026 opened with Arsenal 3-0 Coventry City on 21 Aug 2026, standings for compSeason 841 is labelled 2026/2027 with 20 clubs, and results put Hull City 2-0 Tottenham Hotspur (match 129068) first, all HTTP 200."
+}

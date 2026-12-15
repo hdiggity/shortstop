@@ -1,0 +1,64 @@
+{
+  "id": "fifa-api",
+  "name": "FIFA match calendar API",
+  "operator": "FIFA",
+  "homepage": "https://www.fifa.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "A-League Men",
+      "Saudi League",
+      "PSL",
+      "FKF Premier League",
+      "Girabola"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "venues",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Every match in FIFA's match calendar between two times, worldwide and domestic leagues included: status, minute, score, teams, stadium and officials",
+      "url": "https://api.fifa.com/api/v3/calendar/matches?from={from}&to={to}&language=en&count={limit}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.fifa.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "HTTP 503"
+  },
+  "terms": {
+    "url": "https://inside.fifa.com/en/terms-of-service",
+    "summary": "FIFA's Terms of Service license its digital platforms for private, non-commercial use and bar using, reproducing or displaying content for anything else (5.3). Section 6.4 lets a website display FIFA content for non-commercial purposes if it credits FIFA and links back; commercial use needs written consent (6.5). The one clause on robots (6.6) bars automated programmes used to manipulate or get round the platforms, ticket sales above all.",
+    "public_display": "unclear",
+    "attribution": "Attribute the content to FIFA and, where possible, link back to the FIFA page",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Not read: robots.txt on api.fifa.com answered HTTP 503 at 23:05Z on 2026-12-15, as it had on two earlier passes that day, and again at 23:30Z and 23:37Z on a separate check. A robots.txt that fails with a server error is read as a full disallow until it answers (RFC 9309), and the registry cannot mark a source verified on that verdict, so the feed was not requested in this pass and stays a candidate with no probe recorded. FIFA does not document this API for outside programs, so if it opens up it is a public endpoint, not a documented API. An earlier request that day (19:47Z, no key) answered 200 with JSON: the first 20 matches of the day, domestic league games under eight competition names from Africa, Asia, Europe and Australia, with Results[].IdMatch, Date, MatchStatus, MatchTime, HomeTeamScore, AwayTeamScore, Home.TeamName[].Description, Stadium.Name[].Description and Officials[]; two matches showed MatchTime 86' and 84', in step with the clock, and the response allowed caching for 15 seconds. If robots.txt starts answering and allows the path, this is a free worldwide live source."
+}

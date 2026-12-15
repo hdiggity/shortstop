@@ -1,0 +1,105 @@
+{
+  "id": "entitysport",
+  "name": "Entity Sport",
+  "operator": "Entity Digital Sports Private Limited",
+  "homepage": "https://www.entitysport.com",
+  "docs": "https://www.doc.entitysport.com/cricket-api-v2",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "cricket",
+      "soccer",
+      "basketball",
+      "kabaddi",
+      "baseball",
+      "american-football",
+      "tennis",
+      "ice-hockey",
+      "handball",
+      "volleyball"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ENTITYSPORT_TOKEN"
+    ],
+    "signup": "https://dashboard.entitysport.com/welcome/register",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Cricket API plans (pricing page, read 2026-12-15) are sold by monthly call volume: 500,000 calls for $150 a month, 1,000,000 for $250 and 2,000,000 for $450; the other sports have their own plans, and annual billing gives two months free. The site links a 'Free Development API' page; its conditions were not read. A token comes from POST /v2/auth/ with the account's access and secret keys: it lasts an hour, or until the subscription ends when made with extend. The token goes in the token query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Cricket matches by status across the competitions on the plan: scheduled, completed or live",
+      "url": "https://restapi.entitysport.com/v2/matches/?status={status}&token={ENTITYSPORT_TOKEN}",
+      "format": "json",
+      "params": {
+        "status": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3"
+          ],
+          "example": "3",
+          "about": "1 scheduled, 2 completed, 3 live"
+        }
+      }
+    },
+    {
+      "name": "match-info",
+      "about": "One cricket match by Entity match id (mid): teams, venue, toss and state",
+      "url": "https://restapi.entitysport.com/v2/matches/{mid}/info?token={ENTITYSPORT_TOKEN}",
+      "format": "json"
+    },
+    {
+      "name": "match-live",
+      "about": "Ball-by-ball live scoring for one cricket match by Entity match id (mid)",
+      "url": "https://restapi.entitysport.com/v2/matches/{mid}/live?token={ENTITYSPORT_TOKEN}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://restapi.entitysport.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": "https://www.entitysport.com/terms-of-service/",
+    "summary": "Grants a licensee a 'non-exclusive, non-transferable, non-sublicenseable, limited right and license to use the Cricket API on the Licensee Site for use by Licensee Site end users'. Reproducing, reselling or exploiting any part of the service needs express written permission.",
+    "public_display": "yes",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:25:47Z",
+    "url": "https://restapi.entitysport.com/v2/matches/?status=3",
+    "status": 400,
+    "content_type": "application/json",
+    "bytes": 67,
+    "sample_fields": [
+      "status",
+      "response",
+      "api_version"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. The documented host restapi.entitysport.com answered a keyless request for live matches with 400 and status 'error', response 'Invalid request', api_version '3.0' (22:25Z on 2026-12-15); rest.entitysport.com, which the earlier probe used, gave the same answer at 22:14Z. robots.txt on both hosts has no rules. Params from documentation, not called: the host and the token flow come from the operator's cricket documentation (doc.entitysport.com), read that day, and the match paths and status codes from a third-party OpenAPI file on apis.io that cites that documentation; the probe recorded here passed again through the registry's probe step at 22:42Z. Match info and live scoring take a match id from the match list; no documented example id was found, so they have no params here. The pricing page also has plan tabs for Cricket Exchange, Football, Basketball, Kabaddi, Baseball, Hockey, NFL, Tennis and NHL, and the docs add handball and volleyball; Hockey sits beside a separate NHL tab and which sport it means was not checked, so it is left out of the sport list. The hosts for the other sports were not checked."
+}

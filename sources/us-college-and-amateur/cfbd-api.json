@@ -1,0 +1,238 @@
+{
+  "id": "cfbd-api",
+  "name": "CollegeFootballData API",
+  "operator": "Rad Sports Analytics LLC (CollegeFootballData.com)",
+  "homepage": "https://collegefootballdata.com",
+  "docs": "https://api.collegefootballdata.com/getting-started",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NCAA FBS",
+      "NCAA FCS"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "play-by-play",
+      "history",
+      "rankings",
+      "odds",
+      "live",
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "CFBD_API_KEY"
+    ],
+    "signup": "https://collegefootballdata.com/key",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free key: 1,000 calls a month, historical and core endpoints. Tier 1 ($1/month): 5,000 and the live scoreboard. Tier 2 ($5/month): 30,000 and live play-by-play. Tier 3 ($10/month): 75,000 and GraphQL. Up to Tier 6 ($30/month): 500,000. One key and one shared monthly quota cover the football and basketball APIs. The key goes in an Authorization: Bearer header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Live and current-week college football scoreboard: every game's status, period, clock, score, betting line and weather, for FBS, FCS, Division II or III (live scoreboard needs a paid tier)",
+      "url": "https://api.collegefootballdata.com/scoreboard?classification={classification}",
+      "format": "json",
+      "params": {
+        "classification": {
+          "type": "enum",
+          "values": [
+            "fbs",
+            "fcs",
+            "ii",
+            "iii"
+          ],
+          "default": "fbs",
+          "example": "fbs",
+          "about": "Division: FBS, FCS, Division II or Division III"
+        }
+      }
+    },
+    {
+      "name": "games",
+      "about": "College football games in one week of a season: final score and line score by quarter, kickoff time, venue, attendance, conferences, Elo ratings and win probability",
+      "url": "https://api.collegefootballdata.com/games?year={year}&week={week}&seasonType={seasonType}&classification={classification}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026",
+          "about": "The season by the year it starts: 2026 is the 2026 season, bowls and playoff included"
+        },
+        "week": {
+          "type": "int",
+          "example": "14",
+          "about": "Week number within the season type, as CollegeFootballData numbers them (the regular season runs from week 1 to about 15)"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "postseason"
+          ],
+          "default": "regular",
+          "example": "regular",
+          "about": "regular season, or postseason for bowls and the playoff"
+        },
+        "classification": {
+          "type": "enum",
+          "values": [
+            "fbs",
+            "fcs",
+            "ii",
+            "iii"
+          ],
+          "default": "fbs",
+          "example": "fbs",
+          "about": "Division: FBS, FCS, Division II or Division III"
+        }
+      }
+    },
+    {
+      "name": "team-games",
+      "about": "One college football team's games in a season: opponents, dates, venues and final scores, regular season and postseason",
+      "url": "https://api.collegefootballdata.com/games?year={year}&team={team}&seasonType=both",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026",
+          "about": "The season by the year it starts: 2026 is the 2026 season, bowls and playoff included"
+        },
+        "team": {
+          "type": "text",
+          "example": "Ohio State",
+          "about": "School name as CollegeFootballData writes it (Michigan, Ohio State, Texas A&M)"
+        }
+      }
+    },
+    {
+      "name": "plays",
+      "about": "Play-by-play of one team's college football game in a week: every play with down, distance, yard line, clock, play type and text",
+      "url": "https://api.collegefootballdata.com/plays?year={year}&week={week}&team={team}&seasonType={seasonType}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026",
+          "about": "The season by the year it starts: 2026 is the 2026 season, bowls and playoff included"
+        },
+        "week": {
+          "type": "int",
+          "example": "14",
+          "about": "Week number within the season type, as CollegeFootballData numbers them (the regular season runs from week 1 to about 15)"
+        },
+        "team": {
+          "type": "text",
+          "example": "Ohio State",
+          "about": "School name as CollegeFootballData writes it (Michigan, Ohio State, Texas A&M)"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "postseason"
+          ],
+          "default": "regular",
+          "example": "regular",
+          "about": "regular season, or postseason for bowls and the playoff"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "College football polls for every week of a season: AP Top 25, Coaches Poll and College Football Playoff rankings with rank, points and first-place votes",
+      "url": "https://api.collegefootballdata.com/rankings?year={year}&seasonType={seasonType}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026",
+          "about": "The season by the year it starts: 2026 is the 2026 season, bowls and playoff included"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "postseason"
+          ],
+          "default": "regular",
+          "example": "regular",
+          "about": "regular season, or postseason for bowls and the playoff"
+        }
+      }
+    },
+    {
+      "name": "lines",
+      "about": "College football betting lines for one week: spread, total and moneyline from each sportsbook, with the final score",
+      "url": "https://api.collegefootballdata.com/lines?year={year}&week={week}&seasonType={seasonType}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026",
+          "about": "The season by the year it starts: 2026 is the 2026 season, bowls and playoff included"
+        },
+        "week": {
+          "type": "int",
+          "example": "14",
+          "about": "Week number within the season type, as CollegeFootballData numbers them (the regular season runs from week 1 to about 15)"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "regular",
+            "postseason"
+          ],
+          "default": "regular",
+          "example": "regular",
+          "about": "regular season, or postseason for bowls and the playoff"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.collegefootballdata.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://collegefootballdata.com/terms",
+    "summary": "The Rad Sports Analytics terms (effective 2026-08-12, one text for both sites) allow commercial use on every tier, private caching, and displaying reasonable portions of factual API data as part of a larger product (section 4). They forbid passing the data on as a standalone dataset, raw feed, proxy or substitute API, and forbid scraping and excessive polling.",
+    "public_display": "yes",
+    "attribution": "Appreciated, not required",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:57Z",
+    "url": "https://api.collegefootballdata.com/games?year=2026&week=1",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 255,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (getting-started and the OpenAPI document behind its Swagger page, version 5.34.3, read 2026-12-15). Without a key /games answered 401 and asked for a Bearer key, again when the probe was repeated at 22:17Z. The key is sent as Authorization: Bearer {CFBD_API_KEY}, a header, not in the URL; a deployment must add that header for these endpoints to answer. Params from documentation, not called: /games takes year, week, seasonType, classification and team; /plays needs year and week; /rankings needs year; /lines and /scoreboard are as documented. Limits are from the tiers page (collegefootballdata.com/api-tiers) as read on 2026-12-15: the live scoreboard and live plays are paid-tier features. A second check at 22:44-22:50Z: the probe answered 401 again; getting-started (Authorization: Bearer with CFBD_API_KEY) and the OpenAPI document (version 5.34.3) behind /swagger list the parameters used here: games takes year, week, seasonType, classification and team; plays requires year and week; rankings requires year; lines takes year, week and seasonType; scoreboard takes classification."
+}

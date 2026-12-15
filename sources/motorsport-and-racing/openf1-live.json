@@ -1,0 +1,154 @@
+{
+  "id": "openf1-live",
+  "name": "OpenF1 live data (sponsor tier)",
+  "operator": "OpenF1 (community project, unofficial)",
+  "homepage": "https://openf1.org",
+  "docs": "https://openf1.org/docs/",
+  "kind": "stream",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "stats",
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "login",
+    "env": [
+      "OPENF1_USERNAME",
+      "OPENF1_PASSWORD"
+    ],
+    "signup": "https://openf1.org/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Sponsor tier EUR 9.90 a month, sold as personal use: live data during sessions over REST, MQTT and WebSocket, up to 6 requests/s and 60 requests/min and 10 concurrent MQTT or WebSocket connections (openf1.org, read 2026-12-15). Data counts as live from 30 minutes before a session starts until 30 minutes after it ends; outside that window the same paths are free without a login (see openf1).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "intervals",
+      "about": "Live Formula 1 gaps during a race: each driver's interval to the car ahead and gap to the leader, updated about every 4 seconds",
+      "url": "https://api.openf1.org/v1/intervals?session_key={session}",
+      "format": "json",
+      "cadence_s": 4,
+      "params": {
+        "session": {
+          "type": "slug",
+          "example": "latest",
+          "default": "latest",
+          "about": "session_key from the sessions endpoint (openf1), or latest for the session running now"
+        }
+      }
+    },
+    {
+      "name": "position",
+      "about": "Live Formula 1 running order: each driver's position through the session as it changes",
+      "url": "https://api.openf1.org/v1/position?session_key={session}",
+      "format": "json",
+      "params": {
+        "session": {
+          "type": "slug",
+          "example": "latest",
+          "default": "latest",
+          "about": "session_key from the sessions endpoint (openf1), or latest for the session running now"
+        }
+      }
+    },
+    {
+      "name": "laps",
+      "about": "Live Formula 1 laps of one driver: lap time, sector times, speed traps and pit-out laps",
+      "url": "https://api.openf1.org/v1/laps?session_key={session}&driver_number={driver}",
+      "format": "json",
+      "params": {
+        "session": {
+          "type": "slug",
+          "example": "latest",
+          "default": "latest",
+          "about": "session_key from the sessions endpoint (openf1), or latest for the session running now"
+        },
+        "driver": {
+          "type": "int",
+          "example": "44",
+          "about": "The driver's car number (driver_number), as in the drivers endpoint"
+        }
+      }
+    },
+    {
+      "name": "race-control",
+      "about": "Live Formula 1 race control messages: session status, flags, safety car, incidents and penalties",
+      "url": "https://api.openf1.org/v1/race_control?session_key={session}",
+      "format": "json",
+      "params": {
+        "session": {
+          "type": "slug",
+          "example": "latest",
+          "default": "latest",
+          "about": "session_key from the sessions endpoint (openf1), or latest for the session running now"
+        }
+      }
+    },
+    {
+      "name": "pit",
+      "about": "Live Formula 1 pit stops: each car through the pit lane with lap and time spent",
+      "url": "https://api.openf1.org/v1/pit?session_key={session}",
+      "format": "json",
+      "params": {
+        "session": {
+          "type": "slug",
+          "example": "latest",
+          "default": "latest",
+          "about": "session_key from the sessions endpoint (openf1), or latest for the session running now"
+        }
+      }
+    },
+    {
+      "name": "stints",
+      "about": "Live Formula 1 tyre stints: each driver's compound, the laps it ran and tyre age at the start",
+      "url": "https://api.openf1.org/v1/stints?session_key={session}",
+      "format": "json",
+      "params": {
+        "session": {
+          "type": "slug",
+          "example": "latest",
+          "default": "latest",
+          "about": "session_key from the sessions endpoint (openf1), or latest for the session running now"
+        }
+      }
+    },
+    {
+      "name": "live-stream",
+      "about": "MQTT over WebSocket push of every OpenF1 topic (v1/laps, v1/position, v1/intervals and so on) during sessions; the access token is the password",
+      "url": "wss://mqtt.openf1.org:8084/mqtt",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.openf1.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 400"
+  },
+  "terms": {
+    "url": "https://openf1.org/",
+    "summary": "The site footer licenses OpenF1 under CC BY-NC-SA 4.0. Its FAQ says the API is \"intended for educational purposes, personal learning projects, research, and non-commercial fan engagement\" and that other uses need the project's agreement; both tiers are labelled personal use. Whether a public search service counts is not settled by the page. The sponsor tier is sold as \"Historical + Live data | Personal use\".",
+    "public_display": "unclear",
+    "attribution": "Not required; a link back to openf1.org is appreciated.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 3,
+    "basis": "documented"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a key: live data needs a paid sponsor account, which Shortstop does not create. The account's username and password are posted to https://api.openf1.org/token (form-encoded) for a bearer token that lasts an hour; REST calls carry it in the Authorization header, and the MQTT and WebSocket hosts (mqtt.openf1.org:8883, wss://mqtt.openf1.org:8084/mqtt) take it as the password (openf1.org/auth.html, read 2026-12-15). The site documents live data about 3 seconds behind the event, with intervals and positions refreshed about every 4 seconds. Params from documentation, not called: no account. Rechecked on 2026-12-15: openf1.org/docs lists the six paths and says session_key takes latest for the current session and that real-time data needs a paid subscription, and auth.html gives the token flow above. The same paths serve historical data free and without a login; see openf1, which is verified."
+}

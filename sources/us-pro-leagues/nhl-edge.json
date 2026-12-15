@@ -1,0 +1,108 @@
+{
+  "id": "nhl-edge",
+  "name": "NHL EDGE tracking stats",
+  "operator": "National Hockey League",
+  "homepage": "https://edge.nhl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "stats",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "skater-leaders",
+      "about": "NHL puck and player tracking leaders this season: hardest shot, top skating speed, most distance skated, offensive zone time, high-danger shots",
+      "url": "https://api-web.nhle.com/v1/edge/skater-landing/now",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "skater-leaders-season",
+      "about": "The same NHL tracking leaders for an earlier season (back to 2021-22) or the playoffs",
+      "url": "https://api-web.nhle.com/v1/edge/skater-landing/{season}/{gameType}",
+      "format": "json"
+    },
+    {
+      "name": "skater-detail",
+      "about": "One NHL skater's tracking numbers for a season: hardest shot, top skating speed, speed bursts over 20 mph and distance skated, each with the league average and his percentile",
+      "url": "https://api-web.nhle.com/v1/edge/skater-detail/{playerId}/{season}/{gameType}",
+      "format": "json",
+      "params": {
+        "playerId": {
+          "type": "int",
+          "example": "8478402",
+          "about": "Player id, as in an NHL box score (nhl-api-web boxscore) or the skater stats of nhl-stats-rest (data[].playerId)"
+        },
+        "season": {
+          "type": "int",
+          "example": "20262027",
+          "about": "Season as its two years run together: 20262027 is 2026-27; tracking starts with 20212022"
+        },
+        "gameType": {
+          "type": "enum",
+          "values": [
+            "2",
+            "3"
+          ],
+          "default": "2",
+          "example": "2",
+          "about": "2 regular season, 3 playoffs"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api-web.nhle.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file also disallows named AI training crawlers; ShortstopBot is not named.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://www.nhl.com/info/terms-of-service",
+    "summary": "NHL terms of service (last updated 2025-10-29) allow access, use and display only for non-commercial, informational, personal use, bar distributing or retransmitting the content, and bar \"unauthorized spidering, scraping, or harvesting\" and \"unauthorized automated means to compile information\". This host's robots.txt adds Content-Signal: search=yes, ai-train=no, use=reference, so collecting for search results is granted, AI training is refused and AI input (grounding) is left unstated.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:16:17Z",
+    "url": "https://api-web.nhle.com/v1/edge/skater-landing/now",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 6063,
+    "sample_fields": [
+      "seasonsWithEdgeStats[].id",
+      "leaders.hardestShot.shotSpeed",
+      "leaders.maxSkatingSpeed.skatingSpeed",
+      "leaders.totalDistanceSkated.distanceSkated",
+      "leaders.offensiveZoneTime.zoneTime"
+    ]
+  },
+  "status": "verified",
+  "notes": "Puck and player tracking (shot speed, skating speed and distance, zone time, high-danger shots) shown at edge.nhl.com and served from the NHL web API host without documentation for outside programs, so it is read as a public endpoint. robots.txt allows every path; its Content-Signal says search=yes, ai-train=no, which does not refuse this reader. Verified on 2026-12-15 at 22:16Z with the declared agent and no login: /skater-landing/now (the recorded probe) returned this season's leaders and the six seasons with tracking data (2021-22 to 2026-27), and the skater detail for Connor McDavid in 2026-27 (player 8478402) returned his top shot speed, top skating speed, bursts over 20 mph and distance skated, each with the league average and his percentile. The season leaders path was not requested today and takes no parameters yet. Goalie and team tracking pages exist on the site, but their API paths were not confirmed and are not listed. Season aggregates, not live tracking."
+}

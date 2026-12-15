@@ -1,0 +1,81 @@
+{
+  "id": "gleague-stats-api",
+  "name": "NBA G League stats API (stats.gleague.nba.com)",
+  "operator": "National Basketball Association",
+  "homepage": "https://gleague.nba.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBA G League"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Every NBA G League basketball game on one date: status, period and game clock, score by quarter, plus both conference standings and each team's leaders in points, rebounds and assists",
+      "url": "https://stats.gleague.nba.com/stats/scoreboardv2?GameDate={date}&LeagueID=20&DayOffset=0",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "The game day in US Eastern time"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://stats.gleague.nba.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file holds a sitemap line and an empty \"User-agent: *\" group"
+  },
+  "terms": {
+    "url": "https://www.nba.com/termsofuse",
+    "summary": "NBA terms of use (last updated 2026-07-13) hold no clause on automated reading that was found. NBA Statistics may be used, displayed or published only for legitimate news reporting or private, non-commercial purposes, with prominent attribution to NBA.com, and not with gambling, fantasy games, live or archived play-by-play products, or a comprehensive, regularly updated statistics database of NBA, WNBA or G-League games. Materials may not be displayed on another website for public or commercial purposes without written permission.",
+    "public_display": "no",
+    "attribution": "NBA.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:16:58Z",
+    "url": "https://stats.gleague.nba.com/stats/scoreboardv2?GameDate=2026-12-15&LeagueID=20&DayOffset=0",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 15591,
+    "sample_fields": [
+      "resource",
+      "parameters.LeagueID",
+      "resultSets[].name",
+      "resultSets[].headers[]",
+      "resultSets[].rowSet[]"
+    ]
+  },
+  "status": "verified",
+  "notes": "The stats.nba.com service for the NBA G League, served without documentation for outside programs, so it is read as a public endpoint. robots.txt has no rule for any path. Verified on 2026-12-15 at 22:17Z with the declared agent and no login: the scoreboard for 2026-12-15 (the recorded probe) answered HTTP 200 with 10 games, their line scores, both conference standings and team leaders; at an earlier check that day one game was in progress, with period and clock in GAME_STATUS_TEXT and LIVE_PC_TIME. Result sets are tables: headers[] names the columns of rowSet[]. The sibling hosts stats.nba.com and stats.wnba.com did not answer the declared agent that day (see nba-stats-api and wnba-stats-api), so this may not last. Box score, play-by-play and player stat endpoints of the same family were not requested and are not listed. The payload has no timestamp, so latency was not measured; the 30-second cadence is a polite guess, not a documented rate."
+}

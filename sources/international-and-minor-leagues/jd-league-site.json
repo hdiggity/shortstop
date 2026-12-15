@@ -1,0 +1,98 @@
+{
+  "id": "jd-league-site",
+  "name": "JD.LEAGUE official website",
+  "operator": "Japan Diamond Softball League (JD.LEAGUE)",
+  "homepage": "https://jdleague.jp",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "softball"
+    ],
+    "competitions": [
+      "JD.LEAGUE"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "JD.LEAGUE (Japan women's softball) regular-season standings for the East and West divisions: wins, losses, winning percentage, games behind",
+      "url": "https://jdleague.jp/standings/regular/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "results",
+      "about": "JD.LEAGUE game results: every game with date, venue, teams and final score",
+      "url": "https://jdleague.jp/games/result/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "JD.LEAGUE game schedule by month",
+      "url": "https://jdleague.jp/games/month/",
+      "format": "html"
+    },
+    {
+      "name": "pitching-stats",
+      "about": "JD.LEAGUE individual pitching statistics: ERA, wins, strikeouts",
+      "url": "https://jdleague.jp/player_stats/pitching/",
+      "format": "html"
+    },
+    {
+      "name": "team",
+      "about": "One JD.LEAGUE team: roster and season record",
+      "url": "https://jdleague.jp/teams/{team}/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://jdleague.jp/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:33:46Z",
+    "url": "https://jdleague.jp/standings/regular/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 51482,
+    "sample_fields": [
+      "REGULAR SEASON",
+      "East League",
+      "West League",
+      "勝率"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows (no rule matches for *) and the site answered the declared agent 200 with no login. Checked again at 21:33Z through the call path: /standings/regular/ carried the final 2026 regular-season tables for East and West (games, wins, losses, ties, winning percentage, games behind; 戸田中央 first in the East at 22-7, SGホールディングス first in the West at 19-10); /games/result/ listed the 2026 games from 10 April to the Diamond Series final on 15 November with date, round, teams, score and venue. It is the off-season; the next season starts in spring. schedule, pitching-stats and team were not read today, so they take no params. The probe now reads the standings page; the home page it read before carried only links."
+}

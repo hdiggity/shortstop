@@ -1,0 +1,70 @@
+{
+  "id": "gdelt-doc-api",
+  "name": "GDELT DOC 2.0 API",
+  "operator": "The GDELT Project",
+  "homepage": "https://www.gdeltproject.org",
+  "docs": "https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "at most one request every 5 seconds, as the API states when it refuses a faster caller",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Search news articles from outlets worldwide by keyword (an injury, a trade, a ruling, a team): title, link, outlet, country, language and when GDELT saw it, newest first",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query={query}&mode=artlist&format=json&maxrecords={limit}&sort=datedesc&timespan={timespan}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.gdeltproject.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:50Z",
+    "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=nfl%20injury&mode=artlist&format=json&maxrecords=10&sort=datedesc&timespan=1d",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 4019,
+    "sample_fields": [
+      "articles[].url",
+      "articles[].title",
+      "articles[].seendate",
+      "articles[].domain",
+      "articles[].language",
+      "articles[].sourcecountry"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: the API host has no robots.txt (HTTP 404; one read at 21:25Z timed out on connect, the next answered 404) and the API is documented for outside programs (docs). The probe answered the declared agent at 21:15:50Z, after about 17 s, with JSON: 8 articles with url, title, seendate, domain, language and sourcecountry, and passed again when re-run at 21:28:35Z. The search endpoint has no params today: both call checks failed, the first with a connect timeout and then HTTP 429 at about 21:16Z, the second with HTTP 429 at 21:29:34Z, each time with the API's text asking for no more than one request every 5 seconds, although both runs had spaced their own requests by a minute or more, so the limit is probably counted per network address shared with other clients. Neither was asked again. The URL the call builds from the intended examples (query nfl injury, limit 10, timespan 1d) is the probe URL, which answered 200 both times. The documentation, read today, says the API searches a rolling window of the last 3 months, returns 75 articles by default and up to 250 with maxrecords, and takes timespan as a number followed by min, h, d, w or m (at least 15 minutes)."
+}

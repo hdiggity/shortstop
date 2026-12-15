@@ -1,0 +1,115 @@
+{
+  "id": "warrennolan-net",
+  "name": "WarrenNolan.com",
+  "operator": "Warren Nolan",
+  "homepage": "https://www.warrennolan.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NCAA Division I men's basketball",
+      "NCAA Division I women's basketball",
+      "AP Top 25",
+      "Coaches Poll"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "net-rankings",
+      "url": "https://www.warrennolan.com/{sport}/{year}/net",
+      "format": "html",
+      "cadence_s": 86400,
+      "about": "NCAA NET rankings for Division I college basketball, men's or women's: every team's NET rank, record and change since the last update",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball",
+            "basketballw"
+          ],
+          "default": "basketball",
+          "example": "basketball",
+          "about": "basketball is men's college basketball, basketballw is women's"
+        },
+        "year": {
+          "type": "year",
+          "example": "2027",
+          "default": "2027",
+          "about": "The season by its spring year: 2027 is the 2026-27 season"
+        }
+      }
+    },
+    {
+      "name": "polls",
+      "about": "The latest AP Top 25 and Coaches Poll of a season for men's or women's college basketball: rank, team, record, points, first-place votes and previous rank",
+      "url": "https://www.warrennolan.com/{sport}/{year}/polls",
+      "format": "html",
+      "cadence_s": 86400,
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball",
+            "basketballw"
+          ],
+          "default": "basketball",
+          "example": "basketball",
+          "about": "basketball is men's college basketball, basketballw is women's"
+        },
+        "year": {
+          "type": "year",
+          "example": "2027",
+          "default": "2027",
+          "about": "The season by its spring year: 2027 is the 2026-27 season"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.warrennolan.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page is linked from the page read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 86400,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T22:15:32Z",
+    "url": "https://www.warrennolan.com/basketball/2027/net",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 359501,
+    "sample_fields": [
+      "NET Rankings",
+      "NET Delta",
+      "Nitty Gritty"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15: robots.txt allows every path (User-agent: * Allow: /) and each endpoint answered ShortstopBot 200 with its table. net-rankings mirrors the NCAA NET with team, record, NET rank and NET delta: the men's page said \"NET Rank updated for games through DEC 14th\" with Illinois first, about a day behind. A second check at 22:44-22:47Z: the probe passed again; the women's NET page (basketballw) answered 200 with 363 teams, Michigan first, updated for games through Dec 14; polls answered 200 for both sports with two tables only, the AP Poll and the Coaches Poll for week 7 (Dec 14 - 20), each with rank, team, record, points, first-place votes and previous rank (men: Illinois first in both; women: South Carolina first in both). An earlier about line said polls shows NET and other rankings beside the polls; it does not, NET appears there only in the menu, so the line was corrected. /basketball/2027/projection (bracket projections) answered 404 on 2026-12-15, so it is not listed. The site also links RPI, ELO, strength of schedule, team sheets, conference standings, live scores and predictions for both sports; none of those was requested. The official NET table is ncaa-com-rankings."
+}

@@ -1,0 +1,64 @@
+{
+  "id": "nba-video",
+  "name": "NBA video (nba.com/watch)",
+  "operator": "National Basketball Association",
+  "homepage": "https://www.nba.com/watch",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBA"
+    ],
+    "data": [
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "featured video page",
+      "url": "https://www.nba.com/watch/featured",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.nba.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:36Z",
+    "url": "https://www.nba.com/watch/featured",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 208124,
+    "sample_fields": [
+      "__NEXT_DATA__"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Not usable yet, checked again on 2026-12-15. robots.txt allows /watch/featured and the page answers the declared agent with no login: the recorded probe passed again at about 23:28Z, and one more read at about 23:29Z returned HTTP 200 with 208 KB. But the data embedded in the page (__NEXT_DATA__) holds only the site's layout and region, with no video titles, ids or links: the video list is fetched afterwards by the page's scripts from an API that was not identified, and no NBA documentation for a video API was found. A page that carries no videos cannot be verified as a video source, so nothing is callable and it stays a candidate until the API behind the page is found and checked. The league's data CDN resets connections from the declared agent (nba-cdn-live). Checked once more on 2026-12-15: the probe passed at 23:45:46Z, and a read at 23:49:11Z (HTTP 200, 208 KB) again found only layout and region in __NEXT_DATA__ (pageProps), with no video titles, ids or links."
+}

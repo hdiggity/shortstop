@@ -1,0 +1,60 @@
+{
+  "id": "statbroadcast",
+  "name": "StatBroadcast",
+  "operator": "StatBroadcast Systems",
+  "homepage": "https://www.statbroadcast.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NCAA schools and conferences using StatBroadcast"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "play-by-play",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "url": "https://www.statbroadcast.com/events/",
+      "format": "html",
+      "about": "StatBroadcast's listing of live and upcoming events by school"
+    }
+  ],
+  "robots": {
+    "url": "https://www.statbroadcast.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. A no to training only.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any page could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B): on 2026-12-15 the events page answered the declared ShortstopBot agent 403 with a Cloudflare \"Just a moment...\" challenge (5 KB). Not worked around and not asked again; robots.txt allows the path and says no only to AI training. It is the live-stats vendor for many college programmes, so it is listed to stop it being added again. School sites link each game's live stats on another host, stats.statbroadcast.com/broadcast/?id=<game id> (seen on gohuskies.com on 2026-12-15); that host was not requested."
+}

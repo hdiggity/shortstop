@@ -1,0 +1,59 @@
+{
+  "id": "wnba-stats-api",
+  "name": "WNBA stats API (stats.wnba.com)",
+  "operator": "Women's National Basketball Association",
+  "homepage": "https://stats.wnba.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "WNBA"
+    ],
+    "data": [
+      "stats",
+      "scores",
+      "schedule",
+      "history",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "url": "https://stats.wnba.com/stats/scoreboardv2?GameDate={date}&LeagueID=10&DayOffset=0",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://stats.wnba.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.nba.com/termsofuse",
+    "summary": "NBA terms of use (last updated 2026-07-13) hold no clause on automated reading that was found. NBA Statistics may be used, displayed or published only for legitimate news reporting or private, non-commercial purposes, with prominent attribution to NBA.com, and not with gambling, fantasy games, live or archived play-by-play products, or a comprehensive, regularly updated statistics database of NBA, WNBA or G-League games. Materials may not be displayed on another website for public or commercial purposes without written permission.",
+    "public_display": "no",
+    "attribution": "NBA.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: stats.wnba.com does not answer the declared agent. On 2026-12-15 robots.txt answered and allows the path, but one scoreboardv2 request got no bytes in 20 seconds (timeout), as stats.nba.com does, so it was not asked again. Shortstop does not disguise itself. The WNBA is out of season until May; recheck then, since stats.gleague.nba.com answers the same agent."
+}

@@ -1,0 +1,55 @@
+{
+  "id": "duckduckgo-instant-answer",
+  "name": "DuckDuckGo Instant Answer API",
+  "operator": "DuckDuckGo",
+  "homepage": "https://duckduckgo.com",
+  "docs": null,
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "instant-answer",
+      "about": "The instant-answer box for a query (a topic summary and related topics), not a list of web results",
+      "url": "https://api.duckduckgo.com/?q={query}&format=json&no_html=1",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.duckduckgo.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: api.duckduckgo.com/robots.txt disallows / for every agent (checked today), and the documented-API exception does not apply because no current DuckDuckGo page documents the endpoint for programs. The page that once did, https://duckduckgo.com/api, redirects to a search for \"api\" (202 text/html, title \"api at DuckDuckGo\", at 21:20Z and again at 21:33Z), and a web search found only third-party descriptions of the API. Not probed, since robots.txt refuses it. It never returned DuckDuckGo's web results, only the instant-answer box."
+}

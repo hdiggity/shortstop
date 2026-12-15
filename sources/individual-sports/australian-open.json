@@ -1,0 +1,104 @@
+{
+  "id": "australian-open",
+  "name": "Australian Open official site",
+  "operator": "Tennis Australia",
+  "homepage": "https://www.ausopen.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "Australian Open"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.ausopen.com",
+      "format": "html"
+    },
+    {
+      "name": "draw",
+      "about": "Australian Open draw for one event (men's or women's singles, doubles, mixed, juniors, wheelchair, qualifying): every round with players, seeds and match scores",
+      "url": "https://prod-scores-api.ausopen.com/event/{eventId}/draws",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "257391",
+          "about": "Event id from the ausopen.com draws page: for 2026, 257391 men's singles, 257400 women's singles, 257388 men's doubles, 257397 women's doubles, 257394 mixed doubles"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "Australian Open main-draw order of play for one day: every match by court with players, round, start time, status and score",
+      "url": "https://prod-scores-api.ausopen.com/year/{year}/period/MD/day/{day}/schedule",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Tournament year"
+        },
+        "day": {
+          "type": "int",
+          "example": "15",
+          "about": "Day of the main draw, counted from 1; the main draw runs 15 days, so day 15 is the men's final"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://prod-scores-api.ausopen.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt on the scores host, which RFC 9309 treats as no rules; the data paths answered the declared agent 200. ausopen.com/robots.txt has no rule that matches (group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:44:51Z",
+    "url": "https://prod-scores-api.ausopen.com/event/257391/draws",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 213646,
+    "sample_fields": [
+      "event.name",
+      "matches[].match_id",
+      "matches[].teams[].score[].game",
+      "players[].full_name",
+      "rounds[].name"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today: the scores API that ausopen.com's draws and schedule pages load (the page config names it), served without a key and not documented, so access.basis is public-endpoint. On 2026-12-15 two endpoints answered the declared agent 200 JSON: the 2026 men's singles draw (127 matches with round, players, set scores, duration and status; the final, MS701, Carlos Alcaraz beat Novak Djokovic in four sets) and the main-draw order of play for day 15 (1 February 2026, Rod Laver Arena). The API reported the 2027 tournament as pre-tournament (period PT; the event runs 10 to 31 January 2027), so live scoring was not seen and latency was not measured. Event ids change each year; the draws page config lists the current ones. The qualifying period's code is not known, so the schedule endpoint covers the main draw only. The draws page also carries a client key for another service; it was not used and is not recorded."
+}

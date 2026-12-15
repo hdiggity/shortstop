@@ -1,0 +1,77 @@
+{
+  "id": "european-aquatics-site",
+  "name": "European Aquatics site",
+  "operator": "European Aquatics (formerly LEN)",
+  "homepage": "https://europeanaquatics.org",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "water-polo",
+      "swimming",
+      "diving",
+      "artistic-swimming",
+      "open-water-swimming"
+    ],
+    "competitions": [
+      "European Aquatics Champions League (water polo)",
+      "European Aquatics Euro Cup (water polo)",
+      "European Aquatics Conference Cup (water polo)",
+      "European Aquatics Championships"
+    ],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "European Aquatics news feed: the latest ten stories on European water polo (Champions League, Euro Cup, Conference Cup), swimming, diving, artistic swimming and open-water swimming",
+      "url": "https://europeanaquatics.org/feed/",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://europeanaquatics.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The water polo Champions League site, championsleague.europeanaquatics.org, has no rule against reading either; ea.microplustimingservices.com serves no robots.txt (404)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the home page links rules and a privacy policy but no terms of use.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:24:23Z",
+    "url": "https://europeanaquatics.org/feed/",
+    "status": 200,
+    "content_type": "application/rss+xml; charset=UTF-8",
+    "bytes": 101461,
+    "sample_fields": [
+      "<item>",
+      "<title>",
+      "<pubDate>",
+      "<link>"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 for news only: the federation's RSS feed (europeanaquatics.org/feed/, WordPress) answered the declared agent 200 with no login and ten current stories (called at 21:24:39Z, probe passed at 21:24:51Z; the newest that day was on the men's Champions League group stage). Re-checked the same evening: the probe passed at 21:37:05Z, and the feed called at 21:39:08Z held ten stories dated 9 to 15 December on men's water polo (Champions League, Conference Cup), diving, high diving, open-water swimming and artistic swimming. robots.txt allows it. The feed carries X-Robots-Tag: noindex, follow, which asks search engines not to index the feed itself and states no usage preference. Fixtures and results are not usable: the water polo Champions League site (championsleague.europeanaquatics.org, 200, no rule against reading) carries no results in its HTML and draws them from MicroPlus, whose app at ea.microplustimingservices.com/lenchampionsleague202627_angular/ answered the declared agent HTTP 403 at 21:24:02Z; it was not asked again. Past seasons sit on len.microplustiming.com over plain http and were not requested. World Aquatics' API is in individual-sports; total-waterpolo is the editorial source for water polo."
+}

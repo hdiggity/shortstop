@@ -1,0 +1,60 @@
+{
+  "id": "masseyratings-ratings",
+  "name": "Massey Ratings rating pages",
+  "operator": "Kenneth Massey",
+  "homepage": "https://masseyratings.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NCAA",
+      "NAIA"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "ratings-page",
+      "url": "https://masseyratings.com/cb/ncaa-d1/ratings",
+      "format": "html",
+      "about": "Massey computer ratings of NCAA Division I men's college basketball teams (the table is filled by script)"
+    }
+  ],
+  "robots": {
+    "url": "https://masseyratings.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); the file disallows only /cgi-bin/, /data/ and /scores.php* and states no usage preference"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no terms page was requested.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Not usable yet, for want of a stable URL, not because anything refuses it. robots.txt allows the rating pages. On 2026-12-15 at 23:16Z /cb/ncaa-d1/ratings answered the declared agent with HTTP 200 (7,182 bytes) holding no ratings, only \"Please wait while the data loads.\": the table is filled by script (stamp-getjson.js) from a JSON address the page carries in scrambled form (stamp.jsonURL with stamp.obfu and a cache hash that changes as the data does), so there is no fixed URL to call and nothing was requested beyond the page. The old composite page /cb/compare.htm answered 404 earlier that day; the current composite was not found. The score export on the same host is closed by robots.txt (see masseyratings-scores-export)."
+}

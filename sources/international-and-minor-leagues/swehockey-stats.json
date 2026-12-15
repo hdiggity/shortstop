@@ -1,0 +1,125 @@
+{
+  "id": "swehockey-stats",
+  "name": "Swehockey stats",
+  "operator": "Svenska Ishockeyförbundet (Swedish Ice Hockey Association)",
+  "homepage": "https://www.swehockey.se",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "SHL",
+      "HockeyAllsvenskan",
+      "Hockeyettan",
+      "SDHL",
+      "NDHL",
+      "U20 Nationell"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "play-by-play",
+      "stats",
+      "rankings",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "games-by-date",
+      "about": "Every game on one date across the Swedish leagues (SHL, HockeyAllsvenskan, Hockeyettan, SDHL, NDHL, junior and regional leagues): start time, clubs, result and venue, each with its game id",
+      "url": "https://stats.swehockey.se/GamesByDate/{date}",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "The day, in Swedish time"
+        }
+      }
+    },
+    {
+      "name": "game-events",
+      "about": "Play-by-play of one game in the Swedish leagues: goals with scorer, assists and strength, penalties, goalkeeper changes, shots and saves by period, power play, attendance",
+      "url": "https://stats.swehockey.se/Game/Events/{gameId}",
+      "format": "html",
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "1110770",
+          "about": "Game id from games-by-date (the /Game/Events/ link of a game)"
+        }
+      }
+    },
+    {
+      "name": "league-schedule",
+      "about": "Every game of one Swedish league season (SHL, HockeyAllsvenskan, SDHL and others) with date, clubs, result by period, attendance and venue",
+      "url": "https://stats.swehockey.se/ScheduleAndResults/Schedule/{leagueId}",
+      "format": "html",
+      "params": {
+        "leagueId": {
+          "type": "int",
+          "example": "20961",
+          "about": "League id for 2026/27 from the league menu on games-by-date: 20961 SHL, 20962 HockeyAllsvenskan, 21041 Hockeyettan, 20960 SDHL, 20958 NDHL, 20964 U20 Nationell"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Standings of one Swedish league season with its latest results: rank, games, wins, ties, losses, goals for and against, points, overtime and shootout wins and losses",
+      "url": "https://stats.swehockey.se/ScheduleAndResults/Overview/{leagueId}",
+      "format": "html",
+      "params": {
+        "leagueId": {
+          "type": "int",
+          "example": "20961",
+          "about": "League id for 2026/27 from the league menu on games-by-date: 20961 SHL, 20962 HockeyAllsvenskan, 21041 Hockeyettan, 20960 SDHL, 20958 NDHL, 20964 U20 Nationell"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://stats.swehockey.se/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms were found: the page links none.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:34Z",
+    "url": "https://stats.swehockey.se/GamesByDate/2026-12-15",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 100535,
+    "sample_fields": [
+      "SHL",
+      "HockeyAllsvenskan",
+      "SDHL",
+      "/Game/Events/"
+    ]
+  },
+  "status": "verified",
+  "notes": "The Swedish Ice Hockey Association's statistics site, plain HTML. Verified on 2026-12-15: games-by-date for today answered 200 at the probe re-run (SHL, HockeyAllsvenskan, SDHL, junior leagues); game-events for game 1110770 (SDHL, Luleå HF 1-4 Brynäs IF) returned goals with scorer, assists and strength, penalties, goalkeeper changes, and shots and saves by period; league-schedule for 20961 returned every SHL 2026/27 game with result and attendance; standings for 20961 returned the SHL table (Färjestad BK first) with the latest results. Game pages refresh every 300 seconds and are cached for 15, so they can follow a game in progress; none was live during the check, so latency was not measured. League ids change each season and are listed in the league menu on every page."
+}

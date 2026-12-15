@@ -1,0 +1,245 @@
+{
+  "id": "fantasypros-api",
+  "name": "FantasyPros public API",
+  "operator": "FantasyPros",
+  "homepage": "https://www.fantasypros.com",
+  "docs": "https://api.fantasypros.com/public/v2/docs",
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "baseball",
+      "basketball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "MLB",
+      "NBA",
+      "NHL"
+    ],
+    "data": [
+      "rankings",
+      "stats",
+      "news",
+      "injuries",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "FANTASYPROS_API_KEY"
+    ],
+    "signup": "https://secure.fantasypros.com/api-keys/request/",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "API page (fantasypros.com/api-data, 2026-12-15): a free key covers every endpoint with sample data and a daily call limit, for non-production use; Premium production keys for personal, non-commercial apps come with a FantasyPros HOF subscription (from $8.99 a month, billed yearly); Commercial is priced by quote and adds redistribution rights, history and bulk access. The API terms (2020) speak of one call a second and up to 100 calls a day per key, and ask callers to cache.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "consensus-rankings",
+      "about": "FantasyPros expert consensus fantasy rankings (ECR) for one position in the NFL, MLB, NBA or NHL: rank, tier, best, worst and average rank across experts, ADP",
+      "url": "https://api.fantasypros.com/public/v2/json/{sport}/{season}/consensus-rankings?position={position}&type={type}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "default": "nfl",
+          "example": "nfl"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year"
+        },
+        "position": {
+          "type": "slug",
+          "example": "QB",
+          "about": "NFL QB, RB, WR, TE, K, DST, FLX; MLB SP, RP, C, 1B, 2B, 3B, SS, OF; NBA PG, SG, SF, PF, C; NHL C, LW, RW, D, G; ALL for every position"
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "ROS",
+            "DRAFT",
+            "ADP",
+            "WW",
+            "DYNASTY",
+            "ROOKIES"
+          ],
+          "default": "ROS",
+          "example": "ROS",
+          "about": "ROS rest of season, DRAFT, ADP, WW waiver wire (NFL), DYNASTY, ROOKIES (NFL)"
+        }
+      }
+    },
+    {
+      "name": "nfl-consensus-rankings",
+      "about": "FantasyPros NFL expert consensus rankings for one position under a scoring format (standard, PPR, half PPR): rank, tier and expert spread",
+      "url": "https://api.fantasypros.com/public/v2/json/nfl/{season}/consensus-rankings?position={position}&scoring={scoring}&type={type}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year"
+        },
+        "position": {
+          "type": "enum",
+          "values": [
+            "QB",
+            "RB",
+            "WR",
+            "TE",
+            "K",
+            "DST",
+            "FLX",
+            "ALL"
+          ],
+          "example": "RB"
+        },
+        "scoring": {
+          "type": "enum",
+          "values": [
+            "STD",
+            "PPR",
+            "HALF"
+          ],
+          "default": "PPR",
+          "example": "PPR"
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "ROS",
+            "DRAFT",
+            "ADP",
+            "WW",
+            "DYNASTY",
+            "ROOKIES"
+          ],
+          "default": "ROS",
+          "example": "ROS",
+          "about": "ROS rest of season, DRAFT, ADP, WW waiver wire, DYNASTY, ROOKIES"
+        }
+      }
+    },
+    {
+      "name": "nfl-projections",
+      "about": "FantasyPros NFL player projections for one position and week: projected stat line and fantasy points",
+      "url": "https://api.fantasypros.com/public/v2/json/nfl/{season}/projections?position={position}&week={week}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year"
+        },
+        "position": {
+          "type": "enum",
+          "values": [
+            "QB",
+            "RB",
+            "WR",
+            "TE",
+            "K",
+            "DST"
+          ],
+          "example": "RB"
+        },
+        "week": {
+          "type": "int",
+          "example": "15",
+          "about": "NFL week, 1 to 18"
+        }
+      }
+    },
+    {
+      "name": "news",
+      "about": "Latest FantasyPros player news for the NFL, MLB, NBA or NHL, newest first: injuries, recaps, transactions, rumors and breaking news",
+      "url": "https://api.fantasypros.com/public/v2/json/{sport}/news?limit={limit}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "default": "nfl",
+          "example": "nfl"
+        },
+        "limit": {
+          "type": "int",
+          "default": "25",
+          "example": "25",
+          "about": "How many items, newest first"
+        }
+      }
+    },
+    {
+      "name": "injuries",
+      "about": "Injury designations for one NFL, MLB, NBA or NHL season: player, team, status and practice participation",
+      "url": "https://api.fantasypros.com/public/v2/json/{sport}/injuries?year={year}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "default": "nfl",
+          "example": "nfl"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.fantasypros.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": "https://api.fantasypros.com/public/v2/terms-of-use",
+    "summary": "API terms of use (last updated 2020-10-27) license the data \"for personal, non-commercial purposes only\" and exclude historical player statistics and player image URLs, which must be deleted if received. Nothing in them allows public display.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:17Z",
+    "url": "https://api.fantasypros.com/public/v2/json/nfl/2026/consensus-rankings?position=QB",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 23,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (OpenAPI spec at api.fantasypros.com/public/v2/docs, read 2026-12-15) whose only security scheme is an x-api-key header. Without a key the gateway answers 403 {\"message\":\"Forbidden\"} on every path, robots.txt and the old /v2/docs page included; that is its answer to a missing key, and the recorded probe (consensus rankings) got it again on 2026-12-15. The new documentation page and its spec answered 200. Params from documentation, not called: paths, sports, positions, ranking types and scoring formats come from the spec. Because the key travels only in a header, these URLs carry no key placeholder, and a deployment has to send the header to call them. The spec also lists players, rankings by expert, compare-players, MLB and NBA projections, NFL player points and MLB lineups."
+}

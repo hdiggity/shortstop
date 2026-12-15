@@ -1,0 +1,98 @@
+{
+  "id": "sports-reference-cbb",
+  "name": "Sports Reference (college basketball and football)",
+  "operator": "Sports Reference LLC",
+  "homepage": "https://www.sports-reference.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football"
+    ],
+    "competitions": [
+      "NCAA men's basketball",
+      "NCAA women's basketball",
+      "NCAA football"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "ratings",
+      "about": "NCAA Division I college basketball school ratings for a season, men's or women's: record, AP rank, points for and against, margin of victory, strength of schedule and SRS",
+      "url": "https://www.sports-reference.com/cbb/seasons/{gender}/{year}-ratings.html",
+      "format": "html"
+    },
+    {
+      "name": "standings",
+      "about": "NCAA Division I college basketball conference standings for a season, men's or women's: conference and overall wins and losses for every team",
+      "url": "https://www.sports-reference.com/cbb/seasons/{gender}/{year}-standings.html",
+      "format": "html"
+    },
+    {
+      "name": "team-season",
+      "about": "One college basketball team's season: record, coach, conference finish, roster and per-game and season player statistics",
+      "url": "https://www.sports-reference.com/cbb/schools/{school}/{gender}/{year}.html",
+      "format": "html"
+    },
+    {
+      "name": "polls",
+      "about": "The AP Top 25 college basketball poll for every week of a season, men's or women's",
+      "url": "https://www.sports-reference.com/cbb/seasons/{gender}/{year}-polls.html",
+      "format": "html"
+    },
+    {
+      "name": "football-polls",
+      "about": "College football polls for a season: the AP Poll week by week, with each team's rank",
+      "url": "https://www.sports-reference.com/cfb/years/{year}-polls.html",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.sports-reference.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file disallows /cbb/boxscores/index.cgi?*, /cfb/boxscores/index.cgi?*, the search and splits pages and a few others, and names GPTBot and AhrefsBot; ShortstopBot is not named."
+  },
+  "terms": {
+    "url": "https://www.sports-reference.com/termsofuse.html",
+    "summary": "Section 5 welcomes sharing data from individual pages with credit, but forbids copying or using any content \"for purposes of training, fine-tuning, prompting, or instructing artificial intelligence models\", including to generate answers, scores or statistics, and forbids building a competing database. Bots that hurt site performance need written permission.",
+    "public_display": "no",
+    "attribution": "Credit Sports Reference as the source",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:22:34Z",
+    "url": "https://www.sports-reference.com/cbb/seasons/men/2027-ratings.html",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 597932,
+    "sample_fields": [
+      "school_name",
+      "conf_abbr",
+      "ap_rank",
+      "sos"
+    ]
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B): at 22:23:33Z on 2026-12-15 the college football polls page (/cfb/years/2026-polls.html) answered the declared ShortstopBot agent 403 with a Cloudflare \"Just a moment...\" challenge (5 KB). Not worked around and not asked again. Four college basketball pages had answered 200 with their tables in the 70 seconds before it: men's ratings 2026-27 (the probe; table ratings with school_name, conf_abbr, ap_rank, wins, losses, mov, sos), women's ratings, Duke's 2026-27 team page (record 8-2, roster and player stats) and the men's conference standings. Whether the challenge covers only the football pages or comes after a few requests was not tested. robots.txt allows these paths. The endpoints are kept, without params, for a later check."
+}

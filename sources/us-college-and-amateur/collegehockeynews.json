@@ -1,0 +1,122 @@
+{
+  "id": "collegehockeynews",
+  "name": "College Hockey News scoreboard",
+  "operator": "College Hockey News",
+  "homepage": "https://www.collegehockeynews.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NCAA Division I men's hockey"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard-today",
+      "about": "Today's NCAA Division I men's college hockey scoreboard: every game with start time, score, team records, TV and radio",
+      "url": "https://www.collegehockeynews.com/schedules/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "scoreboard",
+      "about": "Every NCAA Division I men's college hockey game on one date: final or in-progress score, start time, team records, TV and radio",
+      "url": "https://www.collegehockeynews.com/schedules/{date}",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-13",
+          "about": "The day the games are played, US Eastern time"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "NCAA Division I men's college hockey standings for every conference (Atlantic Hockey, Big Ten, CCHA, ECAC, Hockey East, NCHC, independents): conference and overall records",
+      "url": "https://www.collegehockeynews.com/reports/standings.php",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "npi-rankings",
+      "about": "NCAA Percentage Index (NPI) ranking of every Division I men's college hockey team: the NCAA tournament selection and seeding metric, which replaced PairWise in 2025-26",
+      "url": "https://www.collegehockeynews.com/ratings/npi",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "team-schedule",
+      "about": "One NCAA Division I men's college hockey team's current-season schedule and results: each game's date, opponent, home or away, score or start time, plus the team's record and NPI and KRACH ranks",
+      "url": "https://www.collegehockeynews.com/schedules/team/{team}/{teamId}",
+      "format": "html",
+      "params": {
+        "team": {
+          "type": "slug",
+          "example": "Boston-University",
+          "about": "Team name as written in the standings page's schedule links (/schedules/team/{team}/{teamId}), e.g. Boston-University, St-Cloud-State"
+        },
+        "teamId": {
+          "type": "int",
+          "example": "10",
+          "about": "CHN team number from the same link, e.g. 10 for Boston-University, 52 for St-Cloud-State"
+        }
+      }
+    },
+    {
+      "name": "news",
+      "about": "College Hockey News articles, newest first",
+      "url": "https://www.collegehockeynews.com/news/xml/newsfeed.xml",
+      "format": "rss"
+    }
+  ],
+  "robots": {
+    "url": "https://www.collegehockeynews.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.collegehockeynews.com/community/terms.php",
+    "summary": "The terms grant a limited, personal, non-commercial licence to view the content and strictly prohibit copying, redistribution or publication of it. They have no clause against automated reading as such; the only mention of bots is in the list of things users may not upload.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:47:01Z",
+    "url": "https://www.collegehockeynews.com/schedules/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 67310,
+    "sample_fields": [
+      "Scoreboard",
+      "TV Guide",
+      "Jump to"
+    ]
+  },
+  "status": "verified",
+  "notes": "Independent college hockey news site. robots.txt has no rule against these paths and states no usage preference; it shuts out only named AI training crawlers. On 2026-12-15 the recorded probe (today's scoreboard, the scoreboard-today endpoint, re-run at 22:12Z and 22:29Z) and calls answered the declared agent with no login, all server-rendered HTML: scoreboard for 2026-12-13 (one game, New Hampshire 3 at Dartmouth 6, with records and period scores), standings (Atlantic Hockey, Big Ten, CCHA, ECAC, Hockey East, NCHC, independents), npi-rankings and Boston University's team schedule (10-9-1, every 2026-27 game) at 22:31Z to 22:33Z. So it is verified. The NPI page says the NPI is the official system for selecting and seeding the NCAA tournament and completely replaced the old PairWise as of 2025-26. A date's scoreboard marks its live section \"Auto-updating\"; how fast scores move during a game was not measured. Team schedule links (team name and number) are on the standings page, not the scoreboard, which links team report pages. The RSS news feed, team stats pages, the PairWise and CHN power ratings and the women's section (/women/) were not requested, so they have no params."
+}

@@ -1,0 +1,126 @@
+{
+  "id": "sportmonks-motorsport",
+  "name": "Sportmonks Motorsport API",
+  "operator": "Sportmonks",
+  "homepage": "https://www.sportmonks.com",
+  "docs": "https://docs.sportmonks.com/v3/motorsport-api",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "history",
+      "live",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTMONKS_API_TOKEN"
+    ],
+    "signup": "https://my.sportmonks.com/register",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Motorsport API plan (Full Season F1): EUR 79 a month, or EUR 69 a month billed yearly (EUR 830), excluding VAT; 3,000 API calls an hour per endpoint. A free trial token is issued at sign-up without a card (docs and product page, read 2026-12-15). For live sessions the docs advise polling every 10 to 15 seconds: the feed does not update faster.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "livescores",
+      "about": "Formula 1 sessions live now, about to start or just finished, with each driver's position, gap, interval, lap time and tyre, and the current lap",
+      "url": "https://api.sportmonks.com/v3/motorsport/livescores?api_token={SPORTMONKS_API_TOKEN}&include=results;metadata",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {}
+    },
+    {
+      "name": "fixtures-between",
+      "about": "Every Formula 1 session (practice, qualifying, sprint, race) between two dates, up to 100 days apart",
+      "url": "https://api.sportmonks.com/v3/motorsport/fixtures/between/{start}/{end}?api_token={SPORTMONKS_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "start": {
+          "type": "date",
+          "format": "YYYY-MM-DD",
+          "example": "2026-03-01",
+          "about": "First day"
+        },
+        "end": {
+          "type": "date",
+          "format": "YYYY-MM-DD",
+          "example": "2026-03-31",
+          "about": "Last day, at most 100 days after start"
+        }
+      }
+    },
+    {
+      "name": "driver-standings",
+      "about": "Formula 1 drivers' championship standings for one season: position and points",
+      "url": "https://api.sportmonks.com/v3/motorsport/standings/drivers/seasons/{seasonId}?api_token={SPORTMONKS_API_TOKEN}&include=participant",
+      "format": "json",
+      "params": {
+        "seasonId": {
+          "type": "int",
+          "example": "26733",
+          "about": "Sportmonks season id, from the leagues endpoint (its current season) or the seasons endpoint (26733 is the documentation's example)"
+        }
+      }
+    },
+    {
+      "name": "team-standings",
+      "about": "Formula 1 constructors' championship standings for one season: position and points",
+      "url": "https://api.sportmonks.com/v3/motorsport/standings/teams/seasons/{seasonId}?api_token={SPORTMONKS_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "seasonId": {
+          "type": "int",
+          "example": "26733",
+          "about": "Sportmonks season id, from the leagues endpoint (its current season) or the seasons endpoint (26733 is the documentation's example)"
+        }
+      }
+    },
+    {
+      "name": "leagues",
+      "about": "The leagues the Sportmonks Motorsport API covers (Formula 1), each with its current season and that season's id for the standings endpoints",
+      "url": "https://api.sportmonks.com/v3/motorsport/leagues?api_token={SPORTMONKS_API_TOKEN}&include=currentSeason",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://api.sportmonks.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: use is governed by the subscription terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:54:12Z",
+    "url": "https://api.sportmonks.com/v3/motorsport/leagues",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 99,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a request with no token answered HTTP 401 (99 bytes of JSON) at 19:54Z and again at 22:36Z on 2026-12-15. The token goes in the api_token query parameter or an Authorization header. The docs list Formula 1 as the one league, with livescores, fixtures by date or date range, laps, pit stops, stints, race results by season and driver or team, and driver and team standings by season. Params from documentation, not called: the URLs follow docs.sportmonks.com (the standings path and season id 26733 from its driver standings page, the others from its endpoint index). Rechecked against the docs on 2026-12-15: the driver standings page shows /standings/drivers/seasons/26733 with include=participant, and the standings page lists the drivers and teams paths. The leagues about line promised each league's current season, which this API gives through an include, so the leagues call now asks for include=currentSeason, which the leagues docs list (found through a web search that day; the page itself was not opened); livescores' include=results;metadata matches the docs' live race tracker guide, seen the same way. Whether an existing Sportmonks token for another sport also opens motorsport depends on the plan."
+}

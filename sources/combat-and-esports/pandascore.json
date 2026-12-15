@@ -1,0 +1,185 @@
+{
+  "id": "pandascore",
+  "name": "PandaScore API",
+  "operator": "PandaScore",
+  "homepage": "https://pandascore.co",
+  "docs": "https://developers.pandascore.co/docs/getting-started",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "esports",
+      "league-of-legends",
+      "counter-strike",
+      "dota-2",
+      "valorant",
+      "overwatch",
+      "rocket-league",
+      "call-of-duty"
+    ],
+    "competitions": [
+      "Pro tournaments in LoL, CS2, Dota 2, Valorant, Overwatch, Rainbow Six Siege, Rocket League, Call of Duty, PUBG, EA Sports FC, King of Glory, Mobile Legends and Wild Rift"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "PANDASCORE_API_TOKEN"
+    ],
+    "signup": "https://app.pandascore.co/signup",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Every account starts on the free plan, 1,000 requests an hour, no credit card (pricing page, read 2026-12-15). The free Fixtures plan covers the match lists (running, upcoming, past), teams, players, leagues, series, tournaments, standings and brackets; a single match in detail, statistics and live frames need the Historical or Live plans (plan reference, read 2026-12-15). The token goes in the token query parameter or in the Authorization header as Bearer.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches-running",
+      "about": "Esports matches being played now in one game (LoL, CS2, Dota 2, Valorant, Overwatch, Rainbow Six, Rocket League, Call of Duty and more): teams, league, tournament, best-of, games won so far and streams",
+      "url": "https://api.pandascore.co/{videogame}/matches/running?token={PANDASCORE_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "videogame": {
+          "type": "enum",
+          "values": [
+            "lol",
+            "csgo",
+            "dota2",
+            "valorant",
+            "ow",
+            "r6siege",
+            "rl",
+            "codmw",
+            "pubg",
+            "fifa",
+            "kog",
+            "mlbb",
+            "lol-wild-rift"
+          ],
+          "example": "lol",
+          "about": "Game: lol (League of Legends), csgo (Counter-Strike 2), dota2, valorant, ow (Overwatch), r6siege (Rainbow Six Siege), rl (Rocket League), codmw (Call of Duty), pubg, fifa (EA Sports FC), kog (King of Glory), mlbb (Mobile Legends), lol-wild-rift"
+        }
+      }
+    },
+    {
+      "name": "matches-upcoming",
+      "about": "Esports matches coming up in one game, soonest first: teams, league, tournament, best-of and scheduled start time",
+      "url": "https://api.pandascore.co/{videogame}/matches/upcoming?per_page=50&token={PANDASCORE_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "videogame": {
+          "type": "enum",
+          "values": [
+            "lol",
+            "csgo",
+            "dota2",
+            "valorant",
+            "ow",
+            "r6siege",
+            "rl",
+            "codmw",
+            "pubg",
+            "fifa",
+            "kog",
+            "mlbb",
+            "lol-wild-rift"
+          ],
+          "example": "lol",
+          "about": "Game: lol (League of Legends), csgo (Counter-Strike 2), dota2, valorant, ow (Overwatch), r6siege (Rainbow Six Siege), rl (Rocket League), codmw (Call of Duty), pubg, fifa (EA Sports FC), kog (King of Glory), mlbb (Mobile Legends), lol-wild-rift"
+        }
+      }
+    },
+    {
+      "name": "matches-past",
+      "about": "Esports match results in one game, newest first: teams, final score in games, winner, league and tournament",
+      "url": "https://api.pandascore.co/{videogame}/matches/past?per_page=50&token={PANDASCORE_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "videogame": {
+          "type": "enum",
+          "values": [
+            "lol",
+            "csgo",
+            "dota2",
+            "valorant",
+            "ow",
+            "r6siege",
+            "rl",
+            "codmw",
+            "pubg",
+            "fifa",
+            "kog",
+            "mlbb",
+            "lol-wild-rift"
+          ],
+          "example": "lol",
+          "about": "Game: lol (League of Legends), csgo (Counter-Strike 2), dota2, valorant, ow (Overwatch), r6siege (Rainbow Six Siege), rl (Rocket League), codmw (Call of Duty), pubg, fifa (EA Sports FC), kog (King of Glory), mlbb (Mobile Legends), lol-wild-rift"
+        }
+      }
+    },
+    {
+      "name": "tournament-standings",
+      "about": "Current standings of one esports tournament: rank, team, wins, losses and the last match of each",
+      "url": "https://api.pandascore.co/tournaments/{tournament}/standings?token={PANDASCORE_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "tournament": {
+          "type": "slug",
+          "example": "1590",
+          "about": "Tournament id or slug, from a match (tournament.id or tournament.slug)"
+        }
+      }
+    },
+    {
+      "name": "teams",
+      "about": "Find esports teams by name in every game PandaScore covers: id, slug, acronym, location, game and current roster",
+      "url": "https://api.pandascore.co/teams?search[name]={query}&token={PANDASCORE_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Fnatic",
+          "about": "Team name or part of it"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.pandascore.co/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the host answers every path without a token with {\"error\":\"Token is missing\"}, robots.txt included"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Terms of service not read. The operator's pricing page says every account starts on a free plan capped at 1,000 requests an hour (seen via search 2026-12-15); what may be shown publicly on that plan was not confirmed.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://api.pandascore.co/matches/running",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 28,
+    "sample_fields": [
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: PandaScore documents its REST API for outside programs at developers.pandascore.co (getting started, authentication, the plan reference and the OpenAPI reference pages read on 2026-12-15), and a token comes with a free account made at app.pandascore.co/signup. Without a token the API answered 403 {\"error\":\"Token is missing\"} at the 19:48Z probe that day, and the recorded probe answered the same again at about 23:06Z, so the host answers the declared agent and only the token is missing. Params from documentation, not called: the game slugs are those of the reference's running-matches pages, search[name] is its search syntax, and the example tournament 1590 is the standings reference's own; per_page=50 is the reference's default page size (100 at most). The free plan carries fixtures and results, not live in-game data or statistics; the reference also covers leagues, series, players, brackets and, on paid plans, games, frames and play-by-play events, not listed here."
+}

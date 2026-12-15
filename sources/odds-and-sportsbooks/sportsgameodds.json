@@ -1,0 +1,154 @@
+{
+  "id": "sportsgameodds",
+  "name": "SportsGameOdds API",
+  "operator": "SportsGameOdds",
+  "homepage": "https://sportsgameodds.com",
+  "docs": "https://sportsgameodds.com/docs",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "mma",
+      "tennis",
+      "golf"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "College Football",
+      "College Basketball",
+      "Premier League",
+      "UEFA Champions League",
+      "MLS",
+      "UFC"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "scores",
+      "schedule",
+      "stats",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTSGAMEODDS_API_KEY"
+    ],
+    "signup": "https://sportsgameodds.com/pricing",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Amateur plan is free: 2,500 objects a month, 10 requests a minute, data refreshed every 10 minutes, 8 leagues, 9 bookmakers. Rookie $99 a month: 100,000 objects, 50 requests a minute, 3-minute refresh, 17 leagues, 77 bookmakers. Pro $299 a month: unlimited objects, 300 requests a minute, sub-minute refresh, 53 leagues, 82 bookmakers. A card is asked for at signup even on the free plan. Paid plans are charged per event returned, not per market.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Sports SportsGameOdds covers, with their sportID",
+      "url": "https://api.sportsgameodds.com/v2/sports/?apiKey={SPORTSGAMEODDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "leagues",
+      "about": "Leagues this key's plan can read, with the leagueID the odds endpoints take",
+      "url": "https://api.sportsgameodds.com/v2/leagues?apiKey={SPORTSGAMEODDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "odds",
+      "about": "Upcoming and live games of one league with every odds market (moneyline, spread, total, player props) at each bookmaker, consensus and fair odds, and scores once started",
+      "url": "https://api.sportsgameodds.com/v2/events?leagueID={league}&oddsAvailable=true&limit={limit}&apiKey={SPORTSGAMEODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "NCAAF",
+            "NCAAB",
+            "EPL",
+            "UEFA_CHAMPIONS_LEAGUE",
+            "MLS",
+            "UFC"
+          ],
+          "example": "NBA",
+          "about": "SportsGameOdds leagueID; the leagues endpoint lists the ones a key's plan includes (the free plan has 8)"
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "10",
+          "about": "How many games, soonest first"
+        }
+      }
+    },
+    {
+      "name": "live",
+      "about": "Games of one league in progress now, with live score, status and current odds at each bookmaker",
+      "url": "https://api.sportsgameodds.com/v2/events?leagueID={league}&live=true&apiKey={SPORTSGAMEODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "NCAAF",
+            "NCAAB",
+            "EPL",
+            "UEFA_CHAMPIONS_LEAGUE",
+            "MLS",
+            "UFC"
+          ],
+          "example": "NBA",
+          "about": "SportsGameOdds leagueID; the leagues endpoint lists the ones a key's plan includes (the free plan has 8)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.sportsgameodds.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://sportsgameodds.com/terms",
+    "summary": "Terms of Service version 3 (last updated 2026-06-23) forbid selling or redistributing the data as a standalone offering or feed, bulk exports and similar mechanisms, and training models that replicate or compete with the service. Data may reach \"end users as part of applications that provide material value independent of the Service\". Saying an application is \"powered by SportsGameOdds\" is allowed, and any attribution shipped with the data should stay.",
+    "public_display": "unclear",
+    "attribution": "optional: \"powered by SportsGameOdds\"",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 600,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:17Z",
+    "url": "https://api.sportsgameodds.com/v2/sports/",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 43,
+    "sample_fields": [
+      "success",
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API with a free plan, the key sent as the apiKey query parameter (or an x-api-key header). On 2026-12-15 the recorded probe (/v2/sports/ without a key) answered 401 again, as recorded, and api.sportsgameodds.com serves no robots.txt (404). Read that day: the site's llms.txt, the API cheat sheet, the /events page and the leagueID page (sportsgameodds.com/docs). Params from documentation, not called: /v2/events with leagueID, oddsAvailable=true, live=true and limit come from the cheat sheet and the /events page; NCAAF, NCAAB, EPL, MLS, UFC and UEFA_CHAMPIONS_LEAGUE come from the docs' league tables as a web search returned them, because the leagueID page served as markdown carries no table. The 10-minute latency is the free plan's documented refresh; paid plans are faster. The pricing page says plans start at $99 a month plus the free tier, which matches access.limits; the llms.txt pricing summary, dated 2026-06, still lists Rookie at $149 and Pro at $499."
+}

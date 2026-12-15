@@ -1,0 +1,60 @@
+{
+  "id": "tab-australia",
+  "name": "TAB info service API",
+  "operator": "Tabcorp (TAB)",
+  "homepage": "https://www.tab.com.au",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "horse-racing",
+      "harness-racing",
+      "greyhound-racing"
+    ],
+    "competitions": [
+      "Australian racing"
+    ],
+    "data": [
+      "live",
+      "schedule",
+      "scores",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "meetings for a date",
+      "url": "https://api.beta.tab.com.au/v1/tab-info-service/racing/dates/{YYYY-MM-DD}/meetings?jurisdiction={state}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.beta.tab.com.au/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the service refused the request by location.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15, asked from a United States address, the meetings URL answered HTTP 200 with an HTML page saying \"tab.com.au is unavailable from your location\" (3,987 bytes) in place of JSON. A refusal at the edge by country, so this source is not used from here. It might answer from an Australian address; that was not tried."
+}

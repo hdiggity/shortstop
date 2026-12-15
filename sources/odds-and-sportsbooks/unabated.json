@@ -1,0 +1,89 @@
+{
+  "id": "unabated",
+  "name": "Unabated odds API",
+  "operator": "Unabated Sports",
+  "homepage": "https://unabated.com",
+  "docs": "https://docs.unabated.com/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "WNBA"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "UNABATED_API_KEY"
+    ],
+    "signup": "https://tools.unabated.com/free-api",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free API, for content partners: odds delayed at least 15 s, one odds request every 5 s per key, included books only (DraftKings, FanDuel, MGM, Caesars, theScoreBet, PrizePicks, DraftKings Pick6, Fanatics, Novig, Underdog, ProphetX, Kalshi, Underdog Prediction Markets, Polymarket), and the key is granted for publishing Gambly deep links with a partner code. Concierge API ($799 a month, by the operator's page title) adds live odds and streaming for NFL, NBA, MLB, NHL and WNBA. Enterprise by agreement.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "odds",
+      "about": "Odds board for one league: straight bets, futures or player props, grouped by period, event and sportsbook, pregame and live, with bet-slip deep links. The key goes in an X-Api-Key header, so this is not callable yet",
+      "url": "https://data.unabated.com/market/{league}/{marketType}/odds",
+      "format": "json"
+    },
+    {
+      "name": "leagues",
+      "about": "Leagues the key can see, with the route names the odds endpoint takes. Header key; not callable yet",
+      "url": "https://data.unabated.com/league",
+      "format": "json"
+    },
+    {
+      "name": "bet-types",
+      "about": "Bet type ids that narrow the odds board (betTypeId). Header key; not callable yet",
+      "url": "https://data.unabated.com/bettype",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://data.unabated.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 15,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T21:25:29Z",
+    "url": "https://data.unabated.com/league",
+    "status": 401,
+    "content_type": "application/problem+json",
+    "bytes": 180,
+    "sample_fields": [
+      "title",
+      "status"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "A documented odds API that needs a key. Its documentation (read 2026-12-15: quickstart, authentication, access tiers, odds guide) gives the base address https://data.unabated.com, the odds path /market/{league}/{straight|futures|props}/odds, and three tiers: a free tier for content partners, Concierge and Enterprise. The key goes only in an X-Api-Key header (the authentication page says to avoid credentials in query strings; a second reader read it again the same day), and the reader sends no key header, so no endpoint is callable until it can. Without a key /league answered the declared agent 401 on 2026-12-15, which was not asked for again, and the API host serves no robots.txt. The free tier asks the partner to agree to content partner terms and to publish Gambly deep links with a partner code, which only an account holder can do."
+}

@@ -1,0 +1,120 @@
+{
+  "id": "fide-ratings",
+  "name": "FIDE rating lists",
+  "operator": "FIDE (International Chess Federation)",
+  "homepage": "https://ratings.fide.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "chess"
+    ],
+    "competitions": [
+      "FIDE-rated players worldwide"
+    ],
+    "data": [
+      "rankings",
+      "identity",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "top-100",
+      "about": "FIDE's top 100 chess players by standard rating this month, overall or women: rank, name, federation, rating and birth year",
+      "url": "https://ratings.fide.com/a_top.php?list={list}",
+      "format": "html",
+      "params": {
+        "list": {
+          "type": "enum",
+          "values": [
+            "open",
+            "women"
+          ],
+          "default": "open",
+          "example": "open",
+          "about": "open for the overall list, women for the women's list"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One FIDE-rated chess player: standard, rapid and blitz ratings, world and national rank, title, federation, birth year",
+      "url": "https://ratings.fide.com/profile/{fideId}",
+      "format": "html",
+      "params": {
+        "fideId": {
+          "type": "int",
+          "example": "1503014",
+          "about": "FIDE id, from the top-100 list (/profile/<fideId>) or a broadcast's player data; 1503014 is Magnus Carlsen"
+        }
+      }
+    },
+    {
+      "name": "download-page",
+      "about": "Links to FIDE's monthly rating list files (standard, rapid, blitz, combined) for each month",
+      "url": "https://ratings.fide.com/download_lists.phtml",
+      "format": "html"
+    },
+    {
+      "name": "standard-list-xml",
+      "about": "Every player on FIDE's standard rating list this month, zipped XML",
+      "url": "https://ratings.fide.com/download/standard_rating_list_xml.zip",
+      "format": "zip"
+    },
+    {
+      "name": "rapid-list-xml",
+      "about": "Every player on FIDE's rapid rating list this month, zipped XML",
+      "url": "https://ratings.fide.com/download/rapid_rating_list_xml.zip",
+      "format": "zip"
+    },
+    {
+      "name": "blitz-list-xml",
+      "about": "Every player on FIDE's blitz rating list this month, zipped XML",
+      "url": "https://ratings.fide.com/download/blitz_rating_list_xml.zip",
+      "format": "zip"
+    }
+  ],
+  "robots": {
+    "url": "https://ratings.fide.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt, so no objection"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms of use are linked from the ratings pages (only a privacy policy on fide.com), so reuse and display rules are unstated.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 2678400,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://ratings.fide.com/download_lists.phtml",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 55769,
+    "sample_fields": [
+      "standard_rating_list_xml",
+      "rapid_rating_list_xml",
+      "blitz_rating_list_xml",
+      "players_list_xml"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on ratings.fide.com, FIDE's own rating site, so they are read as public pages. There is no robots.txt (HTTP 404), so nothing objects. Checked on 2026-12-15 with the declared agent and no login: the recorded probe of the download page passed again at 22:22Z, and top-100 (open: Carlsen first on 2804; women: Hou Yifan first on 2596; both the December 2026 list) and the profile of FIDE id 1503014 (Carlsen: 2804 standard, 2792 rapid, 2867 blitz, world rank 1) answered HTTP 200 with data between 22:30 and 22:31Z. A profile page is large (about 700 KB, most of it rating history). The site's search fragment (incl_search_l.php?search=Carlsen&simple=1) answered 200 with an empty body, so name search is not listed: take ids from the top lists or from broadcast data (lichess-broadcast-pages carries FIDE ids). The monthly rating lists come as zipped TXT and XML (7 to 49 MB; standard, rapid, blitz and a combined players list), linked from the download page with one archive period per month, so freshness is that monthly cycle; the December 2026 files were dated 14 Dec 2026. The zips were not downloaded and are not callable."
+}

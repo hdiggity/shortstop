@@ -1,0 +1,198 @@
+{
+  "id": "baseball-savant",
+  "name": "Baseball Savant (Statcast)",
+  "operator": "MLB Advanced Media",
+  "homepage": "https://baseballsavant.mlb.com",
+  "docs": "https://baseballsavant.mlb.com/csv-docs",
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "play-by-play",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "statcast-search",
+      "about": "Pitch-by-pitch MLB Statcast data as CSV for one team's pitchers or hitters between two dates: pitch type, velocity, spin, location, result, exit velocity, launch angle, distance and expected stats for every pitch",
+      "url": "https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfGT=R%7C&hfSea={season}%7C&player_type={playerType}&hfTeam={team}%7C&game_date_gt={from}&game_date_lt={to}&type=details",
+      "format": "csv",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year (Statcast starts in 2015)"
+        },
+        "playerType": {
+          "type": "enum",
+          "values": [
+            "pitcher",
+            "batter"
+          ],
+          "default": "pitcher",
+          "example": "pitcher",
+          "about": "pitcher: pitches the team threw; batter: pitches its hitters saw"
+        },
+        "team": {
+          "type": "enum",
+          "values": [
+            "AZ",
+            "ATL",
+            "BAL",
+            "BOS",
+            "CHC",
+            "CWS",
+            "CIN",
+            "CLE",
+            "COL",
+            "DET",
+            "HOU",
+            "KC",
+            "LAA",
+            "LAD",
+            "MIA",
+            "MIL",
+            "MIN",
+            "NYM",
+            "NYY",
+            "ATH",
+            "PHI",
+            "PIT",
+            "SD",
+            "SF",
+            "SEA",
+            "STL",
+            "TB",
+            "TEX",
+            "TOR",
+            "WSH"
+          ],
+          "example": "DET",
+          "about": "Team abbreviation as Baseball Savant writes it (Athletics ATH, Arizona AZ, White Sox CWS, Washington WSH)"
+        },
+        "from": {
+          "type": "date",
+          "example": "2026-07-10",
+          "about": "First game date"
+        },
+        "to": {
+          "type": "date",
+          "example": "2026-07-10",
+          "about": "Last game date; keep the range to a few days"
+        }
+      }
+    },
+    {
+      "name": "game-feed",
+      "about": "Baseball Savant's Statcast feed for one MLB game, live or final: line score, current play and count, win probability, and exit velocity and pitch velocity tracking",
+      "url": "https://baseballsavant.mlb.com/gf?game_pk={gamePk}",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "gamePk": {
+          "type": "int",
+          "example": "824252",
+          "about": "MLB game id (gamePk), as in the MLB Stats API schedule"
+        }
+      }
+    },
+    {
+      "name": "percentile-rankings",
+      "about": "Every MLB hitter's or pitcher's Statcast percentile ranks for a season as CSV: expected stats, barrel and hard-hit rates, exit velocity, strikeout, walk, whiff and chase rates, arm strength, sprint speed, outs above average and bat speed",
+      "url": "https://baseballsavant.mlb.com/leaderboard/percentile-rankings?type={type}&year={year}&position=&team=&csv=true",
+      "format": "csv",
+      "params": {
+        "type": {
+          "type": "enum",
+          "values": [
+            "batter",
+            "pitcher"
+          ],
+          "default": "batter",
+          "example": "batter",
+          "about": "Hitters or pitchers"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year"
+        }
+      }
+    },
+    {
+      "name": "exit-velocity-leaders",
+      "about": "MLB exit velocity and barrels leaderboard for a season as CSV, one row per qualified hitter or pitcher: batted balls, average and maximum exit velocity, launch angle, sweet-spot rate, hard-hit (95+ mph) rate, distance, barrels and barrel rate",
+      "url": "https://baseballsavant.mlb.com/leaderboard/statcast?type={type}&year={year}&position=&team=&min=q&csv=true",
+      "format": "csv",
+      "params": {
+        "type": {
+          "type": "enum",
+          "values": [
+            "batter",
+            "pitcher"
+          ],
+          "default": "batter",
+          "example": "batter",
+          "about": "Hitters or pitchers"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://baseballsavant.mlb.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file is \"User-agent: *\" with an empty Disallow"
+  },
+  "terms": {
+    "url": "https://www.mlb.com/official-information/terms-of-use",
+    "summary": "Savant's pages link MLB's terms of use. MLB terms of use (last updated 2025-03-11) cover every MLBAM site, product and service and list among prohibited conduct: \"(xi) use automated scripts to collect information from or otherwise interact with the MLB Digital Properties\". They also keep use to personal, non-commercial home use and bar reproducing, distributing or displaying the material without written permission.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:22:05Z",
+    "url": "https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfGT=R%7C&hfSea=2026%7C&player_type=pitcher&hfTeam=DET%7C&game_date_gt=2026-07-10&game_date_lt=2026-07-10&type=details",
+    "status": 200,
+    "content_type": "application/download",
+    "bytes": 91331,
+    "sample_fields": [
+      "pitch_type",
+      "game_date",
+      "release_speed",
+      "player_name",
+      "launch_speed",
+      "game_pk"
+    ]
+  },
+  "status": "verified",
+  "notes": "Statcast search, game feeds and leaderboards at baseballsavant.mlb.com. robots.txt allows every path and the servers answered the declared agent. MLB documents the search CSV's columns at /csv-docs but offers no API for outside programs, so it is read as a public endpoint. Until today this source was listed as blocked on its terms alone; terms no longer decide status, and nothing from robots.txt or the servers refuses this reader, so it is verified. Checked on 2026-12-15 at 22:22Z with the declared agent and no login: the Statcast search for Detroit's pitchers on 2026-07-10 (the probe) returned HTTP 200, application/download, 91 KB of CSV with about 120 columns per pitch; the game feed of game 824252 returned 2.4 MB of JSON with the line score, current play, win probability and exit and pitch velocity summaries; the 2026 batter percentile rankings (43 KB) and exit velocity leaderboard (30 KB) returned CSV. The search is a bulk download, so keep each query to one team and a few days. No game was live, so the game feed's latency was not measured."
+}

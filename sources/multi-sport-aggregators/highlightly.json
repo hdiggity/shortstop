@@ -1,0 +1,236 @@
+{
+  "id": "highlightly",
+  "name": "Highlightly All Sports API",
+  "operator": "Highlightly",
+  "homepage": "https://highlightly.net",
+  "docs": "https://highlightly.net/sport-api/documentation/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "american-football",
+      "basketball",
+      "ice-hockey",
+      "baseball",
+      "cricket",
+      "rugby-union",
+      "volleyball",
+      "handball"
+    ],
+    "competitions": [
+      "NBA",
+      "NCAA basketball",
+      "NFL",
+      "NCAA football",
+      "MLB",
+      "NCAA baseball",
+      "NHL",
+      "NCAA hockey"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "odds",
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "HIGHLIGHTLY_API_KEY"
+    ],
+    "signup": "https://highlightly.net/login",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "All Sports API plans (operator's page, read 2026-12-15): Basic, $0, 100 requests a day across every sport, no card; Pro, $12.49 a month, 7,500 a day, 12 a second; Ultra, $25.99 a month, 25,000 a day, 20 a second; Mega, $57.99 a month, 75,000 a day, 100 a second. Odds are not on the Basic plan. Daily quotas reset at midnight UTC. The key goes in the x-rapidapi-key header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Matches on one date for one sport: teams, score, state and league",
+      "url": "https://sports.highlightly.net/{sport}/matches?date={date}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "american-football",
+            "basketball",
+            "nba",
+            "hockey",
+            "nhl",
+            "baseball",
+            "cricket",
+            "rugby",
+            "volleyball",
+            "handball"
+          ],
+          "example": "football",
+          "about": "Path prefix: football is soccer, nba is the NBA and NCAA men's basketball, nhl is the NHL and NCAA hockey, basketball and hockey are the other leagues"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-13"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One match by Highlightly id, with more detail than the date list",
+      "url": "https://sports.highlightly.net/{sport}/matches/{matchId}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "american-football",
+            "basketball",
+            "nba",
+            "hockey",
+            "nhl",
+            "baseball",
+            "cricket",
+            "rugby",
+            "volleyball",
+            "handball"
+          ],
+          "example": "football",
+          "about": "Path prefix: football is soccer, nba is the NBA and NCAA men's basketball, nhl is the NHL and NCAA hockey, basketball and hockey are the other leagues"
+        },
+        "matchId": {
+          "type": "int",
+          "example": "914490490",
+          "about": "Highlightly match id, from matches"
+        }
+      }
+    },
+    {
+      "name": "highlights",
+      "about": "Highlight video clips for matches on one date, with links to watch them",
+      "url": "https://sports.highlightly.net/{sport}/highlights?date={date}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "american-football",
+            "basketball",
+            "nba",
+            "hockey",
+            "nhl",
+            "baseball",
+            "cricket",
+            "rugby",
+            "volleyball",
+            "handball"
+          ],
+          "example": "football",
+          "about": "Path prefix: football is soccer, nba is the NBA and NCAA men's basketball, nhl is the NHL and NCAA hockey, basketball and hockey are the other leagues"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-13"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "League table for one soccer, basketball, ice hockey, rugby, handball, volleyball or cricket league and season, by Highlightly league id (not the NFL, MLB, NBA or NHL)",
+      "url": "https://sports.highlightly.net/{sport}/standings?leagueId={leagueId}&season={season}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball",
+            "hockey",
+            "rugby",
+            "handball",
+            "volleyball",
+            "cricket"
+          ],
+          "example": "football",
+          "about": "Path prefix: football is soccer; basketball and hockey are the leagues outside the NBA and NHL. The american-football, baseball, nba and nhl standings take leagueType and year instead, so they are not offered here"
+        },
+        "leagueId": {
+          "type": "int",
+          "example": "33973",
+          "about": "Highlightly league id"
+        },
+        "season": {
+          "type": "year",
+          "example": "2023"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Pre-match odds for matches on one date (not on the free plan)",
+      "url": "https://sports.highlightly.net/{sport}/odds?date={date}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "american-football",
+            "basketball",
+            "nba",
+            "hockey",
+            "nhl",
+            "baseball",
+            "cricket",
+            "rugby",
+            "volleyball",
+            "handball"
+          ],
+          "example": "football",
+          "about": "Path prefix: football is soccer, nba is the NBA and NCAA men's basketball, nhl is the NHL and NCAA hockey, basketball and hockey are the other leagues"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-13"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://sports.highlightly.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt itself, which RFC 9309 reads as no rules"
+  },
+  "terms": {
+    "url": "https://highlightly.net/terms/",
+    "summary": "Terms last updated November 3, 2026, section 6.1: 'You may store the data provided by the Service and use it to build and operate Your own applications, websites, and products, including displaying it to the end users of those products.' Without written permission the data may not be supplied to third parties as data, which includes 'offering the data through Your own API, data feed, webhook' and any 'proxy, pass-through, or mirror of the Highlightly API'.",
+    "public_display": "yes",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:51Z",
+    "url": "https://sports.highlightly.net/football/matches?date=2026-12-15",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 129,
+    "sample_fields": [
+      "status",
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. A keyless request answered 403 'Missing mandatory HTTP Headers' (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15), so the API answers this agent and only the key header is missing; robots.txt on sports.highlightly.net answers 403, read as no rules. Params from documentation, not called: the eleven sport prefixes, paths, parameters and example ids come from the operator's documentation and its OpenAPI file, read that day. Because the key travels only in a header, these URLs carry no key placeholder, and a deployment has to send the header to call them. One base URL and one key reach every sport. Its distinguishing data is links to match highlight videos. A second check on 2026-12-15 (22:52Z) read the operator's OpenAPI file (highlightly.net/sport-api/documentation/docs.json): matches, match, highlights and odds take the same parameters under all eleven prefixes, but standings takes leagueId and season only under football, basketball, hockey, rugby, handball, volleyball and cricket, while american-football, baseball, nba and nhl take leagueType and year, so the standings endpoint now lists those seven prefixes only. The keyless probe answered 403 as recorded again at 22:50Z."
+}

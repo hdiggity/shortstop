@@ -1,0 +1,97 @@
+{
+  "id": "fiba-site",
+  "name": "FIBA site (games and world ranking pages)",
+  "operator": "FIBA (International Basketball Federation)",
+  "homepage": "https://www.fiba.basketball",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "FIBA national team competitions",
+      "Basketball Champions League",
+      "FIBA World Ranking"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. The pages are cached for 240 seconds (Cache-Control max-age=240).",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "FIBA games schedule and results across its competitions, day by day, built in the browser: the served page holds only each game's id, status and start time, with no teams or scores",
+      "url": "https://www.fiba.basketball/en/games",
+      "format": "html"
+    },
+    {
+      "name": "champions-league-games",
+      "about": "Basketball Champions League (European club basketball) games of the current season: both clubs, score, status, live period and clock, venue and tip-off time, as JSON in the page data",
+      "url": "https://www.championsleague.basketball/en/games",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "world-ranking",
+      "about": "FIBA World Ranking of national basketball teams, men or women: rank, team and points",
+      "url": "https://www.fiba.basketball/en/ranking/{gender}",
+      "format": "html",
+      "params": {
+        "gender": {
+          "type": "enum",
+          "values": [
+            "men",
+            "women"
+          ],
+          "default": "men",
+          "example": "men"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.fiba.basketball/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preference stated. www.championsleague.basketball/robots.txt: no rule matches (group *) either."
+  },
+  "terms": {
+    "url": "https://www.fiba.basketball/en/terms-and-conditions",
+    "summary": "\"Content may not be reproduced or modified in any way without prior permission from the relevant right holder\", and \"No portion of FIBA.basketball may be duplicated, redistributed or manipulated in any form.\" Links must point straight at the site and must not frame it. No clause about automated reading was found.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:49:00Z",
+    "url": "https://www.fiba.basketball/en/ranking/women",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 509091,
+    "sample_fields": [
+      "worldRank",
+      "countryName",
+      "zoneRank",
+      "currentPoints"
+    ]
+  },
+  "status": "verified",
+  "notes": "FIBA's own sites. robots.txt on both hosts sets no rule against these paths and states no usage preference, and the pages answered the declared agent with no login on 2026-12-15, so it is verified. champions-league-games (632 KB) is server-rendered and carries the 2026-27 Basketball Champions League games as JSON in the page's script data (gameId, teamA and teamB with name and code, teamAScore and teamBScore, isLive, currentPeriod and chrono, venue, gameDateTime), October 2026 to May 2027. world-ranking carries every national team's worldRank, zoneRank, countryName and currentPoints: men (USA first on 982.5, Germany second) and women (USA first on 1076.1, France second, read at 21:49Z, now the probe). games is not callable: rechecked at 21:51Z, the served page held only 30 game ids with status and start time (15 and 16 December) and no teams, scores or competition per game, the rest being built in the browser. The earlier note that it carried teamA and teamB was wrong: teamA appears there only in a translation string, which is what the old probe matched. The pages also name digital-api.fiba.basketball and carry a client subscription key for it; Shortstop treats that as a key and does not use it. FIBA's documented route for data is fiba-gdap."
+}

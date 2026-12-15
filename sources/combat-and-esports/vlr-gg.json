@@ -1,0 +1,129 @@
+{
+  "id": "vlr-gg",
+  "name": "VLR.gg",
+  "operator": "VLR.gg",
+  "homepage": "https://www.vlr.gg",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports",
+      "valorant"
+    ],
+    "competitions": [
+      "VCT and other Valorant tournaments"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Valorant pro matches live now and coming up (VCT and every other tournament VLR tracks): start time, teams, live map score or time to start, event and stage",
+      "url": "https://www.vlr.gg/matches",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "results",
+      "about": "Valorant pro match results, newest first, grouped by day: teams, series score, event and stage",
+      "url": "https://www.vlr.gg/matches/results",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "match",
+      "about": "One Valorant pro match: series and map scores, rounds won on attack and defence, and every player's rating, ACS, kills, deaths and assists, KAST, ADR, headshot percentage and first kills, map by map",
+      "url": "https://www.vlr.gg/{matchId}",
+      "format": "html",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "802297",
+          "about": "Match number from matches or results: the number that starts the match path (/802297/bbl-esports-vs-eternal-fire-...)"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "VLR's Valorant pro team rankings, the top 10 of every region (Europe, North America, Brazil, Asia-Pacific, Korea, China, Japan, Latin America South and North, Oceania, MENA, Game Changers, collegiate): rank, team, country and rating, rated within each region",
+      "url": "https://www.vlr.gg/rankings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "rankings-region",
+      "about": "VLR's full Valorant team ranking for one region: every ranked team with rank, country, rating, last match, streak, win-loss record and prize winnings",
+      "url": "https://www.vlr.gg/rankings/{region}",
+      "format": "html",
+      "params": {
+        "region": {
+          "type": "enum",
+          "values": [
+            "north-america",
+            "europe",
+            "brazil",
+            "asia-pacific",
+            "korea",
+            "china",
+            "japan",
+            "la-s",
+            "la-n",
+            "oceania",
+            "mena",
+            "gc",
+            "collegiate"
+          ],
+          "example": "europe",
+          "about": "Region, as in the links on the rankings page: la-s and la-n are Latin America South and North, mena the Middle East and North Africa, gc the Game Changers circuit"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.vlr.gg/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file keeps every agent off /search, /rr/ and /post/, slows or bars named SEO and AI crawlers, and lets user-triggered assistants (Claude-User, ChatGPT-User, Perplexity-User and others) read all but /search and /rr/; ShortstopBot is not named."
+  },
+  "terms": {
+    "url": "https://www.vlr.gg/terms",
+    "summary": "Legal Terms (read 2026-12-15): users warrant they \"will not access the Services through automated or non-human means, whether through a bot, script or otherwise\"; prohibited activities include data mining, robots, scrapers and use for \"any revenue-generating endeavor or commercial enterprise\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:13:02Z",
+    "url": "https://www.vlr.gg/matches",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 110226,
+    "sample_fields": [
+      "match-item-vs-team-name",
+      "match-item-time",
+      "match-item-event"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on vlr.gg, so they are read as public pages. robots.txt allows these paths to every agent not named in it, and names user-triggered assistants among those welcome. Checked on 2026-12-15 with the declared agent and no login, between 23:13:02 and 23:13:34Z: matches (50 upcoming, among them the VCT 2027 Americas Kickoff LATAM final and TESFED Turkish Cup 2026 deciders), results (newest first, Tuesday 15 December back to Sunday 13 December), the match 802297 (BBL Esports 2-1 Eternal Fire, TESFED Turkish Cup 2026, with map scores and every player's rating, ACS, K/D/A, KAST, ADR and HS%) and the rankings page answered HTTP 200 with data, and the recorded probe passed again through the registry tool at 23:13:58Z. Rechecked the same day between 23:36:58 and 23:41:10Z: the recorded probe passed; the match 802297 answered HTTP 200 with the same series (maps Haven, Sunset and Corrode); the rankings page answered with the top 10 of each of 13 regions, not one world list, each region rated on its own scale with its leader on 2000 (Team Vitality in Europe); and rankings-region for europe answered with the full European ranking (about 450 teams, with rating, last match, streak, record and winnings), again through the registry tool at 23:45:09Z, so it is callable, its region values being the links on the rankings page. A match page answers at its number alone (/802297). Pages carry cache-control no-store, so each read is fresh; no match was live during the check, so latency was not measured."
+}

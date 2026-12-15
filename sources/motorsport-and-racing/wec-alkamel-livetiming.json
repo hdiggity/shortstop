@@ -1,0 +1,107 @@
+{
+  "id": "wec-alkamel-livetiming",
+  "name": "Al Kamel timing: FIA WEC results archive and live timing",
+  "operator": "Al Kamel Systems",
+  "homepage": "https://livetiming.alkamelsystems.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "FIA World Endurance Championship",
+      "24 Hours of Le Mans",
+      "IMSA WeatherTech SportsCar Championship"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "stats",
+      "history",
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; manifests carry cache-control no-store",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "seasons",
+      "about": "FIA WEC timing results archive: every season from 2011 on, with the id of its file list (seasons[].id, such as 15_2026)",
+      "url": "https://files.alkamelcloud.com/wec/manifests/results.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "season-files",
+      "about": "Every timing file of one FIA WEC season (2026: about 900 KB, 2,124 files): events, series (WEC and support races), sessions, and the path of each classification, analysis, weather and PDF report under https://files.alkamelcloud.com/",
+      "url": "https://files.alkamelcloud.com/wec/manifests/results_{season}.json",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "15_2026",
+          "about": "Season id from seasons (seasons[].id), such as 15_2026 or 08_2018-2019"
+        }
+      }
+    },
+    {
+      "name": "classification-file",
+      "about": "Classification of one session or race hour as semicolon-separated CSV: position, number, team, drivers, car, class, status, laps, total time, gaps and fastest lap. Not callable: take the exact path from season-files, because folder names hold spaces, a race adds an hour folder (06_Hour 6) and the file's number prefix varies (03_, 90_, 103_)",
+      "url": "https://files.alkamelcloud.com/wec/results/{season}/{eventFolder}/{seriesFolder}/{sessionFolder}/03_Classification_{sessionName}.CSV",
+      "format": "csv"
+    },
+    {
+      "name": "live-timing-app",
+      "about": "Al Kamel live timing app (FIA WEC, Le Mans, IMSA); its data arrives over a socket, not examined",
+      "url": "https://livetiming.alkamelsystems.com/",
+      "format": "html"
+    },
+    {
+      "name": "results-site",
+      "about": "FIA WEC timing results site; a script-driven app that reads the files above",
+      "url": "https://fiawec.alkamelsystems.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://files.alkamelcloud.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served on files.alkamelcloud.com; fiawec.alkamelsystems.com also serves no rules, livetiming.alkamelsystems.com has no robots.txt (HTTP 404), and the settings API host answers 403 for robots.txt, which sets no rules"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found: neither Al Kamel host links a terms page, and the series' own terms were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:25:35Z",
+    "url": "https://files.alkamelcloud.com/wec/manifests/results.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1296,
+    "sample_fields": [
+      "type",
+      "seasons[].id",
+      "seasons[].name",
+      "seasons[].manifestUrl"
+    ]
+  },
+  "status": "verified",
+  "notes": "The FIA WEC timing results archive that Al Kamel Systems publishes for the series: static JSON file lists and CSV, JSON and PDF reports on files.alkamelcloud.com (served from Amazon S3), which the public results site (fiawec.alkamelsystems.com) reads, served without documentation for outside programs, so they are read as public endpoints. robots.txt on files.alkamelcloud.com serves no rules, so nothing refuses this reader; fiawec.alkamelsystems.com also serves no rules and livetiming.alkamelsystems.com has none (HTTP 404). An earlier check the same day read the results site's settings (requiresAuth false; results pdfAccess and dataAccess free) and found that its Cloudflare Turnstile script guards only its login and sign-up forms and was not served as a challenge. Re-checked on 2026-12-15 between 23:34Z and 23:38Z with the declared agent and no login, three requests to files.alkamelcloud.com, all HTTP 200 with data: the recorded probe passed; season-files with its example gave the 2026 file list (907,726 bytes; 2,124 files over 8 events from Imola to Monza: 1,561 PDF, 518 CSV, 45 JSON); and the call tool read the season list (15 seasons, 2011 to 2026). seasons and season-files are callable. Per-session files take no params: their folder names hold spaces and numbered prefixes, a race adds an hour folder, and no typed parameter here can carry them, so an agent takes the exact path from season-files. The earlier check read the final classification CSV of the 2026 race at Monza on 8 November (35 cars, won by the #38 Cadillac Hertz Team Jota of Bamber, Bourdais and Aitken over 191 laps). The live timing app is a Meteor app whose data arrives over a socket that was not examined today, so live data is not callable. The 2026 file list was last written at 20:57Z on 8 November, after that race ended; latency was not measured. For IMSA results use imsa-alkamel-results."
+}

@@ -1,0 +1,57 @@
+{
+  "id": "bha-fixtures",
+  "name": "British Horseracing Authority fixtures",
+  "operator": "British Horseracing Authority",
+  "homepage": "https://www.britishhorseracing.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "horse-racing"
+    ],
+    "competitions": [
+      "British racing"
+    ],
+    "data": [
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "upcoming-fixtures",
+      "about": "British horse racing fixtures coming up, from the sport's regulator. The page's table is filled by script from api09.horseracing.software, which refuses this reader, so its HTML holds no fixture",
+      "url": "https://www.britishhorseracing.com/racing/fixtures/upcoming/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.britishhorseracing.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 10 s between requests",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": "https://www.britishhorseracing.com/terms-conditions/",
+    "summary": "Site terms: one copy may be printed and extracts downloaded for personal use, with the BHA acknowledged as author; no part may be used commercially without a licence; and \"You must not use any software or automated system to extract data from this site for commercial purposes (i.e. 'web scraping')\". Automated reading that is not commercial is not addressed.",
+    "public_display": "unclear",
+    "attribution": "Acknowledge the BHA as the author.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: the fixtures come only from a host that refuses this reader. robots.txt allows the page and asks for 10 s between requests. Checked again on 2026-12-15: /racing/fixtures/upcoming/ answered the declared agent 200 (86,447 bytes at 22:44:07Z), but its fixture table is an AngularJS template whose HTML holds no meeting, only placeholders such as {{racecard.fixtureDate}} and {{racecard.courseName}}; the earlier probe passed only because the template's class names (fixture-date, fixture-course, fixture-name) are in it. The page's own script (app.js, read at 22:49:27Z) fills the table from https://api09.horseracing.software/bha/v1/fixtures, and that host answered the declared agent HTTP 418 with {\"error\":\"Blocked\"} on an earlier check the same day, so it was not asked again. The full-year page (read at 22:48:50Z) is built the same way and offers the 2027 fixture list only as PDF and XLSX downloads on media.britishhorseracing.com, formats the reader does not read. Results and race cards were not looked for on this site."
+}

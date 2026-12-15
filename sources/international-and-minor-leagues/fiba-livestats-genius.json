@@ -1,0 +1,84 @@
+{
+  "id": "fiba-livestats-genius",
+  "name": "FIBA LiveStats game data (Genius Sports)",
+  "operator": "Genius Sports",
+  "homepage": "https://www.geniussports.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "Leagues and federations that score with FIBA LiveStats",
+      "WNBL"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "stats",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; the file is served with cache-control max-age=30",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "game",
+      "about": "One basketball game scored with FIBA LiveStats (the WNBL and other leagues and federations that use it): clock and period, score by period, team and player box scores, play-by-play, shot locations, leaders and officials",
+      "url": "https://fibalivestats.dcd.shared.geniussports.com/data/{gameId}/data.json",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "2129204",
+          "about": "Game id from a league's FIBA LiveStats link (fibalivestats.dcd.shared.geniussports.com/u/<league>/<gameId>/)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://fibalivestats.dcd.shared.geniussports.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the host serves no robots.txt"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no terms for the public LiveStats pages were located.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:16:26Z",
+    "url": "https://fibalivestats.dcd.shared.geniussports.com/data/2129204/data.json",
+    "status": 200,
+    "content_type": "application/javascript",
+    "bytes": 415215,
+    "sample_fields": [
+      "clock",
+      "period",
+      "tm.1.name",
+      "tm.1.score",
+      "tm.1.pl",
+      "pbp[].actionType"
+    ]
+  },
+  "status": "verified",
+  "notes": "Promoted from candidate on 2026-12-15: the game file answered the declared agent 200 with no login at 21:16:26Z, and the probe passed again at 21:17:16Z. Game 2129204, a WNBL game from 2022 (Perth Lynx 88, Melbourne Boomers 104), came back as 415,215 bytes of JSON served from Amazon S3 through CloudFront as application/javascript with cache-control max-age=30. It holds the clock and period, both teams with score by period and full team and player box scores (tm.1.pl), every action in order (pbp, 516 in this game), shot locations (tm.1.shot, x and y), scoring, leaders (tm.1.lds, totallds), officials and attendance. Re-checked the same evening: the probe passed at 21:37:07Z and the game endpoint, called with gameId 2129204 at 21:39:24Z, returned the same file with all of those parts. Only a WNBL game has been read, so the about line names no other league. The host serves no robots.txt (404). Genius Sports runs FIBA LiveStats, which FIBA names as an official provider (see fiba-gdap); it does not document this file. Game ids come from the LiveStats links leagues publish (fibalivestats.dcd.shared.geniussports.com/u/<league>/<gameId>/). No current game id was found today, so a game in progress was not read and latency was not measured."
+}

@@ -1,0 +1,84 @@
+{
+  "id": "fanatics-sportsbook",
+  "name": "Fanatics Sportsbook",
+  "operator": "Fanatics Betting and Gaming",
+  "homepage": "https://betfanatics.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "nfl-odds",
+      "about": "Fanatics Sportsbook's NFL lines for the current week as posted on its odds page: every game's point spread, moneyline and total. The page says they were correct when published; they are not live prices",
+      "url": "https://betfanatics.com/sportsbook/nfl/odds",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "super-bowl-odds",
+      "about": "Fanatics Sportsbook's odds to win the Super Bowl for the leading teams, as posted on its futures page (correct when published, not live prices)",
+      "url": "https://betfanatics.com/sportsbook/nfl/futures/super-bowl",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "league-odds",
+      "about": "The same odds page for NBA, NHL, college football or college basketball (nba, nhl, college-football, college-basketball). The NBA page answered 200 on 2026-12-15 with no game lines in its HTML; the others were not requested",
+      "url": "https://betfanatics.com/sportsbook/{league}/odds",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://betfanatics.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://sportsbook.fanatics.com/legal/pa/terms-of-service",
+    "summary": "Pennsylvania Terms of Service (last updated 2025-06-09) list as improper use \"Any automated use of any system, such as using scripts to alter content or a bot to engage in play\" and \"Using any automated system or software to extract data from the Platform or from any other user (including screen scraping) for sale or use by any third party or any commercial purpose other than Your placement of a wager\", and bar republishing or displaying content without written consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:46:19Z",
+    "url": "https://betfanatics.com/sportsbook/nfl/odds",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1204473,
+    "sample_fields": [
+      "correct when published",
+      "Spread",
+      "Moneyline",
+      "Total"
+    ]
+  },
+  "status": "verified",
+  "notes": "Fanatics posts its lines on public pages of betfanatics.com, where sportsbook.fanatics.com redirects (that host serves no robots.txt; betfanatics.com's robots.txt allows the sportsbook pages and disallows only /api/, /preview/ and a few other paths). On 2026-12-15 the NFL odds page answered the declared agent 200, uncached, with a table headed \"NFL Week 15 Betting Odds, Point Spreads & Moneylines\" giving every game's spread, moneyline and total (for example 49ers @ Chargers, SF -12, SF -850 / LAC +575, 47.5), and the Super Bowl LXI page answered 200 with prices for 16 teams (49ers +330, Bills +475, Bears +700). A second reader fetched both again at 21:46Z and found that each table is introduced by \"The odds listed below were correct when published. For current NFL betting lines, see the live odds above\": they are posted snapshots, and the live board is a widget the browser loads, not in the HTML. The about lines say so. The NBA odds page answered 200 but carried no game lines in its HTML, so only the NFL pages are callable. Fanatics publishes no API; betting itself needs an account and a legal state, and is not what is read here."
+}

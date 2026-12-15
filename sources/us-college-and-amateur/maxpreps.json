@@ -1,0 +1,184 @@
+{
+  "id": "maxpreps",
+  "name": "MaxPreps",
+  "operator": "MaxPreps, Inc. (PlayOn Sports)",
+  "homepage": "https://www.maxpreps.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "softball",
+      "soccer",
+      "volleyball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "US high school sports"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "stats",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "MaxPreps national high school rankings for one sport (football, boys basketball, baseball, girls volleyball): rank, school, state and record, 25 a page",
+      "url": "https://www.maxpreps.com/{sport}/rankings/{page}/",
+      "format": "html",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball",
+            "baseball",
+            "volleyball"
+          ],
+          "default": "football",
+          "example": "basketball",
+          "about": "football, basketball (boys), baseball or volleyball (girls); girls basketball has its own endpoint"
+        },
+        "page": {
+          "type": "int",
+          "default": "1",
+          "example": "1",
+          "about": "25 teams a page: 1 is ranks 1 to 25, up to 4"
+        }
+      }
+    },
+    {
+      "name": "state-rankings",
+      "about": "MaxPreps high school rankings within one US state for one sport (football, boys basketball, baseball, girls volleyball): the top 25 schools with rank, record and movement",
+      "url": "https://www.maxpreps.com/{state}/{sport}/rankings/1/",
+      "format": "html",
+      "params": {
+        "state": {
+          "type": "enum",
+          "values": [
+            "al",
+            "ak",
+            "az",
+            "ar",
+            "ca",
+            "co",
+            "ct",
+            "de",
+            "dc",
+            "fl",
+            "ga",
+            "hi",
+            "id",
+            "il",
+            "in",
+            "ia",
+            "ks",
+            "ky",
+            "la",
+            "me",
+            "md",
+            "ma",
+            "mi",
+            "mn",
+            "ms",
+            "mo",
+            "mt",
+            "ne",
+            "nv",
+            "nh",
+            "nj",
+            "nm",
+            "ny",
+            "nc",
+            "nd",
+            "oh",
+            "ok",
+            "or",
+            "pa",
+            "ri",
+            "sc",
+            "sd",
+            "tn",
+            "tx",
+            "ut",
+            "vt",
+            "va",
+            "wa",
+            "wv",
+            "wi",
+            "wy"
+          ],
+          "example": "ca",
+          "about": "Two-letter state code, lower case (dc for Washington, DC)"
+        },
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball",
+            "baseball",
+            "volleyball"
+          ],
+          "default": "football",
+          "example": "football",
+          "about": "football, basketball (boys), baseball or volleyball (girls); girls basketball is not offered by state here"
+        }
+      }
+    },
+    {
+      "name": "girls-basketball-rankings",
+      "about": "MaxPreps national Top 25 for high school girls basketball: rank, school, state, record and movement",
+      "url": "https://www.maxpreps.com/basketball/girls/rankings/1/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.maxpreps.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file disallows /school/, /team/, /contest/, /concordia/ (internal), /scores/ and others; none of them covers these paths."
+  },
+  "terms": {
+    "url": "https://www.maxpreps.com/terms-of-use/",
+    "summary": "The terms of use license the platform for personal, non-commercial use and list under \"Restrictions on Use\": \"Use any robot, spider, scraper, or other automatic or manual means to access, monitor, or copy the Platform or its Content or data\", as well as displaying or distributing any part of it.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:20:40Z",
+    "url": "https://www.maxpreps.com/football/rankings/1/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 250698,
+    "sample_fields": [
+      "rankingsListData.lastUpdated",
+      "rankingsListData.rankings[].schoolFormattedName",
+      "rankingsListData.rankings[].stateCode",
+      "rankingsListData.rankings[].overall"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15: robots.txt allows these paths and every endpoint answered ShortstopBot 200 with its table. Each page is a Next.js page carrying its data as JSON in __NEXT_DATA__ (props.pageProps.rankingsListData: sportSeasonName, lastUpdated, totalCount and rankings[] with rank, schoolFormattedName, stateCode, overall record, movement and teamLink). National football (updated 12/14/2026) had Buford (GA) first. A second check at 22:44-22:49Z: the probe passed again; boys basketball (Winter 26-27, updated 12/08) had Bartlett (TN) first and girls volleyball (Fall 26-27) Mater Dei (CA) first, each with totalCount 100, so 4 pages of 25; California football (state-rankings) had St. John Bosco first with totalCount 1030, of which the endpoint returns the top 25; girls basketball had Bishop McNamara (MD) first with totalCount 25, a Top 25 only, so its page parameter (said to run to 4) was removed and the endpoint reads page 1. /basketball/scores/ answered 200 earlier on 2026-12-15 but is only a list of states, since scores are kept per state, so it is not listed; per-state scores, team pages and national baseball were not requested."
+}

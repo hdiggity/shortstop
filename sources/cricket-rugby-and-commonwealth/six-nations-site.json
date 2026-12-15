@@ -1,0 +1,208 @@
+{
+  "id": "six-nations-site",
+  "name": "Six Nations Rugby data feed (sdp.sixnationsrugby.com)",
+  "operator": "Six Nations Rugby (site and feed built by Pulselive)",
+  "homepage": "https://www.sixnationsrugby.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [
+      "Guinness Men's Six Nations",
+      "Guinness Women's Six Nations",
+      "U20 Six Nations",
+      "U18 Six Nations (men and women)",
+      "U21 Women's Six Nations",
+      "Autumn Nations Series (Quilter Nations Series)",
+      "Nations Championship"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "live",
+      "rankings",
+      "history",
+      "officials",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/matches?compId={compId}&seasonId={year}00&_limit=40",
+      "format": "json",
+      "cadence_s": 30,
+      "about": "Every match of one Six Nations Rugby competition season (men's and women's Six Nations, U20, U18, Autumn Nations Series, Nations Championship): round, kick-off, venue, teams, state and score",
+      "params": {
+        "compId": {
+          "type": "enum",
+          "values": [
+            "1055",
+            "1106",
+            "1062",
+            "2120",
+            "1326",
+            "2138",
+            "2067",
+            "2146"
+          ],
+          "example": "1055",
+          "default": "1055",
+          "about": "1055 men's Six Nations, 1106 women's, 1062 men's U20, 2120 women's U21, 1326 men's U18, 2138 women's U18, 2067 Autumn Nations Series, 2146 Nations Championship"
+        },
+        "year": {
+          "type": "year",
+          "example": "2027",
+          "about": "season year; the feed's season id is the year followed by 00"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/competitions/{compId}/seasons/{year}00/standings",
+      "format": "json",
+      "cadence_s": 30,
+      "about": "Championship table for one Six Nations Rugby competition season: position, played, won, drawn, lost, points for and against, tries, bonus points and total points, with each team's results in order; empty until the season's first round is played",
+      "params": {
+        "compId": {
+          "type": "enum",
+          "values": [
+            "1055",
+            "1106",
+            "1062",
+            "2120",
+            "1326",
+            "2138",
+            "2067",
+            "2146"
+          ],
+          "example": "1055",
+          "default": "1055",
+          "about": "1055 men's Six Nations, 1106 women's, 1062 men's U20, 2120 women's U21, 1326 men's U18, 2138 women's U18, 2067 Autumn Nations Series, 2146 Nations Championship"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "season year; the feed's season id is the year followed by 00"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/matches/{matchId}",
+      "format": "json",
+      "cadence_s": 30,
+      "about": "One match by id (ids come from matches): teams, kickoff, venue, state and score",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "290479",
+          "about": "match id from the matches endpoint"
+        }
+      }
+    },
+    {
+      "name": "seasons",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/seasons?compId={compId}",
+      "format": "json",
+      "cadence_s": 86400,
+      "about": "Seasons of one competition with their ids and first and last match dates",
+      "params": {
+        "compId": {
+          "type": "enum",
+          "values": [
+            "1055",
+            "1106",
+            "1062",
+            "2120",
+            "1326",
+            "2138",
+            "2067",
+            "2146"
+          ],
+          "example": "1055",
+          "default": "1055",
+          "about": "1055 men's Six Nations, 1106 women's, 1062 men's U20, 2120 women's U21, 1326 men's U18, 2138 women's U18, 2067 Autumn Nations Series, 2146 Nations Championship"
+        }
+      }
+    },
+    {
+      "name": "lineups",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/matches/{matchId}/lineups",
+      "format": "json",
+      "about": "Starting XV and bench for one match (route seen in the site's code, not called)"
+    },
+    {
+      "name": "commentary",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/matches/{matchId}/commentary",
+      "format": "json",
+      "about": "Text commentary events for one match (route seen in the site's code, not called)"
+    },
+    {
+      "name": "team-stats",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/matches/{matchId}/stats/teams",
+      "format": "json",
+      "about": "Team statistics for one match (route seen in the site's code, not called)"
+    },
+    {
+      "name": "player-stats",
+      "url": "https://sdp.sixnationsrugby.com/api/v1/matches/{matchId}/stats/players",
+      "format": "json",
+      "about": "Player statistics for one match (route seen in the site's code, not called)"
+    },
+    {
+      "name": "content-api",
+      "url": "https://api.sixnationsrugby.com/",
+      "format": "json",
+      "about": "Content host the site names for news and media; its paths were not mapped"
+    }
+  ],
+  "robots": {
+    "url": "https://sdp.sixnationsrugby.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 on the feed host; www.sixnationsrugby.com/robots.txt has no rule that matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:26:02Z",
+    "url": "https://sdp.sixnationsrugby.com/api/v1/matches?compId=1055&seasonId=202700&_limit=40",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 7939,
+    "sample_fields": [
+      "pagination._limit",
+      "data[].matchId",
+      "data[].kickoff",
+      "data[].round",
+      "data[].matchStatus",
+      "data[].homeTeam.name",
+      "data[].awayTeam.name",
+      "data[].venue.name"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15. The site's fixtures page (/en/m6n/fixtures; the old /en/m6n/matches is 404) carries only placeholders in its HTML, and its matches load from sdp.sixnationsrugby.com/api, a keyless JSON feed whose routes were read from the site's own code. The feed host has no robots.txt (404) and www.sixnationsrugby.com/robots.txt has no rule that matches. Five requests answered 200 to the declared agent: the seasons list for the men's championship (read with curl), the 2027 men's Six Nations (15 fixtures, Ireland v England in Dublin on 5 February first), the 2026 results with half-time and full-time scores and officials, the 2026 table (France first on 21 points) and match 290479 (France 48 England 46 on 14 March 2026). The season id is the year followed by 00 (202700), which the URLs build from the year. Lineups, commentary and match statistics routes are in the site's code but were not called, so they take no params. Responses carry cache max-age 30 s. api.sixnationsrugby.com serves the site's content and its paths were not mapped. Checked again on 2026-12-15 between 23:38Z and 23:39Z with the declared agent: the recorded probe passed; the standings call with the old example year 2027 answered 200 with an empty table (groups: [], no 2027 game played yet), so its example is now 2026, which answered 200 through the call tool with all six teams (France first on 21 points: four wins and five bonus points). At 23:45Z the matches route for competition 2067 (Autumn Nations Series) and 2026 answered 200 with no matches; whether that competition has a 2026 season was not checked (the request budget for the host was spent), and the other competition ids in the list were not tested."
+}

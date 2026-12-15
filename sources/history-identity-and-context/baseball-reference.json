@@ -1,0 +1,164 @@
+{
+  "id": "baseball-reference",
+  "name": "Baseball-Reference",
+  "operator": "Sports Reference LLC",
+  "homepage": "https://www.baseball-reference.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB",
+      "Negro Leagues"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt asks 3 s between requests. Sports Reference also limits fast readers on its own servers; one question is one page here.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "player",
+      "about": "One MLB player's career page: season-by-season standard, value and advanced batting and pitching, postseason, fielding, awards, salaries and biography",
+      "url": "https://www.baseball-reference.com/players/{initial}/{playerId}.shtml",
+      "format": "html",
+      "params": {
+        "initial": {
+          "type": "enum",
+          "values": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f",
+            "g",
+            "h",
+            "i",
+            "j",
+            "k",
+            "l",
+            "m",
+            "n",
+            "o",
+            "p",
+            "q",
+            "r",
+            "s",
+            "t",
+            "u",
+            "v",
+            "w",
+            "x",
+            "y",
+            "z"
+          ],
+          "example": "o",
+          "about": "The first letter of playerId (o for ohtansh01)"
+        },
+        "playerId": {
+          "type": "slug",
+          "example": "ohtansh01",
+          "about": "Baseball-Reference player id: five letters of the surname, two of the given name and a number (ruthba01); the Chadwick register and the Smart Fantasy Baseball map give it as key_bbref or BREFID"
+        }
+      }
+    },
+    {
+      "name": "scores-by-date",
+      "about": "Every MLB game on one date with the final score, winning and losing pitchers and a link to each box score",
+      "url": "https://www.baseball-reference.com/boxes/?month={month}&day={day}&year={year}",
+      "format": "html",
+      "params": {
+        "month": {
+          "type": "int",
+          "example": "7",
+          "about": "Month number, 1 to 12, no leading zero"
+        },
+        "day": {
+          "type": "int",
+          "example": "4",
+          "about": "Day of the month, no leading zero"
+        },
+        "year": {
+          "type": "year",
+          "example": "2025"
+        }
+      }
+    },
+    {
+      "name": "season",
+      "about": "One MLB season across both leagues: postseason results, team batting, pitching and fielding totals, and each team's wins above average by position (standings and leaders are separate pages)",
+      "url": "https://www.baseball-reference.com/leagues/majors/{year}.shtml",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "team-season",
+      "about": "One MLB team's season: record, postseason result, manager, ballpark and attendance, and every player's batting, pitching and fielding (the schedule and results are a separate page)",
+      "url": "https://www.baseball-reference.com/teams/{team}/{year}.shtml",
+      "format": "html",
+      "params": {
+        "team": {
+          "type": "slug",
+          "example": "LAD",
+          "about": "Baseball-Reference team code (LAD, NYY, BOS, CHC, SFG, TBR, KCR, SDP, CHW, WSN, ATH...)"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.baseball-reference.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 3 s between requests",
+    "crawl_delay_s": 3
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Baseball-Reference.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:15Z",
+    "url": "https://www.baseball-reference.com/players/r/ruthba01.shtml",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1129222,
+    "sample_fields": [
+      "players_standard_batting",
+      "players_value_batting",
+      "players_standard_pitching"
+    ]
+  },
+  "status": "verified",
+  "notes": "Sports Reference's baseball site, read as public pages. robots.txt allows these paths and asks 3 s between requests (it disallows /play-index/ and several .cgi tools, none used here; scores-by-date redirects to /boxes/index.fcgi, which it also allows). On 2026-12-15 the probe (Babe Ruth's page, tables players_standard_batting and others) and four calls answered 200 to the declared agent: player (ohtansh01), scores-by-date (2025-07-04), season (2026) and team-season (LAD, 2026). A second check at 21:47-21:55Z repeated the probe, scores-by-date (15 games, each with winning and losing pitcher), season, player and team-season with 200. The season page holds the postseason, team batting, pitching and fielding, and wins above average by position, and the team page holds the record, ballpark, attendance and player tables; standings, league leaders and a team's schedule and results are separate pages they link to, so neither about line promises them any more. Pages are HTML with stats in tables named by id. Sports Reference also limits fast readers on its own servers, so callers keep to the 3 s pace. Pro-Football-Reference, on the same platform, refused the agent the same minute (see pro-football-reference)."
+}

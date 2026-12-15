@@ -1,0 +1,89 @@
+{
+  "id": "veikkaus-sport-games",
+  "name": "Veikkaus sport pools (Vakio, Moniveto)",
+  "operator": "Veikkaus Oy",
+  "homepage": "https://www.veikkaus.fi",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "Vakio football pools",
+      "Moniveto correct-score pools (Liiga and NHL ice hockey, football)",
+      "Liiga",
+      "NHL"
+    ],
+    "data": [
+      "markets",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; answers carry cache-control max-age=60",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "pool-draws",
+      "about": "Open Veikkaus (Finland) pool coupons: Vakio football 1-X-2 pools, or Moniveto exact-score pools on Liiga and NHL ice hockey and football, with closing time, any guaranteed jackpot and every match on the coupon",
+      "url": "https://www.veikkaus.fi/api/sport-open-games/v1/games/{game}/draws",
+      "format": "json",
+      "cadence_s": 60,
+      "params": {
+        "game": {
+          "type": "enum",
+          "values": [
+            "SPORT",
+            "MULTISCORE"
+          ],
+          "default": "SPORT",
+          "example": "SPORT",
+          "about": "SPORT is Vakio, the 1-X-2 pool on 12 or 13 football matches; MULTISCORE is Moniveto, exact scores of two or three Liiga, NHL or football matches"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.veikkaus.fi/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:16:15Z",
+    "url": "https://www.veikkaus.fi/api/sport-open-games/v1/games/SPORT/draws",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 43608,
+    "sample_fields": [
+      "[].id",
+      "[].name",
+      "[].closeTime",
+      "[].status",
+      "[].rows[].outcome.home.name",
+      "[].rows[].outcome.away.name"
+    ]
+  },
+  "status": "verified",
+  "notes": "Veikkaus is the Finnish state-owned gaming company. The open-games endpoint the veikkaus.fi site loads answered the declared agent with no login: /games/SPORT/draws listed three open Vakio coupons (Lauantaivakio, carrying a guaranteed 200 000 euro jackpot, and two Futisvakio) with open and close times and each match (for example Liverpool v Tottenham). The game name EBET (Pitkäveto, fixed odds) now answers 400 INVALID_VALUE: Veikkaus moved fixed-odds betting to an OpenBet sportsbook, which is not covered here. The reference implementation a community wrapper cites (github.com/VeikkausOy/sport-games-robot) answers 404, so nothing documents this API today: public-endpoint. The same path with MULTISCORE (Moniveto) answered 200 with seven open draws, the first Liiga-Moniveto (Finnish ice hockey). robots.txt has no rule for it. Re-checked 2026-12-15 around 21:35Z: SPORT answered 200 with the same three coupons (13, 12 and 12 matches; jackpots[] carries the guaranteed pot in cents, 20000000 for Lauantaivakio, and one Futisvakio has none); MULTISCORE answered 200 with seven draws of two or three matches each: two Liiga-Moniveto, three NHL-Moniveto (for example Anaheim v Vancouver) and two Futismoniveto (football), so NHL was added to the competitions. The GitHub repository answered 404 again."
+}

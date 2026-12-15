@@ -1,0 +1,97 @@
+{
+  "id": "the-week-in-chess",
+  "name": "The Week in Chess (TWIC) archive",
+  "operator": "The Week in Chess (Mark Crowther)",
+  "homepage": "https://theweekinchess.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "chess"
+    ],
+    "competitions": [
+      "International over-the-board chess tournaments"
+    ],
+    "data": [
+      "history",
+      "scores",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "archive",
+      "about": "List of The Week in Chess issues, newest first: issue number, date, number of games, and links to each issue's news page and PGN download",
+      "url": "https://theweekinchess.com/twic",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "issue",
+      "about": "One weekly issue of The Week in Chess: news and results of the week's international chess tournaments, each with dates, place and round-by-round standings (rank, player, title, federation, rating, points)",
+      "url": "https://theweekinchess.com/html/twic{issue}.html",
+      "format": "html",
+      "params": {
+        "issue": {
+          "type": "int",
+          "example": "1675",
+          "about": "Issue number from the archive; issues come out every Monday, 1675 is 14 December 2026"
+        }
+      }
+    },
+    {
+      "name": "news-feed",
+      "about": "The Week in Chess news as an RSS feed: the latest chess news and tournament reports, newest first",
+      "url": "https://theweekinchess.com/twic-rss-feed",
+      "format": "xml",
+      "params": {}
+    },
+    {
+      "name": "issue-pgn",
+      "url": "https://theweekinchess.com/zips/twic{issue}g.zip",
+      "format": "zip",
+      "about": "Every game of one weekly issue as zipped PGN (games since 1994)"
+    }
+  ],
+  "robots": {
+    "url": "https://theweekinchess.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt, so no objection"
+  },
+  "terms": {
+    "url": "https://theweekinchess.com/twic",
+    "summary": "The archive page says \"TWIC magazine is free for personal use only. All rights are reserved.\" It sets no rule on automated reading.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 604800,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://theweekinchess.com/twic",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 38413,
+    "sample_fields": [
+      "TWIC Archive",
+      "zips/twic",
+      "The Week in Chess"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on theweekinchess.com and its RSS news feed, so they are read as public pages. There is no robots.txt (HTTP 404), so nothing objects. Checked on 2026-12-15 with the declared agent and no login: the recorded probe of the archive passed again at 22:22Z, and the archive, issue 1675 (14 December 2026, 46 events with round-by-round standings) and the news feed answered HTTP 200 with data between 22:33:08 and 22:33:22Z. Issues come out every Monday; an issue page is large (about 715 KB). The weekly PGN zips (top-level games since 1994; issue 1675 has 7,978) were not downloaded and are not callable."
+}

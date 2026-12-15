@@ -1,0 +1,77 @@
+{
+  "id": "nfhs-network",
+  "name": "NFHS Network",
+  "operator": "NFHS Network LLC (PlayOn Sports)",
+  "homepage": "https://www.nfhsnetwork.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "US high school sports"
+    ],
+    "data": [
+      "video",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "The game listings are free to read; the games themselves stream only to paying subscribers, and no video is read here.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "live-and-upcoming",
+      "about": "About ten US high school games streaming now and next on the NFHS Network: level and sport, the two schools, start time (UTC) and town, with the number live",
+      "url": "https://www.nfhsnetwork.com/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "watch-events",
+      "about": "A sample of NFHS Network US high school game streams in three lists, live now, upcoming and on demand (about a dozen each): level and sport, the two schools, start time (UTC) and town, with the number live",
+      "url": "https://www.nfhsnetwork.com/watch-events",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.nfhsnetwork.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file disallows /search/, /v2/, /admin/, the user pages and install files, none of these paths"
+  },
+  "terms": {
+    "url": "https://www.nfhsnetwork.com/termsofuse",
+    "summary": "The terms permit personal, non-commercial use only, forbid reproducing, publicly displaying or republishing the material, and say users agree \"not to use any data mining, data gathering or extraction method\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:25:47Z",
+    "url": "https://www.nfhsnetwork.com/",
+    "status": 200,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 218801,
+    "sample_fields": [
+      "Live &amp; Upcoming",
+      "/events/",
+      "UTC"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 for its game listings: robots.txt allows these paths and both endpoints answered ShortstopBot 200 with server-rendered listings, no login asked. A second check at 22:44-22:49Z: the probe passed again; the home page showed \"1523 LIVE\" and ten games under Live & Upcoming (level and sport, the two schools, date and start time in UTC, town and state, each linking to /events/<school>/<game id>); watch-events showed \"1512 LIVE\" and three lists of about a dozen games each, Live Games, Upcoming Games and On Demand Games, each with a VIEW ALL link, so it is a sample, not the full list its earlier about line claimed. The per-sport pages (/sports/basketball) answered 200 earlier on 2026-12-15 without any games in the HTML, since they load them in the browser, so they are not listed. It is the streaming network of the National Federation of State High School Associations, run by PlayOn Sports; the video needs a paid subscription and is not read, so the login placeholder this manifest used to name was dropped."
+}

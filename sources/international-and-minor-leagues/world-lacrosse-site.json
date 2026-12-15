@@ -1,0 +1,81 @@
+{
+  "id": "world-lacrosse-site",
+  "name": "World Lacrosse site (events and world rankings)",
+  "operator": "World Lacrosse",
+  "homepage": "https://worldlacrosse.sport",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "lacrosse"
+    ],
+    "competitions": [
+      "World Lacrosse Men's Championship",
+      "World Lacrosse Women's Championship",
+      "World Lacrosse U20 Championships",
+      "World Lacrosse Box Championships",
+      "World Lacrosse Sixes Championships"
+    ],
+    "data": [
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt asks for ten seconds between requests",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "World Lacrosse world championships overview: the six championships (men's and women's field, men's and women's U20 field, box, sixes) with the years of the latest and next edition of each, and the top ten nations in every world ranking",
+      "url": "https://worldlacrosse.sport/events/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "rankings",
+      "about": "World Lacrosse world rankings of national teams in men's and women's field, U20 field, box and sixes, based on the most recent world championships",
+      "url": "https://worldlacrosse.sport/world-rankings/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://worldlacrosse.sport/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 10 s between requests (Crawl-delay: 10)",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page was found linked from the events page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:07:58Z",
+    "url": "https://worldlacrosse.sport/events/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 209827,
+    "sample_fields": [
+      "Events - World Lacrosse",
+      "Championship"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: both pages are server-rendered WordPress pages that answered the declared agent 200 with no login. Re-checked at 21:37-21:38Z: the recorded probe passed at 21:37:02Z, the events page answered at 21:37:46Z and the rankings page at 21:38:27Z. The events page names the six world championships World Lacrosse runs every four years (men's and women's field, men's and women's U20 field, box, sixes), links the latest and next edition of each by year (women's field 2026 Division I and II, men's field 2027 Division I and II, sixes 2027, box 2028), and shows the top ten of each world ranking. It carries no dates or hosts: the earlier about line said it did, and was corrected. The rankings page ranks every national team in eight divisions (men's and women's field, men's and women's U20 field, men's and women's box, men's and women's sixes) on the most recent world championship results; its old address under /events/world-rankings/ redirects to /world-rankings/, which the endpoint now names. Game schedules and scores for an event live on event pages that were not requested. robots.txt allows every path and asks for ten seconds between requests (Crawl-delay: 10). The NLL and PLL are in us-pro-leagues."
+}

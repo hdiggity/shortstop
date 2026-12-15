@@ -1,0 +1,56 @@
+{
+  "id": "liga-mx",
+  "name": "Liga MX official site",
+  "operator": "Liga MX",
+  "homepage": "https://www.ligamx.net",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Liga MX"
+    ],
+    "data": [
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "home page",
+      "url": "https://www.ligamx.net/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.ligamx.net/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: re-read on 2026-12-15, it disallows every path (Disallow: /) for every agent, ShortstopBot included. Liga MX publishes no API documentation for outside programs, so the documented-API exception does not apply. Nothing was requested from the site."
+}

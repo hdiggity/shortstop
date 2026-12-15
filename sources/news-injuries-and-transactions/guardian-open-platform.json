@@ -1,0 +1,117 @@
+{
+  "id": "guardian-open-platform",
+  "name": "The Guardian Open Platform (Content API)",
+  "operator": "Guardian News & Media",
+  "homepage": "https://open-platform.theguardian.com",
+  "docs": "https://open-platform.theguardian.com/documentation/",
+  "kind": "search",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Premier League",
+      "Champions League",
+      "Six Nations",
+      "The Ashes",
+      "Formula 1",
+      "Wimbledon"
+    ],
+    "data": [
+      "news",
+      "search",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "GUARDIAN_API_KEY"
+    ],
+    "signup": "https://open-platform.theguardian.com/access/",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "developer key: free for non-commercial use, up to 1 call a second and 500 a day, article text included; commercial key priced by usage (access page, read 2026-12-15)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sport-news",
+      "about": "Newest Guardian articles in its sport or football section, with headline, standfirst, link and date",
+      "url": "https://content.guardianapis.com/search?section={section}&order-by=newest&page-size={limit}&show-fields=trailText&api-key={GUARDIAN_API_KEY}",
+      "format": "json",
+      "params": {
+        "section": {
+          "type": "enum",
+          "values": [
+            "sport",
+            "football"
+          ],
+          "default": "sport",
+          "example": "sport",
+          "about": "football is soccer; sport is every other sport"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "10",
+          "about": "How many articles, at most 50"
+        }
+      }
+    },
+    {
+      "name": "search",
+      "about": "Search Guardian sport and football articles by keyword (a player, a club, a ruling), newest first",
+      "url": "https://content.guardianapis.com/search?q={query}&section={section}&order-by=newest&show-fields=trailText&api-key={GUARDIAN_API_KEY}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "injury",
+          "about": "Words to search for"
+        },
+        "section": {
+          "type": "enum",
+          "values": [
+            "sport",
+            "football"
+          ],
+          "default": "sport",
+          "example": "football",
+          "about": "football is soccer; sport is every other sport"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://content.guardianapis.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 401"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:34Z",
+    "url": "https://content.guardianapis.com/search?section=sport",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 46,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key: the Content API answered HTTP 401 without a key (message: No API key found in request). The access page, read today, offers a free developer key for non-commercial use (up to 1 call a second and 500 a day, article text included) and a commercial key priced by usage. Params from documentation, not called. The same headlines without a key: guardian-sport-rss."
+}

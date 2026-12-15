@@ -1,0 +1,91 @@
+{
+  "id": "spfl-site",
+  "name": "SPFL official site",
+  "operator": "Scottish Professional Football League",
+  "homepage": "https://spfl.co.uk",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Scottish Premiership",
+      "Scottish Championship",
+      "Scottish League One",
+      "Scottish League Two"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "tables",
+      "about": "All four Scottish league tables (Premiership, Championship, League One, League Two: position, team, played, goal difference, points), with one division's last three results and next three fixtures",
+      "url": "https://spfl.co.uk/league/{league}/table",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "premiership",
+            "championship",
+            "league-one",
+            "league-two"
+          ],
+          "default": "premiership",
+          "example": "championship",
+          "about": "The division whose latest results and next fixtures come with the tables; the four tables are the same on every page"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://spfl.co.uk/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://spfl.co.uk/pages/terms-of-use",
+    "summary": "Not read today (request budget for the host). A search engine's summary of the page showed only general wording on site use and Scots law, nothing on automated access or reuse.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:09:47Z",
+    "url": "https://spfl.co.uk/league/premiership/table",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 121981,
+    "sample_fields": [
+      "League Table",
+      "Pos",
+      "Team",
+      "Pld",
+      "Pts",
+      "Rangers",
+      "Celtic"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 with the declared agent and no login. robots.txt has no rule against these pages and states no usage preferences. Public pages people read, served through Cloudflare. Every division's table page carries all four SPFL league tables (on 15 December Rangers led the Premiership with 42 points from 17 games; Partick Thistle led the Championship, Ross County League One and Clyde League Two), with the chosen division's last three results and next three fixtures. The recorded probe (the Premiership table) passed again at 23:09:47Z, and the Championship page answered 200 at 23:10:10Z with Dunfermline Athletic 1-0 Greenock Morton (15 December) among its results and Queen's Park v Raith Rovers (18 December) among its fixtures. That endpoint is callable. The full results and fixtures pages (/league/premiership/results and /fixtures, 200 at 23:10:13Z and 23:11:33Z) list their matches through Opta widgets that load in the browser: their HTML holds only dates and match ids beyond the same three-and-three summary, so they are not listed. No data API was identified. A second check that evening found the same: robots.txt still allows every path; the Championship page answered 200 at 23:33:05Z and the League Two page at 23:35:53Z, each with no challenge page, all four tables (Rangers, Partick Thistle, Ross County and Clyde top) and that division's last three results and next three fixtures (League Two: The Spartans 3-2 Dumbarton on 15 December, Edinburgh City v Stranraer on 19 December); the recorded probe passed at 23:35:24Z."
+}

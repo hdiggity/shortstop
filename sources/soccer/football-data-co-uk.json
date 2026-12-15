@@ -1,0 +1,238 @@
+{
+  "id": "football-data-co-uk",
+  "name": "Football-Data.co.uk results and odds files",
+  "operator": "Football-Data.co.uk",
+  "homepage": "https://football-data.co.uk",
+  "docs": "https://football-data.co.uk/notes.txt",
+  "kind": "bulk",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League",
+      "EFL Championship",
+      "EFL League One",
+      "EFL League Two",
+      "National League",
+      "Scottish Premiership",
+      "Scottish Championship",
+      "Scottish League One",
+      "Scottish League Two",
+      "Bundesliga",
+      "2. Bundesliga",
+      "Serie A",
+      "Serie B",
+      "La Liga",
+      "Segunda División",
+      "Ligue 1",
+      "Ligue 2",
+      "Eredivisie",
+      "Belgian Pro League",
+      "Primeira Liga",
+      "Süper Lig",
+      "Greek Super League",
+      "Argentine Primera División",
+      "Austrian Bundesliga",
+      "Campeonato Brasileiro Série A",
+      "Chinese Super League",
+      "Danish Superliga",
+      "Veikkausliiga",
+      "League of Ireland Premier Division",
+      "J1 League",
+      "Liga MX",
+      "Eliteserien",
+      "Ekstraklasa",
+      "Liga I",
+      "Russian Premier League",
+      "Allsvenskan",
+      "Swiss Super League",
+      "Major League Soccer"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "odds",
+      "stats",
+      "history",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "season-results",
+      "about": "Every match of one season in one European division as CSV: date, kick-off, teams, full-time and half-time score, expected goals (recent seasons), referee (English leagues), shots, shots on target, corners, fouls, cards, and 1X2, over/under and Asian handicap odds from several bookmakers with market maximum, average and closing prices. Premier League, Championship, League One, League Two, National League, Scottish Premiership to League Two, Bundesliga, 2. Bundesliga, Serie A, Serie B, La Liga, Segunda, Ligue 1, Ligue 2, Eredivisie, Belgian Pro League, Primeira Liga, Süper Lig, Greek Super League",
+      "url": "https://football-data.co.uk/mmz4281/{season}/{division}.csv",
+      "format": "csv",
+      "params": {
+        "season": {
+          "type": "enum",
+          "values": [
+            "2627",
+            "2526",
+            "2425",
+            "2324",
+            "2223",
+            "2122",
+            "2021",
+            "1920",
+            "1819",
+            "1718",
+            "1617",
+            "1516",
+            "1415",
+            "1314",
+            "1213",
+            "1112",
+            "1011",
+            "0910",
+            "0809",
+            "0708",
+            "0607",
+            "0506",
+            "0405",
+            "0304",
+            "0203",
+            "0102",
+            "0001",
+            "9900",
+            "9899",
+            "9798",
+            "9697",
+            "9596",
+            "9495",
+            "9394"
+          ],
+          "default": "2627",
+          "example": "2627",
+          "about": "Season as the last two digits of its two years: 2627 for 2026/27, 9900 for 1999/2000. Older seasons exist only for some divisions and carry fewer columns"
+        },
+        "division": {
+          "type": "enum",
+          "values": [
+            "E0",
+            "E1",
+            "E2",
+            "E3",
+            "EC",
+            "SC0",
+            "SC1",
+            "SC2",
+            "SC3",
+            "D1",
+            "D2",
+            "I1",
+            "I2",
+            "SP1",
+            "SP2",
+            "F1",
+            "F2",
+            "N1",
+            "B1",
+            "P1",
+            "T1",
+            "G1"
+          ],
+          "example": "E0",
+          "about": "Division code: E0 Premier League, E1 Championship, E2 League One, E3 League Two, EC National League, SC0 Scottish Premiership, SC1 Championship, SC2 League One, SC3 League Two, D1 Bundesliga, D2 2. Bundesliga, I1 Serie A, I2 Serie B, SP1 La Liga, SP2 Segunda, F1 Ligue 1, F2 Ligue 2, N1 Eredivisie, B1 Belgian Pro League, P1 Primeira Liga, T1 Süper Lig, G1 Greek Super League"
+        }
+      }
+    },
+    {
+      "name": "fixtures",
+      "about": "Coming matches of the next few days in the main European divisions (the season-results list), with referee where known and bookmakers' 1X2, over/under and Asian handicap odds, as CSV",
+      "url": "https://football-data.co.uk/fixtures.csv",
+      "format": "csv",
+      "params": {}
+    },
+    {
+      "name": "other-league-results",
+      "about": "Every match since 2012 in one league outside the main European divisions, as CSV: season, date, kick-off, teams, score and closing 1X2 odds (Pinnacle, Bet365, Betfair Exchange, market maximum and average). Argentina, Austria, Brazil, China, Denmark, Finland, Ireland, Japan, Mexico, Norway, Poland, Romania, Russia, Sweden, Switzerland, USA (MLS)",
+      "url": "https://football-data.co.uk/new/{country}.csv",
+      "format": "csv",
+      "params": {
+        "country": {
+          "type": "enum",
+          "values": [
+            "ARG",
+            "AUT",
+            "BRA",
+            "CHN",
+            "DNK",
+            "FIN",
+            "IRL",
+            "JPN",
+            "MEX",
+            "NOR",
+            "POL",
+            "ROU",
+            "RUS",
+            "SWE",
+            "SWZ",
+            "USA"
+          ],
+          "example": "BRA",
+          "about": "Three-letter country code of the league: ARG Argentina, AUT Austria, BRA Brazil, CHN China, DNK Denmark, FIN Finland, IRL Ireland, JPN Japan, MEX Mexico, NOR Norway, POL Poland, ROU Romania, RUS Russia, SWE Sweden, SWZ Switzerland, USA United States"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://football-data.co.uk/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://football-data.co.uk/disclaimer.php",
+    "summary": "No licence or reuse terms were found. The disclaimer page, the only legal page read, covers accuracy and gambling liability and says nothing about automated access, republishing or credit.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 3600,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T22:10:34Z",
+    "url": "https://football-data.co.uk/mmz4281/2627/E0.csv",
+    "status": 200,
+    "content_type": "text/csv",
+    "bytes": 73404,
+    "sample_fields": [
+      "Div",
+      "Date",
+      "Time",
+      "HomeTeam",
+      "AwayTeam",
+      "FTHG",
+      "FTAG",
+      "FTR",
+      "Referee",
+      "HxG",
+      "AxG",
+      "HS",
+      "HST",
+      "B365H",
+      "B365D",
+      "B365A",
+      "MaxH",
+      "AvgH",
+      "AHh",
+      "B365CH"
+    ]
+  },
+  "status": "verified",
+  "notes": "Free CSV files offered for download, their columns documented in notes.txt, so access.basis is documented-api. robots.txt allows these paths and the host answered the declared agent, so it is verified. On 2026-12-15 the recorded probe (2026/27 Premier League, E0, unchanged since its Last-Modified of 22:47Z on 14 December) passed at 22:10Z, and at 22:15Z fixtures (9 coming matches in English League One and Two, the Scottish leagues and Greece, with odds), season-results (2627, SP1: 162 La Liga matches, the last on 14 December) and other-league-results (BRA: 5,700 Brazilian Série A matches from 2012 to 3 December 2026, 695 KB) answered 200. A main-division file has result, half-time score, referee (English leagues), shots, shots on target, corners, fouls and cards, HxG and AxG columns (expected goals), and odds for several bookmakers (B365, BW and others) with the market maximum and average, closing odds, and over/under and Asian handicap lines. The 2026/27 Premier League file held 150 matches; the last kicked off at 20:00 on 14 December and the file was updated at 22:47Z that night, about an hour after full time, measured once. Not a live source. www.football-data.co.uk redirects to the bare host. Rechecked at 22:28Z (the probe passed) and 22:31Z (fixtures answered 200: 9 matches from 15 to 17 December in League One, League Two, the Scottish Championship, League One and League Two and the Greek Super League, with referee, 1X2, over/under 2.5 and Asian handicap odds). notes.txt, read at 22:31Z, is the column key: it names HxG and AxG as home and away expected goals, Referee, shots, corners, fouls and cards, and says a C after a bookmaker's code (B365CH) marks closing odds. Divisions other than E0 and SP1 and countries other than BRA were not requested today; older seasons carry fewer columns."
+}

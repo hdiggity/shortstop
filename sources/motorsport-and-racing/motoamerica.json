@@ -1,0 +1,103 @@
+{
+  "id": "motoamerica",
+  "name": "MotoAmerica results pages",
+  "operator": "MotoAmerica",
+  "homepage": "https://www.motoamerica.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "MotoAmerica Superbike",
+      "MotoAmerica Supersport",
+      "MotoAmerica Twins Cup",
+      "King Of The Baggers",
+      "MotoAmerica Super Hooligan",
+      "MotoAmerica Talent Cup"
+    ],
+    "data": [
+      "rankings",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "points-standings",
+      "about": "MotoAmerica (US road racing) championship points for the current season's Superbike class: position, number, rider, total, gap to the leader and points from every race, with links to each class",
+      "url": "https://www.motoamerica.com/result/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "class-standings",
+      "about": "MotoAmerica championship points for one class and season (Superbike, Supersport, Twins Cup, King of the Baggers, Super Hooligan, Talent Cup and others): position, number, rider, total, gap and points from every race",
+      "url": "https://www.motoamerica.com/result/?ma_season={season}&ma_class={class}",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year; the site's own links are for the current season, and only 2026 was checked"
+        },
+        "class": {
+          "type": "enum",
+          "values": [
+            "superbike",
+            "supersport",
+            "superbike-cup",
+            "twins-cup",
+            "king-of-the-baggers",
+            "super-hooligan",
+            "talent-cup",
+            "build-train-race"
+          ],
+          "example": "supersport",
+          "about": "Class as the site names it in its links"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.motoamerica.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the Terms of Service link in the site footer (/terms-of-service/) answered HTTP 404.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:54:30Z",
+    "url": "https://www.motoamerica.com/result/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 426203,
+    "sample_fields": [
+      "Superbike",
+      "ma-cs-table",
+      "ma-cs-rider-name"
+    ]
+  },
+  "status": "verified",
+  "notes": "The series' own results page, read as a public page; robots.txt allows it and the site answered the declared agent with no login. Checked on 2026-12-15, four requests: the recorded probe passed at 22:37:19Z; a plain read of /result/ showed the 2026 Superbike points table in the HTML (Bobby Fong first on 316 points, Sean Dylan Kelly second on 305, with points from all 20 races, Road Atlanta to New Jersey) and the site's links to each class as ?ma_season=2026&ma_class=...; points-standings answered 200 (426,058 bytes) and class-standings for the 2026 Supersport class 200 (498,201 bytes). /results/ redirects to /result/. Session-by-session results are on results.motoamerica.com, which was not probed. A second check: the probe passed again at 22:43Z, and at 22:44Z class-standings for the 2026 Supersport class answered 200 (498,201 bytes) with a 69-row points table, Darryn Binder first on 406 points, and points from every race. The probe's fields were the class names in the page's menus, which would be there with no table, so they now name the standings table and its rider rows (ma-cs-table, ma-cs-rider-name), and the probe passed with them at 22:54:30Z."
+}

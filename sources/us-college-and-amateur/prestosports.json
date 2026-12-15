@@ -1,0 +1,64 @@
+{
+  "id": "prestosports",
+  "name": "PrestoSports stats hosts (NAIA, NJCAA)",
+  "operator": "PrestoSports",
+  "homepage": "https://prestosports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NAIA",
+      "NJCAA"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "NAIA scoreboard",
+      "url": "https://naiastats.prestosports.com/sports/mbkb/scoreboard",
+      "format": "html"
+    },
+    {
+      "name": "NJCAA scoreboard",
+      "url": "https://njcaastats.prestosports.com/sports/mbkb/scoreboard",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://naiastats.prestosports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 10 s between requests. njcaastats.prestosports.com serves a file with no rules",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any page could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: on 2026-12-15 both stats hosts answered the declared ShortstopBot agent with 403 and a Cloudflare \"Just a moment...\" challenge page (about 5 KB). A bot challenge is a refusal; not worked around. robots.txt has no rule against these paths. School and conference sites built on Presto are separate hosts and were not surveyed: the one tried (athletics.hope.edu/composite?print=rss, a guess at the vendor's RSS pattern) answered 200 with the 36-byte text \"Invalid data detected in QueryString\", which proves nothing either way."
+}

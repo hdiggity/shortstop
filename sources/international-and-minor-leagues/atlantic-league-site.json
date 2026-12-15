@@ -1,0 +1,79 @@
+{
+  "id": "atlantic-league-site",
+  "name": "Atlantic League site",
+  "operator": "Atlantic League of Professional Baseball",
+  "homepage": "https://atlanticleague.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "Atlantic League"
+    ],
+    "data": [
+      "schedule",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Atlantic League (independent professional baseball) composite schedule for the season, day by day: visiting club at home club and start time",
+      "url": "https://atlanticleague.com/schedule/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "transactions",
+      "about": "Atlantic League (independent professional baseball) player transactions, newest first: signings, releases, trades to other leagues and inactive-list moves, with date, club, position and player",
+      "url": "https://atlanticleague.com/transactions/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://atlanticleague.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file also disallows a list of training crawlers by name; ShortstopBot is not among them.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page was found linked from the schedule page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:29:26Z",
+    "url": "https://atlanticleague.com/schedule/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 235430,
+    "sample_fields": [
+      "2026 Schedule",
+      "Atlantic League",
+      "Long Island Ducks",
+      "Lancaster"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own WordPress site. robots.txt allows every path; its usage line grants search and refuses only AI training, and the training crawlers it names do not include this reader. Both pages answered the declared agent with no login on 2026-12-15, so it is verified. schedule is the 2026 composite schedule as text, day by day from April to September (visiting club at home club, start time); transactions lists the latest 200 moves (signed, released, traded to another league, placed on or reinstated from the inactive list) with date, club, position and player, 25 August to 21 September 2026 when called; none was a contract purchase, which the site lists on a separate page (rechecked at 21:48Z, so the about line no longer promises them). The season is over, so nothing was live. Statistics are on Pointstreak (league 174) and video on app.hometeamlive.com, neither requested; the MLB Stats API lists the league as 436 (see mlb-stats-api-winter-and-partner-leagues)."
+}

@@ -1,0 +1,83 @@
+{
+  "id": "the-ring-ratings",
+  "name": "The Ring ratings",
+  "operator": "The Ring Magazine FZ-LLC",
+  "homepage": "https://www.ringmagazine.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "boxing"
+    ],
+    "competitions": [
+      "The Ring divisional and pound-for-pound ratings"
+    ],
+    "data": [
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "pound-for-pound",
+      "about": "The Ring magazine's current pound-for-pound boxing ratings, men's and women's, with each rated fighter's record and recent fights, carried as data inside The Ring's ratings page",
+      "url": "https://www.ringmagazine.com/fighters/rankings",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "ratings-by-org",
+      "about": "The Ring's ratings page with one tab chosen: its own divisional ratings (ring), pound for pound (p4p) or the IBF, WBA, WBC and WBO ratings",
+      "url": "https://www.ringmagazine.com/fighters/rankings?org={org}",
+      "format": "html"
+    },
+    {
+      "name": "news",
+      "about": "The Ring's boxing news, including the articles that announce each change to its ratings",
+      "url": "https://www.ringmagazine.com/news",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.ringmagazine.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not located.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:23:14Z",
+    "url": "https://www.ringmagazine.com/fighters/rankings",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 1774537,
+    "sample_fields": [
+      "Official Boxing Rankings",
+      "P4P Ranking Men",
+      "P4P Ranking Women",
+      "rankFighters"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on ringmagazine.com, so they are read as public pages. robots.txt allows every path and states no usage preferences. The ratings live at /fighters/rankings, found from the site's own navigation on 2026-12-15 (the earlier guess /en/ratings answered 404, and /en now redirects to the root). Verified on 2026-12-15 with the declared agent and no login: the page answered HTTP 200 at 23:22:26Z and through the call tool at 23:23:14Z (pound-for-pound, recorded as the probe, which passed at 23:23:21Z). As served, about 1.8 MB, it carries The Ring's men's and women's pound-for-pound ratings (Naoya Inoue and Claressa Shields first) inside the page's embedded data rather than as table rows, with each fighter's record and fights. The Ring's divisional ratings and its IBF, WBA, WBC and WBO tabs were not in the served page and seem to load in the browser, so ratings-by-org takes no parameters; news was not requested. Changes to the ratings are also announced as news articles."
+}

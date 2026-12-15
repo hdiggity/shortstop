@@ -1,0 +1,141 @@
+{
+  "id": "laliga-com",
+  "name": "LALIGA official site",
+  "operator": "LALIGA",
+  "homepage": "https://www.laliga.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "LALIGA EA SPORTS",
+      "LALIGA HYPERMOTION"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "stats",
+      "officials",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. robots.txt asks 30 s between requests; pages carried cache-control max-age=600.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Spanish league table, La Liga or Segunda División: position, points, played, won, drawn, lost, goals for and against, goal difference, with home and away tables",
+      "url": "https://www.laliga.com/en-GB/{competition}/standing",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "laliga-easports",
+            "laliga-hypermotion"
+          ],
+          "default": "laliga-easports",
+          "example": "laliga-hypermotion",
+          "about": "laliga-easports is Spain's first division (La Liga), laliga-hypermotion the second (Segunda División)"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "One matchday of La Liga or Segunda División: every match with kick-off time, status, final score, stadium and referee",
+      "url": "https://www.laliga.com/en-GB/{competition}/results/{season}/gameweek-{round}",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "laliga-easports",
+            "laliga-hypermotion"
+          ],
+          "default": "laliga-easports",
+          "example": "laliga-easports",
+          "about": "laliga-easports is Spain's first division (La Liga), laliga-hypermotion the second (Segunda División)"
+        },
+        "season": {
+          "type": "slug",
+          "default": "2026-27",
+          "example": "2026-27",
+          "about": "Season as YYYY-YY: 2026-27 is the season that began in August 2026"
+        },
+        "round": {
+          "type": "int",
+          "example": "16",
+          "about": "Matchday number: 1 to 38 in La Liga, 1 to 42 in Segunda División"
+        }
+      }
+    },
+    {
+      "name": "player-leaders",
+      "about": "La Liga player leaderboards this season: the top 20 by goals, assists, passes, blocks, yellow or red cards, each with club, position and a full season stat line",
+      "url": "https://www.laliga.com/en-GB/stats/laliga-easports/{category}",
+      "format": "html",
+      "params": {
+        "category": {
+          "type": "enum",
+          "values": [
+            "scorers",
+            "assists",
+            "passes",
+            "blocks",
+            "yellow-cards",
+            "red-cards"
+          ],
+          "default": "scorers",
+          "example": "scorers",
+          "about": "Which leaderboard: scorers ranks by goals"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.laliga.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: /en-GB/ (group *); asks 30 s between requests",
+    "crawl_delay_s": 30
+  },
+  "terms": {
+    "url": "https://www.laliga.com/en-GB/legal/legal-web",
+    "summary": "Read only in part, through a search engine's summary of the legal notice: it grants a limited licence to access the site and view its content, and prohibits reproducing, distributing or publicly communicating the contents for commercial purposes without LALIGA's authorisation. Whether it has a clause on bots was not established.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:08:45Z",
+    "url": "https://www.laliga.com/en-GB/laliga-easports/standing",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1536595,
+    "sample_fields": [
+      "props.pageProps.standings[].position",
+      "props.pageProps.standings[].points",
+      "props.pageProps.standings[].played",
+      "props.pageProps.standings[].goals_for",
+      "props.pageProps.standings[].goals_against",
+      "props.pageProps.standings[].team.nickname"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 with the declared agent and no login. robots.txt allows /en-GB/ for every reader, states no usage preferences and asks 30 s between requests, which every request kept to. These are public pages people read; each carries its data as JSON in the page's __NEXT_DATA__ script. The recorded probe passed again at 23:08:45Z (the La Liga table, 20 clubs, FC Barcelona first on 48 points from 17 games). Called today: standings for laliga-hypermotion (200 at 23:09:25Z, 22 clubs, CD Castellón first on 43 points, in props.pageProps.standings[] with home and away tables alongside); results for 2026-27 matchday 17 (200 at 23:10:11Z, the 10 fixtures of 19 to 21 December, not yet played) and matchday 16 (200 at 23:11:31Z, 10 finished matches from Elche 0-0 Sevilla on 11 December to Espanyol 1-1 Celta on 14 December, each with score, stadium and referee in props.pageProps.matches[]); and the scorers leaderboard (200 at 23:12:01Z, the top 20 by goals, Raphinha first, each with a full season stat line in props.pageProps.statsData.player_rankings[]). Those three endpoints are callable. The assists, passes, blocks and card leaderboards are linked from the scorers page on the same path and were not requested. The Segunda División results page links a Segunda scorers page (/en-GB/stats/laliga-hypermotion/scorers); it was not requested, so the player-leaders endpoint covers La Liga only. The URL writes a season as 2026-27; the page data calls it season 2026. A second check that evening, every request at least 31 s apart, found the same: robots.txt still allows /en-GB/ for every reader (Allow: /en-GB/ and Disallow: /en-*/* are the same length, and RFC 9309 lets the Allow win the tie) and asks 30 s between requests; the recorded probe passed at 23:32:26Z; the Segunda table answered 200 at 23:33:33Z (22 clubs, CD Castellón first on 43 points, home and away tables alongside); La Liga matchday 16 at 23:34:04Z (the same 10 finished matches, referees in persons_role); the scorers leaderboard at 23:34:35Z (20 players, Raphinha first); and Segunda matchday 18 at 23:35:14Z (11 finished matches of 11 to 14 December), so the results endpoint answers for both divisions. No game was live during the checks, so latency was not measured."
+}

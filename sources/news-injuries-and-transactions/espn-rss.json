@@ -1,0 +1,107 @@
+{
+  "id": "espn-rss",
+  "name": "ESPN RSS feeds",
+  "operator": "ESPN (The Walt Disney Company)",
+  "homepage": "https://www.espn.com",
+  "docs": "https://www.espn.com/espn/news/story?page=rssinfo",
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA football",
+      "NCAA basketball"
+    ],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published; the feed sets ttl 30 (minutes)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "ESPN top headlines across US sports: headline, summary, author, link and time",
+      "url": "https://www.espn.com/espn/rss/news",
+      "format": "rss",
+      "cadence_s": 1800,
+      "params": {}
+    },
+    {
+      "name": "league-news",
+      "about": "ESPN news for one league or sport (NFL, NBA, MLB, NHL, college football and basketball, soccer, motorsport): trades, injuries, signings, results",
+      "url": "https://www.espn.com/espn/rss/{league}/news",
+      "format": "rss",
+      "cadence_s": 1800,
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "ncf",
+            "ncb",
+            "soccer",
+            "rpm",
+            "espnu"
+          ],
+          "example": "nfl",
+          "about": "ncf is college football, ncb college basketball, rpm motorsport, espnu college sports"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.espn.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file also disallows every path for 10 named agents, among them GPTBot, ChatGPT-User, CCBot, Google-Extended and anthropic-ai; ShortstopBot is not named."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.espn.com/espn/rss/news",
+    "status": 200,
+    "content_type": "text/xml;charset=UTF-8",
+    "bytes": 26208,
+    "sample_fields": [
+      "rss.channel.lastBuildDate",
+      "rss.channel.ttl",
+      "rss.channel.item[].title",
+      "rss.channel.item[].description",
+      "rss.channel.item[].dc:creator",
+      "rss.channel.item[].link",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].guid"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /espn/rss/ for *, and the top-headlines feed answered at 21:15:33Z with RSS 2.0: 46 items, ttl 30, the newest 850 s old; the probe passed again at 21:28Z. The docs page (ESPN.com News Feeds FAQ, read 2026-12-15) lists one feed per league and says the feeds are made to be read by software such as news readers, so access.basis is documented-api (it was public-endpoint, which means undocumented). The league values are the codes in that page's feed addresses. Called today: news (200), league-news with league=nfl (200, channel www.espn.com - NFL, again at 21:29Z) and league=rpm (200 at 21:29Z, channel www.espn.com - RPM, a MotoGP story first). nba, mlb, nhl, ncf, ncb, soccer and espnu come from that page and were not requested. The page also lists a poker feed at a different path (/espn/rss/poker/master), not listed here."
+}

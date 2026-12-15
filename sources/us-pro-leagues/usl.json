@@ -1,0 +1,54 @@
+{
+  "id": "usl",
+  "name": "USL match data",
+  "operator": "United Soccer League",
+  "homepage": "https://www.uslchampionship.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "USL Championship",
+      "USL League One",
+      "USL Super League"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.uslchampionship.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no terms link was found in the schedule page's HTML and no data endpoint was found to govern.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Not usable yet because the league's pages carry no match data, not because anything refused: robots.txt allows them (usage: search=yes, ai-train=no) and they answered the declared agent on 2026-12-15. The schedule page (/league-schedule, 84,349 bytes) and the standings page (/league-standings, HTTP 200, 96,944 bytes, season picker 2016 to 2026 with Eastern and Western Conference headings and no table) are both filled in the browser by Stats Perform (Opta) widgets loaded from secure.widget.cloud.opta.net. That feed belongs to Stats Perform, not the league, and was not requested. uslleagueone.com and uslsuperleague.com were not checked."
+}

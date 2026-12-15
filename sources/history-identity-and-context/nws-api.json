@@ -1,0 +1,159 @@
+{
+  "id": "nws-api",
+  "name": "National Weather Service API",
+  "operator": "US National Weather Service (NOAA)",
+  "homepage": "https://www.weather.gov",
+  "docs": "https://www.weather.gov/documentation/services-web-api",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read today. The service asks every caller to identify itself in the User-Agent; the declared agent names its site.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "point",
+      "about": "For a US location: the NWS forecast office and grid square (gridId, gridX, gridY) the forecast endpoints need, links to its forecasts and nearest observation stations, time zone, and sunrise and sunset",
+      "url": "https://api.weather.gov/points/{latitude},{longitude}",
+      "format": "geojson",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "42.3467",
+          "about": "Latitude in decimal degrees, at most four decimals (42.3467 is Fenway Park)"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-71.0972",
+          "about": "Longitude in decimal degrees, at most four decimals, negative in the US"
+        }
+      }
+    },
+    {
+      "name": "forecast",
+      "about": "The official US forecast for a grid square in 12-hour periods for 7 days: temperature, wind, chance of precipitation and a written forecast. For outdoor games in the United States",
+      "url": "https://api.weather.gov/gridpoints/{office}/{gridX},{gridY}/forecast",
+      "format": "geojson",
+      "params": {
+        "office": {
+          "type": "slug",
+          "example": "BOX",
+          "about": "Forecast office id from the point endpoint (properties.gridId)"
+        },
+        "gridX": {
+          "type": "int",
+          "example": "70",
+          "about": "From the point endpoint (properties.gridX)"
+        },
+        "gridY": {
+          "type": "int",
+          "example": "100",
+          "about": "From the point endpoint (properties.gridY)"
+        }
+      }
+    },
+    {
+      "name": "forecast-hourly",
+      "about": "The official US forecast hour by hour for about a week: temperature, dew point, humidity, wind, chance of precipitation and a short condition. For the weather at first pitch or kickoff",
+      "url": "https://api.weather.gov/gridpoints/{office}/{gridX},{gridY}/forecast/hourly",
+      "format": "geojson",
+      "params": {
+        "office": {
+          "type": "slug",
+          "example": "BOX",
+          "about": "Forecast office id from the point endpoint (properties.gridId)"
+        },
+        "gridX": {
+          "type": "int",
+          "example": "70",
+          "about": "From the point endpoint (properties.gridX)"
+        },
+        "gridY": {
+          "type": "int",
+          "example": "100",
+          "about": "From the point endpoint (properties.gridY)"
+        }
+      }
+    },
+    {
+      "name": "station-latest",
+      "about": "The latest observed weather at one US weather station (usually an airport): temperature, wind, gusts, visibility, precipitation, a text description",
+      "url": "https://api.weather.gov/stations/{stationId}/observations/latest",
+      "format": "geojson",
+      "params": {
+        "stationId": {
+          "type": "slug",
+          "example": "KBOS",
+          "about": "ICAO station id, such as KBOS for Boston Logan; the point endpoint links the nearest (properties.observationStations)"
+        }
+      }
+    },
+    {
+      "name": "alerts",
+      "about": "Active watches, warnings and advisories (thunderstorms, heat, winter storms) at a US location",
+      "url": "https://api.weather.gov/alerts/active?point={latitude},{longitude}",
+      "format": "geojson",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "42.3467",
+          "about": "Latitude in decimal degrees, at most four decimals (42.3467 is Fenway Park)"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-71.0972",
+          "about": "Longitude in decimal degrees, at most four decimals, negative in the US"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.weather.gov/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "National Weather Service",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:41Z",
+    "url": "https://api.weather.gov/points/42.3467,-71.0972",
+    "status": 200,
+    "content_type": "application/geo+json",
+    "bytes": 3919,
+    "sample_fields": [
+      "properties.gridId",
+      "properties.gridX",
+      "properties.gridY",
+      "properties.forecast",
+      "properties.forecastHourly",
+      "properties.observationStations",
+      "properties.timeZone"
+    ]
+  },
+  "status": "verified",
+  "notes": "The US government forecast service, keyless, US locations only. Its documentation (weather.gov/documentation/services-web-api, read on 2026-12-15) describes these endpoints (points/{latitude},{longitude}, the gridpoint forecasts, stations, alerts/active), asks every caller for a User-Agent that identifies it (the declared agent names its site) and calls the data \"open data, free to use for any purpose\". robots.txt on api.weather.gov disallows everything for crawlers (Disallow: /, with no usage preferences): recorded, and the documented-api exception applies. On 2026-12-15 the probe for Fenway Park answered 200 (application/geo+json) naming office BOX, grid 70,100 and time zone America/New_York, and it passed again at 21:49Z. Calls answered 200: point for the same spot; forecast for BOX 70,100 (14 twelve-hour periods, US units); forecast-hourly for BOX 70,100 (156 hourly periods at about 21:50Z); station-latest for KBOS (Boston Logan, observed 21:10Z: 15 °C, partly cloudy; observations are in metric units), repeated at about 21:56Z; and alerts for Fenway Park at about 21:51Z, which listed no active alerts (an empty features list under a title naming the point), so alerts is callable too. Coordinates are text parameters because a slug cannot start with a minus sign."
+}

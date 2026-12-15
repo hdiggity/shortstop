@@ -1,0 +1,113 @@
+{
+  "id": "vegasinsider",
+  "name": "VegasInsider",
+  "operator": "Better Collective",
+  "homepage": "https://www.vegasinsider.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA Football",
+      "NCAA Basketball"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "odds",
+      "about": "Odds for every upcoming game in one league, book by book (Bet365, BetMGM, DraftKings, Caesars, FanDuel, Hard Rock, Fanatics, Kalshi) with the opening line and a consensus: spread, total and moneyline. NFL, NBA, MLB, NHL, college football, college basketball",
+      "url": "https://www.vegasinsider.com/{league}/odds/las-vegas/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball"
+          ],
+          "example": "nba"
+        }
+      }
+    },
+    {
+      "name": "futures",
+      "about": "Championship futures for one league, book by book: odds to win the Super Bowl, the NBA title, the World Series, the Stanley Cup or the college national title",
+      "url": "https://www.vegasinsider.com/{league}/odds/futures/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball"
+          ],
+          "example": "nfl"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.vegasinsider.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:50Z",
+    "url": "https://www.vegasinsider.com/nfl/odds/las-vegas/",
+    "status": 200,
+    "content_type": "text/html;charset=UTF-8",
+    "bytes": 1005579,
+    "sample_fields": [
+      "odds-table",
+      "game-team",
+      "data-moneyline",
+      "book-logo"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15. At 21:37:50Z /nfl/odds/las-vegas/ answered the declared agent 200 (1,005,579 bytes) with the week-15 NFL odds table: for every game the opening line and the spread, total and moneyline at Bet365, BetMGM, DraftKings, Caesars, FanDuel, Hard Rock, Fanatics and Kalshi, with a consensus. An earlier request at 20:08:15Z had answered 404 with the site's own error page reading \"Invalid week parameter provided.\": an application error while the NFL week was being worked out, not a refusal, and it did not recur, so the source was re-judged by robots.txt and the server's answer alone. robots.txt disallows every URL with a query string (Disallow: */?, group *), so only paths without one are listed: the week picker's ?week= pages are out, and the call tool declined one without sending it. No response carried a Content-Signal or Content-Usage header. Called today with their examples: odds (nba: 200, the NBA table book by book) and futures (nfl: 200, Super Bowl odds book by book). The probe was re-run and passed at 21:41Z. Pages are server-rendered HTML. ScoresAndOdds, also Better Collective's, runs on the same platform."
+}

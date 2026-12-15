@@ -1,0 +1,136 @@
+{
+  "id": "rsssf",
+  "name": "RSSSF archive",
+  "operator": "Rec.Sport.Soccer Statistics Foundation (RSSSF)",
+  "homepage": "https://www.rsssf.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League",
+      "Championship",
+      "League One",
+      "League Two",
+      "National League",
+      "FA Cup",
+      "EFL Cup",
+      "Bundesliga",
+      "2. Bundesliga",
+      "3. Liga",
+      "DFB-Pokal",
+      "La Liga",
+      "Segunda División",
+      "Primera RFEF",
+      "Copa del Rey",
+      "Serie A",
+      "Serie B",
+      "Coppa Italia"
+    ],
+    "data": [
+      "history",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "england-season",
+      "about": "One season of English football as plain text: final tables of the Premier League, Championship, League One, League Two and National League, and FA Cup and League Cup results",
+      "url": "https://www.rsssf.org/tablese/eng{year}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season ends: 2026 is 2025/26"
+        }
+      }
+    },
+    {
+      "name": "germany-season",
+      "about": "One season of German football as plain text: Bundesliga and lower-division final tables and DFB-Pokal results",
+      "url": "https://www.rsssf.org/tablesd/duit{year}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "The year the season ends: 2025 is 2024/25"
+        }
+      }
+    },
+    {
+      "name": "spain-season",
+      "about": "One season of Spanish football as plain text: La Liga and Segunda final tables and Copa del Rey results",
+      "url": "https://www.rsssf.org/tabless/span{year}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "The year the season ends: 2025 is 2024/25"
+        }
+      }
+    },
+    {
+      "name": "italy-season",
+      "about": "One season of Italian football as plain text: Serie A and Serie B final tables and Coppa Italia results",
+      "url": "https://www.rsssf.org/tablesi/ital{year}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "The year the season ends: 2025 is 2024/25"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.rsssf.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.rsssf.org/tablese/eng2026.html",
+    "summary": "Each page carries its own notice. This one reads: copyright Karel Stokkermans and RSSSF 2026, 'You are free to copy this document in whole or part provided that proper acknowledgement is given to the author. All rights reserved.' Nothing is said about automated access.",
+    "public_display": "yes",
+    "attribution": "Acknowledge the page's author and RSSSF",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:47:26Z",
+    "url": "https://www.rsssf.org/tablese/eng2026.html",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 24747,
+    "sample_fields": [
+      "England 2025/26",
+      "Final Table",
+      "Premier League",
+      "Manchester City",
+      "Rec.Sport.Soccer Statistics Foundation",
+      "Last updated"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: www.rsssf.org has no robots.txt (HTTP 404), and the pages answered the declared agent with no login on 2026-12-15. A long-running volunteer archive of final tables and cup results, written up after a season ends (the England 2025/26 page was last updated on 2026-06-14), so a history source, never live. The recorded probe passed again at 22:08Z. Called today: england-season (eng2026, England 2025/26), germany-season (duit2025, Germany 2024/25), spain-season (span2025, Spain 2024/25) and italy-season (ital2025, Italy 2024/25), each 200 with the season's final tables and cup rounds. The year in each address is the year the season ends. Tables are plain text inside <pre> with no markup for fields, so they need text parsing, and the pages are not UTF-8 (accented letters such as the ü of München arrive as single Latin-1 bytes). The archive holds pages for many more countries and years under other address patterns; only these four were requested. Checked again at 22:35Z: the probe passed and germany-season for 2025 answered 200 with the 2024/25 1. Bundesliga final table (FC Bayern München champions on 82 points), the DFB-Pokal, 2. Bundesliga and 3. Liga."
+}

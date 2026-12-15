@@ -1,0 +1,104 @@
+{
+  "id": "futuur-api",
+  "name": "Futuur API",
+  "operator": "Futuur",
+  "homepage": "https://futuur.com",
+  "docs": "https://api.futuur.com/docs/",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Serie A"
+    ],
+    "data": [
+      "markets",
+      "odds",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "event lists, event detail, price history and order books need no key; orders, portfolio and account routes are signed (HMAC public and private key)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports-events",
+      "about": "Open sports questions on Futuur (play-money and real-money prediction market) with their outcomes and current prices",
+      "url": "https://api.futuur.com/v2.0/events/?category_slug=sports&limit={limit}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "20"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One Futuur question: outcomes with current price, volume, open and close dates and resolution",
+      "url": "https://api.futuur.com/v2.0/events/{eventId}/",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "265613",
+          "about": "Event id from sports-events (results[].id), such as 265613 for the Serie A 2026-27 champion"
+        }
+      }
+    },
+    {
+      "name": "price-history",
+      "about": "Price history of every outcome of one Futuur question",
+      "url": "https://api.futuur.com/v2.0/events/{eventId}/price_history/",
+      "format": "json"
+    },
+    {
+      "name": "order-book",
+      "about": "The order book of one Futuur outcome market",
+      "url": "https://api.futuur.com/v2.0/markets/{marketId}/book/",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.futuur.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: api.futuur.com serves no robots.txt."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:24:01Z",
+    "url": "https://api.futuur.com/v2.0/events/?category_slug=sports&limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 19942,
+    "sample_fields": [
+      "results[].id",
+      "results[].title",
+      "results[].markets[].title",
+      "results[].category[].slug",
+      "pagination.total"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Futuur documents its API for outside programs (api.futuur.com/docs/, the Futuur API Documentation page built on its OpenAPI schema), api.futuur.com serves no robots.txt, and the event routes answered the declared agent without a key today. Second pass, 21:29 to 21:34Z, five requests to api.futuur.com: the probe passed; sports-events (limit=5) answered with the five open sports events, 265613 \"Serie A 2026-27 champion (Italy)\" first; the event example was 231765, which answered but is a politics question (Donald Trump tags, a Brendan Carr market), so the example is now 265613, which answered with five team outcomes and their play-money and USDC prices (Inter 0.62 and 0.52, Roma 0.17 and 0.20). First pass: Futuur runs play-money and USDC prediction markets on many topics. Its v2.0 OpenAPI document (api.futuur.com/docs/schema/) leaves event lists, event detail, price history, order books and categories open and signs orders, portfolio and account routes (HMAC key pair). Checked 2026-12-15 with the declared agent: the deprecated v1 market list answered 200 at 21:17:53Z; categories found Sports as id 7, slug sports, with five open events; sports-events (the probe above) returned those five, led by \"Serie A 2026-27 champion (Italy)\"; event 265613 returned its team outcomes with prices. Sports coverage is thin: five open questions today, soccer futures. price-history and order-book were not called and are not callable. The first pass sent four requests to api.futuur.com."
+}

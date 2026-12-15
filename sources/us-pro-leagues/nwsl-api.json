@@ -1,0 +1,98 @@
+{
+  "id": "nwsl-api",
+  "name": "NWSL match API (api-sdp.nwslsoccer.com)",
+  "operator": "National Women's Soccer League",
+  "homepage": "https://www.nwslsoccer.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "NWSL"
+    ],
+    "data": [
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "seasons",
+      "about": "Every NWSL season from 2013 to the current one with its season id and start and end dates: look up the id the matches endpoint needs",
+      "url": "https://api-sdp.nwslsoccer.com/v1/nwsl/football/competitions/nwsl::Football_Competition::3293333447504e83986ec13e794b68ea/seasons?locale=en-US",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "matches",
+      "about": "NWSL matches of one season between two dates (regular season and playoffs): kickoff time, status, phase, home and away clubs, score, winner, stadium and broadcasters",
+      "url": "https://api-sdp.nwslsoccer.com/v1/nwsl/football/seasons/nwsl::Football_Season::{season}/matches?locale=en-US&startDate={from}&endDate={to}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "0b6761e4701749f593690c0f338da74c",
+          "about": "Season id from the seasons endpoint (the part of seasons[].seasonId after nwsl::Football_Season::). 2026 is 0b6761e4701749f593690c0f338da74c, 2025 is fad050beee834db88fa9f2eb28ce5a5c"
+        },
+        "from": {
+          "type": "date",
+          "example": "2026-11-01",
+          "about": "First day, inclusive"
+        },
+        "to": {
+          "type": "date",
+          "example": "2026-11-22",
+          "about": "Last day, inclusive"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api-sdp.nwslsoccer.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.nwslsoccer.com/terms",
+    "summary": "NWSL terms of use (last updated 2020-02-07) cover every website and online service run by or for the league and list among prohibited conduct: \"Use any robot (bot), spider, scraper or other unauthorized or automated means to modify, use or access the Sites, or any portion thereof\". They also bar scraping, displaying or publicly displaying the materials without the league's written permission.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:13:53Z",
+    "url": "https://api-sdp.nwslsoccer.com/v1/nwsl/football/seasons/nwsl::Football_Season::fad050beee834db88fa9f2eb28ce5a5c/matches?locale=en-US&startDate=2025-11-01&endDate=2025-11-23",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 55852,
+    "sample_fields": [
+      "competition.seasonName",
+      "matches[].matchId",
+      "matches[].status",
+      "matches[].matchDateUtc",
+      "matches[].homeScorePush",
+      "matches[].awayScorePush",
+      "matches[].home.officialName",
+      "matches[].away.officialName"
+    ]
+  },
+  "status": "verified",
+  "notes": "The match feed behind nwslsoccer.com, on a host with no robots.txt (HTTP 404), served without documentation for outside programs. It answered the declared agent on 2026-12-15 with no login. The recorded probe (2025 season, 2025-11-01 to 2025-11-23: 14 matches, ending with the final of November 22, Washington Spirit 0, Gotham FC 1) passed again at 22:27Z. The seasons route, under the competition id the matches answer carries (competition.competitionId), returned HTTP 200 at 22:32Z with 13 seasons, 2013 to 2026 (no 2020), each with seasonId, seasonName and start and end dates; 2026 is 0b6761e4701749f593690c0f338da74c (2026-03-14 to 2026-11-22). The matches route for 2026 from 2026-11-01 to 2026-11-22 returned HTTP 200 (64,579 bytes) with 15 matches, ending with the final of November 21 local time (Washington Spirit 1, Kansas City Current 2 at Audi Field). Each match carries matchId, status, phase, matchDateUtc, homeScorePush, awayScorePush, winTeamId, home and away clubs, stadiumName and, under editorial.broadcasters, the broadcasters. Ids are this platform's own (nwsl::Football_Match::...) with Opta provider ids alongside. Seasons before 2025 were not requested through matches. www.nwslsoccer.com/standings and /standings/<year> serve the standings tables in their HTML, and its robots.txt allows them (usage: search=yes, ai-train=no); they are not part of this source. The league is out of season, so live behaviour and latency were not observed. api.nwslsoccer.com, an older host, presented an expired TLS certificate in an earlier pass and was not read."
+}

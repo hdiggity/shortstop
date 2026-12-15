@@ -1,0 +1,63 @@
+{
+  "id": "sportdevs",
+  "name": "SportDevs",
+  "operator": "SportDevs",
+  "homepage": "https://sportdevs.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "basketball",
+      "tennis",
+      "ice-hockey",
+      "american-football",
+      "baseball",
+      "cricket",
+      "handball",
+      "volleyball",
+      "esports",
+      "mma"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTDEVS_API_KEY"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://sportdevs.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ENOTFOUND"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site did not resolve.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Dead: on 2026-12-15 sportdevs.com, www.sportdevs.com and docs.sportdevs.com had no address (ENOTFOUND at 22:08Z and again at 22:21Z). The domain still delegates to Cloudflare name servers but publishes no address record, and an earlier check against a public resolver found the same. Checked again at about 22:42Z: robots.txt unreachable (ENOTFOUND), the apex answered NOERROR with no address, and www, docs, api, football, basketball and tennis.sportdevs.com answered NXDOMAIN. Web searches found no current documentation and no new home. Written as dead so nobody adds it again; if it has moved to another domain, replace this entry. The sport list and data kinds are from prior knowledge of what it sold."
+}

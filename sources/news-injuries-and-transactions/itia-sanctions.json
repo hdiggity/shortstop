@@ -1,0 +1,74 @@
+{
+  "id": "itia-sanctions",
+  "name": "ITIA tennis sanctions list",
+  "operator": "International Tennis Integrity Agency",
+  "homepage": "https://www.itia.tennis",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ATP Tour",
+      "WTA Tour",
+      "ITF World Tennis Tour",
+      "Grand Slams"
+    ],
+    "data": [
+      "news",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "sanctions",
+      "about": "Tennis players, coaches and officials sanctioned for corruption (match-fixing, betting) or doping, and provisional suspensions: name, date and sanction",
+      "url": "https://www.itia.tennis/sanctions/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.itia.tennis/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.itia.tennis/sanctions/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 914894,
+    "sample_fields": [
+      "Start date of Sanction",
+      "TACP",
+      "TADP",
+      "Provisional suspension"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /sanctions/ for *, and the page answered at 21:15:33Z with 915 KB of HTML listing each sanctioned player, coach or official with the programme (TACP, anti-corruption; TADP, anti-doping), the sanction or provisional suspension and its start and end dates, beside related news. Called today: sanctions (200). Re-checked at 21:27Z: the probe passed, and sanctions answered 200 with the same list (each entry: name, programme violated, sanction, start and end date of the sanction, a link to the decision)."
+}

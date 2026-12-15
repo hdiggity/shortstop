@@ -1,0 +1,83 @@
+{
+  "id": "itunes-search",
+  "name": "Apple iTunes Search API (search by term)",
+  "operator": "Apple Inc.",
+  "homepage": "https://podcasts.apple.com",
+  "docs": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html",
+  "kind": "search",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "No rate is stated on the overview page read today. About 20 calls a minute is recalled from Apple's newer Search API page (performance-partners.apple.com/search-api, where the archive's search page now redirects), which could not be reached today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "podcast-search",
+      "about": "Find a podcast on Apple Podcasts by words in its name or author (a team, league or sports show): show name, author or network, the Apple id (collectionId) that itunes-lookup's podcast-episodes takes, feed URL, genre and latest release date",
+      "url": "https://itunes.apple.com/search?term={query}&media=podcast&entity=podcast&limit={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Bill Simmons",
+          "about": "Words from the show name or its author"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many shows, at most 200"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://itunes.apple.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /search* (group *)"
+  },
+  "terms": {
+    "url": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html",
+    "summary": "See itunes-lookup for what Apple's Search API page allows. The objection here is robots.txt, not the terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:31:59Z",
+    "url": "https://itunes.apple.com/search?term=Bill%20Simmons&media=podcast&entity=podcast&limit=5",
+    "status": 200,
+    "content_type": "text/javascript",
+    "bytes": 8374,
+    "sample_fields": [
+      "resultCount",
+      "results[].collectionId",
+      "results[].collectionName",
+      "results[].artistName",
+      "results[].feedUrl",
+      "results[].releaseDate",
+      "results[].primaryGenreName"
+    ]
+  },
+  "status": "verified",
+  "notes": "Apple documents the iTunes Search API for outside programs: the overview in the developer.apple.com archive (read again on 2026-12-15 at 23:43Z) says \"The Search API allows you to place search fields in your website to search for content within the iTunes Store\", podcasts included. Its Construct a Search page now answers 301 to Apple's newer Search API page (performance-partners.apple.com/search-api), which this machine's DNS filter resolves to 0.0.0.0, so that page was not read. robots.txt on itunes.apple.com disallows /search* for every agent, so under the documented-API rule the search is called by name, the way that documentation describes, and the robots verdict is kept as recorded. Verified on 2026-12-15 with the declared agent and no login: the recorded probe, a podcast search for \"Bill Simmons\", answered HTTP 200 (JSON served as text/javascript) at 23:31:59Z and passed again at 23:45Z, and the callable endpoint gave the same at 23:46Z: 5 shows, the first The Bill Simmons Podcast (collectionId 1043699613, author The Ringer, genre Sports, newest episode 2026-12-14, with its feed URL). The endpoint is callable. It is the name search for the id lookup on the same host (itunes-lookup), which takes collectionId as its podcastId: one Apple API recorded in two manifests. podcast-index-api does the same job with a key."
+}

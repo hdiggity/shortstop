@@ -1,0 +1,95 @@
+{
+  "id": "nhl-network-tv-schedule",
+  "name": "NHL Network TV schedule",
+  "operator": "National Hockey League",
+  "homepage": "https://www.nhl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "network-schedule-today",
+      "about": "Today's NHL Network TV listings (the league's own US channel): every programme with start and end time, title, description and whether it airs live",
+      "url": "https://api-web.nhle.com/v1/network/tv-schedule/now",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "network-schedule",
+      "about": "NHL Network TV listings for one date: every programme with start and end time, title, description and whether it airs live",
+      "url": "https://api-web.nhle.com/v1/network/tv-schedule/{date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-16",
+          "about": "The day; the answer gives the range it can serve (startDate to endDate), about four weeks around today"
+        }
+      }
+    },
+    {
+      "name": "where-to-watch",
+      "about": "Where NHL games can be watched in each country (path from the community reference; answered HTTP 404 on 2026-12-15)",
+      "url": "https://api-web.nhle.com/v1/where-to-watch",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api-web.nhle.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file also disallows named AI training crawlers; ShortstopBot is not named.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://www.nhl.com/info/terms-of-service",
+    "summary": "NHL terms of service (last updated 2025-10-29, read today) allow access, use and display \"only for non-commercial, informational, personal use\", say embedded NHL content \"must be for non-commercial purposes only\", and bar \"unauthorized spidering, scraping, or harvesting of content or information\" and \"any other unauthorized automated means to compile information\".",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:39Z",
+    "url": "https://api-web.nhle.com/v1/network/tv-schedule/now",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 8394,
+    "sample_fields": [
+      "date",
+      "startDate",
+      "endDate",
+      "broadcasts[].startTime",
+      "broadcasts[].endTime",
+      "broadcasts[].durationSeconds",
+      "broadcasts[].title",
+      "broadcasts[].description",
+      "broadcasts[].broadcastStatus"
+    ]
+  },
+  "status": "verified",
+  "notes": "One channel's listings: the league's own NHL Network, served by the same undocumented host as the NHL web API (nhl-api-web), so it is read as a public endpoint. robots.txt allows every path; its Content-Signal says search=yes, ai-train=no, which does not refuse this reader. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:07Z the listings for today (30 programmes, with the range of dates the host serves: 2026-12-01 to 2026-12-29) and for 2026-12-16 (22 programmes) answered HTTP 200 with data. Those two endpoints are callable. Each programme has start and end times (no time zone given), duration, title, description and broadcastStatus, which reads LIVE on programmes that air live (the studio show On The Fly among them) and is empty on the rest. It does not say which network carries each NHL game: that is in the score and schedule answers of nhl-api-web. The where-to-watch path, taken from the community reference (github.com/Zmalski/NHL-API-Reference), answered HTTP 404 at 23:07:53Z, so it takes no parameters."
+}

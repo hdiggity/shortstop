@@ -1,0 +1,74 @@
+{
+  "id": "betdaq-api",
+  "name": "BETDAQ API",
+  "operator": "BETDAQ (Entain)",
+  "homepage": "https://www.betdaq.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer",
+      "horse-racing",
+      "tennis",
+      "cricket",
+      "golf",
+      "greyhound-racing",
+      "rugby-union",
+      "darts"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "odds",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "login",
+    "env": [
+      "BETDAQ_USERNAME",
+      "BETDAQ_PASSWORD"
+    ],
+    "signup": "https://www.betdaq.com",
+    "cost": "paid",
+    "documented": true,
+    "limits": "SOAP web services; read-only methods take the username, secure methods the username and password; access needs a verified account, an application and a one-off fee"
+  },
+  "endpoints": [
+    {
+      "name": "read-only-service",
+      "about": "SOAP read-only service: event tree, markets and prices",
+      "url": "https://api.betdaq.com/v2.0/ReadOnlyService.asmx",
+      "format": "xml"
+    }
+  ],
+  "robots": {
+    "url": "https://api.betdaq.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://api.betdaq.com/v2.0/ReadOnlyService.asmx?WSDL",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 5659,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers. robots.txt on api.betdaq.com allows every path (Content-Signal search=yes, ai-train=no), but on 2026-12-15T21:17:53Z the read-only service's WSDL answered the declared agent 403 with a Cloudflare page (\"Sorry, you have been blocked. You are unable to access betdaq.com\"). One request, not retried. BETDAQ's help centre, as quoted in search results, describes SOAP web services for a verified account after an application and a one-off access fee; the documentation itself was not opened. Second pass, 2026-12-15T21:38Z: the help-centre article the docs field named (betdaq.zendesk.com/hc/en-gb/articles/360020067139-API-access) answered 404, \"The page you were looking for doesn't exist\", so docs is now null and access.basis is left out; no working documentation URL was found on this pass. The status rests on the 403 from api.betdaq.com, which was not requested again."
+}

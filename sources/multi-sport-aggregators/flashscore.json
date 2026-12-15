@@ -1,0 +1,126 @@
+{
+  "id": "flashscore",
+  "name": "Flashscore",
+  "operator": "Livesport s.r.o.",
+  "homepage": "https://www.flashscore.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "tennis",
+      "basketball",
+      "ice-hockey",
+      "american-football",
+      "baseball",
+      "cricket",
+      "rugby-union",
+      "rugby-league",
+      "handball",
+      "volleyball",
+      "golf",
+      "motorsport",
+      "esports",
+      "australian-football",
+      "futsal",
+      "floorball"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home page",
+      "url": "https://www.flashscore.com/",
+      "format": "html",
+      "about": "Flashscore's home page: the site shell and the competition menu. Today's matches load in the browser from Flashscore's feed hosts and are not in the HTML"
+    },
+    {
+      "name": "results",
+      "about": "Latest results and next fixtures of one league or cup on Flashscore (for example the Premier League or the NBA): kick-off time, round, both teams and final score, carried in the page as Flashscore's encoded feed (cjs.initialFeeds \"summary-results\" and \"summary-fixtures\")",
+      "url": "https://www.flashscore.com/{sport}/{country}/{competition}/results/",
+      "format": "html",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball",
+            "hockey",
+            "american-football",
+            "baseball",
+            "handball",
+            "volleyball",
+            "rugby-union",
+            "rugby-league",
+            "cricket",
+            "aussie-rules",
+            "futsal",
+            "floorball"
+          ],
+          "default": "football",
+          "example": "football",
+          "about": "Flashscore's sport path: football is soccer, hockey is ice hockey, aussie-rules is Australian football"
+        },
+        "country": {
+          "type": "slug",
+          "example": "england",
+          "about": "The competition's country or region as Flashscore writes it in the address (england, spain, usa; europe or world for international competitions)"
+        },
+        "competition": {
+          "type": "slug",
+          "example": "premier-league",
+          "about": "The competition as Flashscore writes it in the address (premier-league, laliga, nba)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.flashscore.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for the home page or a competition's /{sport}/{country}/{competition}/results/ page. For every agent the file disallows the top-level /live/, /finished/, /scheduled/, /my/, /standings/, /draw/ and /newsfeed/ pages, the live, my, finished, scheduled and watch/yesterday pages under each sport (for example /basketball/live/) and the */day-N/ pages; a competition's own pages (results, fixtures, standings) are not disallowed. It disallows every path for 14 named agents (Bytespider, cohere-ai, Diffbot, DuckAssistBot and others); ShortstopBot is not named. No usage preferences, no crawl delay."
+  },
+  "terms": {
+    "url": "https://www.flashscore.com/terms-of-use/",
+    "summary": "The Terms of Use say 'You may not burden our server on which the Site is hosted with automated requests' and that 'you are not permitted to use the content of the website by embedding, aggregating, scraping or recreating it without our express consent'. Database content may not be extracted or made public without explicit consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:48:03Z",
+    "url": "https://www.flashscore.com/football/england/premier-league/results/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 1562791,
+    "sample_fields": [
+      "initialFeeds",
+      "summary-results",
+      "summary-fixtures",
+      "¬AE÷",
+      "¬AG÷"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15 on a competition's results page; the home page carries no match data. robots.txt allows the home page and every competition page (its rules disallow the top-level and per-sport live, finished, scheduled and my lists, the top-level /standings/, /draw/ and /newsfeed/, and the */day-N/ pages, not a competition's own pages), and nothing refused the declared agent. https://www.flashscore.com/football/england/premier-league/results/ answered 200 at 22:48:03Z (1,562,791 bytes, server nginx, no usage-preference header) with the season's latest 20 results (of 150 played) and next 20 fixtures (of 230) in the page as cjs.initialFeeds \"summary-results\" and \"summary-fixtures\", in Flashscore's own encoding: records split by ¬~, fields by ¬, key and value by ÷; AE home team, AF away team, AG and AH the score, AD kick-off as a Unix time, ER the round. /basketball/usa/nba/results/ answered 200 at 22:49:26Z the same way (14 latest NBA results, 18 next games). The probe passed again at 22:51:21Z, and the results endpoint called with its examples answered 200 at 22:51:27Z (cache-control max-age=300). Only football and basketball were called; the other sport values are sport sections that robots.txt names. The home page (checked earlier the same day: 200, 543,932 bytes) holds only the site shell and menu; its matches load by script from Flashscore's feed hosts (flashscore.ninja), which are not listed. Livesport, the operator, also sells licensed data feeds."
+}

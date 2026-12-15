@@ -1,0 +1,149 @@
+{
+  "id": "kenpom",
+  "name": "KenPom API",
+  "operator": "The Forecast Factory LLC (Ken Pomeroy, kenpom.com)",
+  "homepage": "https://kenpom.com",
+  "docs": "https://kenpom.com/api-documentation.php",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NCAA Division I men's basketball"
+    ],
+    "data": [
+      "rankings",
+      "stats",
+      "history",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "KENPOM_API_KEY"
+    ],
+    "signup": "https://kenpom.com/register-api.php",
+    "cost": "paid",
+    "documented": true,
+    "limits": "$145.00 a year, kenpom.com web access included (register-api.php, read 2026-12-15); no rate limit is published. The key goes in an Authorization: Bearer header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "ratings",
+      "about": "KenPom ratings for every NCAA Division I men's basketball team in a season: adjusted efficiency margin, offensive and defensive efficiency, tempo, luck and strength of schedule, each with its rank",
+      "url": "https://kenpom.com/api.php?endpoint=ratings&y={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "default": "2027",
+          "about": "Season by its ending year: 2027 is the 2026-27 season"
+        }
+      }
+    },
+    {
+      "name": "fanmatch",
+      "about": "KenPom predictions for every NCAA men's basketball game on one day: predicted score, win probability, tempo and thrill score, with each team's KenPom rank",
+      "url": "https://kenpom.com/api.php?endpoint=fanmatch&d={date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2024-11-24",
+          "about": "A game day up to and including today; later days are not available"
+        }
+      }
+    },
+    {
+      "name": "ratings-archive",
+      "about": "KenPom ratings for every NCAA Division I men's basketball team as they stood on a past date, with the change to the final ratings",
+      "url": "https://kenpom.com/api.php?endpoint=archive&d={date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2025-02-15",
+          "about": "The day whose ratings to return"
+        }
+      }
+    },
+    {
+      "name": "four-factors",
+      "about": "Four Factors for every NCAA Division I men's basketball team in a season: effective field goal, turnover, offensive rebound and free throw rates on offense and defense, with ranks",
+      "url": "https://kenpom.com/api.php?endpoint=four-factors&y={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "default": "2027",
+          "about": "Season by its ending year: 2027 is the 2026-27 season"
+        }
+      }
+    },
+    {
+      "name": "conf-ratings",
+      "about": "KenPom conference strength for a season: the net rating of a team expected to go .500 in each conference's play",
+      "url": "https://kenpom.com/api.php?endpoint=conf-ratings&y={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "default": "2027",
+          "about": "Season by its ending year: 2027 is the 2026-27 season"
+        }
+      }
+    },
+    {
+      "name": "teams",
+      "about": "NCAA Division I men's basketball teams in a season with KenPom team id, conference, head coach and arena",
+      "url": "https://kenpom.com/api.php?endpoint=teams&y={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "default": "2027",
+          "about": "Season by its ending year: 2027 is the 2026-27 season"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://kenpom.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); asks 5 s between requests; usage: search=yes, ai-train=no. A no to training only, so it does not refuse this reader.",
+    "crawl_delay_s": 5,
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://kenpom.com/terms.php",
+    "summary": "The site terms forbid any automated means of access to the web site without written permission (clause I), forbid redistributing or storing the content elsewhere (G, H), and forbid using its statistics to build a competing database or service (J). They do not say what an API subscriber may show.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:20:08Z",
+    "url": "https://kenpom.com/api.php?endpoint=ratings&y=2027",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 41,
+    "sample_fields": [
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented, paid API (api-documentation.php, read 2026-12-15). Without a key, ratings for 2027 answered 401 JSON {\"error\":\"Unauthorized: Missing API key\"} at 22:20Z. The key goes in an Authorization: Bearer header, not in the URL; a deployment must add that header for these endpoints to answer. Params from documentation, not called: every endpoint is /api.php?endpoint=<name>, with y (season by ending year), d (YYYY-MM-DD), team_id and c (conference) as documented; the examples are the documentation's own (y=2025, d=2024-11-24, d=2025-02-15). Point distribution, height, misc-stats, program-ratings and conferences are documented too and not listed. The price on register-api.php, read today, is $145.00 a year with web access (an earlier note said $95.00). Separately, kenpom.com's free ratings table on the home page answered ShortstopBot 200 earlier on 2026-12-15 and robots.txt allows it (5 s between requests); it is a public page and would need its own manifest. A second check at 22:44-22:51Z: the probe answered 401 again, and api-documentation.php shows the bearer header and the endpoints, parameters and examples used here."
+}

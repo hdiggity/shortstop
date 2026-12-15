@@ -1,0 +1,66 @@
+{
+  "id": "lkl-site",
+  "name": "LKL website",
+  "operator": "Lietuvos krepšinio lyga (LKL, Lithuanian Basketball League)",
+  "homepage": "https://lkl.lt",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "LKL (Betsafe-LKL)"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "LKL (Lithuania) home page: latest results and fixtures",
+      "url": "https://lkl.lt/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://lkl.lt/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:54Z",
+    "url": "https://lkl.lt/",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 5039,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). On 2026-12-15T21:18:54Z the home page answered the declared agent 403 with a Cloudflare challenge page (\"Just a moment...\", cf-mitigated: challenge); robots.txt answered 403 as well, which the robots tool records as no robots.txt. One request, not retried. The league's results and statistics pages were therefore not seen."
+}

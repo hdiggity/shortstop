@@ -1,0 +1,85 @@
+{
+  "id": "roanuz-cricket-api",
+  "name": "Roanuz Cricket API",
+  "operator": "Roanuz Softwares Private Limited",
+  "homepage": "https://www.cricketapi.com",
+  "docs": "https://www.cricketapi.com/v5/docs/",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "Indian Premier League"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ROANUZ_PROJECT_KEY",
+      "ROANUZ_API_KEY"
+    ],
+    "signup": "https://console.roanuz.com/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "No free plan (sales offer a free demo). Essential INR 15,902/month billed annually (17,669 monthly): 100 matches and 400,000 requests a month, 14 APIs; Business INR 27,999 (34,999 monthly): 200 matches, 800,000 requests, 21 APIs; Business+ INR 47,999 (59,999 monthly): every match, 1,600,000 requests, 25+ APIs; Enterprise by quote. 32 to 128 concurrent requests per token (pricing page, 2026-12-15)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "auth",
+      "url": "https://api.sports.roanuz.com/v5/core/{ROANUZ_PROJECT_KEY}/auth/",
+      "format": "json",
+      "about": "POST with the API key; returns the access token every other call sends in an rs-token header"
+    },
+    {
+      "name": "featured-matches",
+      "url": "https://api.sports.roanuz.com/v5/cricket/{ROANUZ_PROJECT_KEY}/featured-matches-2/",
+      "format": "json",
+      "about": "Curated list of current and upcoming high-interest matches with their match keys"
+    },
+    {
+      "name": "match",
+      "url": "https://api.sports.roanuz.com/v5/cricket/{ROANUZ_PROJECT_KEY}/match/{matchKey}/",
+      "format": "json",
+      "about": "One match by key: teams, toss, status, innings scores and players"
+    },
+    {
+      "name": "ball-by-ball",
+      "url": "https://api.sports.roanuz.com/v5/cricket/{ROANUZ_PROJECT_KEY}/match/{matchKey}/ball-by-ball/",
+      "format": "json",
+      "about": "Deliveries of one match over by over, with runs, wickets and commentary"
+    }
+  ],
+  "robots": {
+    "url": "https://api.sports.roanuz.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.cricketapi.com/legal/API-Terms-of-use/",
+    "summary": "The API terms grant a limited, non-transferable, non-sublicensable licence \"solely to use the Roanuz Cricket API on its software and devices for the customer's end users\". The customer may not sell, distribute or \"act as an intermediary or provider\" of the API, may not edit or summarise its content without permission, and needs one licence per project.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "needs-key on 2026-12-15: a documented, paid API; an account at console.roanuz.com gives a project key and an API key. Not callable through Shortstop yet, so no endpoint takes params: every data call sends a short-lived token in an rs-token request header (from a POST to the auth route), and the reader only sends keys in the URL. The official docs page (200 to the declared agent) lists the endpoint families: featured matches, fixtures, tournament tables, match, ball-by-ball, overs summary, live and pre-match odds, fantasy, tournament stats, rankings, commentary and news; the paths above match third-party copies of the v5 reference, and an earlier request to featured-matches with the placeholder project key answered 404. Prices are in rupees on the pricing page, read 2026-12-15."
+}

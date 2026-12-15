@@ -1,0 +1,69 @@
+{
+  "id": "over-the-cap",
+  "name": "Over the Cap NFL contracts",
+  "operator": "Over the Cap",
+  "homepage": "https://overthecap.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "contracts",
+      "about": "Every active NFL player contract in one table: player, position, team, total value, average per year, total guaranteed and percent guaranteed",
+      "url": "https://overthecap.com/contracts",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://overthecap.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://overthecap.com/contracts",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 781977,
+    "sample_fields": [
+      "Total Value",
+      "APY",
+      "% Guaranteed"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt says Allow: / for *, and /contracts answered at 21:15:33Z with one HTML table of 2,024 rows, among its columns Total Value, APY and % Guaranteed. Called today: contracts (200, again at 21:31Z); read once more at 21:32Z: one table of 2,024 rows with its header, columns Player, Pos., Team, Total Value, APY, Total Guaranteed, Avg. Guarantee/Year and % Guaranteed, Patrick Mahomes first. It is one 782 KB page; the site's per-team cap pages were not requested."
+}

@@ -1,0 +1,74 @@
+{
+  "id": "sfbb-player-id-map",
+  "name": "Smart Fantasy Baseball player ID map",
+  "operator": "Smart Fantasy Baseball",
+  "homepage": "https://www.smartfantasybaseball.com",
+  "docs": "https://www.smartfantasybaseball.com/tools/",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB"
+    ],
+    "data": [
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published that were read today",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "player-ids",
+      "about": "MLB player id crosswalk as one CSV (about 1.7 MB, 3,982 players, active and retired): ids at MLBAM, FanGraphs, Baseball-Reference, Retrosheet, ESPN, Yahoo, CBS, NFBC, Fantrax, Rotowire, FanDuel, DraftKings, Ottoneu, Baseball Prospectus and others, with name, birth date, team, position, bats and throws",
+      "url": "https://www.smartfantasybaseball.com/PLAYERIDMAPCSV",
+      "format": "csv",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.smartfantasybaseball.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The address redirects to a published Google Sheet: docs.google.com allows /spreadsheet (group *) and asks 1 s between requests; the sheets.googleusercontent.com host the file came from has no robots.txt (HTTP 404)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Smart Fantasy Baseball",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:11Z",
+    "url": "https://www.smartfantasybaseball.com/PLAYERIDMAPCSV",
+    "status": 200,
+    "content_type": "text/csv; charset=utf-8",
+    "bytes": 1679971,
+    "sample_fields": [
+      "IDPLAYER",
+      "MLBID",
+      "IDFANGRAPHS",
+      "BREFID",
+      "RETROID",
+      "ESPNID",
+      "YAHOOID",
+      "ACTIVE"
+    ]
+  },
+  "status": "verified",
+  "notes": "The fantasy-baseball community's player id map, kept by Smart Fantasy Baseball and published as a Google Sheet. Its tools page (read on 2026-12-15) offers this address as \"PLAYERIDMAP CSV\" beside the Excel file and a web view, with a change log and posts on keeping it updated in a spreadsheet, so access.basis is documented-api. On 2026-12-15 the address redirected twice (to docs.google.com, then a sheets.googleusercontent.com host) and answered 200 text/csv: 3,982 players (2,088 marked active) with 46 id and name columns. The probe passed again at 21:49Z, and a call and a full read at about 21:55Z gave the same counts. The Google response carries X-Robots-Tag: noindex, nofollow, nosnippet, an instruction to search engines about indexing; it is not a usage preference (Content-Signal or Content-Usage), so it does not refuse this reader. The whole file comes back on every read (1.7 MB): right for loading, heavy for one question."
+}

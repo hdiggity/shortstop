@@ -1,0 +1,98 @@
+{
+  "id": "sportradar-racing",
+  "name": "Sportradar Formula 1 API",
+  "operator": "Sportradar",
+  "homepage": "https://developer.sportradar.com",
+  "docs": "https://developer.sportradar.com/racing/reference/f1-overview",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Formula 1"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "live",
+      "rankings",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTRADAR_FORMULA1_API_KEY"
+    ],
+    "signup": "https://developer.sportradar.com/getting-started/docs/make-your-first-call",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Trial keys: 30-day trial, 1,000 requests per rolling 30 days, 1 query per second; a trial key is issued per product (Sportradar's account docs, read 2026-12-15). Over either limit the API answers 429. Production access is by contract.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "seasons",
+      "about": "Every Formula 1 season Sportradar holds, a complete historical list, each with its season stage id for stage-summary",
+      "url": "https://api.sportradar.com/formula1/trial/v2/en/seasons.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "stage-summary",
+      "about": "One Formula 1 stage in detail: a season's schedule and driver and team standings, an event's sessions, or a race's, qualifying's or practice's results and laps",
+      "url": "https://api.sportradar.com/formula1/trial/v2/en/sport_events/sr:stage:{stageId}/summary.json",
+      "format": "json",
+      "params": {
+        "stageId": {
+          "type": "int",
+          "example": "1190921",
+          "about": "The number in a Sportradar stage id (sr:stage:1190921), from seasons or from a season's summary"
+        }
+      }
+    },
+    {
+      "name": "probabilities",
+      "about": "Formula 1 win probabilities for one season, event or race stage: each driver's chance to win the race or the championship",
+      "url": "https://api.sportradar.com/formula1/trial/v2/en/sport_events/sr:stage:{stageId}/probabilities.json",
+      "format": "json",
+      "params": {
+        "stageId": {
+          "type": "int",
+          "example": "1189123",
+          "about": "The number in a Sportradar stage id (sr:stage:1189123) for a season, event or race"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.sportradar.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: use is governed by the agreement accepted when a key is issued.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:49:29Z",
+    "url": "https://api.sportradar.com/formula1/trial/v2/en/seasons.json",
+    "status": 403,
+    "content_type": "",
+    "bytes": 245,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a request with no key answered HTTP 403 with a small \"Authentication Error\" page at 19:49Z and again at 22:36Z on 2026-12-15, as the docs describe. The key goes in an x-api-key header. Paths follow the F1 v2 reference (the stage summary and stage probabilities pages, read 2026-12-15): formula1/{access_level}/v2/{language}/..., with trial replaced by production after upgrading. Stage ids look like sr:stage:1190921; the URL writes the prefix and takes the number. Params from documentation, not called: the examples are the reference pages' own defaults. Rechecked against the reference on 2026-12-15: the stage summary and stage probabilities pages give formula1/{access_level}/v2/{language_code}/sport_events/{stage_id}/summary and /probabilities with sr:stage:1190921 and sr:stage:1189123 as defaults, and the F1 Seasons page describes \"a complete historical list of available seasons\" at /seasons, so the seasons about line no longer says only the current and previous season. The reference also lists stage schedule, competitor and team profiles, deleted stages and merge mappings, not listed here. The variable is separate from SPORTRADAR_API_KEY (see sportradar in multi-sport-aggregators) because trial keys are issued per product. Sportradar sells MotoGP, IndyCar, Formula E, NASCAR and rally APIs through the same portal; those were not added."
+}

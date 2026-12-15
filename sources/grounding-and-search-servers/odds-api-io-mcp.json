@@ -1,0 +1,72 @@
+{
+  "id": "odds-api-io-mcp",
+  "name": "Odds-API.io MCP connector",
+  "operator": "Odds-API.io",
+  "homepage": "https://odds-api.io",
+  "docs": "https://docs.odds-api.io/mcp-connector",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets",
+      "schedule",
+      "live",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "ODDS_API_IO_KEY"
+    ],
+    "signup": "https://odds-api.io/pricing",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Needs an Odds-API.io account with an active paid plan; the connector uses that plan's key, bookmakers and limits (plans in the odds-api-io manifest). OAuth 2.1 sign-in, or the API key in an Authorization: Bearer header for clients that cannot sign in.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "mcp",
+      "about": "Remote Model Context Protocol server (Streamable HTTP, POST only) with 36 tools for events, live and pre-match odds across bookmakers, closing odds and final results",
+      "url": "https://mcp.odds-api.io/mcp",
+      "format": "mcp"
+    }
+  ],
+  "robots": {
+    "url": "https://mcp.odds-api.io/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:56Z",
+    "url": "https://mcp.odds-api.io/mcp",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 76,
+    "sample_fields": [
+      "error",
+      "error_description"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: the hosted MCP connector for the Odds-API.io odds API (the REST source is the odds-api-io manifest), documented at docs.odds-api.io/mcp-connector (read earlier today): the URL, Streamable HTTP POST-only transport, OAuth 2.1 with dynamic client registration, a Bearer-key fallback and the paid-plan requirement. robots.txt allows / and says ai-train=no, which is about training and not this reader. A GET of /mcp with no key answered 401 JSON {\"error\":\"invalid_token\",\"error_description\":\"Missing Authorization header\"} at 21:20Z and again at 21:35Z: it asks for a key and refuses nothing. MCP is POSTed JSON-RPC, so nothing is callable through typed URL parameters."
+}

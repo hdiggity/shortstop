@@ -1,0 +1,68 @@
+{
+  "id": "psa-squash-tour",
+  "name": "PSA Squash Tour",
+  "operator": "Professional Squash Association",
+  "homepage": "https://www.psasquashtour.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "squash"
+    ],
+    "competitions": [
+      "PSA World Tour",
+      "PSA World Championships"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "schedule",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "PSA World Tour site",
+      "url": "https://www.psasquashtour.com/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.psasquashtour.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:14Z",
+    "url": "https://www.psasquashtour.com/",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 919,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked today by the source's own servers: the home page answered the declared agent with 403 from CloudFront (\"Request blocked. We can't connect to the server for this app or website at this time\"). robots.txt has no rule against it. Not asked again. PSA rankings and results are read through squashinfo instead."
+}

@@ -1,0 +1,81 @@
+{
+  "id": "exa-search-api",
+  "name": "Exa search API",
+  "operator": "Exa Labs",
+  "homepage": "https://exa.ai",
+  "docs": "https://docs.exa.ai",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "EXA_API_KEY"
+    ],
+    "signup": "https://dashboard.exa.ai",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Starter (free): $10 in credits every month plus a one-time $10 onboarding bonus, 10 queries a second. /search costs $4 per 1,000 requests (lite, instant) or $7 (auto, fast) for up to 10 results, $1 per 1,000 results beyond that. The key goes in the x-api-key header; every call is a POST with a JSON body.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Searches Exa's own web index for pages matching a query (news, previews, recaps) and returns titles, URLs, dates and page text",
+      "url": "https://api.exa.ai/search",
+      "format": "json"
+    },
+    {
+      "name": "contents",
+      "about": "The clean text of pages given their URLs, from the index or fetched live",
+      "url": "https://api.exa.ai/contents",
+      "format": "json"
+    },
+    {
+      "name": "answer",
+      "about": "A short answer to a question with the web sources it cites",
+      "url": "https://api.exa.ai/answer",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.exa.ai/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://exa.ai/terms-of-service",
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:46Z",
+    "url": "https://api.exa.ai/search",
+    "status": 404,
+    "content_type": "application/json",
+    "bytes": 86,
+    "sample_fields": [
+      "requestId",
+      "error",
+      "tag"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (docs.exa.ai) where every call is a POST with a JSON body and the key in the x-api-key header, so no endpoint is callable through typed URL parameters and none has params. robots.txt on api.exa.ai is absent (404) and the host answered this agent: a GET of /search with no key answered 404 JSON (tag NOT_FOUND) at 21:20Z and again at 21:35Z, which says nothing about the data and refuses nothing. How it gets results, as a record: Exa runs its own crawler, ExaSearchBot (user agent \"Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)\"), which signs every request with Web Bot Auth and respects robots.txt; when no robots.txt group names ExaSearchBot it follows the rules a site sets for major search engines before the * group, and pages fetched on a user's request go out as ExaUser (https://crawler.exa.ai/, read earlier today). Worth having: the free monthly credit covers about 1,400 to 2,500 searches."
+}

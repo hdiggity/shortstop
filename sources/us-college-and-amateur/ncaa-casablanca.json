@@ -1,0 +1,98 @@
+{
+  "id": "ncaa-casablanca",
+  "name": "NCAA.com scoreboard JSON (casablanca), archive",
+  "operator": "National Collegiate Athletic Association (NCAA.com is run by Turner Sports Interactive)",
+  "homepage": "https://www.ncaa.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NCAA Division I men's basketball"
+    ],
+    "data": [
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Archived NCAA Division I men's college basketball scoreboard for one past date, through the 2024-25 season (the archive ends with the April 7, 2025 national championship): every game with final score, winner, seeds and ranks, conferences, NCAA tournament round and region, TV network and start time",
+      "url": "https://data.ncaa.com/casablanca/scoreboard/{sport}/{division}/{date}/scoreboard.json",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "basketball-men"
+          ],
+          "default": "basketball-men",
+          "example": "basketball-men"
+        },
+        "division": {
+          "type": "enum",
+          "values": [
+            "d1"
+          ],
+          "default": "d1",
+          "example": "d1"
+        },
+        "date": {
+          "type": "date",
+          "format": "YYYY/MM/DD",
+          "example": "2025-03-21",
+          "about": "A past game day, no later than 2025-04-07 (the 2024-25 national championship); the 2025-26 season is not in the archive"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://data.ncaa.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt on this host"
+  },
+  "terms": {
+    "url": "https://www.ncaa.com/tos",
+    "summary": "The NCAA.com terms (the site is run by Turner Sports Interactive for the NCAA) say NCAA Content, which they define to include statistics and updated scores, may not be reproduced, published, transmitted or used for commercial purposes without permission. No clause on robots or automated access was found in them.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:50Z",
+    "url": "https://data.ncaa.com/casablanca/scoreboard/basketball-men/d1/2025/03/20/scoreboard.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 22397,
+    "sample_fields": [
+      "updated_at",
+      "games[].game.gameID",
+      "games[].game.gameState",
+      "games[].game.startTimeEpoch",
+      "games[].game.home.score",
+      "games[].game.away.score",
+      "games[].game.currentPeriod",
+      "games[].game.contestClock"
+    ]
+  },
+  "status": "verified",
+  "notes": "NCAA.com's old scoreboard files, now history only. The host serves no robots.txt (404), so nothing objects. On 2026-12-15 the recorded probe (re-run at 22:16Z and 22:29Z) and calls of scoreboard answered the declared agent with no login, so it is verified as an archive: men's Division I 2025-03-21 (16 games, updated_at 03-23-2025), 2025-04-07 (the national championship, Florida 65, Houston 63) and 2024-04-08 (UConn 75, Purdue 60) answered 200 with games at 22:31Z to 22:35Z. The paths for 2025/11/03 (opening day of 2025-26, at 22:33Z) and 2026/12/15 (earlier that day) answered 404 NoSuchKey, so the files end with the 2024-25 season and are not a live source; ncaa.com now loads scores from sdataprod.ncaa.com (see ncaa-graphql-sdataprod). Seasons before 2023-24 were not checked. Only basketball-men/d1 was requested; other sports and divisions are believed to follow the same URL shape and were not checked. Each game carries its ncaa.com page id in games[].game.url, but the old per-game files (casablanca/game/{id}/boxscore.json) answered 404 NoSuchKey for both that id and games[].game.gameID, so no box score or play-by-play is offered."
+}

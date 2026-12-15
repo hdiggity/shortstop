@@ -1,0 +1,94 @@
+{
+  "id": "vimeo-api",
+  "name": "Vimeo API",
+  "operator": "Vimeo.com, Inc.",
+  "homepage": "https://vimeo.com",
+  "docs": "https://developer.vimeo.com/api/reference",
+  "kind": "search",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "VIMEO_ACCESS_TOKEN"
+    ],
+    "signup": "https://developer.vimeo.com/apps",
+    "cost": "free",
+    "documented": true,
+    "limits": "Per user per minute, by account plan: past the limit the API answers 429 and refuses for up to a minute (help.vimeo.com, read today). The numbers are on the Developer Site, whose page is drawn by script and gave this client no text.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "video-search",
+      "about": "Search public Vimeo videos by words (cycling, climbing, surf and other films from makers, federations and clubs): title, description, length, upload time, uploader and link",
+      "url": "https://api.vimeo.com/videos?query={query}&sort={sort}&per_page={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "cycling",
+          "about": "Words to search for in titles, descriptions and tags"
+        },
+        "sort": {
+          "type": "enum",
+          "values": [
+            "relevant",
+            "date",
+            "plays",
+            "likes"
+          ],
+          "default": "relevant",
+          "example": "date",
+          "about": "Order of results: best match, newest, most played or most liked"
+        },
+        "limit": {
+          "type": "int",
+          "example": "10",
+          "default": "10",
+          "about": "How many videos, at most 100"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.vimeo.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:39Z",
+    "url": "https://api.vimeo.com/videos?query=cycling",
+    "status": 401,
+    "content_type": "application/vnd.vimeo.error+json",
+    "bytes": 182,
+    "sample_fields": [
+      "error",
+      "developer_message",
+      "error_code"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Vimeo documents its API for outside programs at developer.vimeo.com. Every developer creates an API app on the Developer Site from a Vimeo account and uses a personal access token or the app's client credentials (help.vimeo.com, \"How to create an API app\", read today); no fee for the API is named on the help pages read today, so cost is recorded as free. Without a token the recorded probe, a video search, answered 401 (error_code 8003, \"The app didn't receive the user's credentials.\") again at 23:22Z and 23:45Z. api.vimeo.com's robots.txt has no rule for the path. The video search is callable, params from documentation, not called: the reference page is drawn by script, so the query, sort and per_page parameters are as the reference is recalled and as third-party guides read today describe them. Low sports value: film-makers, some federations and clubs publish here (cycling, climbing and surf films), no league highlights."
+}

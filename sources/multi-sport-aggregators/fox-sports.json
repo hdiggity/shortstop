@@ -1,0 +1,171 @@
+{
+  "id": "fox-sports",
+  "name": "FOX Sports",
+  "operator": "FOX Sports (Fox Corporation)",
+  "homepage": "https://www.foxsports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "golf",
+      "tennis",
+      "mma",
+      "motorsport"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "WNBA",
+      "NCAA football",
+      "NCAA basketball"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "news",
+      "stats",
+      "odds",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scores",
+      "about": "FOX Sports scores page for every sport today: each league's games with teams, score or start time, status and TV network",
+      "url": "https://www.foxsports.com/scores",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "scoreboard",
+      "about": "FOX Sports scores page for one league's current game day (NFL and college football: the current week): teams, score or start time, status",
+      "url": "https://www.foxsports.com/{league}/scores",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball",
+            "wnba"
+          ],
+          "example": "nfl"
+        }
+      }
+    },
+    {
+      "name": "scoreboard-date",
+      "about": "FOX Sports scores page for one NBA, NHL, MLB or college basketball game day: final scores, live scores or start times",
+      "url": "https://www.foxsports.com/{league}/scores?date={date}",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "nhl",
+            "mlb",
+            "college-basketball"
+          ],
+          "example": "nba"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "The game day, US Eastern"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "FOX Sports standings page for one league: wins, losses, percentage and games behind, by division and conference",
+      "url": "https://www.foxsports.com/{league}/standings",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl"
+          ],
+          "example": "nfl"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "FOX Sports odds page for one league's upcoming games: point spread, moneyline and over/under total",
+      "url": "https://www.foxsports.com/{league}/odds",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball"
+          ],
+          "example": "nba"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.foxsports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /scores, /{league}/scores, /{league}/standings, /{league}/odds and /betting/{league}; no usage preference stated"
+  },
+  "terms": {
+    "url": "https://www.foxsports.com/terms-of-use",
+    "summary": "The Terms of Use (last revised 08/21/2025) say 'Except as expressly permitted in these Terms of Use, you may not copy, download, stream, scrape, capture, reproduce ... display ... or otherwise use any Content', say unauthorized scraping of any content is strictly prohibited, and forbid copying, data mining or scraping the content to train any artificial intelligence system.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:12:37Z",
+    "url": "https://www.foxsports.com/scores",
+    "status": 200,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 236384,
+    "sample_fields": [
+      "score-chip",
+      "score-team-name",
+      "score-game-status",
+      "scores-team-record"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt on www.foxsports.com has no rule against these paths and states no usage preference, and every page requested answered the declared agent with 200 server-rendered HTML. The probe (/scores, 22:12Z) listed the day's 13 games as score chips with teams, records, start times and odds. Called that day with the examples: scoreboard (NFL: the 15 final scores of the current week), scoreboard-date (NBA 2026-12-14: 11 finals), standings (NFL: 32 teams by division) and odds (NBA: /nba/odds redirects to /betting/nba, which robots.txt also allows, with spreads and moneylines for upcoming games). Enum values other than the examples follow the same URL pattern and were not each requested. The JSON API behind the site is refused: robots.txt on api.foxsports.com disallows every path for all agents (Disallow: /, checked 2026-12-15), so that host is never requested. The page footer reads 'Fox Media LLC', a Fox Corporation company. A second check the same day found robots.txt unchanged (it disallows only /maintenance/, /foxbox/ and /xid); the probe passed again at 22:48Z, and scoreboard-date (NBA 2026-12-14: 11 finals), odds (redirected to /betting/nba: spread, moneyline and total for upcoming games), standings (NFL: eight division tables) and scoreboard (NFL: the current week's finals) answered 200 with the examples at 22:49-22:57Z, with no usage-preference header and robots meta 'index, follow'."
+}

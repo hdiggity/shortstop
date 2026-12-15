@@ -1,0 +1,111 @@
+{
+  "id": "dtm",
+  "name": "DTM results and standings (api.dtm.com)",
+  "operator": "ADAC (DTM)",
+  "homepage": "https://www.dtm.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "DTM"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; responses carry cache-control max-age=120",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "DTM championship standings for one season: drivers, teams and manufacturers with position, total points and points per race; the table is a JSON string in wigeStandingses[].jsonText",
+      "url": "https://api.dtm.com/data?query=wigeStandings&raceSeries=DTM&startDate={year}-01-01&endDate={year}-12-31&lang=en",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "Classification of every DTM session (practice, qualifying, races) at events between two dates: position, number, driver, team, car, laps, time, gap, best lap and sectors; each session is a JSON string in wigeResultses[].jsonText",
+      "url": "https://api.dtm.com/data?query=wigeResults&raceSeries=DTM&startDate={from}&endDate={to}&lang=en",
+      "format": "json",
+      "params": {
+        "from": {
+          "type": "date",
+          "example": "2026-10-09",
+          "about": "First day, such as an event's Friday"
+        },
+        "to": {
+          "type": "date",
+          "example": "2026-10-11",
+          "about": "Last day; a whole season is YYYY-01-01 to YYYY-12-31 (about 600 KB)"
+        }
+      }
+    },
+    {
+      "name": "events",
+      "about": "DTM event calendar, every event since 2022: name, slug, track, country, start and end times and whether it has ended",
+      "url": "https://api.dtm.com/data?query=events&lang=en",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "results-page",
+      "about": "The results page on dtm.com: a JavaScript shell that reads the API above",
+      "url": "https://www.dtm.com/en/results",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://api.dtm.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 on the API host, which is no objection; www.dtm.com/robots.txt matches no rule for /en/results (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:21:32Z",
+    "url": "https://api.dtm.com/data?query=wigeStandings&raceSeries=DTM&startDate=2026-01-01&endDate=2026-12-31&lang=en",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 92767,
+    "sample_fields": [
+      "wigeStandingses[].wigeEventId",
+      "wigeStandingses[].raceSeries",
+      "wigeStandingses[].startDate",
+      "wigeStandingses[].endDate",
+      "wigeStandingses[].jsonText"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON API behind dtm.com (api.dtm.com/data), served without documentation for outside programs, so it is read as a public endpoint; its query names and date ranges come from the site's own script (js/app.c9557110.js), which also appends lang=en. The API host has no robots.txt (HTTP 404) and www.dtm.com's matches no rule, so nothing refuses this reader. Re-checked on 2026-12-15 between 23:34Z and 23:38Z with the declared agent and no login, four requests to the API, all HTTP 200 with data: the recorded probe passed; the standings and results endpoints, read with their examples, gave the 2026 standings (22 drivers, 11 teams, 8 manufacturers, provisional after Round 8 at Hockenheim, Thomas Preining first on 225 points) and the Hockenheim weekend of 9 to 11 October (six sessions: two practices, two qualifyings, Race 1 won by Lucas Auer, Race 2 by Maro Engel); and the call tool read the event calendar (48 events since Portimão 2022). Those three endpoints are callable. Standings and results put each table in a jsonText field as a JSON string, so a reader parses it twice. DTM Trophy uses other query names (wigeStandingsTrophy, wigeResultsTrophy), not requested today. Live timing is a Swiss Timing page (racing-adac.liveresults.swisstiming.com), not checked. Responses carry cache-control max-age=120; no session was live, so latency was not measured."
+}

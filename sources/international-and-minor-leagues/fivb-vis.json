@@ -1,0 +1,120 @@
+{
+  "id": "fivb-vis",
+  "name": "FIVB VIS web service",
+  "operator": "Fédération Internationale de Volleyball (FIVB)",
+  "homepage": "https://www.fivb.com",
+  "docs": "https://www.fivb.org/VisSDK/VisWebService/",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball",
+      "beach-volleyball"
+    ],
+    "competitions": [
+      "FIVB Volleyball Nations League",
+      "FIVB Volleyball World Championships",
+      "FIVB age-group World Championships",
+      "CEV EuroVolley",
+      "Continental and club volleyball tournaments"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "None published. The documentation suggests POST for long requests (a URL is limited to about 4 KB) and asks applications to use an application identifier obtained from the FIVB; public requests answered without one, as a guest.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "tournaments",
+      "about": "Every volleyball tournament in the FIVB system for one season (Volleyball Nations League, world and continental championships, age-group events): number, code, name, start and end dates. The number is what matches and final-standings take",
+      "url": "https://www.fivb.org/vis2009/XmlRequest.asmx?Request=%3CRequests%3E%3CRequest%20Type%3D%27GetVolleyTournamentList%27%20Fields%3D%27No%20Code%20Name%20Season%20StartDate%20EndDate%27%3E%3CFilter%20Seasons%3D%27{season}%27%2F%3E%3C%2FRequest%3E%3C%2FRequests%3E",
+      "format": "xml",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season, a calendar year"
+        }
+      }
+    },
+    {
+      "name": "matches",
+      "about": "Every match of one FIVB volleyball tournament: date and time (UTC and local), city, hall, both teams, sets won, set scores and status",
+      "url": "https://www.fivb.org/vis2009/XmlRequest.asmx?Request=%3CRequests%3E%3CRequest%20Type%3D%27GetVolleyMatchList%27%20Fields%3D%27No%20NoInTournament%20DateTimeUtc%20DateTimeLocal%20City%20Hall%20TeamACode%20TeamAName%20TeamBCode%20TeamBName%20MatchPointsA%20MatchPointsB%20SetsResultsText%20StatusText%27%3E%3CFilter%20NoTournament%3D%27{tournamentNo}%27%2F%3E%3C%2FRequest%3E%3C%2FRequests%3E",
+      "format": "xml",
+      "params": {
+        "tournamentNo": {
+          "type": "int",
+          "example": "1661",
+          "about": "Tournament number (No) from the tournaments endpoint"
+        }
+      }
+    },
+    {
+      "name": "final-standings",
+      "about": "Final ranking of one FIVB volleyball tournament: rank, team code and team name",
+      "url": "https://www.fivb.org/vis2009/XmlRequest.asmx?Request=%3CRequests%3E%3CRequest%20Type%3D%27GetVolleyTournamentRanking%27%20NoTournament%3D%27{tournamentNo}%27%20Fields%3D%27Rank%20TeamCode%20TeamName%27%2F%3E%3C%2FRequests%3E",
+      "format": "xml",
+      "params": {
+        "tournamentNo": {
+          "type": "int",
+          "example": "1661",
+          "about": "Tournament number (No) from the tournaments endpoint"
+        }
+      }
+    },
+    {
+      "name": "any-request",
+      "about": "Any request the VIS documentation describes, sent as URL-encoded request XML (reference only: not callable)",
+      "url": "https://www.fivb.org/vis2009/XmlRequest.asmx?Request={urlEncodedRequestXml}",
+      "format": "xml"
+    }
+  ],
+  "robots": {
+    "url": "https://www.fivb.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The web service's documentation index (a frameset) answered 200, but its pages were not fetched, and no licence or usage statement came with the response. What FIVB allows for automated use and for showing the data is not known.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:12Z",
+    "url": "https://www.fivb.org/vis2009/XmlRequest.asmx?Request=%3CRequests%3E%3CRequest%20Type%3D%27GetVolleyTournamentList%27%20Fields%3D%27No%20Code%20Name%20Season%20StartDate%20EndDate%27%3E%3CFilter%20Seasons%3D%272026%27%2F%3E%3C%2FRequest%3E%3C%2FRequests%3E",
+    "status": 200,
+    "content_type": "application/xml",
+    "bytes": 22336,
+    "sample_fields": [
+      "Responses.VolleyballTournaments",
+      "VolleyballTournament",
+      "NbItems",
+      "Code",
+      "Season",
+      "StartDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "FIVB's Volleyball Information System, documented at fivb.org/VisSDK/VisWebService: the documentation marks these list requests as public (\"any client can retrieve information\") and shows them sent as a Request parameter in the URL, so access.basis is documented-api. robots.txt allows every path; its usage line (search=yes, ai-train=no) refuses only training. It answered the declared agent with no login on 2026-12-15, so it is verified: the earlier probe (the full tournament list) passed, then tournaments for season 2026 (131 entries, among them the Men's and Women's Volleyball Nations League 2026 as numbers 1661 and 1662), matches of tournament 1661 (116 matches with set scores, status Result is official) and final-standings of 1661 (18 teams, Poland first) were called. The ranking request takes the tournament as NoTournament, as in the documentation's example; the attribute No given in its syntax answered ParameterMissing. Answers are XML; the service sends JSON for some requests only when asked with Accept: application/json. Beach volleyball uses GetBeachMatchList with a beach tournament number; the documentation lists no public request for the list of beach tournaments, and no beach request was made."
+}

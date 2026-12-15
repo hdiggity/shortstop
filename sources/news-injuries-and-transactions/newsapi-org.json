@@ -1,0 +1,90 @@
+{
+  "id": "newsapi-org",
+  "name": "NewsAPI.org",
+  "operator": "NewsAPI.org",
+  "homepage": "https://newsapi.org",
+  "docs": "https://newsapi.org/docs",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "NEWSAPI_KEY"
+    ],
+    "signup": "https://newsapi.org/register",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Developer plan: free, for development and testing, 100 requests a day, articles delayed 24 hours and searchable a month back; Business: $449 a month for 250,000 requests (pricing page, read 2026-12-15)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "top-headlines",
+      "about": "Top US sports headlines from news outlets: title, outlet, description, link and time",
+      "url": "https://newsapi.org/v2/top-headlines?category=sports&country=us&pageSize={limit}&apiKey={NEWSAPI_KEY}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "10",
+          "about": "How many articles, at most 100"
+        }
+      }
+    },
+    {
+      "name": "search",
+      "about": "Search articles from news outlets by keyword (an injury, a trade, a ruling), newest first",
+      "url": "https://newsapi.org/v2/everything?q={query}&sortBy=publishedAt&apiKey={NEWSAPI_KEY}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "ACL injury",
+          "about": "Words to search for"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://newsapi.org/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /v2/ (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://newsapi.org/v2/top-headlines?category=sports&country=us",
+    "status": 401,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 158,
+    "sample_fields": [
+      "status",
+      "code",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key: robots.txt disallows /v2/ for *, but NewsAPI documents these endpoints for outside programs (docs: an apiKey parameter, client libraries, live examples for /v2/top-headlines and /v2/everything, read 2026-12-15), so access.basis is documented-api and the robots verdict is kept as read. Without a key, top-headlines answered HTTP 401 (code apiKeyMissing), and did again when re-checked at about 21:30Z. The top-headlines documentation lists us as the only country (\"Possible options: us\"), so the country is fixed in the URL rather than offered as a choice. The pricing page, read today: the free Developer plan is for development and testing, 100 requests a day, articles delayed 24 hours; Business is $449 a month. Params from documentation, not called."
+}

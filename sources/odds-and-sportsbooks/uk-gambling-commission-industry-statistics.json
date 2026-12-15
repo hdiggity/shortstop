@@ -1,0 +1,82 @@
+{
+  "id": "uk-gambling-commission-industry-statistics",
+  "name": "Gambling Commission industry statistics (Great Britain)",
+  "operator": "Gambling Commission",
+  "homepage": "https://www.gamblingcommission.gov.uk",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "industry-statistics-series",
+      "about": "Index of Great Britain's official gambling industry statistics from the Gambling Commission, newest first: every quarterly and annual edition, each linking its page and XLSX tables of gross gambling yield by sector (remote and non-remote betting included)",
+      "url": "https://www.gamblingcommission.gov.uk/statistics-and-research/the-gambling-market/series/industry-statistics",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "quarterly-report-2026-q1",
+      "about": "Great Britain gambling industry statistics for April to June 2026: gross gambling yield for remote and non-remote betting, casino, bingo and lotteries, with the XLSX data tables",
+      "url": "https://www.gamblingcommission.gov.uk/statistics-and-research/publication/industry-statistics-quarterly-report-financial-year-april-2026-to-march-2027-quarter-1-official-statistics",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "annual-report-2025-26",
+      "about": "Great Britain gambling industry statistics for April 2025 to March 2026: gross gambling yield by sector over the year, with the XLSX data tables",
+      "url": "https://www.gamblingcommission.gov.uk/statistics-and-research/publication/industry-statistics-annual-report-financial-year-april-2025-to-march-2026-official-statistics",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.gamblingcommission.gov.uk/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:10Z",
+    "url": "https://www.gamblingcommission.gov.uk/statistics-and-research/publication/industry-statistics-quarterly-report-financial-year-april-2025-to-march-2026-quarter-3-official-statistics",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 48840,
+    "sample_fields": [
+      "gross gambling yield",
+      "Betting",
+      "October 2025 to December 2025",
+      ".xlsx"
+    ]
+  },
+  "status": "verified",
+  "notes": "The regulator's official statistics answered the declared agent with no login. The probed edition (October to December 2025) carried gross gambling yield for remote and non-remote betting and links its data tables as an XLSX on assets.ctfassets.net. That page links the newer editions listed as endpoints (April to June 2026 quarterly; April 2025 to March 2026 annual) and the series index. The series index and the April to June 2026 quarterly page were then called and answered 200; the annual page was not requested. Re-checked 2026-12-15 around 21:38Z: the series index answered 200 and is a list of editions, not figures; its latest release is the April to June 2026 quarterly, published 3 December 2026, which answered 200 with its key facts (total gross gambling yield £4.7 billion with lotteries, £3.6 billion without; non-remote betting £633 million) and links its XLSX on assets.ctfassets.net. The annual April 2025 to March 2026 page, now listed as a correction, answered 200 (58599 bytes) but its content was not read, so it stays without params."
+}

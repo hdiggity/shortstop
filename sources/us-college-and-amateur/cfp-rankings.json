@@ -1,0 +1,71 @@
+{
+  "id": "cfp-rankings",
+  "name": "College Football Playoff rankings",
+  "operator": "College Football Playoff",
+  "homepage": "https://collegefootballplayoff.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "College Football Playoff"
+    ],
+    "data": [
+      "rankings",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "College Football Playoff selection committee rankings: the latest top 25 with records, the top four seeds, and the playoff schedule (first round, quarterfinal and semifinal bowls, national championship) with dates, kickoff times and sites",
+      "url": "https://collegefootballplayoff.com/rankings",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://collegefootballplayoff.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); asks 30 s between requests",
+    "crawl_delay_s": 30
+  },
+  "terms": {
+    "url": "https://sidearmsports.com/terms-of-service",
+    "summary": "The Sidearm Sports terms, linked from the site footer, say the contents are for personal, noncommercial use and that Content may not be published, reproduced, distributed, displayed or otherwise exploited (sections 2.1 to 2.3, 4.2). They name RSS and API among the Services and carry no clause on robots or automated access.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:59Z",
+    "url": "https://www.collegefootballplayoff.com/rankings",
+    "status": 200,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 907132,
+    "sample_fields": [
+      "CFP Selection Committee Rankings",
+      "Full Rankings",
+      "Top 4 Seeds"
+    ]
+  },
+  "status": "verified",
+  "notes": "The College Football Playoff's own site, on the Sidearm platform. robots.txt allows the path and asks for 30 s between requests; unlike the conference sites on Sidearm, it sets no visiting hours. On 2026-12-15 the recorded probe (re-run at 22:15Z and 22:29Z) and calls of rankings (the last at 22:31Z) answered the declared agent with no login, so it is verified. The page carries the committee's latest top 25 with records and the top four seeds (the Dec. 6 release was the latest), and the 2026-27 playoff schedule from the first round (Dec. 18 and 19) to the national championship in Las Vegas (Jan. 25) with sites and kickoff times. Earlier weeks (back to Nov. 3) and seasons (back to 2014) are chosen with buttons that load in the browser, so only the latest release is in the HTML; the week-by-week table and the bracket are separate story pages that were not requested. The www host redirects to the bare domain."
+}

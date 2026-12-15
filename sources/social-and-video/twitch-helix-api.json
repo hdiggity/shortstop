@@ -1,0 +1,161 @@
+{
+  "id": "twitch-helix-api",
+  "name": "Twitch Helix API",
+  "operator": "Twitch Interactive, Inc.",
+  "homepage": "https://www.twitch.tv",
+  "docs": "https://dev.twitch.tv/docs/api/",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video",
+      "social"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "TWITCH_CLIENT_ID",
+      "TWITCH_CLIENT_SECRET"
+    ],
+    "signup": "https://dev.twitch.tv/console/apps",
+    "cost": "free",
+    "documented": true,
+    "limits": "A point bucket per client; the API guide (read 2026-12-15) shows it in Ratelimit-Limit, Ratelimit-Remaining and Ratelimit-Reset headers, with 800 in its example. Lists return at most 100 items a page (20 by default). The client id and secret are traded for an app access token; the token goes in the Authorization header and the client id in a Client-Id header, not the URL.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "streams-in-category",
+      "about": "Twitch channels live now in one category (Sports, or an esports game such as League of Legends), most viewers first: title, viewer count, start time, language",
+      "url": "https://api.twitch.tv/helix/streams?game_id={categoryId}&first={limit}",
+      "format": "json",
+      "params": {
+        "categoryId": {
+          "type": "int",
+          "example": "518203",
+          "about": "Twitch category id from search-categories: 518203 is Sports, 21779 League of Legends"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "20",
+          "about": "Streams to return, 1 to 100"
+        }
+      }
+    },
+    {
+      "name": "channel-live",
+      "about": "Whether one Twitch channel (a league's, team's or player's) is live now, and if so its title, category, viewer count and start time",
+      "url": "https://api.twitch.tv/helix/streams?user_login={channel}",
+      "format": "json",
+      "params": {
+        "channel": {
+          "type": "slug",
+          "example": "riotgames",
+          "about": "The channel's login name, the part after twitch.tv/"
+        }
+      }
+    },
+    {
+      "name": "clips",
+      "about": "The most viewed clips from one Twitch channel: title, creator, view count, length, creation time and link",
+      "url": "https://api.twitch.tv/helix/clips?broadcaster_id={broadcasterId}&first={limit}",
+      "format": "json",
+      "params": {
+        "broadcasterId": {
+          "type": "int",
+          "example": "36029255",
+          "about": "The channel's numeric id (data[].id from search-channels); 36029255 is riotgames"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "20",
+          "about": "Clips to return, 1 to 100"
+        }
+      }
+    },
+    {
+      "name": "search-categories",
+      "about": "Find a Twitch category (a sport, an esports game) by name, with its id for streams-in-category",
+      "url": "https://api.twitch.tv/helix/search/categories?query={query}&first={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Sports"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "20",
+          "about": "Matches to return, 1 to 100"
+        }
+      }
+    },
+    {
+      "name": "search-channels",
+      "about": "Find Twitch channels by name (leagues, teams, esports organisations, players), optionally only those live now",
+      "url": "https://api.twitch.tv/helix/search/channels?query={query}&live_only={liveOnly}&first={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "LCK"
+        },
+        "liveOnly": {
+          "type": "enum",
+          "values": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "example": "false",
+          "about": "true keeps only channels streaming now"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "20",
+          "about": "Channels to return, 1 to 100"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.twitch.tv/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "The developer agreement was not read today. The API guide on dev.twitch.tv, read today, covers only how requests are limited.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:31:05Z",
+    "url": "https://api.twitch.tv/helix/streams?game_id=518203&first=20",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 72,
+    "sample_fields": [
+      "error",
+      "status",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key, free: Twitch documents the Helix API for outside programs at dev.twitch.tv (its overview and the streams, search and clips reference pages, read on 2026-12-15), so it is read as a documented API although api.twitch.tv's robots.txt disallows every path for every agent. Without a token Get Streams answered HTTP 401 (\"OAuth token is missing\") at 23:31:05Z, so the host answers the declared agent and only the token is missing; that request was not repeated. An app registered in the Twitch developer console gets a client id and secret and trades them for an app access token. Params from documentation, not called: the streams, search and clips paths and their parameters (game_id, user_login, broadcaster_id, query, live_only, and first from 1 to 100, default 20) are the reference's, which also says streams come most viewers first and a channel's clips most viewed first. The example ids are not in the reference: 518203 for the Sports category is matched by a Twitch developer-forum post, 21779 for League of Legends is recalled, and riotgames' id 36029255 is matched by third-party channel trackers. Sports use: esports broadcasts, the leagues, teams and athletes that stream, and who is live now."
+}

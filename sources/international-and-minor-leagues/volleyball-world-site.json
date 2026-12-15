@@ -1,0 +1,127 @@
+{
+  "id": "volleyball-world-site",
+  "name": "Volleyball World site",
+  "operator": "Volleyball World",
+  "homepage": "https://www.volleyballworld.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball",
+      "beach-volleyball"
+    ],
+    "competitions": [
+      "Volleyball Nations League",
+      "Volleyball World Cup",
+      "Volleyball Club World Championship",
+      "Beach Pro Tour Elite"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "stats",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Fixtures and results of the latest edition of one Volleyball World competition (Volleyball Nations League, Club World Championships, World Cups): date, round, pool, teams, set scores, venue",
+      "url": "https://www.volleyballworld.com/volleyball/competitions/{competition}/schedule",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "slug",
+          "example": "club-world-championship-women",
+          "about": "Competition slug from Volleyball World addresses: volleyball-nations-league, club-world-championship-women, club-world-championship-men, women-world-cup, men-world-cup"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Standings of the latest edition of one Volleyball World competition: rank, team and each team's results (the final ranking once the event has ended)",
+      "url": "https://www.volleyballworld.com/volleyball/competitions/{competition}/standings",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "slug",
+          "example": "club-world-championship-women",
+          "about": "Competition slug from Volleyball World addresses: volleyball-nations-league, club-world-championship-women, club-world-championship-men, women-world-cup, men-world-cup"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One Volleyball World match from its match centre: result, top players by skill for each team, and points, attacks and blocks by set",
+      "url": "https://www.volleyballworld.com/volleyball/competitions/{competition}/matches/{matchId}",
+      "format": "html",
+      "params": {
+        "competition": {
+          "type": "slug",
+          "example": "club-world-championship-women",
+          "about": "Competition slug from Volleyball World addresses: volleyball-nations-league, club-world-championship-women, club-world-championship-men, women-world-cup, men-world-cup"
+        },
+        "matchId": {
+          "type": "int",
+          "example": "29146",
+          "about": "Match id from the match-centre links in the schedule (/matches/<id>)"
+        }
+      }
+    },
+    {
+      "name": "global-schedule",
+      "about": "Volleyball World's week of matches across its indoor and beach competitions; on 2026-12-15 the week listed no match in its HTML, so not callable yet",
+      "url": "https://www.volleyballworld.com/global-schedule",
+      "format": "html"
+    },
+    {
+      "name": "player-statistics",
+      "about": "Player statistics of one Volleyball World competition: best scorers, attackers, blockers, servers; not called yet",
+      "url": "https://www.volleyballworld.com/volleyball/competitions/{competition}/player-statistics",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.volleyballworld.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the page served linked no terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:27:51Z",
+    "url": "https://www.volleyballworld.com/volleyball/competitions/club-world-championship-women/schedule",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 324024,
+    "sample_fields": [
+      "data-day",
+      "Match centre",
+      "Set 1",
+      "/matches/"
+    ]
+  },
+  "status": "verified",
+  "notes": "Volleyball World runs the FIVB's top events, and its site serves the data in the HTML. On 2026-12-15 it answered the declared agent with 200 on every page asked for, all for the Women's Club World Championship 2026 (Sao Paulo, 8 to 13 December): the schedule listed all 16 matches with set scores and links to each match centre; standings redirected to the final ranking (VakifBank Istanbul first) with each team's results; the final's match centre (match 29146) gave the result, top players by skill and team scoring by set. /global-schedule answered 200 for the week of 14 to 20 December but listed no match in its HTML, so it is not callable yet. Each competition address serves its latest edition; past editions were not looked for, and beach events (under /beachvolleyball/competitions/) were not called. An earlier check the same day saw en.volleyballworld.com redirect to www. robots.txt has no rule that matches. The FIVB's own data service is fivb-vis. Rechecked at 21:43 to 21:45Z with the declared agent: the final's match centre gave the result with set scores, top players by skill for each team, team scoring stats, line-ups and referees (the per-set figures are in the page's embedded data); standings redirected to /standings/final-standings; and the Volleyball Nations League schedule answered 200, its markup showing one week (8 to 14 June 2026) while its embedded page data lists all 232 matches of VNL 2026 with pool, venue and set scores, so a reader that drops scripts sees one week. The five competition slugs named in the param are the ones the site's own footer links."
+}

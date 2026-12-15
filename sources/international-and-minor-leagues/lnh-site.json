@@ -1,0 +1,92 @@
+{
+  "id": "lnh-site",
+  "name": "LNH website",
+  "operator": "Ligue Nationale de Handball (LNH)",
+  "homepage": "https://www.lnh.fr",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "handball"
+    ],
+    "competitions": [
+      "Daikin StarLigue",
+      "ProLigue",
+      "Coupe de France"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "French men's handball (LNH): latest Daikin StarLigue and ProLigue results with final score, and the next games (Coupe de France included) with date and time",
+      "url": "https://www.lnh.fr/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "French men's handball league table (Daikin StarLigue first division or ProLigue second division): points, wins, draws, losses, goal difference",
+      "url": "https://www.lnh.fr/{competition}/classement",
+      "format": "html"
+    },
+    {
+      "name": "schedule",
+      "about": "French handball fixtures and results by round (StarLigue or ProLigue): date, teams and score",
+      "url": "https://www.lnh.fr/{competition}/calendrier",
+      "format": "html"
+    },
+    {
+      "name": "player-stats",
+      "about": "French handball player statistics (StarLigue or ProLigue): goals, shooting, saves",
+      "url": "https://www.lnh.fr/{competition}/stats/joueurs",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.lnh.fr/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:33:44Z",
+    "url": "https://www.lnh.fr/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 216974,
+    "sample_fields": [
+      "Derniers résultats",
+      "Prochains matchs",
+      "Daikin StarLigue",
+      "ProLigue"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15 for the home page: there is no robots.txt (404) and the site answered the declared agent 200 with no login. Checked again at 21:33Z through the call path: the home page listed the latest results (Daikin StarLigue J14: Nantes 32-26 Paris on 13 Dec, Nîmes 29-29 Toulouse; ProLigue J14: Massy 31-34 Elite Val d'Oise) and the next games (Coupe de France quarter-finals and ProLigue J15 on 18-19 Dec) with date and time. The standings, schedule and player statistics pages answered 200 in the first check that day but their HTML carries only the page frame (the tables load in the browser); not read again, they take no params. The probe's fields were changed from this round's game links, which change every week, to the page's own section labels."
+}

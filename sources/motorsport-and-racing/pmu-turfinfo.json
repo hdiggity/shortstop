@@ -1,0 +1,136 @@
+{
+  "id": "pmu-turfinfo",
+  "name": "PMU Turf Info API",
+  "operator": "PMU (Pari Mutuel Urbain)",
+  "homepage": "https://www.pmu.fr",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "horse-racing",
+      "harness-racing"
+    ],
+    "competitions": [
+      "French racing (flat, jumps and trot)",
+      "Foreign meetings carried by PMU"
+    ],
+    "data": [
+      "live",
+      "schedule",
+      "scores",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "programme",
+      "about": "Every horse race PMU takes bets on for one day (French flat, jumps and trotting, plus foreign meetings): racecourse, race name, post time, discipline, distance, prize money and status (to run, running, finished)",
+      "url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/{date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "DDMMYYYY",
+          "example": "2026-12-14",
+          "about": "The race day, in French time"
+        }
+      }
+    },
+    {
+      "name": "race-runners",
+      "about": "Runners of one PMU horse race: horse, jockey or driver, trainer, draw, finishing order and the latest pari-mutuel win odds",
+      "url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/{date}/R{meeting}/C{race}/participants",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "DDMMYYYY",
+          "example": "2026-12-14",
+          "about": "The race day, in French time"
+        },
+        "meeting": {
+          "type": "int",
+          "example": "1",
+          "about": "Meeting number (the n in R1, R2) from the programme: programme.reunions[].numOfficiel"
+        },
+        "race": {
+          "type": "int",
+          "example": "1",
+          "about": "Race number within the meeting (the n in C1, C2) from the programme: programme.reunions[].courses[].numOrdre"
+        }
+      }
+    },
+    {
+      "name": "race-payouts",
+      "about": "Final pari-mutuel dividends of one finished PMU horse race for each bet type it offered (win, place, couplé, trio, Super4, and tiercé, quarté and quinté on races that offer them), in euro cents per euro staked",
+      "url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/{date}/R{meeting}/C{race}/rapports-definitifs",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "DDMMYYYY",
+          "example": "2026-12-14",
+          "about": "The race day, in French time"
+        },
+        "meeting": {
+          "type": "int",
+          "example": "1",
+          "about": "Meeting number (the n in R1, R2) from the programme: programme.reunions[].numOfficiel"
+        },
+        "race": {
+          "type": "int",
+          "example": "1",
+          "about": "Race number within the meeting (the n in C1, C2) from the programme: programme.reunions[].courses[].numOrdre"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://online.turfinfo.api.pmu.fr/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found. www.pmu.fr answered with a 2.8 kB script shell, and a search surfaced only PMU's betting-account conditions, nothing on reuse of race data. The API is undocumented, so what may be done with it is unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:21Z",
+    "url": "https://online.turfinfo.api.pmu.fr/rest/client/1/programme/15122026",
+    "status": 200,
+    "content_type": "application/json;charset=UTF-8",
+    "bytes": 330626,
+    "sample_fields": [
+      "programme.date",
+      "programme.reunions[].hippodrome.libelleCourt",
+      "programme.reunions[].pays.code",
+      "programme.reunions[].numOfficiel",
+      "programme.reunions[].courses[].libelle",
+      "programme.reunions[].courses[].numOrdre",
+      "programme.reunions[].courses[].heureDepart",
+      "programme.reunions[].courses[].discipline",
+      "programme.reunions[].courses[].statut",
+      "programme.reunions[].courses[].categorieStatut"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind pmu.fr's racing pages, served without documentation for outside programs, so it is read as a public endpoint. The host has no robots.txt (HTTP 404), which is no objection. Checked on 2026-12-15 with the declared agent and no login: the recorded probe (that day's programme) passed at 19:44Z and again at 22:26Z, and the programme for 2026-12-14 (7 meetings), the runners of R1C1 that day (9 runners with finishing order and odds) and its final dividends (6 bet types) answered HTTP 200 between 22:25Z and 22:26Z. On 2026-12-15 the programme held 7 meetings (France, Spain, Belgium, Chile) and 50 races: 16 flat, 6 over jumps and 28 trot; at 19:44Z 36 were finished, 13 still to run and one under way, so race status is live, though its delay was not measured. Runners carry each horse with jockey or driver, trainer, finishing order (ordreArrivee) and the latest pari-mutuel win odds with their timestamp (dernierRapportDirect). The meeting and race numbers the race calls take are reunions[].numOfficiel and courses[].numOrdre in the programme. Rechecked between 22:49Z and 22:50Z: the probe passed, and R1C1 on 2026-12-14 (Chantilly, flat, 1,900 m) gave 9 runners with trainer, driver, draw, finishing order and last win odds, and dividends for the six bet types that race offered (simple gagnant and placé, couplé gagnant and placé, trio, Super4); tiercé, quarté and quinté appear only on races that offer them. Dividends are in cents per euro staked (910 for a winner last quoted at 9.1). Field names are French; times are epoch milliseconds with a timezoneOffset. The probe URL carries a date and needs a current one when re-run later."
+}

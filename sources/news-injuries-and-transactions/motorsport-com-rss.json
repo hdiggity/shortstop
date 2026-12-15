@@ -1,0 +1,104 @@
+{
+  "id": "motorsport-com-rss",
+  "name": "Motorsport.com RSS feeds",
+  "operator": "Motorsport Network",
+  "homepage": "https://www.motorsport.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "motorsport",
+      "motorcycle-racing",
+      "rallying"
+    ],
+    "competitions": [
+      "Formula 1",
+      "NASCAR Cup Series",
+      "IndyCar",
+      "MotoGP",
+      "WEC",
+      "WRC"
+    ],
+    "data": [
+      "news",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; the feed sets ttl 100 (minutes)",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Motorsport.com stories across every series: driver moves, team news, race reports, newest first",
+      "url": "https://www.motorsport.com/rss/all/news/",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "series-news",
+      "about": "Motorsport.com stories for one series: Formula 1, NASCAR Cup, IndyCar, MotoGP, WEC, WRC, Formula E or IMSA",
+      "url": "https://www.motorsport.com/rss/{series}/news/",
+      "format": "rss",
+      "params": {
+        "series": {
+          "type": "enum",
+          "values": [
+            "f1",
+            "nascar-cup",
+            "indycar",
+            "motogp",
+            "wec",
+            "wrc",
+            "formula-e",
+            "imsa"
+          ],
+          "example": "f1",
+          "about": "The series, as in its Motorsport.com address (motorsport.com/<series>/)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.motorsport.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:32Z",
+    "url": "https://www.motorsport.com/rss/all/news/",
+    "status": 200,
+    "content_type": "application/xml; charset=utf-8",
+    "bytes": 68841,
+    "sample_fields": [
+      "rss.channel.ttl",
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].description",
+      "rss.channel.item[].category",
+      "rss.channel.item[].guid",
+      "rss.channel.item[].pubDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /rss/ for *, and the all-series feed answered at 21:15:32Z with RSS 2.0: 50 items, ttl 100, the newest 454 s old. Called today: news (200) and series-news with series=f1 (200, Motorsport.com - Formula 1 - Stories; 200 again at 21:30Z), nascar-cup (200 at 21:30Z, Motorsport.com - NASCAR Cup - Stories) and formula-e (200 at 21:31Z, Motorsport.com - Formula E - Stories). indycar, motogp, wec, wrc and imsa follow Motorsport.com section names and were not requested."
+}

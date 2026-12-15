@@ -1,0 +1,162 @@
+{
+  "id": "liiga-api",
+  "name": "Liiga API",
+  "operator": "Jääkiekon SM-liiga Oy",
+  "homepage": "https://liiga.fi",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "Liiga"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "officials",
+      "venues",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "games-by-date",
+      "about": "Every Liiga game on one date: start time, clubs, score with each goal's scorer and assists, period, game clock, attendance, whether it has started or ended, and for current games Veikkaus betting odds; also the previous and next dates with games",
+      "url": "https://liiga.fi/api/v2/games?tournament={tournament}&date={date}",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "The day of the games, in Finnish time"
+        },
+        "tournament": {
+          "type": "enum",
+          "values": [
+            "runkosarja",
+            "playoffs",
+            "playout",
+            "qualifications",
+            "valmistavat_ottelut"
+          ],
+          "default": "runkosarja",
+          "example": "runkosarja",
+          "about": "Stage: runkosarja is the regular season, valmistavat_ottelut the pre-season games"
+        }
+      }
+    },
+    {
+      "name": "games",
+      "about": "Every Liiga game of one season and stage: start time, clubs, goals with scorers, state, game clock and attendance. A regular season is about 2.5 MB: prefer games-by-date for one day",
+      "url": "https://liiga.fi/api/v2/games?tournament={tournament}&season={season}",
+      "format": "json",
+      "params": {
+        "tournament": {
+          "type": "enum",
+          "values": [
+            "runkosarja",
+            "playoffs",
+            "playout",
+            "qualifications",
+            "valmistavat_ottelut"
+          ],
+          "default": "runkosarja",
+          "example": "runkosarja",
+          "about": "Stage: runkosarja is the regular season, valmistavat_ottelut the pre-season games"
+        },
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "about": "The year the season ends: 2027 is 2026-27"
+        }
+      }
+    },
+    {
+      "name": "game",
+      "about": "One Liiga game in detail: goals with scorer and assists, penalties, goalkeeper events, power plays, expected goals, referees, both rosters and the game's awards",
+      "url": "https://liiga.fi/api/v2/games/{season}/{gameId}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "about": "The year the season ends: 2027 is 2026-27"
+        },
+        "gameId": {
+          "type": "int",
+          "example": "2701539",
+          "about": "Game id from games-by-date or games (id)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Liiga standings for a season: rank, games, wins, overtime wins, losses, points, goals for and against, power play and penalty figures, with live values during games, plus the play-off and pre-season tables",
+      "url": "https://liiga.fi/api/v2/standings/?season={season}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "about": "The year the season ends: 2027 is 2026-27"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://liiga.fi/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no terms page was located, and no licence or usage statement came with the API response.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:31Z",
+    "url": "https://liiga.fi/api/v2/games?tournament=runkosarja&season=2027",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 2504354,
+    "sample_fields": [
+      "[].id",
+      "[].season",
+      "[].start",
+      "[].homeTeam.teamName",
+      "[].homeTeam.goals",
+      "[].awayTeam.goals",
+      "[].homeTeam.goalEvents",
+      "[].started",
+      "[].ended",
+      "[].gameTime",
+      "[].finishedType",
+      "[].spectators"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind liiga.fi. The league does not document it; the paths for one date, one game and the standings are the ones the open-source liiga_teletext client builds (its URL builder, read on docs.rs today). Verified on 2026-12-15: the season list answered 200 at the probe re-run (544 regular-season games of 2026-27, 2.5 MB); games-by-date for 2026-12-15 returned the day's two games, both ended (Ilves 2 HPK 4, KooKoo 3 KalPa 1), with the previous and next dates that have games; game 2701539 returned goals with scorer and assists, penalties, goalkeeper events, referees, both rosters and awards; standings for 2027 returned the 17 clubs with the play-off, play-out and pre-season tables beside them. Each game carries started, ended and gameTime, and the date endpoint is cached for 5 seconds, so it can follow a game in progress; none was live during the check, so latency was not measured. A second check at 21:50-21:55Z repeated games-by-date, game and standings, and games with tournament=playoffs and season 2026 answered 200 with the 60 play-off games of 2025-26; playout, qualifications and valmistavat_ottelut come from that client and were not requested. Today's games carried gamblingEvent, Veikkaus's odds for home, tie and away with a link to the bet; last season's play-off games carried none."
+}

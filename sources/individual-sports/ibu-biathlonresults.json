@@ -1,0 +1,59 @@
+{
+  "kind": "poll",
+  "tier": "official",
+  "docs": null,
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "id": "ibu-biathlonresults",
+  "name": "IBU biathlon results API",
+  "operator": "International Biathlon Union",
+  "homepage": "https://biathlonresults.com",
+  "covers": {
+    "sports": [
+      "biathlon"
+    ],
+    "competitions": [
+      "World Cup",
+      "World Championships",
+      "Olympic biathlon"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history"
+    ]
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "url": "https://biathlonresults.com/modules/sportapi/api/Events?SeasonId=2526&Level=1",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://biathlonresults.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "status": "blocked",
+  "notes": "On 2026-12-15 the Events endpoint answered 401 with an empty body to the declared agent, no login offered. Older public examples of this API exist, so it may need a header the site sends from its own pages; Shortstop does not guess at headers. Blocked."
+}

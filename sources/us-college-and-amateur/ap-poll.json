@@ -1,0 +1,58 @@
+{
+  "id": "ap-poll",
+  "name": "AP Top 25 polls",
+  "operator": "The Associated Press",
+  "homepage": "https://apnews.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football"
+    ],
+    "competitions": [
+      "AP Top 25"
+    ],
+    "data": [
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "basketball-poll-hub",
+      "url": "https://apnews.com/hub/ap-top-25-college-basketball-poll",
+      "format": "html",
+      "about": "AP's hub page for the AP Top 25 men's college basketball poll"
+    }
+  ],
+  "robots": {
+    "url": "https://apnews.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any page could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B): on 2026-12-15 the hub page answered the declared ShortstopBot agent 403 with a Cloudflare \"Just a moment...\" challenge (5 KB). Not worked around and not asked again; robots.txt allows the path. The AP Top 25 is also carried by warrennolan-net (polls, men's and women's college basketball, read 2026-12-15), by NCAA.com's rankings pages (ncaa-com-rankings) and, with a key, by CollegeFootballData and CollegeBasketballData (rankings)."
+}

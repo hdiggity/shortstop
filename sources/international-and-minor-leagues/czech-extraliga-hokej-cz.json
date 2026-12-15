@@ -1,0 +1,80 @@
+{
+  "id": "czech-extraliga-hokej-cz",
+  "name": "Hokej.cz (Czech Extraliga)",
+  "operator": "Czech Ice Hockey Association with BPA sport marketing (hokej.cz)",
+  "homepage": "https://www.hokej.cz",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "Tipsport extraliga"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "Czech Tipsport Extraliga ice hockey results of the latest games (final and period scores) and the coming fixtures with start times, in Czech",
+      "url": "https://www.hokej.cz/tipsport-extraliga/zapasy",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Czech Tipsport Extraliga ice hockey standings: games, wins, overtime wins and losses, losses, goals for and against, points, shots, power play and penalty kill for every club, with separate home and away tables, in Czech",
+      "url": "https://www.hokej.cz/tipsport-extraliga/table",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.hokej.cz/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": "https://www.hokej.cz/hokejka/terms",
+    "summary": "The page read is the general terms for the site's user accounts and fan programme (registration, personal data, consent); it says nothing about automated reading or reuse of results. A separate page of terms for the live service (/hokejka/terms/live) was not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:23:16Z",
+    "url": "https://www.hokej.cz/tipsport-extraliga/zapasy",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 233025,
+    "sample_fields": [
+      "Tipsport extraliga",
+      "Sparta",
+      "Pardubice",
+      "Kometa"
+    ]
+  },
+  "status": "verified",
+  "notes": "The Czech hockey portal, the official site of the federation and the Extraliga. robots.txt allows every path and states no usage preference, and both Extraliga pages answered the declared agent with no login on 2026-12-15, so it is verified. games carries the latest results with final and period scores, the coming fixtures with start times and, for the next games, the betting partner's odds. standings is /tipsport-extraliga/table, which the games page links to; read at 21:50Z it was server-rendered with the full table (14 clubs, Pardubice first on 59 points after 26 games) and separate home and away tables, so it is callable. /tipsport-extraliga/tabulky, an earlier guess, answered 404. Game detail pages and the live ticker were not requested."
+}

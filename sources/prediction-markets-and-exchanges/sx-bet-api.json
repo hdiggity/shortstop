@@ -1,0 +1,127 @@
+{
+  "id": "sx-bet-api",
+  "name": "SX Bet API",
+  "operator": "SX Bet",
+  "homepage": "https://sx.bet",
+  "docs": "https://docs.sx.bet/api-reference/introduction",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBA"
+    ],
+    "data": [
+      "markets",
+      "schedule",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Public reads are limited per client IP at the edge (docs.sx.bet/developers/rate-limits, read 2026-12-15): /markets/*, /fixture/*, /leagues, /sports, /live-scores and /search share 500 requests per 60 s, /trades-v3/public allows 200 per 60 s, and all unauthenticated traffic shares one global bucket of 35,000 requests per 10 min. Over a limit the API answers 429 with Retry-After. Best odds and order-book snapshots need an SX Bet API key.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Every sport on the SX Bet exchange with its id, for the markets endpoint",
+      "url": "https://api.sx.bet/sports",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "markets",
+      "about": "Active SX Bet markets in one sport, main lines only: each game's teams, league, market type, line, start time and whether it has volume, with the event id (sportXeventId) the trade tape takes",
+      "url": "https://api.sx.bet/markets/active?sportIds={sportId}&onlyMainLine=true&pageSize={limit}",
+      "format": "json",
+      "params": {
+        "sportId": {
+          "type": "int",
+          "example": "1",
+          "about": "Sport id from the sports endpoint; 1 is basketball"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "3",
+          "about": "How many markets, up to 100"
+        }
+      }
+    },
+    {
+      "name": "trades",
+      "about": "Recent bets matched on one SX Bet game, newest first: outcome, stake, implied odds and time",
+      "url": "https://api.sx.bet/trades-v3/public?eventId={eventId}&perPage={limit}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "slug",
+          "example": "L19767209",
+          "about": "Event id from the markets endpoint (sportXeventId), with its provider letter"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "5",
+          "about": "How many trades, up to 100"
+        }
+      }
+    },
+    {
+      "name": "active-markets",
+      "about": "Every active market across sports, paged",
+      "url": "https://api.sx.bet/markets/active?pageSize={page_size}",
+      "format": "json"
+    },
+    {
+      "name": "best-odds",
+      "about": "Best available odds per market; needs an SX Bet API key sent as a header",
+      "url": "https://api.sx.bet/orders-v3/odds/best?marketHashes={marketHashes}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.sx.bet/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the API host serves no robots.txt. sx.bet itself answers Allow: / for every agent."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found: sx.bet/terms answered 404 and no terms page was read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:45Z",
+    "url": "https://api.sx.bet/markets/active?pageSize=3",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 2003,
+    "sample_fields": [
+      "status",
+      "data.markets[].marketHash",
+      "data.markets[].outcomeOneName",
+      "data.markets[].outcomeTwoName",
+      "data.markets[].sportLabel",
+      "data.markets[].leagueLabel",
+      "data.markets[].gameTime",
+      "data.markets[].liveEnabled",
+      "data.nextKey"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: a peer-to-peer sports exchange whose API SX Bet documents at docs.sx.bet (the same site answers at api.docs.sx.bet); these reads answered the declared agent today with no key. The recorded probe (three NBA markets) passed again at 21:14Z. Called at 21:30Z with the examples: sports (30 sports; basketball is id 1), markets for sport 1 (three NBA main-line markets, Golden State at Denver and two for L.A. Lakers v Philadelphia, with teams, market type, line and start time) and trades for Golden State at Denver (event L19767209: two matched bets). Market lists carry no prices. The docs' authentication table (docs.sx.bet/api-reference/auth-matrix, read 2026-12-15) puts best odds and order-book snapshots behind an SX Bet API key sent in the x-sx-api-key header, which a URL placeholder cannot carry, so best-odds takes no params; the rate-limits page lists best odds under its public per-IP limits, but it was not tried without a key. Rechecked at 21:46-21:48Z: the probe passed, markets for sport 1 answered three NBA main-line markets, and trades for event L19767209 answered two matched bets. The public trade tape gives the implied odds of matched bets (weightedAverageOdds, scaled by 10^20) and names a bettor only when the bet was placed de-anonymized; Shortstop has no use for those names and should drop them. Other sports were not requested today, so only basketball is claimed. The v3 paths (orders-v3, trades-v3) are the current ones after the docs' migrate-to-v3 guide."
+}

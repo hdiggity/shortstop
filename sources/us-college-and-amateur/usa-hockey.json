@@ -1,0 +1,76 @@
+{
+  "id": "usa-hockey",
+  "name": "USA Hockey",
+  "operator": "USA Hockey",
+  "homepage": "https://www.usahockey.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "USA Hockey youth, junior and national teams"
+    ],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "url": "https://www.usahockey.com/",
+      "format": "html",
+      "about": "Latest USA Hockey news: national teams, sled hockey, coaching and officiating, youth and amateur hockey, with headline, author, date and summary",
+      "params": {}
+    },
+    {
+      "name": "news-rss",
+      "about": "The same latest USA Hockey news as an RSS feed: headline, link, date and summary for each story",
+      "url": "https://www.usahockey.com/news_rss_feed?tags=752796",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.usahockey.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. A no to training only, so it does not refuse this reader.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page is linked from the page read, only a privacy policy.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:16:36Z",
+    "url": "https://www.usahockey.com/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 74879,
+    "sample_fields": [
+      "USA Hockey",
+      "The Latest USA Hockey News"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15: robots.txt allows every path and says yes to search (its only no is to AI training), and both endpoints answered ShortstopBot 200. news is the home page's \"The Latest USA Hockey News\" list, newest story dated 12/14/2026 (coaching, the Para Hockey Cup title over Canada on 12/05); news-rss is the same list as RSS (tags=752796, the home page's news tag), 20 items with pubDate. This is governing-body news only: no scores, schedules or standings were found here, since youth and junior results sit on league sites. A second check at 22:44-22:49Z: the probe passed again; the home page listed the news with headline, author, date and summary, newest 12/14, and news-rss gave 20 items with title, link, pubDate and description."
+}

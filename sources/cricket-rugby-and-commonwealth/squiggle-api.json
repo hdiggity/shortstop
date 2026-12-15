@@ -1,0 +1,136 @@
+{
+  "id": "squiggle-api",
+  "name": "Squiggle API",
+  "operator": "Squiggle",
+  "homepage": "https://squiggle.com.au",
+  "docs": "https://api.squiggle.com.au/",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "australian-football"
+    ],
+    "competitions": [
+      "AFL"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "live",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "No numeric limit. The docs require a user agent that identifies the bot and contains a contact email, caching, no repeated requests for identical data, no large simultaneous bursts and no fetching more than needed. The Event API is for one long-running connection per game, never one-off fetches",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "round-games",
+      "about": "AFL games of one round: teams, goals, behinds, scores, winner, percent complete, venue and local start time",
+      "url": "https://api.squiggle.com.au/?q=games;year={year};round={round}",
+      "format": "json",
+      "cadence_s": 300,
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "AFL season"
+        },
+        "round": {
+          "type": "int",
+          "example": "24",
+          "about": "Round number: 0 is Opening Round, finals continue the count after the last home-and-away round"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "AFL ladder for one season: rank, wins, losses, draws, points, points for and against, percentage",
+      "url": "https://api.squiggle.com.au/?q=standings;year={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "AFL season"
+        }
+      }
+    },
+    {
+      "name": "teams",
+      "about": "The 18 AFL clubs with the team id the team-games endpoint takes, name, abbreviation and logo",
+      "url": "https://api.squiggle.com.au/?q=teams",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "team-games",
+      "about": "Every AFL game of one club in one season, finals included, with round, scores, venue and winner",
+      "url": "https://api.squiggle.com.au/?q=games;year={year};team={teamId}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "AFL season"
+        },
+        "teamId": {
+          "type": "int",
+          "example": "6",
+          "about": "Squiggle team id from the teams endpoint, alphabetical: 1 Adelaide, 2 Brisbane Lions, 3 Carlton, 4 Collingwood, 5 Essendon, 6 Fremantle, 7 Geelong, 8 Gold Coast, 9 GWS, 10 Hawthorn, 11 Melbourne, 12 North Melbourne, 13 Port Adelaide, 14 Richmond, 15 St Kilda, 16 Sydney, 17 West Coast, 18 Western Bulldogs"
+        }
+      }
+    },
+    {
+      "name": "live-games-stream",
+      "about": "Score changes pushed while AFL games are in play (Squiggle Event API, server-sent events); one long connection per game, never a one-off read",
+      "url": "https://sse.squiggle.com.au/games",
+      "format": "sse"
+    }
+  ],
+  "robots": {
+    "url": "https://api.squiggle.com.au/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": "https://api.squiggle.com.au/",
+    "summary": "The docs call the API \"free and open\" and say \"You may: Use the API for commercial purposes\". A site built on it must fetch the data itself, never make visitors' browsers fetch from Squiggle, and bots must identify themselves with a contact email in the user agent.",
+    "public_display": "yes",
+    "attribution": "Not required by the docs",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:37Z",
+    "url": "https://api.squiggle.com.au/?q=games;year=2026;round=1",
+    "status": 200,
+    "content_type": "application/json; charset=UTF-8",
+    "bytes": 4142,
+    "sample_fields": [
+      "games[].id",
+      "games[].round",
+      "games[].hteam",
+      "games[].ateam",
+      "games[].hscore",
+      "games[].ascore",
+      "games[].complete",
+      "games[].timestr",
+      "games[].updated",
+      "games[].venue"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API (the docs at api.squiggle.com.au, v1.14.0, read 2026-12-15) run as a hobby project with no warranty; the docs say it could disappear without warning. robots.txt has no rules. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:08Z, and between 23:10Z and 23:11Z round 24 of 2026 (nine finished games), the 2026 standings (18 clubs, Fremantle first on 76 points), the teams list (18 clubs with ids) and Fremantle's 2026 games (27, the grand final as round 29) answered HTTP 200 with data. Those four are callable. Each call asked for different data than the probe, as the docs ask for no repeated requests for identical data. The docs also ask a bot to carry a contact email in its user agent; the declared agent carries a URL and no email, and the API answered it. Other query types (sources, tips, ladder, power) are computer-model predictions and are not listed. The Event API at sse.squiggle.com.au pushes score changes over one long connection per game; it is a stream, so it is not callable, and it was not probed. The season ended in September, so no live game was measured."
+}

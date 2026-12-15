@@ -1,0 +1,123 @@
+{
+  "id": "hippodata-results",
+  "name": "Hippodata equestrian results",
+  "operator": "Hippodata GmbH",
+  "homepage": "https://www.hippodata.de",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "equestrian"
+    ],
+    "competitions": [
+      "Longines FEI Jumping World Cup",
+      "Longines FEI Jumping Nations Cup",
+      "Longines Global Champions Tour",
+      "CSI shows"
+    ],
+    "data": [
+      "live",
+      "schedule",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "about": "Show jumping, dressage and driving shows with Hippodata live results in one year: id, name, FEI categories (CSI, CDI, CAI), series (Longines FEI World Cup, Nations Cup, Global Champions Tour), city, dates, time zone, results page",
+      "url": "https://results.hippo-server.net/api/jsonGetCalendar.php?year={year}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026"
+        }
+      }
+    },
+    {
+      "name": "show-results",
+      "about": "One equestrian show's time schedule: every jumping, dressage and driving class by day with arena, start time, height and table, linking to each class's start list and results once they exist",
+      "url": "https://results.hippodata.de/{year}/{showId}/html/en/longinestiming/index.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "showId": {
+          "type": "int",
+          "example": "2662",
+          "about": "Show id from calendar (id)"
+        }
+      }
+    },
+    {
+      "name": "class-results",
+      "about": "Results of one class at an equestrian show: rank, horse, rider, nation, faults and time in each round and the jump-off, prize money",
+      "url": "https://results.hippodata.de/{year}/{showId}/html/en/longinestiming/resultlist_{classId}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "showId": {
+          "type": "int",
+          "example": "2662",
+          "about": "Show id from calendar (id)"
+        },
+        "classId": {
+          "type": "slug",
+          "example": "15",
+          "about": "Class number from show-results (its resultlist_<class>.html links), e.g. 15 for the 2026 Longines Global Champions Tour Grand Prix of London"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://results.hippo-server.net/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). results.hippodata.de: no rule matches (group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:33Z",
+    "url": "https://results.hippo-server.net/api/jsonGetCalendar.php?year=2026",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 49632,
+    "sample_fields": [
+      "[].id",
+      "[].name",
+      "[].type",
+      "[].city",
+      "[].start_date",
+      "[].event_url"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. Hippodata runs live results for show jumping, dressage and driving shows timed by Longines, and longinestiming.com reads its calendar. Not documented: the calendar path comes from that site's script. jsonGetCalendar.php?year=2026 answered 200 JSON (again at 21:40Z) with 93 shows (26 Longines FEI World Cup, 18 Longines FEI Nations Cup, 16 Longines Global Champions Tour, 33 others) with id, dates, time zone and results page. Each show's page answered 200 HTML with its time schedule: the London International Horse Show (id 2728, 15 to 21 December) has no start-list or result links yet, while the Global Champions Tour of London (id 2662, August) links every class to startlist_<class>.html and resultlist_<class>.html. Its Grand Prix result list (resultlist_15.html) answered 200 HTML at 21:41Z with rank, horse, rider, nation, faults and time for both rounds and the jump-off, and prize money, so class-results is callable. Start-list pages were not requested. The calendar gives event_url as http; the https host serves the same page."
+}

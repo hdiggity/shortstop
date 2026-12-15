@@ -1,0 +1,102 @@
+{
+  "id": "bo3-gg",
+  "name": "bo3.gg match centre",
+  "operator": "bo3.gg (Dinah Holdings Limited)",
+  "homepage": "https://bo3.gg",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "esports",
+      "counter-strike"
+    ],
+    "competitions": [
+      "CS2 tournaments"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Counter-Strike 2 matches live now and coming up today: teams, tournament, best-of, live map score, start time and a betting partner's odds",
+      "url": "https://bo3.gg/matches/current",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "results",
+      "about": "Counter-Strike 2 match results, newest first: time, teams, final map score, tournament and the pre-match odds",
+      "url": "https://bo3.gg/matches/finished",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "match",
+      "about": "One Counter-Strike 2 match: teams, maps and map scores, lineups, head-to-head, date, format, tournament and stage, and a betting partner's odds",
+      "url": "https://bo3.gg/matches/{matchSlug}",
+      "format": "html",
+      "params": {
+        "matchSlug": {
+          "type": "slug",
+          "example": "komanda-cs-vs-leo-se-15-12-2026",
+          "about": "Match path from matches or results (/matches/<team>-vs-<team>-<DD-MM-YYYY>)"
+        }
+      }
+    },
+    {
+      "name": "valve-ranking",
+      "about": "Valve's Regional Standings for Counter-Strike 2 teams worldwide (the ranking behind Major invitations): place, points, country, region and roster, updated weekly",
+      "url": "https://bo3.gg/teams/valve-rankings/world",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://bo3.gg/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); usage: train-ai=no, ai-train=no, ai-input=yes, search=yes. The file disallows /api/ and */matches/*/*/*, neither of which covers the listed pages.",
+    "signals": "train-ai=no, ai-train=no, ai-input=yes, search=yes"
+  },
+  "terms": {
+    "url": "https://bo3.gg/wiki/use-of-services",
+    "summary": "The Use of Services page (read 2026-12-15) says \"full or partial distribution or reproduction of site materials is allowed only with an active hyperlink to this website\" and has no clause on automated reading. robots.txt adds content signals: AI input and search yes, AI training no.",
+    "public_display": "yes",
+    "attribution": "Active hyperlink to bo3.gg",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:26:25Z",
+    "url": "https://bo3.gg/matches/current",
+    "status": 200,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 197424,
+    "sample_fields": [
+      "c-match",
+      "c-match-score",
+      "c-table-cell-match-status"
+    ]
+  },
+  "status": "verified",
+  "notes": "Server-rendered pages people read on bo3.gg, so they are read as public pages. robots.txt allows these paths, and its Content-Signal says ai-input=yes and search=yes (ai-train=no), so it welcomes this reader. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 22:22Z (/matches redirects to /matches/current, so the probe now asks for /matches/current directly and its record is the 22:26Z read of that page), and matches (three live CS2 matches with map scores and odds), results, the match komanda-cs-vs-leo-se-15-12-2026 (live, Epicbet Open 2) and the Valve world ranking (FURIA first on 1,945 points, updated 2026-12-15) answered HTTP 200 with data between 22:26 and 22:27Z. Match pages show teams, maps, map scores, lineups, head-to-head, format and stage; no player statistics appeared on the live match read. The odds shown come from a betting partner of the site. The menu also links sections for Valorant, Dota 2, LoL, Rainbow Six Siege and MLBB (/valorant, /dota2, /lol, /r6siege, /mlbb); they were not requested, so only Counter-Strike is claimed here. The separate API host api.bo3.gg serves no robots.txt (404) and answered one bare GET of /api/v1/matches with 200 JSON earlier on 2026-12-15 (results[].slug, team1_score, team2_score, status, start_date). It is undocumented, and the main host disallows /api/ on bo3.gg itself, so it is not listed here: an undocumented endpoint on another host would be a manifest of its own. How far the pages run behind the game was not measured."
+}

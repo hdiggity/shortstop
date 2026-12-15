@@ -1,0 +1,323 @@
+{
+  "id": "bettingpros-api",
+  "name": "BettingPros API",
+  "operator": "BettingPros",
+  "homepage": "https://www.bettingpros.com",
+  "docs": "https://api.bettingpros.com/docs/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "golf",
+      "mma"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "WNBA",
+      "NCAA Football",
+      "NCAA Basketball",
+      "UFC",
+      "PGA Tour",
+      "LPGA",
+      "LIV Golf"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "schedule",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "BETTINGPROS_API_KEY"
+    ],
+    "signup": "https://secure.bettingpros.com/api-keys/request",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "API documentation and API page (read 2026-12-15): a key is granted on approval to a BettingPros member and follows the membership. Free and Plus ($29.99 a month) allow 100 requests a day and up to 20 results a page; Elite ($49.99 a month) allows 1,000 a day and up to 50. The daily allowance resets at midnight UTC and answers 429 once spent. The documentation describes the consumer key as for personal, non-commercial use and sends business use to a commercial team.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "props",
+      "about": "Player prop lines for one sport (NFL, NBA, MLB, NHL, WNBA, college football and basketball, soccer, golf, UFC) across sportsbooks: over and under line with the best price per side, BettingPros' projection and recommended side, largest gap between projection and line first",
+      "url": "https://api.bettingpros.com/v3/props?sport={sport}&page={page}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "WNBA",
+            "NCAAF",
+            "NCAAB",
+            "SOCCER",
+            "GOLF",
+            "UFC"
+          ],
+          "example": "NFL"
+        },
+        "page": {
+          "type": "int",
+          "default": "1",
+          "example": "1",
+          "about": "Page of results: 20 props a page on Free and Plus keys, 50 on Elite"
+        }
+      }
+    },
+    {
+      "name": "market-props",
+      "about": "Player prop lines for one market in one sport (for example NBA rebounds or NFL passing yards) across sportsbooks, with BettingPros' projection and recommended side",
+      "url": "https://api.bettingpros.com/v3/props?sport={sport}&market_id={marketId}&page={page}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "WNBA",
+            "NCAAF",
+            "NCAAB",
+            "SOCCER",
+            "GOLF",
+            "UFC"
+          ],
+          "example": "NBA"
+        },
+        "marketId": {
+          "type": "int",
+          "example": "157",
+          "about": "Market id from the markets endpoint (markets[].id); 157 is NBA rebounds"
+        },
+        "page": {
+          "type": "int",
+          "default": "1",
+          "example": "1",
+          "about": "Page of results: 20 props a page on Free and Plus keys, 50 on Elite"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Every sportsbook's line and price for one market of one game (moneyline, spread, total or a player prop), with the best line marked, in the NFL, NBA, MLB, NHL, college sports, soccer, golf or UFC",
+      "url": "https://api.bettingpros.com/v3/offers?sport={sport}&event_id={eventId}&market_id={marketId}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "WNBA",
+            "NCAAF",
+            "NCAAB",
+            "SOCCER",
+            "GOLF",
+            "UFC"
+          ],
+          "example": "NFL"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "21908",
+          "about": "Game id from the schedule endpoint (events[].id)"
+        },
+        "marketId": {
+          "type": "int",
+          "example": "1",
+          "about": "Market id from the markets endpoint (markets[].id); in the NFL 1 is the moneyline, 2 the total and 3 the spread"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "Games in one sport on one date with BettingPros game ids, start time, status, home and visiting teams, venue, weather, broadcasts and, once over, the result by period",
+      "url": "https://api.bettingpros.com/v3/events?sport={sport}&date={date}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "WNBA",
+            "NCAAF",
+            "NCAAB",
+            "SOCCER",
+            "GOLF",
+            "UFC"
+          ],
+          "example": "NHL"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "The game day"
+        }
+      }
+    },
+    {
+      "name": "markets",
+      "about": "Every betting market BettingPros lists for one sport (moneyline, spread, total, player props such as points, rebounds or passing yards) with its market id, category and label: the ids the props and odds endpoints take",
+      "url": "https://api.bettingpros.com/v3/markets?sport={sport}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "WNBA",
+            "NCAAF",
+            "NCAAB",
+            "SOCCER",
+            "GOLF",
+            "UFC"
+          ],
+          "example": "NFL"
+        }
+      }
+    },
+    {
+      "name": "books",
+      "about": "The sportsbooks and prediction markets BettingPros carries in one US state or Canadian province, with the book id that props and odds answers use, name and where each operates",
+      "url": "https://api.bettingpros.com/v3/books?location={location}",
+      "format": "json",
+      "params": {
+        "location": {
+          "type": "enum",
+          "values": [
+            "ALL",
+            "AK",
+            "AL",
+            "AR",
+            "AS",
+            "AZ",
+            "CA",
+            "CO",
+            "CT",
+            "DC",
+            "DE",
+            "FL",
+            "GA",
+            "GU",
+            "HI",
+            "IA",
+            "ID",
+            "IL",
+            "IN",
+            "KS",
+            "KY",
+            "LA",
+            "MA",
+            "MD",
+            "ME",
+            "MI",
+            "MN",
+            "MO",
+            "MP",
+            "MS",
+            "MT",
+            "NC",
+            "ND",
+            "NE",
+            "NH",
+            "NJ",
+            "NM",
+            "NV",
+            "NY",
+            "OH",
+            "OK",
+            "OR",
+            "PA",
+            "PR",
+            "RI",
+            "SC",
+            "SD",
+            "TN",
+            "TX",
+            "UM",
+            "UT",
+            "VA",
+            "VI",
+            "VT",
+            "WA",
+            "WI",
+            "WV",
+            "WY",
+            "CAN",
+            "MX",
+            "INT",
+            "AB",
+            "BC",
+            "MB",
+            "YT",
+            "NB",
+            "NL",
+            "PE",
+            "NS",
+            "QC",
+            "ON",
+            "SK",
+            "NT",
+            "NU"
+          ],
+          "default": "ALL",
+          "example": "NY",
+          "about": "Two-letter US state or Canadian province code; ALL for every book, CAN Canada, MX Mexico, INT international"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.bettingpros.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:40:43Z",
+    "url": "https://api.bettingpros.com/v3/props?sport=NBA&market_id=157",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 23,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key. A documented API: BettingPros' API page (bettingpros.com/api-data/, read 2026-12-15) offers members its odds, props and projections API with a cURL example of this very endpoint (/v3/props with an x-api-key header), and its site navigation links the OpenAPI documentation (api.bettingpros.com/docs/, read 2026-12-15) and a key request form. The documentation describes /v3/books, /v3/events, /v3/markets, /v3/markets/offer-counts, /v3/offers and /v3/props for members' own programs. So robots.txt on api.bettingpros.com (Disallow: / for every agent) is recorded as it stands and the documented-API exception applies; the earlier note that BettingPros publishes no documentation was wrong. Without a key /v3/props answered 403 {\"message\":\"Forbidden\"} (2026-12-15T21:40:43Z), the documentation's stated answer to a missing key. Params from documentation, not called. The key travels only in the x-api-key header, so these URLs carry no key placeholder, and a deployment has to send the header to call them. On a Free key the projection's hit probability, fair odds, expected value and bet rating are left out; Plus and Elite return them."
+}

@@ -1,0 +1,89 @@
+{
+  "id": "glory-kickboxing",
+  "name": "GLORY Kickboxing events",
+  "operator": "GLORY",
+  "homepage": "https://glorykickboxing.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "kickboxing"
+    ],
+    "competitions": [
+      "GLORY",
+      "GLORY Collision",
+      "GLORY Rivals"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "GLORY kickboxing events, five a page, furthest ahead first: name, start times of prelims and main card, venue, city and country, and every bout by card segment with weight class and title status; once fought, a bout's stats carry the winner and round-by-round strikes (punches, kicks, knees, knockdowns) as a JSON string",
+      "url": "https://glory-api.pinkyellow.computer/api/collections/events/entries?sort=-starts_at&limit=5&page={page}&fields=title,slug,starts_at,prelims_starts_at,venue,city,country,event_type,programs",
+      "format": "json",
+      "params": {
+        "page": {
+          "type": "int",
+          "default": "1",
+          "example": "1",
+          "about": "Page of the list: 1 holds the next cards and the latest held, higher pages go back in time (meta.last_page is the last)"
+        }
+      }
+    },
+    {
+      "name": "events-page",
+      "about": "The events page people read on glorykickboxing.com: a script shell whose data comes from the events endpoint",
+      "url": "https://glorykickboxing.com/events",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://glory-api.pinkyellow.computer/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file is User-agent: * with an empty Disallow. glorykickboxing.com/robots.txt is the same."
+  },
+  "terms": {
+    "url": "https://glorykickboxing.com/terms-of-use",
+    "summary": "Terms of Use (read 2026-12-15): users agree \"not to use or attempt to use any 'deep-link', 'robot', 'spider' or other automatic device, program or any similar or equivalent manual process, to access, acquire, copy, reproduce or monitor any portion of the Site or any Content\". Content is licensed for personal, non-commercial use only.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:19:08Z",
+    "url": "https://glory-api.pinkyellow.computer/api/collections/events/entries?sort=-starts_at&limit=5&page=1&fields=title,slug,starts_at,prelims_starts_at,venue,city,country,event_type,programs",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 481142,
+    "sample_fields": [
+      "data[].title",
+      "data[].starts_at",
+      "data[].venue",
+      "data[].programs[].fight_cards[].fight.title",
+      "meta.total"
+    ]
+  },
+  "status": "verified",
+  "notes": "The content API behind glorykickboxing.com, the promotion's own site: its pages are a script shell that reads this host (a Statamic CMS, statamicApiUrl in the site's script), served without documentation for outside programs, so it is read as a public endpoint. robots.txt on both hosts allows every path. Checked on 2026-12-15 with the declared agent and no login: the events page answered HTTP 200 at 23:16:52Z with no event in it; the events collection on the API host answered HTTP 200 with data at 23:17:37Z (135 events), at 23:18:28Z (newest first) and at 23:19:08Z as the events endpoint with page 1 (GLORY Rivals 8 on 20 March 2027, GLORY 111, GLORY Rivals 7, Collision 10 of 12 December 2026 at GelreDome, Arnhem with 12 bouts, and GLORY Rivals 6). Bouts of recent events keep the result in fight.stats.code, a JSON string holding the winner (battle.WinnerName) and round-by-round strike counts; bouts of 2023 events carry it as wow (the method, such as Split Decision) and white_corner_win and black_corner_win instead. A page of five events weighs 0.5 to 1.5 MB (page 1 about 480 KB, page 2 about 1.5 MB). Full entries (without the fields list) also carry the names and email addresses of the site's editors in updated_by fields; the events endpoint's fields list leaves them out (none in the 23:19Z read), and they are not sports data. The recorded probe passed again through the registry tool at 23:19:48Z. Rechecked the same day: the recorded probe passed at 23:37Z, and the events endpoint with page 2 answered HTTP 200 at 23:37:27Z with the five cards before those (GLORY 110 in Antwerp on 17 October back to GLORY 107 in Rotterdam on 25 April 2026; 27 pages, 135 events in all), bout stats included and no email address in it. The guessed /rankings page answered 404 earlier on 2026-12-15."
+}

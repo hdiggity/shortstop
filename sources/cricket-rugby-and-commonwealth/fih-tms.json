@@ -1,0 +1,105 @@
+{
+  "id": "fih-tms",
+  "name": "FIH Tournament Management System (Altius)",
+  "operator": "International Hockey Federation (platform by Altius)",
+  "homepage": "https://tms.fih.ch",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "field-hockey"
+    ],
+    "competitions": [
+      "FIH Hockey Pro League",
+      "FIH Hockey World Cup",
+      "FIH Youth Hockey5s World Cup",
+      "Nkosi Cup",
+      "indoor hockey and Hockey5s events"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "stats",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "Field hockey competitions in progress on the FIH's own system (FIH Hockey Pro League, World Cups, Hockey5s and indoor events) with dates, place, category and match count",
+      "url": "https://tms.fih.ch/competitions",
+      "format": "html",
+      "cadence_s": 3600,
+      "params": {}
+    },
+    {
+      "name": "competition",
+      "about": "One FIH field hockey competition: standings, today's, previous and upcoming matches with scores, times and pitch, and the leading goal scorers",
+      "url": "https://tms.fih.ch/competitions/{competitionId}",
+      "format": "html",
+      "cadence_s": 300,
+      "params": {
+        "competitionId": {
+          "type": "int",
+          "example": "1953",
+          "about": "The number in a tms.fih.ch/competitions/ address: 1953 is the 2026-27 FIH Hockey Pro League (men), 1954 the women's"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One FIH field hockey match: score and status, both lineups with shirt numbers, every goal by minute, scorer and type (field goal, penalty corner), cards, match officials and the head-to-head record",
+      "url": "https://tms.fih.ch/matches/{matchId}",
+      "format": "html",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "23291",
+          "about": "The number in a tms.fih.ch/matches/ address, linked from a competition page"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://tms.fih.ch/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://new.altius.live/terms",
+    "summary": "The Altius terms linked from the page footer say no part of the application \"may be distributed or copied for any commercial purpose\" and that its material may not be incorporated \"in any other work or publication\" without prior written consent; third-party content is licensed for personal, non-commercial viewing. No clause on automated reading was found.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:38Z",
+    "url": "https://tms.fih.ch/competitions",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 26034,
+    "sample_fields": [
+      "List of Competitions",
+      "FIH Hockey Pro League",
+      "In Progress"
+    ]
+  },
+  "status": "verified",
+  "notes": "The FIH's own tournament system (run on Altius), server-rendered HTML. robots.txt allows every path read here. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:08Z, and between 23:15Z and 23:16Z the in-progress list (six competitions, among them the 2026-27 FIH Hockey Pro League for men and women, 72 matches each), the men's Pro League page (standings, results such as Spain 1, Germany 2 on 14 December, the next fixtures with time and pitch, goal scorers) and that match's page (lineups, goals by minute and type, officials, head to head) answered HTTP 200 with data. Those three are callable; all three, and the probe, answered again between 23:33Z and 23:39Z. The match page's lineup columns by quarter hold each goal's minute, not the quarters each player played. Competition and match ids appear only in links, which a reader of a page's words does not see, so the competition id's about names the current Pro League ids. The pages also hold a realtime-service client key, which is not recorded here and must not be used. No match was live during the check, so latency was not measured."
+}

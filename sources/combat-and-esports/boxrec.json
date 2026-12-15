@@ -1,0 +1,60 @@
+{
+  "id": "boxrec",
+  "name": "BoxRec",
+  "operator": "BoxRec",
+  "homepage": "https://boxrec.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "boxing"
+    ],
+    "competitions": [
+      "Professional boxing, all weights and sanctioning bodies"
+    ],
+    "data": [
+      "history",
+      "schedule",
+      "rankings",
+      "identity",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free-tier",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "ratings",
+      "url": "https://boxrec.com/en/ratings",
+      "format": "html",
+      "about": "BoxRec's ratings of professional boxers, pound for pound and by division"
+    }
+  ],
+  "robots": {
+    "url": "https://boxrec.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site challenges the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 the declared user agent got HTTP 403 with a Cloudflare \"Just a moment...\" challenge page (5,103 bytes, cf-mitigated: challenge) for /en/ratings, although robots.txt was served and allows the path. Shortstop does not pass challenges or disguise itself, so the main boxing record database is closed to it. Do not add it again."
+}

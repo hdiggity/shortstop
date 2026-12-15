@@ -1,0 +1,95 @@
+{
+  "id": "call-of-duty-league",
+  "name": "Call of Duty League site",
+  "operator": "Call of Duty League (Activision)",
+  "homepage": "https://www.callofdutyleague.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "esports",
+      "call-of-duty"
+    ],
+    "competitions": [
+      "Call of Duty League",
+      "Call of Duty Challengers"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "live",
+      "rankings",
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Call of Duty League matches around the current event, as the site's score strip carries them in the page data: teams, start time, state (scheduled, live or final), series score and each match's id",
+      "url": "https://www.callofdutyleague.com/en-us/schedule",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "match",
+      "about": "One Call of Duty League match: teams, state, series score in maps won, each map with its mode (Hardpoint, Search and Destroy, Hijack) and score, and broadcast and VOD links",
+      "url": "https://www.callofdutyleague.com/en-us/match/{matchId}",
+      "format": "html",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "13493",
+          "about": "Match id from schedule: the number at the end of a match link (/en-us/match/13493)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Call of Duty League season standings: rank, CDL points, match and game wins and losses and win percentages for all 12 teams",
+      "url": "https://www.callofdutyleague.com/en-us/standings",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.callofdutyleague.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.callofdutyleague.com/en-us/terms-of-use",
+    "summary": "Terms of Use (last revised 2020-10-21, read 2026-12-15) forbid users to \"(vii) Use any robot, spider, scraper, crawler or other automated means to access the CDL Service for any purpose\", and separately forbid \"use of any data mining, robots or similar data gathering or extraction methods\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:14:05Z",
+    "url": "https://www.callofdutyleague.com/en-us/schedule",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 142125,
+    "sample_fields": [
+      "scoreStrip",
+      "competitors",
+      "startTime"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on the league's own site, so they are read as public pages. The site serves no robots.txt (404), which is no objection. Checked on 2026-12-15 with the declared agent and no login, between 23:14:05 and 23:14:47Z: schedule (its page data carries the score strip: 14 matches of 11 to 13 December 2026, all final, such as FaZe Vegas 4-1 Paris Gentle Mates), the match 13493 (that final: the five maps played with mode and score, from Hardpoint on Lotus 250-183, and the two unplayed maps of the series) and the standings (12 teams, FaZe Vegas first on 30 CDL points at 6-0) answered HTTP 200 with data, all in the Next.js page data (__NEXT_DATA__) rather than in visible markup; the recorded probe passed again through the registry tool at 23:15:20Z. The schedule page's season picker loads a full season's list in the browser; that request was not located, so the whole 2027 schedule is not claimed. No player statistics were in the match data. Pages carry cache-control max-age=180 to 300."
+}

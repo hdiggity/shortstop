@@ -1,0 +1,144 @@
+{
+  "id": "opticodds",
+  "name": "OpticOdds API",
+  "operator": "OpticOdds",
+  "homepage": "https://opticodds.com",
+  "docs": "https://developer.opticodds.com/reference/getting-started",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets",
+      "schedule",
+      "scores",
+      "stats",
+      "injuries",
+      "live",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "license",
+    "env": [
+      "OPTICODDS_API_KEY"
+    ],
+    "signup": "https://opticodds.com/contact",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Sold by licence through a contact form; no price list was found. The API FAQ speaks of a free trial.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Sports OpticOdds covers, with the sport id the other endpoints take",
+      "url": "https://api.opticodds.com/api/v3/sports?key={OPTICODDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "leagues",
+      "about": "Leagues of one sport with the league id the fixtures and injuries endpoints take",
+      "url": "https://api.opticodds.com/api/v3/leagues?sport={sport}&key={OPTICODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "basketball",
+          "about": "Sport id from the sports endpoint: basketball, football, baseball, hockey, soccer, tennis and so on"
+        }
+      }
+    },
+    {
+      "name": "fixtures-active",
+      "about": "Upcoming and live games of one league that have odds, with fixture id, teams, start time, status and whether live",
+      "url": "https://api.opticodds.com/api/v3/fixtures/active?league={league}&key={OPTICODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "NBA",
+          "about": "League id from the leagues endpoint, such as NBA, NFL, MLB, NHL"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "One sportsbook's prices on every market of one game (moneyline, spread, total, player props), with bet-slip links",
+      "url": "https://api.opticodds.com/api/v3/fixtures/odds?sportsbook={sportsbook}&fixture_id={fixtureId}&key={OPTICODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "sportsbook": {
+          "type": "slug",
+          "example": "BetMGM",
+          "about": "Sportsbook name as the sportsbooks list writes it: BetMGM, DraftKings, FanDuel, Caesars, Pinnacle and others"
+        },
+        "fixtureId": {
+          "type": "slug",
+          "example": "BCE4E01B8D3D",
+          "about": "Fixture id from the fixtures-active endpoint (id); the example is the MLB game in the odds reference"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "Final or live score of one game, by period, with its status",
+      "url": "https://api.opticodds.com/api/v3/fixtures/results?fixture_id={fixtureId}&key={OPTICODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "fixtureId": {
+          "type": "slug",
+          "example": "439A1AC1DBDB",
+          "about": "Fixture id from the fixtures-active endpoint (id); the example is the MLB game in the results reference"
+        }
+      }
+    },
+    {
+      "name": "injuries",
+      "about": "Current injury report for one league: player, team, status and details",
+      "url": "https://api.opticodds.com/api/v3/injuries?league={league}&key={OPTICODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "MLB",
+          "about": "League id from the leagues endpoint, such as NBA, NFL, MLB, NHL"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.opticodds.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: access is by commercial licence, and the licence terms are not public. Programs are invited under that licence.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:17Z",
+    "url": "https://api.opticodds.com/api/v3/sports",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 32,
+    "sample_fields": [
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: an enterprise odds feed sold by licence, with public documentation at developer.opticodds.com; the key goes in an X-Api-Key header or the key query parameter. On 2026-12-15 the recorded probe (/api/v3/sports without a key) answered 401 again, as recorded, and api.opticodds.com serves no robots.txt (404). Read that day: the documentation's llms.txt and the authentication, /fixtures/odds, /fixtures/active and /injuries reference pages. Params from documentation, not called: the fixture BCE4E01B8D3D and sportsbook BetMGM are the odds page's example, MLB the injuries page's, and fixture 439A1AC1DBDB the /fixtures/results page's (read 21:56Z, which confirms that path takes fixture_id). The documented example responses carry lowercase league ids (mlb), while the injuries example request writes league=MLB. Tier set to aggregator: it gathers sportsbook prices rather than holding league rights. The developer site also documents grading, parlay pricing, futures, statistics and server-sent event streams."
+}

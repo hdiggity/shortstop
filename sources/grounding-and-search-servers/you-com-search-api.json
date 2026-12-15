@@ -1,0 +1,75 @@
+{
+  "id": "you-com-search-api",
+  "name": "You.com Web Search API",
+  "operator": "You.com",
+  "homepage": "https://you.com",
+  "docs": "https://you.com/docs",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "YDC_API_KEY"
+    ],
+    "signup": "https://you.com/platform",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Self-serve signup with free credits, then $5.00 per 1,000 Web Search calls plus $1.00 per 1,000 pages fetched live for full-page text. The key goes in the X-API-Key header. A keyless MCP profile (you-search, you-extract, you-discover) allows 100 queries a day.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Searches You.com's web index and returns ranked results with snippets, optional query-relevant passages or full page text",
+      "url": "https://ydc-index.io/v1/search",
+      "format": "json"
+    },
+    {
+      "name": "mcp-free",
+      "about": "Keyless Model Context Protocol server (POST, Streamable HTTP) with web search, page extraction and discovery, 100 queries a day",
+      "url": "https://api.you.com/mcp/free",
+      "format": "mcp"
+    }
+  ],
+  "robots": {
+    "url": "https://ydc-index.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt; api.ydc-index.io/robots.txt and api.you.com/robots.txt answered 403 and 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:26Z",
+    "url": "https://ydc-index.io/v1/search?query=nfl",
+    "status": 402,
+    "content_type": "application/json",
+    "bytes": 174,
+    "sample_fields": [
+      "error",
+      "message",
+      "upgrade_url"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. Its reference (https://you.com/docs/api-reference/search/v1-search.md, read today) gives POST https://ydc-index.io/v1/search with the key in the X-API-Key header, and says GET /v1/search still works but is no longer developed; with the key in a header, no endpoint is callable through typed URL parameters and none has params. robots.txt on ydc-index.io answered 403 (no file, so no objection). A GET of ydc-index.io/v1/search?query=nfl with no key answered 402 JSON {\"error\":\"payment_required\",...} at 21:37Z, the reference's documented answer when an account cannot make paid requests: the server asks for a paid key and does not refuse this agent. (The older address api.ydc-index.io answered 403 {\"message\":\"Forbidden\"} to a keyless GET at 21:20Z and 21:35Z; the probe now uses the documented host.) The same page lists a keyless MCP server for live web search at https://api.you.com/mcp/free; it takes POSTed JSON-RPC, so it is listed and not callable here. How it gets results, as a record: You.com runs its own crawler, YouBot (user agent \"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; YouBot/1.0; +https://docs.you.com/youbot; env:prod) Chrome/X.X.X.X Safari/537.36\"), which \"respects robots.txt directives and crawl rate preferences\" (https://you.com/docs/youbot.md, read earlier today)."
+}

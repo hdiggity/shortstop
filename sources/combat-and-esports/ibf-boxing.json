@@ -1,0 +1,86 @@
+{
+  "id": "ibf-boxing",
+  "name": "IBF ratings",
+  "operator": "International Boxing Federation",
+  "homepage": "https://www.ibf-usba-boxing.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "boxing"
+    ],
+    "competitions": [
+      "IBF world titles",
+      "IBF Intercontinental",
+      "USBA"
+    ],
+    "data": [
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "heavyweight-ratings",
+      "about": "The latest IBF world heavyweight boxing ratings: the champion and the date the title was won (with defence and mandatory dates when set), the rated contenders in order, the WBA, WBC and WBO champions, and the month the ratings cover",
+      "url": "https://www.ibf-usba-boxing.com/wp-json/ratings/v1/filter",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "ratings",
+      "about": "The IBF ratings route with the weight and list filters the ratings page's script sends (IBF men's, IBF women's, IBF Intercontinental, USBA); the site answers any query on this route with a redirect that drops it, so the filters do not reach it and it returns the heavyweight list",
+      "url": "https://www.ibf-usba-boxing.com/wp-json/ratings/v1/filter?weight={weight}&org={org}",
+      "format": "json"
+    },
+    {
+      "name": "ratings-page",
+      "about": "The IBF ratings page, a shell whose ratings load by script from the ratings endpoint",
+      "url": "https://www.ibf-usba-boxing.com/ratings/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.ibf-usba-boxing.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /wp-json/ratings/v1/filter or /ratings/; no usage preferences stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms of use page is linked from the site (only a privacy policy), so reuse and display rules are unstated.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:19:54Z",
+    "url": "https://www.ibf-usba-boxing.com/wp-json/ratings/v1/filter?weight=heavyweight&org=ibf",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 848,
+    "sample_fields": [
+      "[].title",
+      "[].rating_month",
+      "[].ratings",
+      "[].champ",
+      "[].wc"
+    ]
+  },
+  "status": "verified",
+  "notes": "The ratings page on ibf-usba-boxing.com is a shell: its script (ratings-filter.js, read 2026-12-15) fetches the ratings with a GET of the site's own WordPress REST route /wp-json/ratings/v1/filter?weight=...&org=..., which is not documented for outside programs, so it is read as a public endpoint. robots.txt has no rule for either path. Verified on 2026-12-15 with the declared agent and no login: the route answered HTTP 200 at 23:19:54Z with the IBF heavyweight ratings posted 12/02/2026 for the month ending 2026-11-30 (title, champion Filip Hrgovic with the date he won the title, the rated contenders, and the WBA, WBC and WBO champions), recorded as the probe, which passed again at 23:20:05Z and 23:36:21Z; heavyweight-ratings answered the same through the call tool at about 23:38:50Z. The route answers any query with HTTP 301 to http://www.ibf-usba-boxing.com/wp-json/ratings/v1/filter, which redirects to the same https route without the query (seen at 23:41:24Z for weight=cruiserweight&org=ibf; the last answer came from Cloudflare's cache). So the script's filters never take effect for this reader, the route always returns its default list, IBF heavyweight, and that is why weight=lightweight&org=ibf-female at 23:20:10Z also came back with heavyweight. heavyweight-ratings therefore names the route without a query, which also skips the plain-http hop; the recorded probe still carries the query and passes through that redirect, and it was not re-recorded because this host's requests for the day were spent. ratings stays without parameters (the script's weight values are heavyweight, cruiserweight, light-heavyweight, super-middleweight, middleweight, jr-middleweight, welterweight, jr-welterweight, lightweight, jr-lightweight, featherweight, jr-featherweight, bantamweight, jr-bantamweight, flyweight, jr-flyweight, mini-flyweight, jr-mini-flyweight; its lists are ibf, ibf-female, ibf-intercontinental and usba). The page also offers each month's ratings as a PDF through a POST form, not requested."
+}

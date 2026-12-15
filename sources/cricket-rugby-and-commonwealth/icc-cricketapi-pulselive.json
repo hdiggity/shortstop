@@ -1,0 +1,58 @@
+{
+  "id": "icc-cricketapi-pulselive",
+  "name": "ICC cricket API (Pulselive, retired)",
+  "operator": "International Cricket Council (platform by Pulselive)",
+  "homepage": "https://www.icc-cricket.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "ICC events",
+      "ICC rankings"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "fixtures (host no longer resolves)",
+      "url": "https://cricketapi-icc.pulselive.com/fixtures",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://cricketapi-icc.pulselive.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ENOTFOUND: the host name does not resolve"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not applicable: the host is gone.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "On 2026-12-15 cricketapi-icc.pulselive.com did not resolve in DNS (robots tool ENOTFOUND, curl \"Could not resolve host\"), and the robots tool found no such host again at about 23:08Z, so the source is dead, not blocked. This was the feed behind the old icc-cricket.com that many scrapers used. The ICC site now loads from other hosts (see icc-site). Listed so nobody adds it again."
+}

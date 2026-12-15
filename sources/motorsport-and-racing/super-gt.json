@@ -1,0 +1,113 @@
+{
+  "id": "super-gt",
+  "name": "SUPER GT official site",
+  "operator": "GT Association",
+  "homepage": "https://supergt.net",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "SUPER GT"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "race-results",
+      "about": "SUPER GT race results for one round and one class (GT500 or GT300): finishing order, car number, team and car, drivers, laps, best lap, gap, tyres and success weight, in Japanese",
+      "url": "https://supergt.net/result?series={year}&gt_class={class}&round=Round{round}",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season"
+        },
+        "class": {
+          "type": "enum",
+          "values": [
+            "gt500",
+            "gt300"
+          ],
+          "default": "gt500",
+          "example": "gt500",
+          "about": "GT500 is the top class, GT300 the second"
+        },
+        "round": {
+          "type": "int",
+          "example": "7",
+          "about": "Round number in the season (1 to 8), as in the calendar"
+        }
+      }
+    },
+    {
+      "name": "driver-standings",
+      "about": "SUPER GT drivers' championship standings for the latest season (GT500): position, car number, drivers, points from each round, total and gap to the leader, in Japanese",
+      "url": "https://supergt.net/driver_ranking",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "calendar",
+      "about": "SUPER GT season calendar: every round with its dates, circuit and race name, in Japanese",
+      "url": "https://supergt.net/calendar",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "round",
+      "about": "One SUPER GT round: race reports, links to its results and the standings after it, in Japanese",
+      "url": "https://supergt.net/races/{roundSlug}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://supergt.net/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found: no terms page was located on the pages read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:49:27Z",
+    "url": "https://supergt.net/races/round7-autopolis-2",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 76851,
+    "sample_fields": [
+      "AUTOPOLIS",
+      "GT500",
+      "driver_ranking"
+    ]
+  },
+  "status": "verified",
+  "notes": "The series' own site (GT Association), pages people read, so it is read as public pages. robots.txt has no rule for these paths. Checked on 2026-12-15 with the declared agent and no login: the recorded probe (the round 7 Autopolis page) passed again at 22:24Z, and the race results for 2026 round 7 GT500 (won by #100 STANLEY TEAM KUNIMITSU over 98 laps), the driver standings (GT500, updated 2026-11-08 after the Motegi final, #100 Naoki Yamamoto and Tadasuke Makino first on 85 points) and the 2026 calendar (eight rounds, round 3 moved to Motegi in November) answered HTTP 200 between 22:28Z and 22:29Z. Pages are in Japanese; some have English versions under /en/, which were not checked. The result page also links practice and qualifying sessions and the team standings, which were not requested. The round page takes a slug such as round7-autopolis-2 from the calendar's links; it was read by the probe but not through a call, so it is not callable. /results does not exist and redirects to the home page. The paid live timing app was not examined."
+}

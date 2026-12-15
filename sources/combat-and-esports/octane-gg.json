@@ -1,0 +1,58 @@
+{
+  "id": "octane-gg",
+  "name": "Octane.gg (Rocket League esports)",
+  "operator": "Octane.gg",
+  "homepage": "https://octane.gg",
+  "docs": null,
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports",
+      "rocket-league"
+    ],
+    "competitions": [
+      "RLCS"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "matches (host no longer resolves)",
+      "url": "https://zsr.octane.gg/api/v1/matches",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://zsr.octane.gg/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ENOTFOUND: the host does not resolve"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not applicable: the service is gone.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Gone: the API host zsr.octane.gg does not resolve (checked again at about 23:05Z on 2026-12-15, ENOTFOUND), and octane.gg redirects (302) to a domain-sale listing, whose robots.txt answers 404. Rocket League esports now has no free feed in this registry; the keyed pandascore covers it (game slug rl), and start-gg's Rocket League coverage was not checked."
+}

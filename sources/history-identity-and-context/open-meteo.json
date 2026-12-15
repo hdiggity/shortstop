@@ -1,0 +1,160 @@
+{
+  "id": "open-meteo",
+  "name": "Open-Meteo weather API",
+  "operator": "Open-Meteo",
+  "homepage": "https://open-meteo.com",
+  "docs": "https://open-meteo.com/en/docs",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "forecast",
+      "about": "Weather at a venue now and for the next 7 days: current temperature, feels-like, humidity, precipitation, cloud, wind speed, direction and gusts, then hourly and daily forecasts with chance of rain",
+      "url": "https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=7&temperature_unit={temperatureUnit}&wind_speed_unit={windSpeedUnit}",
+      "format": "json",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "39.0489",
+          "about": "Latitude of the venue in decimal degrees, negative south of the equator (39.0489 is Arrowhead Stadium)"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-94.4839",
+          "about": "Longitude of the venue in decimal degrees, negative west of Greenwich"
+        },
+        "temperatureUnit": {
+          "type": "enum",
+          "values": [
+            "celsius",
+            "fahrenheit"
+          ],
+          "default": "celsius",
+          "example": "fahrenheit"
+        },
+        "windSpeedUnit": {
+          "type": "enum",
+          "values": [
+            "kmh",
+            "ms",
+            "mph",
+            "kn"
+          ],
+          "default": "kmh",
+          "example": "mph",
+          "about": "Wind speed unit: km/h, m/s, mph or knots"
+        }
+      }
+    },
+    {
+      "name": "weather-history",
+      "about": "Hour-by-hour weather at a venue on one past date: temperature, humidity, precipitation, snowfall, cloud, wind speed, direction and gusts, plus the day's highs, lows and totals. For what the weather was at a past game",
+      "url": "https://archive-api.open-meteo.com/v1/archive?latitude={latitude}&longitude={longitude}&start_date={date}&end_date={date}&hourly=temperature_2m,relative_humidity_2m,precipitation,snowfall,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max&timezone=auto&temperature_unit={temperatureUnit}&wind_speed_unit={windSpeedUnit}",
+      "format": "json",
+      "params": {
+        "latitude": {
+          "type": "text",
+          "example": "39.0489",
+          "about": "Latitude of the venue in decimal degrees, negative south of the equator (39.0489 is Arrowhead Stadium)"
+        },
+        "longitude": {
+          "type": "text",
+          "example": "-94.4839",
+          "about": "Longitude of the venue in decimal degrees, negative west of Greenwich"
+        },
+        "date": {
+          "type": "date",
+          "example": "2024-01-13",
+          "about": "A past day, in the venue's local time"
+        },
+        "temperatureUnit": {
+          "type": "enum",
+          "values": [
+            "celsius",
+            "fahrenheit"
+          ],
+          "default": "celsius",
+          "example": "fahrenheit"
+        },
+        "windSpeedUnit": {
+          "type": "enum",
+          "values": [
+            "kmh",
+            "ms",
+            "mph",
+            "kn"
+          ],
+          "default": "kmh",
+          "example": "mph",
+          "about": "Wind speed unit: km/h, m/s, mph or knots"
+        }
+      }
+    },
+    {
+      "name": "place-search",
+      "about": "Find a city or town by name and get its latitude, longitude, country, time zone and elevation, to feed the weather endpoints",
+      "url": "https://geocoding-api.open-meteo.com/v1/search?name={query}&count=5&language=en&format=json",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Foxborough",
+          "about": "A place name (a town or city, not a stadium)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.open-meteo.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *). archive-api.open-meteo.com disallows / the same way; geocoding-api.open-meteo.com has no robots.txt (HTTP 404)."
+  },
+  "terms": {
+    "url": "https://open-meteo.com/en/terms",
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Weather data by Open-Meteo.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:38Z",
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=42.3467&longitude=-71.0972&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=7&temperature_unit=fahrenheit&wind_speed_unit=mph",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 9441,
+    "sample_fields": [
+      "current.time",
+      "current.temperature_2m",
+      "current.wind_speed_10m",
+      "current.wind_gusts_10m",
+      "hourly.time",
+      "hourly.precipitation_probability",
+      "daily.temperature_2m_max"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API serving forecasts and reanalysis weather history for any coordinates, used here without a key; its documentation asks for an apikey only for commercial use. robots.txt on api.open-meteo.com and archive-api.open-meteo.com disallows everything for crawlers (Disallow: /, with no usage preferences): recorded, and the documented-api exception applies because the documentation invites programs to call these endpoints. Read on 2026-12-15, open-meteo.com/en/docs gives the forecast URL (api.open-meteo.com/v1/forecast) to \"copy this URL into your application\", and open-meteo.com/en/docs/historical-weather-api gives archive-api.open-meteo.com/v1/archive the same way; geocoding-api.open-meteo.com has no robots.txt. On 2026-12-15 the probe for Fenway Park answered 200 with current conditions on a 15-minute step and 7 days hourly and daily, in °F and mph as asked, and it passed again at 21:49Z. Calls answered 200: forecast for Arrowhead Stadium (39.0489, -94.4839); weather-history for Arrowhead on 2024-01-13 (24 hourly rows, 7.4 °F at local midnight, time zone America/Chicago; precipitation stays in mm and snowfall in cm whichever temperature unit is asked); place-search for Foxborough (5 places with coordinates and time zone). weather-history and place-search answered 200 again at about 21:50Z. Coordinates are text parameters because a slug cannot start with a minus sign; wikipedia-rest-api's summary or openstreetmap-nominatim's venue-search gives a stadium's coordinates. Freshness was not measured."
+}

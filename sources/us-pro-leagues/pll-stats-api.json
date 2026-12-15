@@ -1,0 +1,63 @@
+{
+  "id": "pll-stats-api",
+  "name": "PLL stats GraphQL API",
+  "operator": "Premier Lacrosse League",
+  "homepage": "https://premierlacrosseleague.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "lacrosse"
+    ],
+    "competitions": [
+      "PLL"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "PLL_STATS_API_TOKEN"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "No public signup: a token has to come from the PLL.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "graphql",
+      "about": "PLL (Premier Lacrosse League) teams, players, games, scores and season stats through one GraphQL query, sent by POST with the token in the authorization header",
+      "url": "https://api.stats.premierlacrosseleague.com/graphql",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.stats.premierlacrosseleague.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://premierlacrosseleague.com/terms-of-service",
+    "summary": "Not read: the source needs a token Shortstop does not have, so the terms page was not requested.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "The GraphQL host behind stats.premierlacrosseleague.com, with no public documentation, so it is read as a public endpoint that needs a token. robots.txt allows every path; its Content-Signal says search=yes, ai-train=no, which does not refuse this reader. On 2026-12-15 one POST of { allTeams(year: 2026) { officialId fullName } } with the declared agent answered HTTP 200, application/json, 1,193 bytes: errors[0].message \"Not authorized\" at path allTeams, data null. So the field exists and needs a token, which has to come from the PLL; the stats site holds one as a client key, and Shortstop does not lift it. An earlier pass that day found introspection disabled and a GET refused with HTTP 400. No endpoint is callable: the API takes its queries by POST, and callable endpoints are read by GET. No probe is recorded for the same reason. What the API covers is from the stats site, not from a response."
+}

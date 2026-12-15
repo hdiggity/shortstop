@@ -1,0 +1,87 @@
+{
+  "id": "liv-golf",
+  "name": "LIV Golf",
+  "operator": "LIV Golf Incorporated",
+  "homepage": "https://www.livgolf.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "golf"
+    ],
+    "competitions": [
+      "LIV Golf League"
+    ],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.livgolf.com",
+      "format": "html"
+    },
+    {
+      "name": "news",
+      "about": "LIV Golf's official news and press releases, newest first: title, date and summary (league business, restructuring, appointments)",
+      "url": "https://www.livgolf.com/news",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "press-release",
+      "about": "One LIV Golf press release in full",
+      "url": "https://www.livgolf.com/news/{article}",
+      "format": "html",
+      "params": {
+        "article": {
+          "type": "slug",
+          "example": "liv-golf-announces-update-on-court-supervised-restructuring-process",
+          "about": "The release's slug, as linked from news"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.livgolf.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:48:20Z",
+    "url": "https://www.livgolf.com/news",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 13612,
+    "sample_fields": [
+      "Press Release",
+      "Court-Supervised Restructuring",
+      "LIV Golf"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today for news only. www.livgolf.com is now a corporate news site: on 2026-12-15 the home page and news answered 200 with three press releases (8 September to 6 November 2026), and press-release answered 200 for the 6 November release, in which LIV Golf Incorporated says it intends to transition to an orderly wind-down of its operations under a court-supervised restructuring. Leaderboards, schedule, standings and stats are no longer served (/schedule answered 404), so the league's scores cannot be read here; robots.txt allows every path."
+}

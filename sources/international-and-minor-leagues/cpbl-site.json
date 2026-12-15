@@ -1,0 +1,59 @@
+{
+  "id": "cpbl-site",
+  "name": "CPBL official site",
+  "operator": "Chinese Professional Baseball League",
+  "homepage": "https://en.cpbl.com.tw",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "CPBL"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "url": "https://en.cpbl.com.tw/schedule",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://en.cpbl.com.tw/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 428 for the declared user agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site challenges the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked at its edge. On 2026-12-15 both robots.txt and /schedule answered HTTP 428 to the declared user agent, with a page titled \"Anti-DDoS Flood Protection\" from the site's CDN: a browser check a bot cannot pass. Shortstop does not disguise itself, so this source is not used."
+}

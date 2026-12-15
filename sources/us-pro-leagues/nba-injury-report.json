@@ -1,0 +1,62 @@
+{
+  "id": "nba-injury-report",
+  "name": "NBA official injury report",
+  "operator": "National Basketball Association",
+  "homepage": "https://www.nba.com/players/injury-report",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBA"
+    ],
+    "data": [
+      "injuries"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "index of the day's report snapshots",
+      "url": "https://www.nba.com/players/injury-report",
+      "format": "html",
+      "cadence_s": 900
+    },
+    {
+      "name": "report snapshot",
+      "url": "https://ak-static.cms.nba.com/referee/injury/Injury-Report_{date}_{hh}_{mm}{ampm}.pdf",
+      "format": "pdf",
+      "cadence_s": 900
+    }
+  ],
+  "robots": {
+    "url": "https://ak-static.cms.nba.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "TimeoutError on the PDF host. www.nba.com/robots.txt allows the index page (no rule matches, group *)."
+  },
+  "terms": {
+    "url": "https://www.nba.com/termsofuse",
+    "summary": "NBA terms of use (last updated 2026-07-13) hold no clause on automated reading that was found. Materials of the Services are for personal, noncommercial use and may not be distributed, displayed or used on another website for public or commercial purposes without the NBA's written permission.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 955,
+    "basis": "measured"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: the report's PDF host, ak-static.cms.nba.com, does not answer the declared agent. On 2026-12-15 its robots.txt timed out and one PDF request got no bytes in 20 seconds, as in an earlier pass that day, so it was not asked again. Its robots.txt timed out again (15 seconds) at 22:27Z, so the host still answers nothing to this reader. The index page on www.nba.com answered HTTP 200 (text/html, 232,946 bytes) and robots.txt allows it, but it holds no injury data: its embedded page data lists the day's 59 PDF snapshots, 15 minutes apart from 12:00 a.m. ET, with injuryReports.lastUpdated. The newest was stamped 19:30:00Z when the page was read at 19:45:55Z, which is the 955 seconds recorded. The old official.nba.com/nba-injury-report-2021-22-season/ address redirects to the nba.com page. File names follow Injury-Report_2026-12-15_02_30PM.pdf."
+}

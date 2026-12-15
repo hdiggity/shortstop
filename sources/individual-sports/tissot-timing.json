@@ -1,0 +1,150 @@
+{
+  "id": "tissot-timing",
+  "name": "Tissot Timing results API",
+  "operator": "Tissot (Swatch Group)",
+  "homepage": "https://www.tissottiming.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "cycling"
+    ],
+    "competitions": [
+      "UCI track cycling events",
+      "UCI road cycling events",
+      "UCI mountain bike events",
+      "UCI BMX events"
+    ],
+    "data": [
+      "live",
+      "schedule",
+      "stats",
+      "history",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Cycling disciplines Tissot times for the UCI (CTR track, CRD road, MTB mountain bike, BMX) and its multi-sport championships, each with the years that have results",
+      "url": "https://prod.server.tissottiming.com/competitions/sports",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "live-competitions",
+      "about": "Cycling competitions Tissot is timing now or timed most recently: code, name, dates, place, sport, status",
+      "url": "https://prod.server.tissottiming.com/competitions/livelink",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "competitions",
+      "about": "Cycling competitions Tissot timed in one year for one discipline (UCI Track World Cup, Track World Championships and others): code, name, dates, place",
+      "url": "https://prod.server.tissottiming.com/competitions?year={year}&sport={sport}",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "default": "2026"
+        },
+        "sport": {
+          "type": "enum",
+          "values": [
+            "CTR",
+            "CRD",
+            "MTB",
+            "BMX"
+          ],
+          "default": "CTR",
+          "example": "CTR",
+          "about": "CTR track cycling, CRD road cycling, MTB mountain bike, BMX"
+        }
+      }
+    },
+    {
+      "name": "competition",
+      "about": "One timed cycling competition: name, dates, place and its days or stages",
+      "url": "https://prod.server.tissottiming.com/competitions/{competition}",
+      "format": "json"
+    },
+    {
+      "name": "events",
+      "about": "Every event (race) of one Tissot-timed cycling competition: event number and name (Men's Sprint, Women's Omnium and so on)",
+      "url": "https://prod.server.tissottiming.com/competitions/{competition}/events",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "slug",
+          "example": "ctrwch2026",
+          "about": "Competition code from competitions or live-competitions (code) followed by its year, e.g. ctrwch2026 for the 2026 Track World Championships"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "Schedule of one competition",
+      "url": "https://prod.server.tissottiming.com/competitions/{competition}/schedule",
+      "format": "json"
+    },
+    {
+      "name": "phase-results",
+      "about": "Results of one phase (heat, round, final) of one event",
+      "url": "https://prod.server.tissottiming.com/competitions/{competition}/events/{eventId}/phases/{phaseId}/results",
+      "format": "json"
+    },
+    {
+      "name": "phase-live",
+      "about": "Live timing of one phase while it runs",
+      "url": "https://prod.server.tissottiming.com/competitions/{competition}/events/{eventId}/phases/{phaseId}/live",
+      "format": "json"
+    },
+    {
+      "name": "stage-overall",
+      "about": "Overall standings after one stage of a stage race",
+      "url": "https://prod.server.tissottiming.com/competitions/{competition}/stages/{stageId}/rankings/overall",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://prod.server.tissottiming.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt on the API host. The site host www.tissottiming.com answers Allow: / (group *)."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:32Z",
+    "url": "https://prod.server.tissottiming.com/competitions/sports",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1033,
+    "sample_fields": [
+      "[].sport",
+      "[].years"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today. The feed behind tissottiming.com, Tissot's results service for UCI cycling (track, road, mountain bike, BMX). Not documented: the paths come from the site's own script (its apiHelper bundle). /competitions/sports (200 JSON, every discipline code with its years), /competitions/livelink (200, the latest competition: Track Cycling Challenge - Grenchen 2026, code ctrchallenge) and /competitions?year=2026&sport=CTR (200, five 2026 track competitions including the three UCI Track World Cups and the Track World Championships) answered the declared agent with no login, at 21:19Z and again at 21:38Z. One competition is addressed by its code followed by its year: the site's router script builds the id that way (code + year), a bare code (/competitions/ctrchallenge) answered 404, and /competitions/ctrwch2026/events answered 200 at 21:39Z with the 2026 Track World Championships' 22 events (number and name), so events is callable. Competition detail, schedule, phase results, live timing and stage standings were not requested, so they take no params; the event number from events is the eventId in the phase paths. The site's client sends a bearer token only when it has one; none was needed. No race was running, so latency was not measured."
+}

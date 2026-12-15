@@ -1,0 +1,59 @@
+{
+  "id": "naia-site",
+  "name": "NAIA",
+  "operator": "National Association of Intercollegiate Athletics",
+  "homepage": "https://www.naia.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NAIA"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "composite-schedule",
+      "url": "https://www.naia.org/composite",
+      "format": "html",
+      "about": "Every NAIA sport's games on one page (the composite schedule)"
+    }
+  ],
+  "robots": {
+    "url": "https://www.naia.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) when the robots tool read the file at 23:06Z and again at 23:28Z; at 23:19Z the same URL answered with the \"Checking your browser\" proof-of-work page instead of the file"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent before any page could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers: the edge answers the declared agent with a \"Checking your browser... Javascript required\" proof-of-work page. Earlier on 2026-12-15 it did so with HTTP 403 (1.8 KB) on robots.txt and on /composite?print=rss, and it served the same page for robots.txt at 23:19Z, although the robots tool got the file itself at 23:06Z and 23:28Z (no rule against /composite). ShortstopBot does not run browser checks, and the refused page was not asked for again. NAIA statistics live on naiastats.prestosports.com, which also refuses (see prestosports)."
+}

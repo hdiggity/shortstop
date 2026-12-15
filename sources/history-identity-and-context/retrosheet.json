@@ -1,0 +1,84 @@
+{
+  "id": "retrosheet",
+  "name": "Retrosheet",
+  "operator": "Retrosheet, Inc.",
+  "homepage": "https://www.retrosheet.org",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB",
+      "Negro Leagues",
+      "19th-century major leagues"
+    ],
+    "data": [
+      "history",
+      "venues",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published that were read today",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "ballparks",
+      "about": "Major league ballparks from 1871 on (260 rows): Retrosheet park id, name, other names, city, state, first and last game, league and notes. Not kept current: the newest first game in it is 2021 (Field of Dreams), so parks first used since then, such as Sutter Health Park (2025), are missing, and some last-game dates are stale (Tokyo Dome's is 2008)",
+      "url": "https://www.retrosheet.org/parkcode.txt",
+      "format": "csv",
+      "params": {}
+    },
+    {
+      "name": "season-event-files",
+      "about": "Play-by-play event files for every game of one MLB season, zipped, in Retrosheet's event format",
+      "url": "https://www.retrosheet.org/events/{year}eve.zip",
+      "format": "zip"
+    }
+  ],
+  "robots": {
+    "url": "https://www.retrosheet.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file disallows /boxesetc/ (box scores, team, player and season pages) and /gamelogs/ (game logs) for every agent, so neither is listed."
+  },
+  "terms": {
+    "url": "https://www.retrosheet.org/notice.txt",
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "The information used here was obtained free of charge from and is copyrighted by Retrosheet. Interested parties may contact Retrosheet at \"www.retrosheet.org\".",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:57Z",
+    "url": "https://www.retrosheet.org/parkcode.txt",
+    "status": 200,
+    "content_type": "text/plain; charset=UTF-8",
+    "bytes": 20707,
+    "sample_fields": [
+      "PARKID",
+      "NAME",
+      "AKA",
+      "CITY",
+      "STATE",
+      "START",
+      "END",
+      "LEAGUE"
+    ]
+  },
+  "status": "verified",
+  "notes": "The volunteer record of major league games since 1871. robots.txt disallows /boxesetc/ (box scores, player, team and season pages) and /gamelogs/ (game logs) for every agent, so those are not listed and are not read; the downloads that remain allowed include the park list and the event files. On 2026-12-15 the probe and the ballparks call read parkcode.txt: 200, 260 parks whose first games run from 1871 (Madison Avenue Grounds, South End Grounds I, Lake Front Park I) to 2021 (Field of Dreams). The probe passed again at 21:49Z and the call and a full read repeated it at about 21:55Z. The file has not been brought up to date since 2021: no park first used after that is in it, and the last-game dates of reused sites are old (Tokyo Dome 2008, London Stadium 2019). The season event files (events/{year}eve.zip) are allowed by robots.txt but were not requested today and are zips, so they are listed without params. access.basis is public-page: parkcode.txt is a plain-text page on the site, and no documentation page for programs is named in docs. Retrosheet asks that any use of its data carry the notice in terms.attribution."
+}

@@ -1,0 +1,78 @@
+{
+  "id": "conmebol-site",
+  "name": "CONMEBOL official site",
+  "operator": "CONMEBOL",
+  "homepage": "https://www.conmebol.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Copa Libertadores",
+      "Copa Sudamericana",
+      "Copa América"
+    ],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "home-page",
+      "about": "CONMEBOL's home page: news in Spanish, with no results or tables in its HTML",
+      "url": "https://www.conmebol.com/",
+      "format": "html"
+    },
+    {
+      "name": "news",
+      "about": "CONMEBOL's latest news and official documents (Copa Libertadores, Copa Sudamericana, Copa América, regulations, club rankings), in Spanish and English: title, date, link and summary",
+      "url": "https://www.conmebol.com/feed/",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.conmebol.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: no terms link was found on the home page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:16:56Z",
+    "url": "https://www.conmebol.com/feed/",
+    "status": 200,
+    "content_type": "application/rss+xml",
+    "bytes": 51395,
+    "sample_fields": [
+      "channel.title",
+      "channel.item[].title",
+      "channel.item[].link",
+      "channel.item[].pubDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 with the declared agent and no login. robots.txt has no rule against the feed and states no usage preferences. The site's RSS feed (the standard WordPress feed, served without documentation for outside programs, so read as a public endpoint) answered 200 at 23:16:56Z with its six newest posts, the latest from that day: the 2027 CONMEBOL Libertadores Sub20 regulations, the 2027 CONMEBOL club ranking and a sponsor announcement for the Libertadores and Sudamericana in Spanish and English, each with title, date, link and summary. That endpoint is callable. The site's WordPress JSON API (/wp-json/wp/v2/posts) answered 403 Forbidden at 23:17:00Z; that is a refusal, so that path is not used and was not asked again. It is read the way a robots.txt rule is, for that path alone: the feed this source is read through answered the same agent with data before it and after it, so the source stays verified on the feed alone. No results, fixtures or tables were found on conmebol.com, so scores are not in this source. A second check that evening found the same: robots.txt still has no rule for this agent or against /feed/ (it shuts out only the Awario bots, DataForSeoBot and ExaSearchBot, by name), the feed answered 200 at 23:32:28Z with the same six posts (newest at 20:20Z on 15 December, the Libertadores Sub20 2027 regulations) and the recorded probe passed at 23:35:20Z."
+}

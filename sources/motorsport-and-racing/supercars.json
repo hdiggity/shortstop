@@ -1,0 +1,57 @@
+{
+  "id": "supercars",
+  "name": "Supercars Championship site",
+  "operator": "Supercars",
+  "homepage": "https://www.supercars.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "Supercars Championship"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "url": "https://www.supercars.com/results",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.supercars.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: robots.txt itself answers with the same challenge page"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site refused the declared agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers. On 2026-12-15 www.supercars.com answered the declared agent with HTTP 403 and a challenge page titled \"Just a moment...\" for both robots.txt and /results, and robots.txt answered 403 again on a later check the same day. A challenge is a refusal: nothing is tried to get past it."
+}

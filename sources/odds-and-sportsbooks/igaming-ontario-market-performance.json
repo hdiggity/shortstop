@@ -1,0 +1,69 @@
+{
+  "id": "igaming-ontario-market-performance",
+  "name": "iGaming Ontario market performance report",
+  "operator": "iGaming Ontario",
+  "homepage": "https://igamingontario.ca",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "monthly-market-performance",
+      "about": "iGaming Ontario's monthly market performance report for Ontario's regulated online gambling: names the latest month covered and links the XLSX of cash wagers, gaming revenue and active accounts for betting (sports, esports, novelty), casino and poker, month by month since April 2022",
+      "url": "https://igamingontario.ca/en/operator/market-performance-report-monthly",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://igamingontario.ca/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:16Z",
+    "url": "https://igamingontario.ca/en/operator/market-performance-report-monthly",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 51049,
+    "sample_fields": [
+      "Market Performance Report",
+      "ingestible monthly market performance report",
+      "Monthly%20Market%20Performance%20Data%20Tables",
+      "2026%20October.xlsx"
+    ]
+  },
+  "status": "verified",
+  "notes": "The provincial agency that conducts and manages Ontario's regulated online gambling market answered the declared agent with no login. The page describes an \"ingestible monthly market performance report\" covering every operator since launch on 2022-04-04 and links the October 2026 data tables (iGO Monthly Market Performance Data Tables - 2026 October.xlsx). The first URL tried, /en/operator/market-performance-report, answered 404. Re-checked 2026-12-15 around 21:39Z: the page answered 200 (\"Updated with data from October 2026\"); it carries no figures itself, only the description and the XLSX link. The October 2026 workbook answered 200 (136497 bytes) with a latest-month summary, product trends, monthly statistics and monthly statistics by product category (Casino, Betting, P2P Poker): total cash wagers, non-adjusted gross gaming revenue (NAGGR) and active player accounts, in Canadian dollars, one row per month from 2022-04 to 2026-10 (October 2026: cash wagers 10668 million, NAGGR 450.5 million). Betting there means sports, esports, proposition and novelty bets and exchange betting. OLG's own online games and horse racing pari-mutuel are not included."
+}

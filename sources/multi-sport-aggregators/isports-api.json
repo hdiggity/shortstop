@@ -1,0 +1,73 @@
+{
+  "id": "isports-api",
+  "name": "iSports API",
+  "operator": "iSportsAPI",
+  "homepage": "https://www.isportsapi.com",
+  "docs": "https://www.isportsapi.com/products/detail/football-api-product-48.html",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "basketball"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "odds",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ISPORTS_API_KEY"
+    ],
+    "signup": "https://www.isportsapi.com/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "15-day free trial, once per sport, with 200 calls a day and live data delayed about 2 minutes, no payment details needed (operator's FAQ, read through a web search on 2026-12-15). Paid plans start around $49 a month according to its blog. The key goes in the api_key query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "soccer-livescores",
+      "about": "Soccer matches in play, with score, minute and status",
+      "url": "https://api.isportsapi.com/sport/football/livescores?api_key={ISPORTS_API_KEY}",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://api.isportsapi.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404, so no rules"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:51Z",
+    "url": "https://api.isportsapi.com/sport/football/livescores",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 57,
+    "sample_fields": [
+      "code",
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. A keyless request answered HTTP 200 with an error body, code 2, 'Invalid [api_key], illegal access.' (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15); robots.txt on the API host is a 404, which sets no rules. Params from documentation, not called: the live-score path and the api_key parameter come from the operator's product documentation as known before that day; its documentation page renders in the browser and held no endpoint list when fetched, so only this endpoint is listed. Trial terms and prices are the operator's own pages as a web search returned them, not fetched. Nothing read says where its data comes from."
+}

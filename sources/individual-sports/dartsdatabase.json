@@ -1,0 +1,86 @@
+{
+  "id": "dartsdatabase",
+  "name": "The Darts Database",
+  "operator": "The Darts Database (dartsdatabase.co.uk)",
+  "homepage": "https://www.dartsdatabase.co.uk",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "darts"
+    ],
+    "competitions": [
+      "PDC Order of Merit",
+      "PDC Pro Tour",
+      "PDC European Tour",
+      "Premier League Darts",
+      "PDC World Series",
+      "WDF"
+    ],
+    "data": [
+      "live",
+      "rankings",
+      "scores",
+      "history",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "Darts rankings and prize-money tables: PDC Order of Merit, Pro Tour, European Tour, Premier League, WDF",
+      "url": "https://www.dartsdatabase.co.uk/{ranking}.php",
+      "format": "html"
+    },
+    {
+      "name": "live-matches",
+      "about": "PDC darts matches in progress and just finished",
+      "url": "https://www.dartsdatabase.co.uk/pdc25-live-matches.php",
+      "format": "html"
+    },
+    {
+      "name": "event",
+      "about": "One darts event: every match with score and averages",
+      "url": "https://www.dartsdatabase.co.uk/display-event.php?eid={eventId}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.dartsdatabase.co.uk/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:29:42Z",
+    "url": "https://www.dartsdatabase.co.uk/display-event.php?eid=25674",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 5342,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked today by the source's own servers. The home page (200), the PDC Order of Merit (200 HTML, 102,720 bytes, 21:20:59Z) and the live-matches page (200) answered the declared agent, but an event page (display-event.php?eid=25674) answered with a Cloudflare challenge at 21:29:42Z (403, \"Just a moment... Enable JavaScript and cookies to continue\"). A refusal by the source's servers makes the source blocked; nothing was tried around it and it was not asked again. robots.txt allows every path, and its usage line (search=yes, ai-train=no) does not refuse this reader."
+}

@@ -1,0 +1,177 @@
+{
+  "id": "openligadb",
+  "name": "OpenLigaDB",
+  "operator": "OpenLigaDB (community project)",
+  "homepage": "https://www.openligadb.de",
+  "docs": "https://api.openligadb.de/",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Bundesliga",
+      "2. Bundesliga",
+      "3. Liga",
+      "DFB-Pokal"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "rankings",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "None published on the pages read. The licence page says access rules (registration, quotas) may change later; the separate access terms at www.openligadb.de/nutzungsbedingungen were not read.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "current-matchday",
+      "about": "Every match of the current matchday in the Bundesliga, 2. Bundesliga, 3. Liga or DFB-Pokal: kick-off, teams, half-time and final score, goals with minute and scorer, stadium, attendance, finished or not",
+      "url": "https://api.openligadb.de/getmatchdata/{league}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "bl1",
+            "bl2",
+            "bl3",
+            "dfb"
+          ],
+          "default": "bl1",
+          "example": "bl1",
+          "about": "OpenLigaDB league shortcut: bl1 Bundesliga, bl2 2. Bundesliga, bl3 3. Liga, dfb DFB-Pokal"
+        }
+      }
+    },
+    {
+      "name": "matchday",
+      "about": "Every match of one matchday (or DFB-Pokal round) of one German season: kick-off, teams, half-time and final score, goals with minute and scorer, stadium, attendance",
+      "url": "https://api.openligadb.de/getmatchdata/{league}/{season}/{matchday}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "bl1",
+            "bl2",
+            "bl3",
+            "dfb"
+          ],
+          "default": "bl1",
+          "example": "bl1",
+          "about": "OpenLigaDB league shortcut: bl1 Bundesliga, bl2 2. Bundesliga, bl3 3. Liga, dfb DFB-Pokal"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 for 2026/27"
+        },
+        "matchday": {
+          "type": "int",
+          "example": "13",
+          "about": "Matchday number: 1 to 34 in the Bundesliga and 2. Bundesliga, 1 to 38 in the 3. Liga, the round (1 to 6) in the DFB-Pokal"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "League table of one German league season: position, points, played, won, drawn, lost, goals for and against, goal difference",
+      "url": "https://api.openligadb.de/getbltable/{league}/{season}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "bl1",
+            "bl2",
+            "bl3"
+          ],
+          "default": "bl1",
+          "example": "bl1",
+          "about": "OpenLigaDB league shortcut: bl1 Bundesliga, bl2 2. Bundesliga, bl3 3. Liga"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 for 2026/27"
+        }
+      }
+    },
+    {
+      "name": "top-scorers",
+      "about": "Goal scorers of one German league or DFB-Pokal season with their goal count, as entered so far",
+      "url": "https://api.openligadb.de/getgoalgetters/{league}/{season}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "bl1",
+            "bl2",
+            "bl3",
+            "dfb"
+          ],
+          "default": "bl1",
+          "example": "bl1",
+          "about": "OpenLigaDB league shortcut: bl1 Bundesliga, bl2 2. Bundesliga, bl3 3. Liga, dfb DFB-Pokal"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season starts: 2026 for 2026/27"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.openligadb.de/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.openligadb.de/lizenz",
+    "summary": "The data is under the Open Database License 1.0: it may be used, copied, changed and passed on free of charge, commercially too, as long as OpenLigaDB is named as the source. Showing the data in a table or an app needs only that credit; a changed copy of the database that is passed on must stay under the same licence. Club names, crests and the linked team icons are not covered.",
+    "public_display": "yes",
+    "attribution": "Daten von OpenLigaDB (www.openligadb.de), lizenziert unter ODbL 1.0",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:10:32Z",
+    "url": "https://api.openligadb.de/getmatchdata/bl1",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 20220,
+    "sample_fields": [
+      "[].matchID",
+      "[].matchDateTimeUTC",
+      "[].leagueShortcut",
+      "[].group.groupOrderID",
+      "[].team1.teamName",
+      "[].team2.teamName",
+      "[].matchIsFinished",
+      "[].lastUpdateDateTime",
+      "[].matchResults",
+      "[].goals"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API (reference at api.openligadb.de), free and open with no key: the operator says reading it takes no sign-in. robots.txt is absent (HTTP 404) and the server answered the declared agent, so it is verified. On 2026-12-15 the recorded probe (the current Bundesliga matchday, matchday 13, nine finished matches) passed at 22:10Z, and at 22:12Z matchday (bl1, 2026, 13: 9 matches), standings (bl2, 2026: 18 clubs, Hertha BSC first on 39 points) and top-scorers (bl1, 2026: 175 scorers, P. Schick first with 13) answered 200; standings for bl1 2026 had also answered at 19:47Z. Scores and goals are typed in by volunteers, so in-play speed depends on them and was not measured (no match was in play). The finished matches of matchday 13 carried a lastUpdateDateTime between about two minutes and about twelve hours after full time (Central European time, the zone the payload names). Each match holds matchResults[] (half-time and final), goals[] (minute, scorer, penalty, own goal), location.locationStadium and numberOfViewers. getavailableleagues lists 853 league seasons, most of them made by the service's users (Champions League, Premier League, ice hockey, darts and test leagues among them); only the German shortcuts bl1, bl2, bl3 and dfb are offered as parameters. Rechecked at 22:28Z (the probe passed) and 22:33Z: current-matchday for dfb answered 200 with the 8 round-of-16 matches (Achtelfinale, group 3) of the DFB-Pokal 2026/2027, with half-time, final and extra-time results, and standings for bl1 2026 answered 200 (18 clubs, Borussia Dortmund first on 30 points from 13 matches). The reference at api.openligadb.de is a Swagger UI page (read at 22:34Z). Season is the year a season starts (2026 for 2026/27)."
+}

@@ -1,0 +1,165 @@
+{
+  "id": "ihf-site",
+  "name": "IHF site (competitions)",
+  "operator": "International Handball Federation",
+  "homepage": "https://www.ihf.info",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "handball",
+      "beach-handball"
+    ],
+    "competitions": [
+      "IHF World Championships",
+      "Olympic handball tournaments",
+      "IHF Trophy"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "news",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "The IHF's competitions with a link to each: men's, women's, junior, youth, beach and wheelchair handball world championships, Olympic tournaments and IHF Trophy events",
+      "url": "https://www.ihf.info/competitions",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "competition",
+      "about": "One IHF competition's overview: latest results, news, teams and groups, and the medallists of past editions, with links to its matches, groups and statistics",
+      "url": "https://www.ihf.info/competitions/{category}/{categoryId}/{competition}/{competitionId}",
+      "format": "html",
+      "params": {
+        "category": {
+          "type": "slug",
+          "example": "women",
+          "about": "First part of a competition link from competitions: men, women, junior-men, junior-women, youth-men, youth-women, u17-men, u16-women and others"
+        },
+        "categoryId": {
+          "type": "int",
+          "example": "307",
+          "about": "Second part of the same link: 308 men, 307 women, 310 junior men, 309 junior women, 312 youth men, 311 youth women, 10169 U17 men, 10175 U16 women. Beach and wheelchair events are listed under men or women"
+        },
+        "competition": {
+          "type": "slug",
+          "example": "27th-ihf-womens-world-championship-2025-ger-ned",
+          "about": "Third part of the same link: the competition's name"
+        },
+        "competitionId": {
+          "type": "int",
+          "example": "220823",
+          "about": "Last part of the same link: the competition's id"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Group tables of one IHF competition: played, won, tied, lost, goals for and against, goal difference and points, with each group's results (for a world championship, the preliminary-round groups)",
+      "url": "https://www.ihf.info/competitions/{category}/{categoryId}/{competition}/{competitionId}/groups-rankings",
+      "format": "html",
+      "params": {
+        "category": {
+          "type": "slug",
+          "example": "women",
+          "about": "First part of a competition link from competitions: men, women, junior-men, junior-women, youth-men, youth-women, u17-men, u16-women and others"
+        },
+        "categoryId": {
+          "type": "int",
+          "example": "307",
+          "about": "Second part of the same link: 308 men, 307 women, 310 junior men, 309 junior women, 312 youth men, 311 youth women, 10169 U17 men, 10175 U16 women. Beach and wheelchair events are listed under men or women"
+        },
+        "competition": {
+          "type": "slug",
+          "example": "27th-ihf-womens-world-championship-2025-ger-ned",
+          "about": "Third part of the same link: the competition's name"
+        },
+        "competitionId": {
+          "type": "int",
+          "example": "220823",
+          "about": "Last part of the same link: the competition's id"
+        }
+      }
+    },
+    {
+      "name": "matches-by-date",
+      "about": "Every match of one IHF competition on one date, with final scores",
+      "url": "https://www.ihf.info/competitions/{category}/{categoryId}/{competition}/{competitionId}/matches/{date}",
+      "format": "html",
+      "params": {
+        "category": {
+          "type": "slug",
+          "example": "women",
+          "about": "First part of a competition link from competitions: men, women, junior-men, junior-women, youth-men, youth-women, u17-men, u16-women and others"
+        },
+        "categoryId": {
+          "type": "int",
+          "example": "307",
+          "about": "Second part of the same link: 308 men, 307 women, 310 junior men, 309 junior women, 312 youth men, 311 youth women, 10169 U17 men, 10175 U16 women. Beach and wheelchair events are listed under men or women"
+        },
+        "competition": {
+          "type": "slug",
+          "example": "27th-ihf-womens-world-championship-2025-ger-ned",
+          "about": "Third part of the same link: the competition's name"
+        },
+        "competitionId": {
+          "type": "int",
+          "example": "220823",
+          "about": "Last part of the same link: the competition's id"
+        },
+        "date": {
+          "type": "date",
+          "example": "2025-12-14",
+          "about": "A day of the competition"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.ihf.info/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.ihf.info/terms-of-use",
+    "summary": "The Terms of Use page as served today holds only an acceptance clause and the rules for registering an account in restricted areas. It says nothing about automated reading, copying or showing the content elsewhere.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:45Z",
+    "url": "https://www.ihf.info/competitions",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 196496,
+    "sample_fields": [
+      "IHF Competitions",
+      "World Championship",
+      "Results"
+    ]
+  },
+  "status": "verified",
+  "notes": "The International Handball Federation's site, plain HTML. robots.txt has no rule against these paths. Verified on 2026-12-15: the competitions index answered 200 at the probe re-run; for the 27th Women's World Championship (2025, Germany and Netherlands) the overview, the groups page and the matches of 2025-12-14 answered 200, the last with the bronze match (France 33, Netherlands 31) and the final (Germany 20, Norway 23). A second check at 21:50-21:57Z repeated the index, the overview, the groups page and the matches of 2025-12-14 (all 200): the groups page holds the eight preliminary-round group tables with their results and no final ranking, so its about line no longer promises one, and the index's links give the category ids now listed in categoryId. A competition is addressed by the four parts of its link on the index; a name that begins with a hyphen (the 2026 women's U16 championship has one) does not pass the slug type. No match was followed live, so latency was not measured. The index also lists wheelchair handball championships, a sport not yet in the registry's list."
+}

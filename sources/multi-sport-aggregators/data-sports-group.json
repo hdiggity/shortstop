@@ -1,0 +1,210 @@
+{
+  "id": "data-sports-group",
+  "name": "Data Sports Group API",
+  "operator": "Data Sports Group",
+  "homepage": "https://datasportsgroup.com",
+  "docs": "https://dsg-api.com/introduction/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "news",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "DSG_CLIENT",
+      "DSG_API_KEY",
+      "DSG_PASSWORD"
+    ],
+    "signup": "https://datasportsgroup.com/products-api/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "No public price list: the products page says pricing depends on the sports, the number of competitions and the data pack. The documentation (read 2026-12-15) sets a threshold of 10,000 calls an hour across the API (2.78 a second), reset every hour on the hour. Access has three layers: the client name and auth key in the URL, a password sent apart from the URL, and a whitelist of the domains allowed to call the account.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches-day",
+      "about": "Matches on one date for one of 52 sports, in one format across sports: teams, score, status and competition",
+      "url": "https://dsg-api.com/clients/{DSG_CLIENT}/{sport}/get_matches_day?day={date}&client={DSG_CLIENT}&authkey={DSG_API_KEY}&ftype=json",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "american_football",
+            "archery",
+            "australian_football",
+            "badminton",
+            "bandy",
+            "bare_knuckle_fighting",
+            "baseball",
+            "basketball",
+            "billiards",
+            "boccia",
+            "bowling",
+            "bowls",
+            "boxing",
+            "breaking",
+            "chess",
+            "cricket",
+            "curling",
+            "darts",
+            "esport_counterstrikego",
+            "esport_dota2",
+            "esport_fifa",
+            "esport_leagueoflegends",
+            "esport_nba2k",
+            "esport_overwatch",
+            "esport_rainbowsix",
+            "esport_rocketleague",
+            "esport_valorant",
+            "fencing",
+            "field_hockey",
+            "floorball",
+            "goalball",
+            "handball",
+            "ice_hockey",
+            "judo",
+            "kabaddi",
+            "karate",
+            "kickboxing",
+            "lacrosse",
+            "mixed_martial_arts",
+            "netball",
+            "padel",
+            "rugby",
+            "snooker",
+            "soccer",
+            "squash",
+            "sumo",
+            "table_tennis",
+            "taekwondo",
+            "tennis",
+            "volleyball",
+            "water_polo",
+            "wrestling"
+          ],
+          "example": "soccer",
+          "about": "DSG's sport slug"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-13",
+          "about": "The day; DSG works in CET"
+        }
+      }
+    },
+    {
+      "name": "live-matches",
+      "about": "Matches being played now on one date for one sport",
+      "url": "https://dsg-api.com/clients/{DSG_CLIENT}/{sport}/get_matches_day?day={date}&playing=yes&client={DSG_CLIENT}&authkey={DSG_API_KEY}&ftype=json",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "american_football",
+            "archery",
+            "australian_football",
+            "badminton",
+            "bandy",
+            "bare_knuckle_fighting",
+            "baseball",
+            "basketball",
+            "billiards",
+            "boccia",
+            "bowling",
+            "bowls",
+            "boxing",
+            "breaking",
+            "chess",
+            "cricket",
+            "curling",
+            "darts",
+            "esport_counterstrikego",
+            "esport_dota2",
+            "esport_fifa",
+            "esport_leagueoflegends",
+            "esport_nba2k",
+            "esport_overwatch",
+            "esport_rainbowsix",
+            "esport_rocketleague",
+            "esport_valorant",
+            "fencing",
+            "field_hockey",
+            "floorball",
+            "goalball",
+            "handball",
+            "ice_hockey",
+            "judo",
+            "kabaddi",
+            "karate",
+            "kickboxing",
+            "lacrosse",
+            "mixed_martial_arts",
+            "netball",
+            "padel",
+            "rugby",
+            "snooker",
+            "soccer",
+            "squash",
+            "sumo",
+            "table_tennis",
+            "taekwondo",
+            "tennis",
+            "volleyball",
+            "water_polo",
+            "wrestling"
+          ],
+          "example": "soccer",
+          "about": "DSG's sport slug"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-13",
+          "about": "The day; DSG works in CET"
+        }
+      }
+    },
+    {
+      "name": "api-base",
+      "about": "The API host; every method path sits under /clients/{client}/{sport}/",
+      "url": "https://dsg-api.com/",
+      "format": "xml or json"
+    }
+  ],
+  "robots": {
+    "url": "https://dsg-api.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The products page links no terms page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API that issues a client name, an auth key and a password after signup, and also whitelists the calling domain. Not probed: every documented path carries the account's client name, which comes with the credentials; the same host served the documentation to this agent on 2026-12-15, and its robots.txt has no rules. Params from documentation, not called: the request URL, the day, playing and ftype parameters, the 52 sport slugs with a match-day method and the call threshold come from the public method documentation (dsg-api.com/doc), read that day; it documents methods for 94 sports in all, from American football and soccer to chess and sumo. The password goes apart from the URL, so a deployment has to send it as well."
+}

@@ -1,0 +1,137 @@
+{
+  "id": "penny-del-site",
+  "name": "PENNY DEL site",
+  "operator": "Deutsche Eishockey Liga (DEL)",
+  "homepage": "https://www.penny-del.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "PENNY DEL"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "stats",
+      "play-by-play",
+      "officials",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home-page",
+      "about": "The PENNY DEL home page: latest news and links to every team, the games and the table",
+      "url": "https://www.penny-del.org/startseite",
+      "format": "html"
+    },
+    {
+      "name": "games",
+      "about": "PENNY DEL (German ice hockey league) games around today: results with period scores and OT or shootout marks, and the coming fixtures with date, time and matchday",
+      "url": "https://www.penny-del.org/spiele",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "PENNY DEL table: games played, points, points per game, goal difference, wins and losses in regulation, overtime and shootout, goals for and against",
+      "url": "https://www.penny-del.org/tabelle",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "team-schedule",
+      "about": "One PENNY DEL team's whole regular-season schedule with every result so far and a link to each game",
+      "url": "https://www.penny-del.org/teams/{team}/spielplan",
+      "format": "html",
+      "params": {
+        "team": {
+          "type": "enum",
+          "values": [
+            "augsburger-panther",
+            "eisbaeren-berlin",
+            "pinguins-bremerhaven",
+            "loewen-frankfurt",
+            "erc-ingolstadt",
+            "iserlohn-roosters",
+            "koelner-haie",
+            "krefeld-pinguine",
+            "adler-mannheim",
+            "ehc-red-bull-muenchen",
+            "nuernberg-ice-tigers",
+            "schwenninger-wild-wings",
+            "straubing-tigers",
+            "grizzlys-wolfsburg"
+          ],
+          "example": "adler-mannheim",
+          "about": "Team slug as in the site's team links (/teams/<slug>/uebersicht)"
+        }
+      }
+    },
+    {
+      "name": "game",
+      "about": "One PENNY DEL game in detail: goals and penalties in order with the clock, shots, power plays, faceoffs, game leaders, venue, attendance and referees",
+      "url": "https://www.penny-del.org/statistik/spieldetails/{game}",
+      "format": "html",
+      "params": {
+        "game": {
+          "type": "slug",
+          "example": "13122026_adler-mannheim_gg_nuernberg-ice-tigers_4569",
+          "about": "Game slug from the links on the games or team-schedule page (/statistik/spieldetails/<DDMMYYYY>_<home>_gg_<away>_<id>)"
+        }
+      }
+    },
+    {
+      "name": "top-players",
+      "about": "PENNY DEL scoring leaders for a season and phase (season like 2026-27, phase hauptrunde or playoffs); not called yet",
+      "url": "https://www.penny-del.org/statistik/saison-{season}/{phase}/top-spieler",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.penny-del.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.penny-del.org/intern/impressum",
+    "summary": "Not read: the only legal page linked is the Impressum, and the three requests for this host were spent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:26:34Z",
+    "url": "https://www.penny-del.org/spiele",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 348727,
+    "sample_fields": [
+      "Spieltag",
+      "Heim",
+      "Gast",
+      "spieldetails"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own site, server-rendered, with the data in the HTML. On 2026-12-15 it answered the declared agent with 200 on every page asked for: /spiele listed games from 3 to 31 December 2026 (results with period scores and OT or SO marks, then the fixtures still to come), /tabelle the 2026-27 table for all 14 teams, /teams/adler-mannheim/spielplan that team's season from 18 September 2026 to 7 March 2027 with 27 results linked, and the detail page of Adler Mannheim v Nürnberg Ice Tigers on 13 December the event log, team statistics, game leaders, venue, attendance and referees. The pages are in German. top-players was not called. robots.txt has no rule that matches."
+}

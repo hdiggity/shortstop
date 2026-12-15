@@ -1,0 +1,167 @@
+{
+  "id": "isu-results",
+  "name": "ISU figure skating results",
+  "operator": "International Skating Union",
+  "homepage": "https://isu-skating.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "figure-skating"
+    ],
+    "competitions": [
+      "ISU Grand Prix of Figure Skating",
+      "ISU Grand Prix Final",
+      "ISU Junior Grand Prix",
+      "ISU Championships"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://isu-skating.com",
+      "format": "html"
+    },
+    {
+      "name": "event-results",
+      "about": "Index of one ISU figure skating competition's results (Grand Prix, Grand Prix Final, Junior Grand Prix, championships): each category and segment with links to entries, starting orders, scores and final standings",
+      "url": "https://results.isu.org/results/season{season}/{event}/",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "int",
+          "example": "2627",
+          "about": "Season code: the last two digits of both years, so 2627 is 2026/27"
+        },
+        "event": {
+          "type": "slug",
+          "example": "gpf2026",
+          "about": "Event code as the ISU events page links it: gpf2026 Grand Prix Final, gpusa2026 Skate America, gpcan2026, gpchn2026, gpfra2026, gpfin2026, gpjpn2026, jgp... for the Junior Grand Prix"
+        }
+      }
+    },
+    {
+      "name": "category-result",
+      "about": "Final standings of one category at an ISU figure skating competition (men, women, pairs or ice dance): place, skater, nation, total score and short and free segment scores",
+      "url": "https://results.isu.org/results/season{season}/{event}/CAT{category}RS.htm",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "int",
+          "example": "2627",
+          "about": "Season code: the last two digits of both years, so 2627 is 2026/27"
+        },
+        "event": {
+          "type": "slug",
+          "example": "gpf2026",
+          "about": "Event code as the ISU events page links it: gpf2026 Grand Prix Final, gpusa2026 Skate America, gpcan2026, gpchn2026, gpfra2026, gpfin2026, gpjpn2026, jgp... for the Junior Grand Prix"
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "001",
+            "002",
+            "003",
+            "004",
+            "005",
+            "006",
+            "007",
+            "008"
+          ],
+          "default": "001",
+          "example": "001",
+          "about": "Category number from the event index (CATnnnRS links): at Grand Prix events 001 men, 002 women, 003 pairs, 004 ice dance; at the Grand Prix Final 005 to 008 are the junior categories"
+        }
+      }
+    },
+    {
+      "name": "segment-result",
+      "about": "Detailed classification of one segment (short program, free skating, rhythm or free dance) at an ISU figure skating competition: place, skater, nation, total segment score, technical element score, program components and deductions",
+      "url": "https://results.isu.org/results/season{season}/{event}/SEG{segment}.htm",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "int",
+          "example": "2627",
+          "about": "Season code: the last two digits of both years, so 2627 is 2026/27"
+        },
+        "event": {
+          "type": "slug",
+          "example": "gpf2026",
+          "about": "Event code as the ISU events page links it: gpf2026 Grand Prix Final, gpusa2026 Skate America, gpcan2026, gpchn2026, gpfra2026, gpfin2026, gpjpn2026, jgp... for the Junior Grand Prix"
+        },
+        "segment": {
+          "type": "enum",
+          "values": [
+            "001",
+            "002",
+            "003",
+            "004",
+            "005",
+            "006",
+            "007",
+            "008",
+            "009",
+            "010",
+            "011",
+            "012",
+            "013",
+            "014",
+            "015",
+            "016"
+          ],
+          "default": "001",
+          "example": "001",
+          "about": "Segment number from the event index (SEGnnn links), two per category in category order: at Grand Prix events 001 men's short program, 002 men's free skating, 003 and 004 women, 005 and 006 pairs, 007 and 008 ice dance"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://results.isu.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404, so there is no file to obey; isu-skating.com/robots.txt, whose events page links these results, allows everything (Allow: /, group *) with usage search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:46:57Z",
+    "url": "https://results.isu.org/results/season2627/gpf2026/CAT001RS.htm",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 5834,
+    "sample_fields": [
+      "Grand Prix Final 2026",
+      "MALININ",
+      "Points",
+      "Nation"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today as public pages: the ISU's figure skating results site, results.isu.org, which the isu-skating.com events page links for every Grand Prix, Junior Grand Prix and the Grand Prix Final. On 2026-12-15 three pages answered the declared agent 200 with the data in plain HTML: the 2026 Grand Prix Final index (Chongqing, 10 to 12 December), the men's result (Ilia Malinin first on 298.23, Daniel Grassl second) and the men's short program detail (total segment, technical and component scores, deductions, start number). Event codes come from the isu-skating.com events page (gpf2026, gpusa2026 and so on), and the category and segment numbers from each event's index; only category 001 and segment 001 were called. Speed skating and short track results are not linked to this host, so they are no longer claimed here. results.isu.org has no index above the event folders (/results/ answered 404)."
+}

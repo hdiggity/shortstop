@@ -1,0 +1,68 @@
+{
+  "id": "swimrankings-net",
+  "name": "swimrankings.net",
+  "operator": "Splash Software",
+  "homepage": "https://www.swimrankings.net",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "swimming"
+    ],
+    "competitions": [
+      "national and international swimming meets"
+    ],
+    "data": [
+      "rankings",
+      "history",
+      "stats",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "Swimming rankings by event, course and season",
+      "url": "https://www.swimrankings.net/index.php?page=rankingDetail",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.swimrankings.net/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: the wording of terms does not decide a status here.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:43Z",
+    "url": "https://www.swimrankings.net/index.php?page=rankingDetail",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 5243,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked today by the source's own servers: the rankings page answered the declared agent with a Cloudflare challenge (403, cf-mitigated: challenge, \"Just a moment... Enable JavaScript and cookies to continue\"). robots.txt allows the path and its usage line (search=yes, ai-train=no) does not refuse this reader. Not asked again."
+}

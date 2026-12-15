@@ -1,0 +1,159 @@
+{
+  "id": "world-surf-league",
+  "name": "World Surf League",
+  "operator": "World Surf League",
+  "homepage": "https://www.worldsurfleague.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "surfing"
+    ],
+    "competitions": [
+      "Championship Tour",
+      "Challenger Series"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.worldsurfleague.com",
+      "format": "html"
+    },
+    {
+      "name": "rankings",
+      "about": "World Surf League Championship Tour rankings for one season, men's or women's: rank, surfer, points from each event (throwaway results marked) and total tour points",
+      "url": "https://www.worldsurfleague.com/athletes/tour/{tour}?year={year}",
+      "format": "html",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "mct",
+            "wct"
+          ],
+          "default": "mct",
+          "example": "mct",
+          "about": "mct men's Championship Tour, wct women's Championship Tour"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "World Surf League Championship Tour schedule for one season: every event with its dates, name, location, status (Completed, Live or upcoming) and page link, which holds the event id and name that event-results and event-draw take",
+      "url": "https://www.worldsurfleague.com/events/{year}/ct?all=1",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season"
+        }
+      }
+    },
+    {
+      "name": "event-results",
+      "about": "Heats of one World Surf League Championship Tour event as its results page opens, live while it runs: only the draw the WSL has selected (men's or women's, usually the one in the water), from its current round to the final, with surfers, heat scores and each heat's status. Its Men's Heats and Women's Heats links carry the drawId that event-draw takes",
+      "url": "https://www.worldsurfleague.com/events/{year}/ct/{eventId}/{event}/results",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "446",
+          "about": "Event id from the schedule's event link (/events/2026/ct/446/lexus-pipe-masters/main)"
+        },
+        "event": {
+          "type": "slug",
+          "example": "lexus-pipe-masters",
+          "about": "Event name from the same link"
+        }
+      }
+    },
+    {
+      "name": "event-draw",
+      "about": "Every heat of the men's or the women's draw of one World Surf League Championship Tour event, round 1 to the final, live while it runs: surfers, heat scores, counted waves, who advanced and each heat's status",
+      "url": "https://www.worldsurfleague.com/events/{year}/ct/{eventId}/{event}/results?statEventId={drawId}&showAll=1",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "446",
+          "about": "Event id from the schedule's event link (/events/2026/ct/446/lexus-pipe-masters/main)"
+        },
+        "event": {
+          "type": "slug",
+          "example": "lexus-pipe-masters",
+          "about": "Event name from the same link"
+        },
+        "drawId": {
+          "type": "int",
+          "example": "5116",
+          "about": "Which draw: the number after statEventId= in the Men's Heats or Women's Heats link of event-results; at the 2026 Pipe Masters 5116 is the men's and 5117 the women's"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.worldsurfleague.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:41:02Z",
+    "url": "https://www.worldsurfleague.com/athletes/tour/mct?year=2026",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 695985,
+    "sample_fields": [
+      "athlete-rank",
+      "athlete-headshot-and-name",
+      "athlete-event-place",
+      "tour-points"
+    ]
+  },
+  "status": "verified",
+  "notes": "The WSL's own pages, served as HTML to ShortstopBot with no login on 2026-12-15; robots.txt has no rule against them and states no usage preference. Read on 2026-12-15: the men's (the probe) and women's 2026 Championship Tour rankings (Carissa Moore first on the women's, each event's points with throwaway results marked and the Pipe Masters points live), the 2026 schedule (12 events from Rip Curl Pro Bells Beach in April to the Lexus Pipe Masters, 8 to 20 December, which was Live) and the Pipe Masters results. That results page opens on one draw only, the one the WSL has selected: on 2026-12-15 the women's, from round 2 to the final, with the men's on standby, so it does not hold men's and women's heats together as an earlier note said. The same page with ?statEventId=5116&showAll=1 gave every heat of the men's draw from round 1 to the final (four round 1 heats and one round 2 heat surfed, with heat scores and counted waves); that read is event-draw. Pages run from 0.5 to 1.2 MB, mostly markup. Challenger Series pages were not read. The WSL runs the professional tours; Olympic surfing belongs to the ISA, so it is not among the competitions."
+}

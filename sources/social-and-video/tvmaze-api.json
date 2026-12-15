@@ -1,0 +1,123 @@
+{
+  "id": "tvmaze-api",
+  "name": "TVmaze API",
+  "operator": "TVmaze",
+  "homepage": "https://www.tvmaze.com",
+  "docs": "https://www.tvmaze.com/api",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "At least 20 calls every 10 seconds per IP address, HTTP 429 above that; answers are cached for 60 minutes (documentation read today).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "tv-schedule",
+      "about": "Everything airing on TV in one country on one date (its networks and its own streaming channels), in airing order with network and exact air time; games and events appear as episodes of shows typed Sports (NFL, NBA, college football bowls, WWE)",
+      "url": "https://api.tvmaze.com/schedule?country={country}&date={date}",
+      "format": "json",
+      "cadence_s": 3600,
+      "params": {
+        "country": {
+          "type": "slug",
+          "example": "US",
+          "default": "US",
+          "about": "Two-letter ISO 3166-1 country code: US, CA, GB (not UK), IE, AU, NZ and so on"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "The day, in the country's local time"
+        }
+      }
+    },
+    {
+      "name": "streaming-schedule",
+      "about": "Everything released on streaming services worldwide on one date, global ones such as Netflix and Prime Video included, with the service and release time (the show is under _embedded.show); games appear where editors list them, such as NFL games that stream",
+      "url": "https://api.tvmaze.com/schedule/web?date={date}",
+      "format": "json",
+      "cadence_s": 3600,
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-25",
+          "about": "The day of release"
+        }
+      }
+    },
+    {
+      "name": "show-search",
+      "about": "Find a TV show by name (Monday Night Football, Thursday Night Football, Premier League, WWE Raw): best matches with network or streaming service, airing days and time, and the show id",
+      "url": "https://api.tvmaze.com/search/shows?q={query}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Thursday Night Football",
+          "about": "The show name, as people say it"
+        }
+      }
+    },
+    {
+      "name": "show-next-episode",
+      "about": "One TV show by id with its next scheduled episode embedded: for a sports show such as Thursday Night Football the next game's title, date, network or streaming service, and air time where known",
+      "url": "https://api.tvmaze.com/shows/{showId}?embed=nextepisode",
+      "format": "json",
+      "params": {
+        "showId": {
+          "type": "int",
+          "example": "59591",
+          "about": "Show id from show-search ([].show.id); 59591 is Thursday Night Football on Prime Video"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.tvmaze.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.tvmaze.com/api",
+    "summary": "The API page (read today) says: \"Use of the TVmaze API is licensed by CC BY-SA. This means the data can freely be used for any purpose, as long as TVmaze is properly credited as source and your usage complies with the ShareAlike provision.\" Linking back to TVmaze meets the credit.",
+    "public_display": "yes",
+    "attribution": "Credit TVmaze as the source with a link back (the url fields in each answer serve); CC BY-SA share-alike applies to what is built from the data.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 3600,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T23:24:48Z",
+    "url": "https://api.tvmaze.com/schedule?country=US&date=2026-12-15",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 170158,
+    "sample_fields": [
+      "[].airstamp",
+      "[].name",
+      "[].runtime",
+      "[].show.name",
+      "[].show.type",
+      "[].show.network.name"
+    ]
+  },
+  "status": "verified",
+  "notes": "A community-edited TV guide that documents its API for outside programs at tvmaze.com/api, free and with no key, so it is read as a documented API. api.tvmaze.com serves no robots.txt (HTTP 404), which is no objection. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:22Z and 23:45Z, and between 23:24Z and 23:26Z the US TV schedule for 2026-12-15 (79 broadcasts), the worldwide streaming schedule for 2026-12-25 (63 releases), a show search for Thursday Night Football (4 matches, the first Thursday Night Football on Prime Video, show id 59591, typed Sports) and that show with its next episode embedded (season 5, episode 14, on 2026-12-17) answered HTTP 200 with data. The show search and the show with its next episode answered again at 23:46Z. All four endpoints are callable. The 20:13Z check of the same US schedule found 4 of the 79 broadcasts typed Sports: the Salute to Veterans Bowl on ESPN, WWE NXT on The CW and two NBA games on NBC. Coverage of sport is partial: a game appears only when editors have entered it as an episode of a show, so this answers what sport is on national TV or streaming and when the next Thursday Night Football airs, not every game or regional channel. A streaming game can come without an air time (airtime empty, airstamp at 12:00 UTC), as that next Thursday Night Football did. The documentation allows at least 20 calls every 10 seconds per address and caches answers for 60 minutes; the freshness figure is that cache, not a measurement."
+}

@@ -1,0 +1,56 @@
+{
+  "id": "mls-sportapi",
+  "name": "MLS sport API (retired)",
+  "operator": "Major League Soccer",
+  "homepage": "https://www.mlssoccer.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "MLS"
+    ],
+    "data": [
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "matches (answers 404)",
+      "url": "https://sportapi.mlssoccer.com/api/matches?culture=en-us&dateFrom={from}&dateTo={to}&competition=98&matchType=Regular&excludeSecondaryTeams=true",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://sportapi.mlssoccer.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this host: it no longer serves data. The MLS terms are summarised under mls-stats-api.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "The host still answers, but the matches route that community code used for the league site returned HTTP 404 with an empty body on 2026-12-15 (one request in this check; an earlier pass that day reported the same for two other queries). Match data is now served by stats-api.mlssoccer.com with new ids: see mls-stats-api."
+}

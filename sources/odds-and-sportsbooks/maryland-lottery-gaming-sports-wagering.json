@@ -1,0 +1,78 @@
+{
+  "id": "maryland-lottery-gaming-sports-wagering",
+  "name": "Maryland Lottery and Gaming sports wagering revenue reports",
+  "operator": "Maryland Lottery and Gaming Control Agency",
+  "homepage": "https://www.mdgaming.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "revenue-reports",
+      "about": "Maryland sports betting (retail and mobile) for the latest month against the same month last year, and fiscal year to date: handle, prizes paid, hold percentage and contribution to the state, with links to each month's news release, which links that month's data by licensee",
+      "url": "https://www.mdgaming.com/maryland-sports-wagering/revenue-reports/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "all-financial-reports",
+      "about": "Maryland's monthly sports wagering news releases, newest first, 24 to a page (two years): each month's contribution to the state in the title, each release linking that month's data by licensee",
+      "url": "https://www.mdgaming.com/maryland-sports-wagering/revenue-reports/all-financial-reports/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.mdgaming.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:10Z",
+    "url": "https://www.mdgaming.com/maryland-sports-wagering/revenue-reports/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 47341,
+    "sample_fields": [
+      "Year/Year Sports Wagering Revenue",
+      "Handle",
+      "Prizes Paid",
+      "Hold %",
+      "Contribution to State",
+      "November 2026"
+    ]
+  },
+  "status": "verified",
+  "notes": "The regulator's own page answered the declared agent with no login and carried the November 2026 figures in its year-on-year table: handle $728,392,613, prizes paid $673,151,310, hold 7.6%, contribution to the state $10,514,592 (November 2025: $720,180,853 handle). Re-checked 2026-12-15 around 21:37Z: the page answered 200 with the same figures, plus fiscal year to date (FY 2027: handle $3,053,004,769, contribution $48,862,404) and cumulative contributions since December 2021. It links no PDF or Excel file itself: it links each month's news release (December 2025 to November 2026), and says each release carries a link to that month's data for each licensee; the releases were not opened. The all-financial-reports page, linked as \"Older monthly reports\", answered 200 the same day with the monthly news releases, 24 to a page and newest first (November 2026 back to December 2024; older ones on page/2/), not PDF and Excel files as first described."
+}

@@ -1,0 +1,133 @@
+{
+  "id": "the-racing-api",
+  "name": "The Racing API",
+  "operator": "The Racing API Ltd",
+  "homepage": "https://www.theracingapi.com",
+  "docs": "https://api.theracingapi.com/documentation",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "horse-racing"
+    ],
+    "competitions": [
+      "British and Irish racing",
+      "Hong Kong racing",
+      "International group races"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "history",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "THE_RACING_API_USERNAME",
+      "THE_RACING_API_PASSWORD"
+    ],
+    "signup": "https://www.theracingapi.com/#subscribe",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Plans are Free, Basic, Standard and Pro (the API's own spec, version 1.4.4, read 2026-12-15). The Free plan opens today's and tomorrow's basic racecards, today's basic results and the course list at 1 request/s; paid plans allow 5 requests/s by default (2 for the racecard lists). Results before today need Standard (the last 12 months; Pro can buy the full history once for GBP 499). Plan prices load by script on the site and were not read.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "racecards-free",
+      "about": "Horse racing racecards for today or tomorrow (Free plan, basic data): each race with course, off time, distance, going, class and prize, and each runner with jockey, trainer, draw, weight, rating and form",
+      "url": "https://api.theracingapi.com/v1/racecards/free?day={day}",
+      "format": "json",
+      "cadence_s": 180,
+      "params": {
+        "day": {
+          "type": "enum",
+          "values": [
+            "today",
+            "tomorrow"
+          ],
+          "default": "today",
+          "example": "today"
+        }
+      }
+    },
+    {
+      "name": "results-today-free",
+      "about": "Today's horse racing results (Free plan, basic data): each race with course, off time and going, and every runner's finishing position, jockey and trainer",
+      "url": "https://api.theracingapi.com/v1/results/today/free",
+      "format": "json",
+      "cadence_s": 180,
+      "params": {}
+    },
+    {
+      "name": "results",
+      "about": "Horse racing results between two dates within the last 12 months (Standard plan): finishing order, starting price and Betfair SP, distances beaten, times, ratings and Tote dividends",
+      "url": "https://api.theracingapi.com/v1/results?start_date={start}&end_date={end}",
+      "format": "json",
+      "params": {
+        "start": {
+          "type": "date",
+          "format": "YYYY-MM-DD",
+          "example": "2026-12-01",
+          "about": "First day, at most 365 days ago"
+        },
+        "end": {
+          "type": "date",
+          "format": "YYYY-MM-DD",
+          "example": "2026-12-07",
+          "about": "Last day"
+        }
+      }
+    },
+    {
+      "name": "horse-search",
+      "about": "Find a racehorse by name (Standard plan): its horse id, sire, dam and damsire, for use with the horse endpoints",
+      "url": "https://api.theracingapi.com/v1/horses/search?name={name}",
+      "format": "json",
+      "params": {
+        "name": {
+          "type": "text",
+          "example": "Constitution Hill",
+          "about": "Horse name, or part of it"
+        }
+      }
+    },
+    {
+      "name": "courses",
+      "about": "Every racecourse the API covers, with its id and region code (Free plan); the ids filter the racecard lists",
+      "url": "https://api.theracingapi.com/v1/courses",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://api.theracingapi.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.theracingapi.com/terms-of-service",
+    "summary": "The Terms of Service page was not fetched. The operator's FAQ says the API is for enthusiasts, developers and small companies building applications, websites, tools, betting models and AI integrations, and that it is \"strictly prohibited for use by betting operators and sportsbooks\".",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 180,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:19Z",
+    "url": "https://api.theracingapi.com/v1/racecards/free",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 30,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a request with no credentials answered HTTP 401 {\"detail\":\"Not authenticated\"} at 19:44Z and again at 22:36Z on 2026-12-15. The API's own OpenAPI spec (api.theracingapi.com/openapi.json, read 2026-12-15) declares HTTP Basic auth, with the username and password the dashboard shows after subscribing; that is what the two variables hold. Params from documentation, not called; rechecked against openapi.json on 2026-12-15: the five paths, the plan each needs, the day, start_date, end_date and name parameters and the fields the about lines name all match. The FAQ says today's racecards, odds and results are updated every 3 minutes (the latency recorded) and tomorrow's every 15. Core coverage is Britain, Ireland and Hong Kong plus group races worldwide; the Australia and North America add-ons are closed to new subscribers. The operator also offers a remote MCP server."
+}

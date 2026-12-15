@@ -1,0 +1,142 @@
+{
+  "id": "chess-com-pub",
+  "name": "Chess.com published-data API",
+  "operator": "Chess.com",
+  "homepage": "https://www.chess.com",
+  "docs": "https://www.chess.com/news/view/published-data-api",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "chess"
+    ],
+    "competitions": [
+      "Chess.com players, titled players, clubs and tournaments"
+    ],
+    "data": [
+      "stats",
+      "rankings",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Documented: serial requests are unlimited, parallel requests may be refused with 429, and a user agent with contact details is asked for.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "leaderboards",
+      "about": "Chess.com leaderboards: the top 50 players in daily, rapid, blitz and bullet chess, Chess960 and other variants, with rating (score), rank, title and country",
+      "url": "https://api.chess.com/pub/leaderboards",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "player",
+      "about": "One Chess.com player's profile: name, title, country, followers, join date, last online and whether they stream",
+      "url": "https://api.chess.com/pub/player/{username}",
+      "format": "json",
+      "params": {
+        "username": {
+          "type": "slug",
+          "example": "hikaru",
+          "about": "Chess.com username, in lower case"
+        }
+      }
+    },
+    {
+      "name": "player-stats",
+      "about": "One Chess.com player's ratings in daily, rapid, blitz and bullet chess: current and best rating with date, and wins, losses and draws",
+      "url": "https://api.chess.com/pub/player/{username}/stats",
+      "format": "json",
+      "params": {
+        "username": {
+          "type": "slug",
+          "example": "hikaru",
+          "about": "Chess.com username, in lower case"
+        }
+      }
+    },
+    {
+      "name": "player-games-month",
+      "about": "Every game one Chess.com player finished in one month: opponents, ratings, time control, result and PGN",
+      "url": "https://api.chess.com/pub/player/{username}/games/{year}/{month}",
+      "format": "json",
+      "params": {
+        "username": {
+          "type": "slug",
+          "example": "magnuscarlsen",
+          "about": "Chess.com username, in lower case"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "month": {
+          "type": "enum",
+          "values": [
+            "01",
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "08",
+            "09",
+            "10",
+            "11",
+            "12"
+          ],
+          "example": "11",
+          "about": "Two-digit month"
+        }
+      }
+    },
+    {
+      "name": "titled-players",
+      "about": "The usernames of every Chess.com player holding one chess title (GM, IM, FM and so on)",
+      "url": "https://api.chess.com/pub/titled/{title}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.chess.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": "https://www.chess.com/news/view/published-data-api",
+    "summary": "The documentation page (read 2026-12-15) calls the API and its docs public, allows unlimited serial requests, and requires respect for Chess.com brand assets such as board colours and piece designs. The site user agreement was not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 86400,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T23:12:02Z",
+    "url": "https://api.chess.com/pub/leaderboards",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 289709,
+    "sample_fields": [
+      "daily[].username",
+      "live_rapid[].username",
+      "live_rapid[].score",
+      "live_blitz[].username",
+      "live_bullet[].rank"
+    ]
+  },
+  "status": "verified",
+  "notes": "Chess.com documents this published-data API for public use by outside programs (chess.com/news/view/published-data-api), so it is read as a documented API. robots.txt on api.chess.com disallows everything for every agent and states no usage preferences: recorded, and the documented-api exception applies. Verified on 2026-12-15 with the declared agent and no login: leaderboards answered HTTP 200 at 23:12:02Z (top 50 in daily, Chess960, rapid, blitz and bullet; the probe, which passed again at 23:12:31Z); player and player-stats for hikaru (GM Hikaru Nakamura: rapid 2838, bullet 3461) at 23:12:11Z and 23:12:14Z; and player-games-month for magnuscarlsen, November 2026 (150 games with PGN) at 23:12:21Z. Those four are callable; titled-players was not requested today. The documentation, as read earlier on 2026-12-15, says serial requests are not rate limited, parallel ones may get HTTP 429, and most endpoints refresh at most every 12 to 24 hours, so this is a ratings, results and history source rather than a live one."
+}

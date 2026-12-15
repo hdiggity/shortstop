@@ -1,0 +1,202 @@
+{
+  "id": "fis-data",
+  "name": "FIS results database",
+  "operator": "International Ski and Snowboard Federation",
+  "homepage": "https://www.fis-ski.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "alpine-skiing",
+      "cross-country-skiing",
+      "ski-jumping",
+      "nordic-combined",
+      "freestyle-skiing",
+      "snowboard"
+    ],
+    "competitions": [
+      "FIS World Cup",
+      "FIS World Championships",
+      "Olympic winter sports",
+      "FIS continental cups"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.fis-ski.com",
+      "format": "html"
+    },
+    {
+      "name": "cup-standings",
+      "about": "FIS World Cup overall standings for one sport, season and gender: rank, athlete, nation and points",
+      "url": "https://www.fis-ski.com/DB/general/cup-standings.html?sectorcode={sector}&seasoncode={season}&cupcode=WC&disciplinecode=ALL&gendercode={gender}&nationcode=",
+      "format": "html",
+      "params": {
+        "sector": {
+          "type": "enum",
+          "values": [
+            "AL",
+            "CC",
+            "JP",
+            "NK",
+            "FS",
+            "SB"
+          ],
+          "default": "AL",
+          "example": "AL",
+          "about": "AL alpine skiing, CC cross-country, JP ski jumping, NK Nordic combined, FS freestyle and freeski, SB snowboard"
+        },
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "about": "FIS season code: the year the season ends, so 2027 is the 2026/27 season"
+        },
+        "gender": {
+          "type": "enum",
+          "values": [
+            "M",
+            "W"
+          ],
+          "example": "M",
+          "about": "M men, W women"
+        }
+      }
+    },
+    {
+      "name": "calendar",
+      "about": "FIS World Cup calendar and results for one sport and season: every event with venue, dates, disciplines and links to each race",
+      "url": "https://www.fis-ski.com/DB/general/calendar-results.html?eventselection=&place=&sectorcode={sector}&seasoncode={season}&categorycode=WC&disciplinecode=&gendercode=&racedate=&racecodex=&nationcode=&seasonmonth=X-{season}&saveselection=-1&seasonselection=",
+      "format": "html",
+      "params": {
+        "sector": {
+          "type": "enum",
+          "values": [
+            "AL",
+            "CC",
+            "JP",
+            "NK",
+            "FS",
+            "SB"
+          ],
+          "default": "AL",
+          "example": "AL",
+          "about": "AL alpine skiing, CC cross-country, JP ski jumping, NK Nordic combined, FS freestyle and freeski, SB snowboard"
+        },
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "about": "FIS season code: the year the season ends, so 2027 is the 2026/27 season"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One FIS event (a World Cup stop): its races with date, discipline, gender and status, each with the race id the results endpoint takes",
+      "url": "https://www.fis-ski.com/DB/general/event-details.html?sectorcode={sector}&eventid={eventId}&seasoncode={season}",
+      "format": "html",
+      "params": {
+        "sector": {
+          "type": "enum",
+          "values": [
+            "AL",
+            "CC",
+            "JP",
+            "NK",
+            "FS",
+            "SB"
+          ],
+          "default": "AL",
+          "example": "AL",
+          "about": "AL alpine skiing, CC cross-country, JP ski jumping, NK Nordic combined, FS freestyle and freeski, SB snowboard"
+        },
+        "eventId": {
+          "type": "int",
+          "example": "62940",
+          "about": "Event id from the calendar (event-details links, eventid=); the example is the men's World Cup at Val d'Isere, 12-13 December 2026"
+        },
+        "season": {
+          "type": "year",
+          "example": "2027",
+          "about": "FIS season code: the year the season ends, so 2027 is the 2026/27 season"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "Full result of one FIS race (World Cup and below): rank, bib, athlete, nation, run times, total time or points, and gap to the winner",
+      "url": "https://www.fis-ski.com/DB/general/results.html?sectorcode={sector}&raceid={raceId}",
+      "format": "html",
+      "params": {
+        "sector": {
+          "type": "enum",
+          "values": [
+            "AL",
+            "CC",
+            "JP",
+            "NK",
+            "FS",
+            "SB"
+          ],
+          "default": "AL",
+          "example": "AL",
+          "about": "AL alpine skiing, CC cross-country, JP ski jumping, NK Nordic combined, FS freestyle and freeski, SB snowboard"
+        },
+        "raceId": {
+          "type": "int",
+          "example": "131707",
+          "about": "Race id from the event endpoint (results links, raceid=); the example is the men's slalom at Val d'Isere on 13 December 2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.fis-ski.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); the file disallows /api/, /_next/, /search and CMS paths, not /DB/. live.fis-ski.com/robots.txt disallows everything (Disallow: /, group *), so its live timing is not read; data.fis-ski.com/robots.txt is HTTP 404."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:42:25Z",
+    "url": "https://www.fis-ski.com/DB/general/results.html?sectorcode=AL&raceid=131707",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 497587,
+    "sample_fields": [
+      "Men's Slalom",
+      "Val d'Isere",
+      "PINHEIRO BRAATHEN Lucas",
+      "Run 1",
+      "Cup Points"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today as public pages: the FIS results database under www.fis-ski.com/DB serves server-rendered HTML. On 2026-12-15 four pages answered the declared agent 200 with the data in the HTML: the 2026/27 men's alpine World Cup overall standings (after the Val d'Isere slalom of 13 December, race 9 of 42: Lucas Pinheiro Braathen first on 580 points, Marco Odermatt second on 412), the alpine World Cup calendar, the Val d'Isere event page (races 131706 and 131707), and that slalom's result (rank, bib, FIS code, athlete, nation, both runs, total, gap, FIS points and cup points). Only the alpine sector code (AL) was called; the others are the codes the site uses for its other sports. The /DB/general/ path serves every sport, while the site's own menu links use sport-named paths such as /DB/alpine-skiing/. Live timing sits on live.fis-ski.com, whose robots.txt disallows every path, so live data is not claimed here."
+}

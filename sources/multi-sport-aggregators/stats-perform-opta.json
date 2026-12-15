@@ -1,0 +1,61 @@
+{
+  "id": "stats-perform-opta",
+  "name": "Stats Perform (Opta)",
+  "operator": "Stats Perform",
+  "homepage": "https://www.statsperform.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "soccer",
+      "basketball",
+      "american-football",
+      "baseball",
+      "rugby-union",
+      "rugby-league",
+      "cricket",
+      "tennis",
+      "golf"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "play-by-play",
+      "stats",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "license",
+    "env": [
+      "STATS_PERFORM_OUTLET_KEY"
+    ],
+    "signup": null,
+    "cost": "paid",
+    "documented": false,
+    "limits": "Enterprise licence only: no self-serve key, trial or public price."
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://api.performfeeds.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the feed host serves no robots.txt"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Commercial licence only; the terms are in the contract and were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Licence only, and stays a candidate because its documentation could not be read on 2026-12-15. The SDAPI reference link (documentation.statsperform.com/docs/rh/sdapi/index.htm) redirected the declared agent to the Stats Perform Customer Portal login (statsperform.service-now.com), and the knowledge base at developers.statsperform.com, which a web search shows with feed pages such as MA1 (detailed fixtures and results), could not be reached from the checking host. The feed host api.performfeeds.com is alive (robots.txt answered 404). Keys (an outlet key) come through a Stats Perform account manager under contract: no self-serve key, trial or public price. Endpoints are left empty until the reference is read; the sport list and data kinds are from prior knowledge."
+}

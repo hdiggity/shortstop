@@ -1,0 +1,108 @@
+{
+  "id": "mlv-volleyball-site",
+  "name": "Major League Volleyball site (formerly Pro Volleyball Federation)",
+  "operator": "Major League Volleyball",
+  "homepage": "https://mlvb.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball"
+    ],
+    "competitions": [
+      "Major League Volleyball"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Every Major League Volleyball (MLV, US women's pro volleyball) match of one season in date order: teams, start time, venue, status, and score once played",
+      "url": "https://mlvb.com/api/schedule-events/?filter[season_id]={seasonId}&sort=start_datetime&include=firstTeam,secondTeam,season&per_page=200",
+      "format": "json",
+      "params": {
+        "seasonId": {
+          "type": "int",
+          "example": "102",
+          "default": "102",
+          "about": "MLV season id: 102 is the 2027 season, the site's current one (season.title in the answer); other seasons' ids were not looked up"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Major League Volleyball standings for one season: wins, losses and win percentage per team. Empty until the season's first match; not callable yet",
+      "url": "https://mlvb.com/api/standings/?filter[schedule_id]={scheduleId}&include=team&per_page=100",
+      "format": "json"
+    },
+    {
+      "name": "team-schedule",
+      "about": "One MLV team's matches in a season, by team id (first_team_id and second_team_id in the schedule); not called yet",
+      "url": "https://mlvb.com/api/schedule-events/?filter[team_events]={teamId}&filter[season_id]={seasonId}&sort=start_datetime&include=firstTeam,secondTeam&per_page=200",
+      "format": "json"
+    },
+    {
+      "name": "teams",
+      "about": "MLV teams with their ids; not called yet",
+      "url": "https://mlvb.com/api/teams",
+      "format": "json"
+    },
+    {
+      "name": "player-stats",
+      "about": "MLV player statistics behind the site's stats pages; its query parameters are not worked out yet",
+      "url": "https://mlvb.com/api/volley-station/player-stats",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://mlvb.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the page served linked no terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:26:10Z",
+    "url": "https://mlvb.com/api/schedule-events/?filter[season_id]=102&sort=start_datetime&include=firstTeam,secondTeam,season&per_page=200",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1182068,
+    "sample_fields": [
+      "data[].id",
+      "data[].title",
+      "data[].start_datetime",
+      "data[].location",
+      "data[].status",
+      "data[].first_team_id",
+      "data[].second_team_id",
+      "meta.total"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's site moved from provolleyball.com to mlvb.com: an earlier check on 2026-12-15 saw provolleyball.com/schedule redirect to mlvb.com/schedule, which answered 404; the league schedule page is /all-teams-schedule?schedule=107. Its pages load their data from a JSON API on the same host (/api/schedule-events, /api/standings, /api/teams, /api/volley-station/...), found in the site's own script and not documented. On 2026-12-15 /api/schedule-events for season 102 answered the declared agent with 200 and all 156 matches of the 2027 season, first serve 2027-01-08T00:00Z (7 January in the US), each with teams, start time, venue and status; the score fields (first_team_score, second_team_score) are empty until a match is played. /api/standings for schedule 107 (2027) answered 200 with an empty list because no match has been played, so it is listed but not callable yet; the 2026 season's ids were not looked up. team-schedule, teams and player-stats come from the site's script and were not called. robots.txt on mlvb.com has no rule that matches. A recheck at 21:43Z reproduced the schedule: 156 matches between 12 teams, all still scheduled, from 2027-01-08T00:00Z to 2027-04-25T00:00Z, season 102 titled 2027."
+}

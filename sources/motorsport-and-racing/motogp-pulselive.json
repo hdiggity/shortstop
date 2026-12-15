@@ -1,0 +1,143 @@
+{
+  "id": "motogp-pulselive",
+  "name": "MotoGP results and live timing API",
+  "operator": "MotoGP Sports Entertainment Group (Dorna)",
+  "homepage": "https://www.motogp.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "MotoGP",
+      "Moto2",
+      "Moto3"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "seasons",
+      "about": "Every MotoGP world championship season since 1949 with its season id (asked for by events, categories and standings) and which one is current",
+      "url": "https://api.motogp.pulselive.com/motogp/v1/results/seasons",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "live-timing",
+      "about": "The MotoGP, Moto2 or Moto3 session on track now, or the last one run: running order with position, rider, lap time, gap to the leader and pit status, plus session status and time remaining",
+      "url": "https://api.motogp.pulselive.com/motogp/v1/timing-gateway/livetiming-lite",
+      "format": "json"
+    },
+    {
+      "name": "events",
+      "about": "Events of one MotoGP season in the results database, Grands Prix and official tests: event id, name, circuit, country, dates and whether it is finished",
+      "url": "https://api.motogp.pulselive.com/motogp/v1/results/events?seasonUuid={seasonId}",
+      "format": "json",
+      "params": {
+        "seasonId": {
+          "type": "slug",
+          "example": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+          "about": "Season id from seasons (id)"
+        }
+      }
+    },
+    {
+      "name": "categories",
+      "about": "The classes with results in one MotoGP season (MotoGP, Moto2, Moto3 and others) and their category ids",
+      "url": "https://api.motogp.pulselive.com/motogp/v1/results/categories?seasonUuid={seasonId}",
+      "format": "json",
+      "params": {
+        "seasonId": {
+          "type": "slug",
+          "example": "961b11ab-74b6-4eef-948f-e58568631d14",
+          "about": "Season id from seasons (id)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "MotoGP, Moto2 or Moto3 world championship standings for one season. The v1 path answered 410 on 2026-12-15 and named this v2 path; asked with seasonUuid and categoryUuid it answered 400, so its parameters are not known",
+      "url": "https://api.motogp.pulselive.com/motogp/v2/results/world-standings?seasonUuid={seasonId}&categoryUuid={categoryId}",
+      "format": "json"
+    },
+    {
+      "name": "sessions",
+      "about": "Sessions of one class at one MotoGP event (practice, qualifying, sprint, warm-up, race) with their session ids, start times and track conditions",
+      "url": "https://api.motogp.pulselive.com/motogp/v1/results/sessions?eventUuid={eventId}&categoryUuid={categoryId}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "slug",
+          "example": "723031d1-27bd-4467-b59c-4cb8f7e081ab",
+          "about": "Event id from events (id)"
+        },
+        "categoryId": {
+          "type": "slug",
+          "example": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+          "about": "Class id from categories (id)"
+        }
+      }
+    },
+    {
+      "name": "classification",
+      "about": "Result of one MotoGP, Moto2 or Moto3 session: position, rider, team, constructor, time or gap to the leader, laps, average speed and points (in a sprint or race), with the session's lap records",
+      "url": "https://api.motogp.pulselive.com/motogp/v1/results/session/{sessionId}/classification?test=false",
+      "format": "json",
+      "params": {
+        "sessionId": {
+          "type": "slug",
+          "example": "64959be5-20eb-4477-8a6d-ae6cad3463f8",
+          "about": "Session id from sessions (id); the example is the MotoGP race at Valencia on 29 November 2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.motogp.pulselive.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt"
+  },
+  "terms": {
+    "url": "https://www.motogp.com/en/legal-notice",
+    "summary": "The MotoGP group legal notice, which also covers WorldSBK, says users are \"only authorised to use Our Channels for personal purposes\" and are \"not permitted to provide, copy, exchange, modify, sell or transmit any Content\" for any purpose, \"whether for profit or free of charge\"; content may not be downloaded unless expressly authorised. Nothing names automated reading, and the API is undocumented.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:30:28Z",
+    "url": "https://api.motogp.pulselive.com/motogp/v1/results/seasons",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 6794,
+    "sample_fields": [
+      "[].id",
+      "[].year",
+      "[].current"
+    ]
+  },
+  "status": "verified",
+  "notes": "The API behind motogp.com, served without documentation, so it is read as a public endpoint; the host has no robots.txt (404) and answered the declared agent with no login. Checked on 2026-12-15 in two passes of five requests each. The first: seasons (the recorded probe's URL) returned 79 seasons, 1949 to 2027, with 2027 current; events for 2027 returned 5 events, the first the finished Valencia test of 1 December 2026; categories for 2027 returned only the MotoGP class (id e8c110ad-64aa-4e8e-8a86-f2f152f6a942); a plain read of the season list gave the 2026 season id (e88b4e43-2209-47aa-8e83-0e0b1cedde6e); the v1 standings path answered HTTP 410 with {\"error\":\"deprecated\",\"message\":\"Use /motogp/v2/results/world-standings\"}. The second: the probe passed again at 22:43Z; at 22:46Z events for 2026 returned 29 events (22 Grands Prix, Thailand on 27 February to Valencia on 27 November, and 7 tests); the v2 standings path asked with seasonUuid and categoryUuid answered HTTP 400 with a 97-byte parameter error, so standings has no params until its parameters are known; at 22:47Z sessions for the Valencia Grand Prix (event 723031d1-27bd-4467-b59c-4cb8f7e081ab) and the MotoGP class returned its 8 sessions (FP1, practice, FP2, Q1, Q2, sprint, warm-up, race), and classification of the race (session 64959be5-20eb-4477-8a6d-ae6cad3463f8) returned 21 riders with position, time or gap, laps, average speed and points, plus the lap records. live-timing was read once on an earlier check the same day (19:44Z: 200, the finished second session of the Valencia test, with head.* for event, session, status and time remaining, and rider.{n}.* for position, surname, lap time, gap and pit) but not through the call tool, so it has no params; its delay during a live session has not been seen."
+}

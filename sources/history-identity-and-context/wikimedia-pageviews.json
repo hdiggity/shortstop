@@ -1,0 +1,97 @@
+{
+  "id": "wikimedia-pageviews",
+  "name": "Wikimedia Pageviews API",
+  "operator": "Wikimedia Foundation",
+  "homepage": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/",
+  "docs": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/reference/page-views.html",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "article-views",
+      "about": "Daily English Wikipedia page views of one article (a player, team or event) between two dates: a measure of how much attention it is getting",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/{title}/daily/{start}/{end}",
+      "format": "json",
+      "params": {
+        "title": {
+          "type": "slug",
+          "example": "Caitlin_Clark",
+          "about": "Article title with underscores for spaces, as in its URL"
+        },
+        "start": {
+          "type": "date",
+          "format": "YYYYMMDD",
+          "example": "2026-12-01"
+        },
+        "end": {
+          "type": "date",
+          "format": "YYYYMMDD",
+          "example": "2026-12-14"
+        }
+      }
+    },
+    {
+      "name": "top-articles",
+      "about": "The most-viewed English Wikipedia articles on one day (about 1,000, ranked with view counts): who and what people were looking up, athletes and games among them",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/{date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "format": "YYYY/MM/DD",
+          "example": "2026-12-14",
+          "about": "A finished UTC day; today is not there yet"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://wikimedia.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Wikimedia Foundation",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:52Z",
+    "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Shohei_Ohtani/daily/20261201/20261214",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 2111,
+    "sample_fields": [
+      "items[].article",
+      "items[].timestamp",
+      "items[].views"
+    ]
+  },
+  "status": "verified",
+  "notes": "Wikimedia's documented pageview metrics, part of its Analytics API: the page-view reference (doc.wikimedia.org, read on 2026-12-15) lists \"Get number of page views for a page\" and \"List most-viewed pages\", with data from 2015-07-01. homepage and docs used to name wikimedia.org/api/rest_v1/, which now redirects (301) to a math API sandbox on meta.wikimedia.org. wikimedia.org has no robots.txt (404). On 2026-12-15 the probe read daily views of Shohei_Ohtani from 2026-12-01 to 2026-12-14 (14 rows, 1,996 views on Dec 1) and passed again at 21:49Z; calls answered 200 for article-views (Caitlin_Clark, same dates) and top-articles for 2026-12-14 (999 articles, again at about 21:53Z). Counts are human readers (agent type user) on desktop and mobile. A day's numbers appear after that UTC day ends: 2026-12-14 was there on 2026-12-15."
+}

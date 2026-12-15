@@ -1,0 +1,58 @@
+{
+  "id": "esports-charts",
+  "name": "Esports Charts",
+  "operator": "Esports Charts",
+  "homepage": "https://escharts.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "esports"
+    ],
+    "competitions": [
+      "Viewership of tournaments across the major titles"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "tournaments",
+      "url": "https://escharts.com/tournaments",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://escharts.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: a Cloudflare challenge page, not a robots file"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site challenges the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). On 2026-12-15 escharts.com answered the declared agent with HTTP 403 and a Cloudflare \"Just a moment...\" challenge for both robots.txt and /tournaments (5,193 bytes); the robots.txt read at about 23:05Z that day got the same 403, and the page was not asked again. A second check that day read robots.txt once more at about 23:35Z and got the same 403 challenge page (5,272 bytes, \"Just a moment...\"). The operator sells a data API (a page at escharts.com/solutions/esports-data-api turned up in search), which would be the way in if viewership figures are wanted. The old esportscharts.com host was not checked."
+}

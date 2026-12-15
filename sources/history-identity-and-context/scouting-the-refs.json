@@ -1,0 +1,73 @@
+{
+  "id": "scouting-the-refs",
+  "name": "Scouting The Refs",
+  "operator": "Scouting The Refs",
+  "homepage": "https://scoutingtherefs.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL",
+      "AHL",
+      "ECHL",
+      "OHL"
+    ],
+    "data": [
+      "officials",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published that were read today",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Latest hockey officiating posts as RSS: the day's NHL, AHL, ECHL and OHL referees and linespersons, milestones, debuts and officiating news",
+      "url": "https://scoutingtherefs.com/feed/",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://scoutingtherefs.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Scouting The Refs",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:40Z",
+    "url": "https://scoutingtherefs.com/feed/",
+    "status": 200,
+    "content_type": "application/rss+xml; charset=UTF-8",
+    "bytes": 16695,
+    "sample_fields": [
+      "channel.item[].title",
+      "channel.item[].link",
+      "channel.item[].pubDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "An independent site on hockey officials. Its RSS feed is a data endpoint the site serves without API documentation, so access.basis is public-endpoint. robots.txt allows the feed; the feed response carries X-Robots-Tag: noindex, an indexing instruction for search engines, not a usage preference. On 2026-12-15 the probe and the call answered 200 with 10 items, including that day's NHL, AHL and ECHL referees and linespersons, NHL officiating milestones and an OHL crew list from 2026-12-13; a second check at 21:47-21:48Z found the same."
+}

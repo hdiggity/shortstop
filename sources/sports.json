@@ -1,0 +1,566 @@
+{
+ "all": {
+  "name": "Every sport",
+  "aliases": [
+   "multi-sport",
+   "multisport",
+   "sports"
+  ]
+ },
+ "american-football": {
+  "name": "American football",
+  "aliases": [
+   "gridiron",
+   "nfl football",
+   "college football"
+  ]
+ },
+ "canadian-football": {
+  "name": "Canadian football",
+  "aliases": [
+   "cfl football"
+  ]
+ },
+ "flag-football": {
+  "name": "Flag football"
+ },
+ "soccer": {
+  "name": "Soccer",
+  "aliases": [
+   "football",
+   "association football",
+   "futbol",
+   "fútbol",
+   "futebol",
+   "fussball"
+  ]
+ },
+ "futsal": {
+  "name": "Futsal",
+  "parent": "soccer"
+ },
+ "beach-soccer": {
+  "name": "Beach soccer",
+  "parent": "soccer"
+ },
+ "basketball": {
+  "name": "Basketball",
+  "aliases": [
+   "hoops"
+  ]
+ },
+ "3x3-basketball": {
+  "name": "3x3 basketball",
+  "parent": "basketball",
+  "aliases": [
+   "3x3"
+  ]
+ },
+ "baseball": {
+  "name": "Baseball"
+ },
+ "softball": {
+  "name": "Softball"
+ },
+ "baseball5": {
+  "name": "Baseball5",
+  "parent": "baseball"
+ },
+ "ice-hockey": {
+  "name": "Ice hockey",
+  "aliases": [
+   "hockey"
+  ]
+ },
+ "field-hockey": {
+  "name": "Field hockey",
+  "aliases": [
+   "hockey5s",
+   "indoor hockey"
+  ]
+ },
+ "floorball": {
+  "name": "Floorball"
+ },
+ "lacrosse": {
+  "name": "Lacrosse",
+  "aliases": [
+   "box lacrosse"
+  ]
+ },
+ "rugby-union": {
+  "name": "Rugby union",
+  "aliases": [
+   "rugby",
+   "rugby sevens",
+   "sevens"
+  ]
+ },
+ "rugby-league": {
+  "name": "Rugby league"
+ },
+ "australian-football": {
+  "name": "Australian football",
+  "aliases": [
+   "aussie rules",
+   "afl football",
+   "footy"
+  ]
+ },
+ "gaelic-football": {
+  "name": "Gaelic football",
+  "aliases": [
+   "gaa football"
+  ]
+ },
+ "hurling": {
+  "name": "Hurling",
+  "aliases": [
+   "camogie"
+  ]
+ },
+ "cricket": {
+  "name": "Cricket"
+ },
+ "handball": {
+  "name": "Handball",
+  "aliases": [
+   "team handball"
+  ]
+ },
+ "beach-handball": {
+  "name": "Beach handball",
+  "parent": "handball"
+ },
+ "volleyball": {
+  "name": "Volleyball"
+ },
+ "beach-volleyball": {
+  "name": "Beach volleyball",
+  "parent": "volleyball"
+ },
+ "netball": {
+  "name": "Netball"
+ },
+ "water-polo": {
+  "name": "Water polo"
+ },
+ "kabaddi": {
+  "name": "Kabaddi"
+ },
+ "ultimate": {
+  "name": "Ultimate",
+  "aliases": [
+   "ultimate frisbee"
+  ]
+ },
+ "tennis": {
+  "name": "Tennis"
+ },
+ "table-tennis": {
+  "name": "Table tennis",
+  "aliases": [
+   "ping pong"
+  ]
+ },
+ "badminton": {
+  "name": "Badminton"
+ },
+ "squash": {
+  "name": "Squash"
+ },
+ "padel": {
+  "name": "Padel"
+ },
+ "pickleball": {
+  "name": "Pickleball"
+ },
+ "golf": {
+  "name": "Golf"
+ },
+ "athletics": {
+  "name": "Athletics",
+  "aliases": [
+   "track and field",
+   "track & field",
+   "marathon",
+   "road running"
+  ]
+ },
+ "cross-country": {
+  "name": "Cross country",
+  "parent": "athletics",
+  "aliases": [
+   "cross country running"
+  ]
+ },
+ "cycling": {
+  "name": "Cycling",
+  "aliases": [
+   "road cycling",
+   "track cycling",
+   "mountain biking",
+   "bmx"
+  ]
+ },
+ "triathlon": {
+  "name": "Triathlon"
+ },
+ "swimming": {
+  "name": "Swimming"
+ },
+ "open-water-swimming": {
+  "name": "Open-water swimming",
+  "parent": "swimming"
+ },
+ "artistic-swimming": {
+  "name": "Artistic swimming",
+  "parent": "swimming",
+  "aliases": [
+   "synchronised swimming",
+   "synchronized swimming"
+  ]
+ },
+ "diving": {
+  "name": "Diving"
+ },
+ "high-diving": {
+  "name": "High diving",
+  "parent": "diving"
+ },
+ "rowing": {
+  "name": "Rowing"
+ },
+ "canoeing": {
+  "name": "Canoeing",
+  "aliases": [
+   "kayaking",
+   "canoe sprint",
+   "canoe slalom"
+  ]
+ },
+ "sailing": {
+  "name": "Sailing",
+  "aliases": [
+   "yacht racing"
+  ]
+ },
+ "surfing": {
+  "name": "Surfing"
+ },
+ "gymnastics": {
+  "name": "Gymnastics",
+  "aliases": [
+   "artistic gymnastics",
+   "rhythmic gymnastics",
+   "trampoline"
+  ]
+ },
+ "weightlifting": {
+  "name": "Weightlifting"
+ },
+ "archery": {
+  "name": "Archery"
+ },
+ "shooting": {
+  "name": "Shooting"
+ },
+ "fencing": {
+  "name": "Fencing"
+ },
+ "equestrian": {
+  "name": "Equestrian",
+  "aliases": [
+   "show jumping",
+   "dressage",
+   "eventing"
+  ]
+ },
+ "climbing": {
+  "name": "Climbing",
+  "aliases": [
+   "sport climbing",
+   "bouldering"
+  ]
+ },
+ "skateboarding": {
+  "name": "Skateboarding"
+ },
+ "alpine-skiing": {
+  "name": "Alpine skiing",
+  "parent": "winter-sports",
+  "aliases": [
+   "downhill skiing"
+  ]
+ },
+ "cross-country-skiing": {
+  "name": "Cross-country skiing",
+  "parent": "winter-sports",
+  "aliases": [
+   "nordic skiing"
+  ]
+ },
+ "ski-jumping": {
+  "name": "Ski jumping",
+  "parent": "winter-sports"
+ },
+ "nordic-combined": {
+  "name": "Nordic combined",
+  "parent": "winter-sports"
+ },
+ "freestyle-skiing": {
+  "name": "Freestyle skiing",
+  "parent": "winter-sports"
+ },
+ "snowboard": {
+  "name": "Snowboard",
+  "parent": "winter-sports",
+  "aliases": [
+   "snowboarding"
+  ]
+ },
+ "biathlon": {
+  "name": "Biathlon",
+  "parent": "winter-sports"
+ },
+ "figure-skating": {
+  "name": "Figure skating",
+  "parent": "winter-sports"
+ },
+ "speed-skating": {
+  "name": "Speed skating",
+  "parent": "winter-sports",
+  "aliases": [
+   "long track"
+  ]
+ },
+ "short-track": {
+  "name": "Short-track speed skating",
+  "parent": "winter-sports",
+  "aliases": [
+   "short track"
+  ]
+ },
+ "curling": {
+  "name": "Curling",
+  "parent": "winter-sports"
+ },
+ "bobsleigh": {
+  "name": "Bobsleigh",
+  "parent": "winter-sports",
+  "aliases": [
+   "bobsled",
+   "skeleton",
+   "luge"
+  ]
+ },
+ "winter-sports": {
+  "name": "Winter sports",
+  "aliases": [
+   "snow sports"
+  ]
+ },
+ "boxing": {
+  "name": "Boxing"
+ },
+ "mma": {
+  "name": "Mixed martial arts",
+  "aliases": [
+   "mixed martial arts",
+   "ufc fighting",
+   "cage fighting"
+  ]
+ },
+ "kickboxing": {
+  "name": "Kickboxing"
+ },
+ "muay-thai": {
+  "name": "Muay Thai",
+  "aliases": [
+   "thai boxing"
+  ]
+ },
+ "wrestling": {
+  "name": "Wrestling",
+  "aliases": [
+   "freestyle wrestling",
+   "greco-roman wrestling",
+   "folkstyle wrestling"
+  ]
+ },
+ "judo": {
+  "name": "Judo"
+ },
+ "taekwondo": {
+  "name": "Taekwondo"
+ },
+ "karate": {
+  "name": "Karate"
+ },
+ "brazilian-jiu-jitsu": {
+  "name": "Brazilian jiu-jitsu",
+  "aliases": [
+   "bjj",
+   "jiu-jitsu"
+  ]
+ },
+ "submission-grappling": {
+  "name": "Submission grappling",
+  "aliases": [
+   "grappling"
+  ]
+ },
+ "sumo": {
+  "name": "Sumo"
+ },
+ "motorsport": {
+  "name": "Motorsport",
+  "aliases": [
+   "motor racing",
+   "auto racing",
+   "formula 1",
+   "formula one",
+   "f1",
+   "nascar racing",
+   "indycar racing",
+   "endurance racing"
+  ]
+ },
+ "motorcycle-racing": {
+  "name": "Motorcycle racing",
+  "parent": "motorsport",
+  "aliases": [
+   "motogp racing",
+   "superbike",
+   "motocross",
+   "speedway"
+  ]
+ },
+ "rallying": {
+  "name": "Rallying",
+  "parent": "motorsport",
+  "aliases": [
+   "rally",
+   "rally raid"
+  ]
+ },
+ "drag-racing": {
+  "name": "Drag racing",
+  "parent": "motorsport"
+ },
+ "horse-racing": {
+  "name": "Horse racing",
+  "aliases": [
+   "thoroughbred racing",
+   "the races"
+  ]
+ },
+ "harness-racing": {
+  "name": "Harness racing",
+  "parent": "horse-racing",
+  "aliases": [
+   "trotting"
+  ]
+ },
+ "greyhound-racing": {
+  "name": "Greyhound racing",
+  "aliases": [
+   "dog racing"
+  ]
+ },
+ "darts": {
+  "name": "Darts"
+ },
+ "snooker": {
+  "name": "Snooker"
+ },
+ "pool": {
+  "name": "Pool",
+  "aliases": [
+   "billiards",
+   "nine-ball"
+  ]
+ },
+ "bowling": {
+  "name": "Bowling",
+  "aliases": [
+   "ten-pin bowling"
+  ]
+ },
+ "chess": {
+  "name": "Chess"
+ },
+ "poker": {
+  "name": "Poker"
+ },
+ "esports": {
+  "name": "Esports",
+  "aliases": [
+   "e-sports",
+   "competitive gaming"
+  ]
+ },
+ "counter-strike": {
+  "name": "Counter-Strike",
+  "parent": "esports",
+  "aliases": [
+   "cs2",
+   "csgo",
+   "cs:go"
+  ]
+ },
+ "dota-2": {
+  "name": "Dota 2",
+  "parent": "esports",
+  "aliases": [
+   "dota"
+  ]
+ },
+ "league-of-legends": {
+  "name": "League of Legends",
+  "parent": "esports",
+  "aliases": [
+   "lol"
+  ]
+ },
+ "valorant": {
+  "name": "Valorant",
+  "parent": "esports"
+ },
+ "call-of-duty": {
+  "name": "Call of Duty",
+  "parent": "esports",
+  "aliases": [
+   "cod"
+  ]
+ },
+ "rocket-league": {
+  "name": "Rocket League",
+  "parent": "esports"
+ },
+ "overwatch": {
+  "name": "Overwatch",
+  "parent": "esports"
+ },
+ "teamfight-tactics": {
+  "name": "Teamfight Tactics",
+  "parent": "esports",
+  "aliases": [
+   "tft"
+  ]
+ },
+ "fighting-games": {
+  "name": "Fighting games",
+  "parent": "esports",
+  "aliases": [
+   "fgc",
+   "street fighter",
+   "tekken",
+   "super smash bros"
+  ]
+ },
+ "sim-racing": {
+  "name": "Sim racing",
+  "parent": "esports"
+ }
+}

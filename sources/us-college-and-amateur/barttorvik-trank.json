@@ -1,0 +1,60 @@
+{
+  "id": "barttorvik-trank",
+  "name": "Bart Torvik T-Rank",
+  "operator": "Bart Torvik",
+  "homepage": "https://barttorvik.com",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NCAA Division I men's basketball",
+      "NCAA Division I women's basketball"
+    ],
+    "data": [
+      "rankings",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; robots.txt asks for 10 s between requests (Crawl-Delay: 10)"
+  },
+  "endpoints": [
+    {
+      "name": "team-results",
+      "url": "https://barttorvik.com/{year}_team_results.json",
+      "format": "json",
+      "about": "T-Rank team ratings and results for one NCAA Division I men's basketball season (year is the spring year)"
+    }
+  ],
+  "robots": {
+    "url": "https://barttorvik.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /*.json (group *); asks 10 s between requests. The same group closes db.php, box.php, results.php, playerstat.php, matchup.php, teamcast.php, daycast.php, the time-machine pages and their /ncaaw/ twins. No usage preference is stated.",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page was looked for; robots.txt settles it.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: Disallow: /*.json for every agent covers the *_team_results.json files behind the T-Rank tables (checked again 2026-12-15), and the same group closes the game, box score, player and time-machine pages for men and women. Bart Torvik documents no API that would make an exception. The file also shuts out some twenty named crawlers, bingbot, GPTBot, ClaudeBot and PerplexityBot among them; ShortstopBot is not named. The .csv copies of the data files and trank.php match no rule; they are not listed here and were not requested. No data file was requested."
+}

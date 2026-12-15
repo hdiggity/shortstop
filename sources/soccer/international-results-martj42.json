@@ -1,0 +1,92 @@
+{
+  "id": "international-results-martj42",
+  "name": "International football results 1872 to today",
+  "operator": "Mart Jürisoo (martj42)",
+  "homepage": "https://github.com/martj42/international_results",
+  "docs": "https://github.com/martj42/international_results",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "international matches",
+      "friendlies"
+    ],
+    "data": [
+      "scores",
+      "history",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published beyond those of GitHub raw file hosting",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "about": "Every men's full international football match since 1872 in one CSV (about 3.8 MB, 50,000 rows): date, home and away team, score, tournament, city, country and a neutral-ground flag",
+      "url": "https://raw.githubusercontent.com/martj42/international_results/master/results.csv",
+      "format": "csv",
+      "params": {}
+    },
+    {
+      "name": "goalscorers",
+      "about": "Goals scored in men's full international matches, one CSV row per goal (about 3.4 MB, 48,000 rows): date, home and away team, scoring team, scorer, minute, own-goal and penalty flags, and the assisting player where known",
+      "url": "https://raw.githubusercontent.com/martj42/international_results/master/goalscorers.csv",
+      "format": "csv",
+      "params": {}
+    },
+    {
+      "name": "shootouts",
+      "about": "Penalty shoot-outs in men's full international matches, one CSV row per shoot-out: date, home and away team, winner and the team that shot first",
+      "url": "https://raw.githubusercontent.com/martj42/international_results/master/shootouts.csv",
+      "format": "csv",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://raw.githubusercontent.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://github.com/martj42/international_results",
+    "summary": "GitHub's API reports the repository's licence as Creative Commons Zero 1.0 (CC0-1.0), a public-domain dedication: the data may be copied, changed and shown for any purpose with no credit required.",
+    "public_display": "yes",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:54:55Z",
+    "url": "https://raw.githubusercontent.com/martj42/international_results/master/results.csv",
+    "status": 200,
+    "content_type": "text/plain; charset=utf-8",
+    "bytes": 3776581,
+    "sample_fields": [
+      "date",
+      "home_team",
+      "away_team",
+      "home_score",
+      "away_score",
+      "tournament",
+      "city",
+      "country",
+      "neutral"
+    ]
+  },
+  "status": "verified",
+  "notes": "A hand-kept dataset of men's full international results in a public GitHub repository. Its readme (read on 2026-12-15) describes results.csv, shootouts.csv and goalscorers.csv column by column and offers them for anyone to use, so access.basis is documented-api; the licence is CC0. raw.githubusercontent.com has no robots.txt (HTTP 404) and answered the declared agent, so it is verified. On 2026-12-15 the recorded probe of results.csv passed again at 22:10Z (its 19:54Z read held 50,093 matches from 1872-11-30, the last dated 2026-11-17), and at 22:19Z goalscorers (47,914 goals, the newest from 2026-07-19, with minute and an assist column the readme does not describe yet) and shootouts (734 shoot-outs, the newest 2026-10-05) answered 200. It trails matches by days to months: the repository was last pushed on 2026-11-23 (as read at 19:54Z). Each endpoint is a whole file: results.csv 3.8 MB, goalscorers.csv 3.4 MB. Team names are the current names of each team (Northern Ireland for the 1882 Ireland side); country is the name of the host country at the time. former_names.csv was not read."
+}

@@ -1,0 +1,121 @@
+{
+  "id": "tapology-fightcenter",
+  "name": "Tapology FightCenter",
+  "operator": "Tapology",
+  "homepage": "https://www.tapology.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "mma",
+      "boxing",
+      "kickboxing",
+      "muay-thai"
+    ],
+    "competitions": [
+      "Worldwide MMA, boxing and kickboxing cards, regional shows included"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "fightcenter",
+      "about": "Fight cards coming up worldwide in MMA, boxing, kickboxing and Muay Thai, from the UFC to regional shows, soonest first: event name, promotion, date, place and the main bouts",
+      "url": "https://www.tapology.com/fightcenter",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "results",
+      "about": "Results of recent fight cards, newest first (MMA and boxing): event, promotion, date, place, title fights and the card with winners, methods, round and time, for major promotions, the UFC alone, or cards on TV or streaming",
+      "url": "https://www.tapology.com/fightcenter?group={group}&schedule=results",
+      "format": "html",
+      "params": {
+        "group": {
+          "type": "enum",
+          "values": [
+            "major",
+            "ufc",
+            "tv"
+          ],
+          "default": "major",
+          "example": "major",
+          "about": "major for the big promotions (UFC, PFL, ONE, KSW, Oktagon and the like), ufc for the UFC alone, tv for cards on TV or streaming (the page's own quick filters)"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One fight card bout by bout: fighters, weight, the winner and method with the finishing technique, round and time, cancelled bouts and weigh-in results",
+      "url": "https://www.tapology.com/fightcenter/events/{eventSlug}",
+      "format": "html",
+      "params": {
+        "eventSlug": {
+          "type": "slug",
+          "example": "147321-ufc-335",
+          "about": "Event path from fightcenter or results (/fightcenter/events/<eventSlug>): the event number, a hyphen and its name"
+        }
+      }
+    },
+    {
+      "name": "fighter",
+      "about": "One fighter's profile: pro record (win-loss-draw), date of birth, height, reach, weight class and last weigh-in, gym, and fight history with results",
+      "url": "https://www.tapology.com/fightcenter/fighters/{fighterSlug}",
+      "format": "html",
+      "params": {
+        "fighterSlug": {
+          "type": "slug",
+          "example": "117305-alex-pereira",
+          "about": "Fighter path from an event page (/fightcenter/fighters/<fighterSlug>): the fighter number, a hyphen and the name"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.tapology.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file has no group for every agent and disallows only GPTBot, Google-Extended, anthropic-ai, Claude-Web, Claudebot, CCBot, FacebookBot, Meta-ExternalAgent, Meta-ExternalFetcher, PerplexityBot and Omgili by name; ShortstopBot is not named."
+  },
+  "terms": {
+    "url": "https://www.tapology.com/terms_of_use",
+    "summary": "Terms of Use (read 2026-12-15) list as prohibited \"Using bots on the Site; data scraping the Site or any part of the Site\". They add that its UFC rankings may not be republished without written consent: \"This includes the use of any web bots, data scraping tools, AI applications or similar technologies that relay, capture or extract such information.\"",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:10:45Z",
+    "url": "https://www.tapology.com/fightcenter",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 737748,
+    "sample_fields": [
+      "fightcenterEvents",
+      "/fightcenter/events/",
+      "bout-toggler"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on tapology.com, so they are read as public pages. robots.txt keeps named AI crawlers out and has no rule for any other agent, so these paths are open to ShortstopBot. Checked on 2026-12-15 with the declared agent and no login, between 23:10:45 and 23:11:20Z: fightcenter (cards from the next days worldwide, ONE Friday Fights 183 and TFL 39 among them), results for major promotions (UFC 335, PFL Africa: Rwanda and PFL MENA 12 first, each with date, place, title fights and the card with winners and methods), the event 147321-ufc-335 (13 bouts with winner, technique, round and time, five cancelled bouts and the weigh-ins) and the fighter 117305-alex-pereira (pro MMA record 14-4-0, height, reach, gym, last fight 12 December 2026) answered HTTP 200 with data, and the recorded probe passed again through the registry tool at 23:11:51Z. Rechecked the same day between 23:36:58 and 23:40:26Z: the recorded probe passed, and results answered HTTP 200 with data for all three groups, the page's own quick filters: major (UFC 335, PFL Africa: Rwanda and PFL MENA 12 first), ufc (UFC cards only, UFC 335 back through UFC 331) and tv (cards on TV or streaming from 12 to 14 December, IBA Bare Knuckle 7 first), each with winners, methods, round and time. Pages carry cache-control max-age=0 (private), so each read is fresh. A page footer says the data may contain errors and omissions and that some bout classifications are Tapology's editorial judgment."
+}

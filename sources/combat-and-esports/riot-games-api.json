@@ -1,0 +1,210 @@
+{
+  "id": "riot-games-api",
+  "name": "Riot Games API",
+  "operator": "Riot Games",
+  "homepage": "https://developer.riotgames.com",
+  "docs": "https://developer.riotgames.com/apis",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "esports",
+      "league-of-legends",
+      "valorant",
+      "teamfight-tactics"
+    ],
+    "competitions": [
+      "Ranked and matchmade play (not the pro leagues)"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "identity",
+      "rankings",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "RIOT_API_KEY"
+    ],
+    "signup": "https://developer.riotgames.com",
+    "cost": "free",
+    "documented": true,
+    "limits": "Developer portal (read 2026-12-15): the development key made on sign-in allows 20 requests a second and 100 every 2 minutes, per region, and deactivates every 24 hours; it may not run a product for public consumption. A production key (500 requests every 10 seconds, 30,000 every 10 minutes, per region) needs a registered, approved product. No price is stated for any key. The key goes in the X-Riot-Token header or the api_key query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "account-by-riot-id",
+      "about": "Find a League of Legends, VALORANT or Teamfight Tactics player by Riot ID (name and tag): returns the player's puuid, which the match and ranked endpoints take",
+      "url": "https://{region}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/{gameName}/{tagLine}?api_key={RIOT_API_KEY}",
+      "format": "json",
+      "params": {
+        "region": {
+          "type": "enum",
+          "values": [
+            "americas",
+            "asia",
+            "europe"
+          ],
+          "example": "asia",
+          "about": "Regional cluster: americas, asia or europe (any of them finds any account)"
+        },
+        "gameName": {
+          "type": "text",
+          "example": "Hide on bush",
+          "about": "The name part of the Riot ID, before the #"
+        },
+        "tagLine": {
+          "type": "slug",
+          "example": "KR1",
+          "about": "The tag part of the Riot ID, after the #"
+        }
+      }
+    },
+    {
+      "name": "ranked-ladder",
+      "about": "League of Legends ranked Challenger ladder on one game server: every Challenger player with league points, wins and losses, for solo/duo or flex queue",
+      "url": "https://{platform}.api.riotgames.com/lol/league/v4/challengerleagues/by-queue/{queue}?api_key={RIOT_API_KEY}",
+      "format": "json",
+      "params": {
+        "platform": {
+          "type": "enum",
+          "values": [
+            "na1",
+            "br1",
+            "la1",
+            "la2",
+            "euw1",
+            "eun1",
+            "tr1",
+            "ru",
+            "me1",
+            "kr",
+            "jp1",
+            "oc1",
+            "sg2",
+            "tw2",
+            "vn2"
+          ],
+          "example": "kr",
+          "about": "Game server: na1 (North America), br1, la1 and la2 (Latin America), euw1, eun1, tr1, ru, me1, kr, jp1, oc1, sg2, tw2, vn2"
+        },
+        "queue": {
+          "type": "enum",
+          "values": [
+            "RANKED_SOLO_5x5",
+            "RANKED_FLEX_SR"
+          ],
+          "default": "RANKED_SOLO_5x5",
+          "example": "RANKED_SOLO_5x5",
+          "about": "RANKED_SOLO_5x5 for solo/duo, RANKED_FLEX_SR for flex"
+        }
+      }
+    },
+    {
+      "name": "tft-ladder",
+      "about": "Teamfight Tactics ranked Challenger ladder on one game server: every Challenger player with league points, wins and losses",
+      "url": "https://{platform}.api.riotgames.com/tft/league/v1/challenger?api_key={RIOT_API_KEY}",
+      "format": "json",
+      "params": {
+        "platform": {
+          "type": "enum",
+          "values": [
+            "na1",
+            "br1",
+            "la1",
+            "la2",
+            "euw1",
+            "eun1",
+            "tr1",
+            "ru",
+            "me1",
+            "kr",
+            "jp1",
+            "oc1",
+            "sg2",
+            "tw2",
+            "vn2"
+          ],
+          "example": "kr",
+          "about": "Game server: na1 (North America), br1, la1 and la2 (Latin America), euw1, eun1, tr1, ru, me1, kr, jp1, oc1, sg2, tw2, vn2"
+        }
+      }
+    },
+    {
+      "name": "platform-status",
+      "about": "League of Legends server status for one game server: maintenances and incidents now in effect",
+      "url": "https://{platform}.api.riotgames.com/lol/status/v4/platform-data?api_key={RIOT_API_KEY}",
+      "format": "json",
+      "params": {
+        "platform": {
+          "type": "enum",
+          "values": [
+            "na1",
+            "br1",
+            "la1",
+            "la2",
+            "euw1",
+            "eun1",
+            "tr1",
+            "ru",
+            "me1",
+            "kr",
+            "jp1",
+            "oc1",
+            "sg2",
+            "tw2",
+            "vn2"
+          ],
+          "example": "na1",
+          "about": "Game server: na1 (North America), br1, la1 and la2 (Latin America), euw1, eun1, tr1, ru, me1, kr, jp1, oc1, sg2, tw2, vn2"
+        }
+      }
+    },
+    {
+      "name": "match-ids",
+      "about": "Ids of one League of Legends player's recent matches, newest first (puuid from account-by-riot-id)",
+      "url": "https://{region}.api.riotgames.com/lol/match/v5/matches/by-puuid/{puuid}/ids?api_key={RIOT_API_KEY}",
+      "format": "json"
+    },
+    {
+      "name": "match",
+      "about": "One League of Legends match: teams, champions, kills, deaths, assists, gold, damage and items for all ten players, and the result",
+      "url": "https://{region}.api.riotgames.com/lol/match/v5/matches/{matchId}?api_key={RIOT_API_KEY}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://na1.api.riotgames.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 401: the host answers every path without a key with 401, robots.txt included"
+  },
+  "terms": {
+    "url": "https://developer.riotgames.com/policies/general",
+    "summary": "General policies (last updated 2025-05-29, read 2026-12-15): every product must be registered and audited in the developer portal, must show Riot's \"isn't endorsed by Riot Games\" boilerplate, and \"cannot feature betting or gambling functionality\". The API terms of use were not read.",
+    "public_display": "unclear",
+    "attribution": "Riot's legal boilerplate must be shown",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:03Z",
+    "url": "https://na1.api.riotgames.com/lol/status/v4/platform-data",
+    "status": 401,
+    "content_type": "application/json;charset=utf-8",
+    "bytes": 105,
+    "sample_fields": [
+      "status.message",
+      "status.status_code"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Riot documents this API for outside programs in its developer portal (the portal guide read on 2026-12-15; the reference at developer.riotgames.com/apis), and a development key is made by signing in there with a Riot account. Without a key the API answered 401 \"apikey or authorization header is empty\" at the 19:48Z probe that day, and the recorded probe answered the same again at about 23:06Z, so the host answers the declared agent and only the key is missing. Params from documentation, not called: the paths and the platform and region values are those of the API reference, the api_key query parameter is described in the community guide hextechdocs.dev, and the Riot ID example (Hide on bush#KR1) is a well-known professional player's, not the reference's. match-ids and match take a puuid and a match id that only a keyed call can supply, so they take no parameters yet. This API covers ranked and matchmade play, not the pro leagues: official LoL and VALORANT esports data goes through GRID (see grid-esports). A development key may not serve a public product, so a deployment needs a production key."
+}

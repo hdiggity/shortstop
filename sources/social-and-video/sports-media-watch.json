@@ -1,0 +1,168 @@
+{
+  "id": "sports-media-watch",
+  "name": "Sports Media Watch",
+  "operator": "Jon Lewis (Sports Media Watch)",
+  "homepage": "https://www.sportsmediawatch.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "WNBA",
+      "College football",
+      "College basketball"
+    ],
+    "data": [
+      "news",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "The newest Sports Media Watch articles on US sports television: TV ratings and viewership, rights deals, which network carries what, schedule changes",
+      "url": "https://www.sportsmediawatch.com/feed/",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "tv-schedules",
+      "about": "Index of Sports Media Watch's TV schedule pages: every league, event and team it keeps a US TV schedule for, with links",
+      "url": "https://www.sportsmediawatch.com/tv-schedules/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "sports-on-tv-today",
+      "about": "Today's US sports on TV and streaming across leagues (NBA, NHL, college football and basketball, soccer and more), each game with its Eastern start time and channels",
+      "url": "https://www.sportsmediawatch.com/sports-on-tv-today-games-time-channel/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "team-tv-schedule",
+      "about": "One NFL, NBA, MLB, NHL or WNBA team's upcoming games with date, Eastern start time and the TV channel or stream for each",
+      "url": "https://www.sportsmediawatch.com/tv-schedules/{league}-tv-schedule/{team}/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "wnba"
+          ],
+          "example": "nfl",
+          "about": "The team's league"
+        },
+        "team": {
+          "type": "slug",
+          "example": "chicago-bears",
+          "about": "The team's full name in lower case with hyphens, as linked from the tv-schedules index (chicago-bears, boston-celtics, boston-bruins)"
+        }
+      }
+    },
+    {
+      "name": "league-tv-schedule",
+      "about": "One league's or event's US TV schedule with the channel or stream for each game (mlb, nba, nfl, nhl, wnba, pwhl, ufl, ufc, fifa-world-cup, olympics and others, as linked from the tv-schedules index)",
+      "url": "https://www.sportsmediawatch.com/tv-schedules/{league}-tv-schedule/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "athletes-unlimited",
+            "big3",
+            "college-baseball",
+            "college-football",
+            "college-gymnastics",
+            "college-hockey",
+            "college-lacrosse",
+            "college-soccer",
+            "college-softball",
+            "cycling",
+            "f1",
+            "fiba",
+            "fifa-club-world-cup",
+            "fifa-world-cup",
+            "figure-skating",
+            "gold-cup",
+            "indycar",
+            "little-league",
+            "liv-golf",
+            "mlb",
+            "mls",
+            "nba",
+            "nfl",
+            "nhl",
+            "nhra",
+            "olympics",
+            "pba-tour",
+            "pga-tour",
+            "pro-lacrosse",
+            "pwhl",
+            "tgl",
+            "uefa-womens-euros",
+            "ufc",
+            "ufl",
+            "unrivaled",
+            "wnba"
+          ],
+          "example": "nhl",
+          "about": "The league or event, as in the index's links to /tv-schedules/<league>-tv-schedule/"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.sportsmediawatch.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /feed/, /tv-schedules/ or the TV-today page; the file states no usage preference."
+  },
+  "terms": {
+    "url": null,
+    "summary": "The site links no terms-of-use page (the home page, read today, offers only About, Contact, Report an Error and Privacy). Its footer reads \"© 2026 Jon Lewis, Sports Media Watch\", so ordinary copyright applies: headlines and links, not whole articles.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:35Z",
+    "url": "https://www.sportsmediawatch.com/feed/",
+    "status": 200,
+    "content_type": "application/rss+xml",
+    "bytes": 157077,
+    "sample_fields": [
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].dc:creator",
+      "rss.channel.item[].category"
+    ]
+  },
+  "status": "verified",
+  "notes": "The best-known independent site on US sports television: viewership numbers, rights deals and which channel carries each game. It is a website people read, so it is read as a public page; robots.txt allows every path used here and states no usage preference, and the site answered the declared agent without a login. Verified on 2026-12-15: the recorded probe passed again at 23:06Z, and between 23:15Z and 23:16Z the news feed (20 articles with full text, the newest dated 2026-12-15 04:59 GMT), the TV-schedule index, the sports-on-TV-today page (the day's US broadcasts by league, each with Eastern start time and channels, such as Spurs vs. Cavaliers at 8:00 pm on NBC and Peacock) and the Chicago Bears' schedule page (each remaining game with week, date, Eastern time and channel) answered HTTP 200. A second check between 23:25Z and 23:28Z: the probe passed again; the Bears' page answered HTTP 200 again with its four remaining games (weeks 15 to 18, each with Eastern time and channel; games already played are not in the page as served); the TV-schedule index (HTTP 200 at 23:27Z) links team pages for five leagues (NFL 32, NBA 32, MLB 33, NHL 33, WNBA 15) and 36 league or event pages of the form /tv-schedules/<league>-tv-schedule/; and the NHL page through league-tv-schedule (HTTP 200 at 23:28Z) listed each day's games with Eastern start time and national and local channels (Rangers vs. Flyers on 2026-12-16 at 7:30 pm on TNT, truTV and HBO Max). All five endpoints are callable. team-tv-schedule's league admits the five leagues the index links team pages for, and league-tv-schedule's league the 36 slugs the index links; of those, only the NFL team page and the NHL league page were requested, and the rest come from the index's own links. An earlier reading that the index lists team pages for the NFL and NBA only was wrong."
+}

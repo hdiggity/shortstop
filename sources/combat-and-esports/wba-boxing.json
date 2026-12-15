@@ -1,0 +1,83 @@
+{
+  "id": "wba-boxing",
+  "name": "WBA rankings",
+  "operator": "World Boxing Association",
+  "homepage": "https://www.wbaboxing.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "boxing"
+    ],
+    "competitions": [
+      "WBA world and regional titles"
+    ],
+    "data": [
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "The current WBA world boxing ratings in every men's weight class, heavyweight down: the WBA champions, the WBC, IBF and WBO champions, and the ranked contenders with country, with the date of the update",
+      "url": "https://www.wbaboxing.com/wba-ranking",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "champions",
+      "about": "Every current WBA world champion by weight class",
+      "url": "https://www.wbaboxing.com/current-wba-champions",
+      "format": "html"
+    },
+    {
+      "name": "ranking-movements",
+      "about": "The WBA's monthly reports of who moved in its ratings and why",
+      "url": "https://www.wbaboxing.com/wba-ranking-movements",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.wbaboxing.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": "https://www.wbaboxing.com/important-legal-information",
+    "summary": "The \"Important Legal Information\" page (read 2026-12-15) says site content is \"provided for informational purposes only\", is not binding and may be out of date. It sets no rule on automated reading or reuse.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:18:56Z",
+    "url": "https://www.wbaboxing.com/wba-ranking",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 373523,
+    "sample_fields": [
+      "Download WBA Rankings",
+      "WBA WORLD CHAMPION",
+      "HEAVYWEIGHT",
+      "SUPER BANTAMWEIGHT"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on wbaboxing.com, the sanctioning body's own site, so they are read as public pages. robots.txt has no rule that matches these paths and states no usage preferences. Verified on 2026-12-15 with the declared agent and no login: the ranking page answered HTTP 200 at 23:18:34Z and through the call tool at 23:18:56Z (rankings, recorded as the probe, which passed again at 23:19:04Z). It is served as HTML with the ratings in it, headed \"Download WBA Rankings November 30th, 2026\": for each men's weight class from heavyweight down, the WBA champions, the WBC, IBF and WBO champions and the ranked contenders with country. The same ratings are linked as a PDF (/wba-ranking-pdf/{year}/{month}/{id}), not requested. champions and ranking-movements were not requested today, so they take no parameters. The guessed path /wba-rankings answered 404 in an earlier check. Ratings change monthly."
+}

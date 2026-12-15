@@ -1,0 +1,89 @@
+{
+  "id": "rotowire-player-news-rss",
+  "name": "RotoWire player news RSS",
+  "operator": "Roto Sports, Inc.",
+  "homepage": "https://www.rotowire.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "NHL"
+    ],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; the feed sets ttl 10 (minutes)",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "player-news",
+      "about": "Latest player news for one league (NFL, NBA or NHL): injury status, practice reports, lineup changes, signings and releases, with a short analysis per player",
+      "url": "https://www.rotowire.com/rss/news.php?sport={sport}",
+      "format": "rss",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "NHL"
+          ],
+          "default": "NFL",
+          "example": "NFL"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.rotowire.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:34Z",
+    "url": "https://www.rotowire.com/rss/news.php?sport=NFL",
+    "status": 200,
+    "content_type": "application/xml",
+    "bytes": 3366,
+    "sample_fields": [
+      "rss.channel.ttl",
+      "rss.channel.item[].guid",
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].description",
+      "rss.channel.item[].pubDate"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /rss/ for *, and the NFL feed answered at 21:15:34Z with RSS 2.0: 5 items (player and status headline, a short analysis), ttl 10, the newest 4,053 s old. Called today: sport=NFL (200, again at 21:30Z), sport=NBA (200, RotoWire.com Latest NBA News) and sport=NHL (200 at 21:31Z, RotoWire.com Latest NHL News with items). sport=MLB answered 200 at 21:31Z with an empty channel (no items), so MLB was taken out of the values and out of covers until a call returns MLB items. The feed carries only the five newest items, so it answers for players in the news right now, not for any player on demand."
+}

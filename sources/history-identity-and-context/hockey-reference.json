@@ -1,0 +1,161 @@
+{
+  "id": "hockey-reference",
+  "name": "Hockey-Reference",
+  "operator": "Sports Reference LLC",
+  "homepage": "https://www.hockey-reference.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL",
+      "WHA"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt asks 3 s between requests. Sports Reference also limits fast readers on its own servers; one question is one page here.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "season",
+      "about": "One NHL season, named by the year it ends (2027 is 2026-27): standings by conference and division, team statistics and advanced team stats, league leaders",
+      "url": "https://www.hockey-reference.com/leagues/NHL_{year}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2027",
+          "about": "The year the season ends"
+        }
+      }
+    },
+    {
+      "name": "scores-by-date",
+      "about": "Every NHL game on one date with the final score, an overtime or shootout mark and a link to each box score, plus standings up to that date",
+      "url": "https://www.hockey-reference.com/boxscores/?month={month}&day={day}&year={year}",
+      "format": "html",
+      "params": {
+        "month": {
+          "type": "int",
+          "example": "12",
+          "about": "Month number, 1 to 12, no leading zero"
+        },
+        "day": {
+          "type": "int",
+          "example": "14",
+          "about": "Day of the month, no leading zero"
+        },
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One NHL player's career page: regular-season and playoff scoring by season, advanced stats, awards and biography",
+      "url": "https://www.hockey-reference.com/players/{initial}/{playerId}.html",
+      "format": "html",
+      "params": {
+        "initial": {
+          "type": "enum",
+          "values": [
+            "a",
+            "b",
+            "c",
+            "d",
+            "e",
+            "f",
+            "g",
+            "h",
+            "i",
+            "j",
+            "k",
+            "l",
+            "m",
+            "n",
+            "o",
+            "p",
+            "q",
+            "r",
+            "s",
+            "t",
+            "u",
+            "v",
+            "w",
+            "x",
+            "y",
+            "z"
+          ],
+          "example": "m",
+          "about": "The first letter of playerId (m for mcdavco01)"
+        },
+        "playerId": {
+          "type": "slug",
+          "example": "mcdavco01",
+          "about": "Hockey-Reference player id: five letters of the surname, two of the given name and a number"
+        }
+      }
+    },
+    {
+      "name": "schedule",
+      "about": "A whole NHL season's schedule and results: date, time, teams, goals, overtime or shootout, attendance and game length",
+      "url": "https://www.hockey-reference.com/leagues/NHL_{year}_games.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2027",
+          "about": "The year the season ends"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.hockey-reference.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 3 s between requests",
+    "crawl_delay_s": 3
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Hockey-Reference.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:20Z",
+    "url": "https://www.hockey-reference.com/leagues/NHL_2027.html",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 387997,
+    "sample_fields": [
+      "standings_EAS",
+      "standings_WES",
+      "stats_adv"
+    ]
+  },
+  "status": "verified",
+  "notes": "Sports Reference's hockey site, read as public pages. robots.txt allows these paths and asks 3 s between requests. On 2026-12-15 the probe (the 2026-27 season page, with standings) and four calls answered 200: season (2027), scores-by-date (2026-12-14), player (mcdavco01) and schedule (2027). A second check at 21:47-21:55Z repeated the probe, season (standings by conference with division rows, team statistics, 5-on-5 team analytics, league leaders), scores-by-date, player and schedule with 200. The scores-by-date page gives each game's final score, OT or SO and a box-score link, and the standings to that date, but no goal scorers or goalies, so its about line was corrected. Seasons are named by the year they end."
+}

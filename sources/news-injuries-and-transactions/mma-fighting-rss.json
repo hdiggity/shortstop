@@ -1,0 +1,74 @@
+{
+  "id": "mma-fighting-rss",
+  "name": "MMA Fighting feed",
+  "operator": "Vox Media",
+  "homepage": "https://www.mmafighting.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "mma"
+    ],
+    "competitions": [
+      "UFC",
+      "PFL"
+    ],
+    "data": [
+      "news",
+      "injuries"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "MMA Fighting stories: UFC and other MMA news, fight bookings, injuries and withdrawals, suspensions, results, newest first",
+      "url": "https://www.mmafighting.com/rss/index.xml",
+      "format": "atom",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.mmafighting.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *). The file also disallows every path but /sp/ for 100 named agents, among them the AI answer and search agents ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User and DuckAssistBot, while GPTBot, Amazonbot and Applebot are allowed everything; ShortstopBot is not named."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.mmafighting.com/rss/current.xml",
+    "status": 200,
+    "content_type": "application/xml; charset=UTF-8",
+    "bytes": 59682,
+    "sample_fields": [
+      "feed.entry[].title",
+      "feed.entry[].link",
+      "feed.entry[].id",
+      "feed.entry[].updated",
+      "feed.entry[].published",
+      "feed.entry[].summary"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /rss/ for *, and the feed answered at 21:15:33Z: /rss/current.xml redirected to /rss/index.xml (the endpoint listed), an Atom feed of 10 entries, the newest 6,558 s old. Called today: news (200)."
+}

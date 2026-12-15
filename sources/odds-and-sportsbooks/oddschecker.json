@@ -1,0 +1,49 @@
+{
+  "id": "oddschecker",
+  "name": "Oddschecker",
+  "operator": "FairPlay Sports Media (formerly Oddschecker Global Media)",
+  "homepage": "https://www.oddschecker.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.oddschecker.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the edge refused the declared agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: the site's edge refuses the declared agent. On 2026-12-15T20:08:14Z the US NFL odds page (/us/football/nfl) answered 403 with a Cloudflare challenge (\"Just a moment...\", cf-mitigated: challenge), although robots.txt has no rule against the path. A refusal is the answer, so it was not asked again. Oddschecker Global Media took the name FairPlay Sports Media in January 2024; it is owned by Bruin Capital."
+}

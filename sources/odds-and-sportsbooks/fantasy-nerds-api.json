@@ -1,0 +1,152 @@
+{
+  "id": "fantasy-nerds-api",
+  "name": "Fantasy Nerds API",
+  "operator": "TayTech LLC (Fantasy Nerds)",
+  "homepage": "https://www.fantasynerds.com",
+  "docs": "https://api.fantasynerds.com/docs/nfl",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "baseball",
+      "basketball"
+    ],
+    "competitions": [
+      "NFL",
+      "MLB",
+      "NBA"
+    ],
+    "data": [
+      "rankings",
+      "injuries",
+      "news",
+      "schedule",
+      "stats",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "FANTASY_NERDS_API_KEY"
+    ],
+    "signup": "https://api.fantasynerds.com/getting-started",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Plans on the API Pricing page (not read); no CORS",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "adp",
+      "about": "NFL fantasy football average draft position for a league size and scoring format (standard, PPR, half-PPR, superflex)",
+      "url": "https://api.fantasynerds.com/v1/nfl/adp?apikey={FANTASY_NERDS_API_KEY}&teams={teams}&format={format}",
+      "format": "json",
+      "params": {
+        "teams": {
+          "type": "enum",
+          "values": [
+            "8",
+            "10",
+            "12",
+            "14",
+            "16"
+          ],
+          "default": "12",
+          "example": "12",
+          "about": "Teams in the league"
+        },
+        "format": {
+          "type": "enum",
+          "values": [
+            "std",
+            "ppr",
+            "half",
+            "superflex"
+          ],
+          "default": "std",
+          "example": "ppr",
+          "about": "Scoring: std, ppr (point per reception), half (half point), superflex (2 QB)"
+        }
+      }
+    },
+    {
+      "name": "weekly-rankings",
+      "about": "This week's NFL fantasy football rankings by position for a scoring format",
+      "url": "https://api.fantasynerds.com/v1/nfl/weekly-rankings?apikey={FANTASY_NERDS_API_KEY}&format={format}",
+      "format": "json",
+      "params": {
+        "format": {
+          "type": "enum",
+          "values": [
+            "std",
+            "ppr",
+            "half"
+          ],
+          "default": "std",
+          "example": "ppr",
+          "about": "Scoring: std, ppr or half"
+        }
+      }
+    },
+    {
+      "name": "injuries",
+      "about": "Current NFL injury report for fantasy football: player, team, injury and game status",
+      "url": "https://api.fantasynerds.com/v1/nfl/injuries?apikey={FANTASY_NERDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "news",
+      "about": "Current NFL player and team news with fantasy analysis from around the industry",
+      "url": "https://api.fantasynerds.com/v1/nfl/news?apikey={FANTASY_NERDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "dfs-slates",
+      "about": "Upcoming NFL daily fantasy (DFS) classic slates, with the slateId the dfs endpoint takes",
+      "url": "https://api.fantasynerds.com/v1/nfl/dfs-slates?apikey={FANTASY_NERDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "The current NFL regular-season schedule",
+      "url": "https://api.fantasynerds.com/v1/nfl/schedule?apikey={FANTASY_NERDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://api.fantasynerds.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:43Z",
+    "url": "https://api.fantasynerds.com/v1/nfl/adp",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 30,
+    "sample_fields": [
+      "error"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "A documented fantasy data API (NFL, MLB, NBA): rankings, ADP, projections, injuries, news, depth charts, DFS salaries and schedule. Every call takes apikey=; asked with none it answered 200 {\"error\":\"No apikey supplied\"}. A key comes from a free Fantasy Nerds account; what each paid plan unlocks is on its API Pricing page, not read today. robots.txt allows the host, and its ai-train=no does not touch this reader. Params from documentation, not called. The documentation also offers a sample-data key; it was not used. Re-checked 2026-12-15 around 21:40Z: the probe answered 200 with the same error, and the NFL documentation (api.fantasynerds.com/docs/nfl) lists all six calls with these parameters: adp takes teams 8, 10, 12, 14 or 16 (default 12) and format std, ppr, half or superflex (default std); weekly-rankings takes format std, ppr or half. access.basis set to documented-api."
+}

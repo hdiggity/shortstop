@@ -1,0 +1,87 @@
+{
+  "id": "gaa-fixtures-results",
+  "name": "GAA.ie fixtures and results",
+  "operator": "Gaelic Athletic Association",
+  "homepage": "https://www.gaa.ie",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "gaelic-football",
+      "hurling"
+    ],
+    "competitions": [
+      "AIB GAA Football and Hurling All-Ireland Club Championships",
+      "Allianz Football League",
+      "Allianz Hurling League",
+      "inter-county and club competitions listed on gaa.ie"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "venues",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "fixtures-results",
+      "about": "GAA fixtures and results on gaa.ie: the latest Gaelic football and hurling results and the next matches (inter-county and All-Ireland club championships) with date, throw-in time, venue, referee and score",
+      "url": "https://www.gaa.ie/fixtures-results",
+      "format": "html",
+      "cadence_s": 3600,
+      "params": {}
+    },
+    {
+      "name": "tables",
+      "about": "GAA league tables on gaa.ie: Allianz Football and Hurling League divisions with position, played, won, drawn, lost, scores for and against, score difference and points",
+      "url": "https://www.gaa.ie/fixtures-results/tables",
+      "format": "html",
+      "cadence_s": 3600,
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.gaa.ie/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the page names a \"Terms of Service\" footer item, but no terms link was present in the HTML served, so what the GAA allows is unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:38Z",
+    "url": "https://www.gaa.ie/fixtures-results",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 1350394,
+    "sample_fields": [
+      "gar-match-item",
+      "data-match-id",
+      "data-match-date",
+      "homeTeam"
+    ]
+  },
+  "status": "verified",
+  "notes": "The GAA's own fixtures, results and tables pages, server-rendered. robots.txt allows every path read here. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:08Z, and at 23:15Z and 23:16Z the fixtures page (1.35 MB: the latest result, the All-Ireland junior club football twinning final of 6 December, then six club championship semi-finals on 19 and 20 December with throw-in time, venue and referee) and the tables page (2.29 MB: the 2027 Allianz Football and Hurling League tables, division by division, all at zero before the season) answered HTTP 200 with data. Both are callable. They are heavy, so read them rarely; the matches sit about 110 KB into the page and the tables about 85 KB in, inside the first 512 KB a reader converts. Older results and other months load through the page's own filters, which were not checked. The page embeds a third-party calendar key, which is not recorded here and must not be used."
+}

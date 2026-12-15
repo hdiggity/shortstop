@@ -1,0 +1,92 @@
+{
+  "id": "del2-site",
+  "name": "DEL2 website",
+  "operator": "Deutsche Eishockey Liga 2 (DEL2)",
+  "homepage": "https://www.del-2.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "DEL2"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "DEL2 (Germany's second-tier ice hockey league) latest results with final score and the next games with date and face-off time",
+      "url": "https://www.del-2.org/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Current DEL2 table: games, wins (regulation, overtime, shootout), losses, goals and points for every team",
+      "url": "https://www.del-2.org/tabelle",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "DEL2 season schedule: every game day with teams, date, face-off time and result",
+      "url": "https://www.del-2.org/spielplan",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "game",
+      "about": "One DEL2 game: score by period, goals and penalties",
+      "url": "https://www.del-2.org/spiel/{game}",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.del-2.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:33:42Z",
+    "url": "https://www.del-2.org/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 167313,
+    "sample_fields": [
+      "Beendet",
+      "Aktuelle Spiele",
+      "Aktueller Tabellenstand",
+      "/spielplan"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows (no rule matches for *) and the site answered the declared agent 200 with no login. The pages are server-rendered. Checked again at 21:33Z through the call path: the home page listed the latest results (SBR 4:1 ECK, DRE 5:1 MEM, marked Beendet) and the next games with date and face-off time; /tabelle carried the full table (games, goals for and against, goal difference, points, regulation, overtime and shootout wins and losses, points per game, last five); /spielplan carried the whole regular season, game days 1 to 52, with date, face-off time and the score of every game played. Game pages (/spiel/<slug>_<id>) were not read, so game takes no params. The probe's fields were changed from one game's link, which leaves the home page as new games are played, to the page's own labels."
+}

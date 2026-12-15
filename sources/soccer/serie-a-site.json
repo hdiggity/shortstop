@@ -1,0 +1,63 @@
+{
+  "id": "serie-a-site",
+  "name": "Lega Serie A official site",
+  "operator": "Lega Serie A",
+  "homepage": "https://www.legaseriea.it",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Serie A"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "standings page",
+      "url": "https://en.legaseriea.it/serie-a/standings",
+      "format": "html",
+      "about": "The Serie A standings page; its HTML carries only the table's header, the rows load in the browser, so it is not callable"
+    }
+  ],
+  "robots": {
+    "url": "https://en.legaseriea.it/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://en.legaseriea.it/terms-and-conditions",
+    "summary": "Clause 5.2 of the General Terms and Conditions of Use prohibits extracting or using content from the league's sites and apps, in whole or in part, without Lega Serie A's express written consent, and names data mining, robots and similar data-gathering or extraction tools as prohibited.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:18:29Z",
+    "url": "https://en.legaseriea.it/serie-a/standings",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 365598,
+    "sample_fields": []
+  },
+  "status": "candidate",
+  "notes": "Not blocked, not usable yet. robots.txt allows / for * and states no usage preferences, and on 2026-12-15 the site answered the declared agent with no login: the standings page (200, 365,598 bytes, probe at 22:18:29Z) and the fixtures-results page (200, 373,636 bytes). Neither carries data in its HTML: the standings page holds only the column headers and 'NO DATA', the fixtures page 'No data available'. Both are Next.js pages that load the data in the browser from api-sdp.legaseriea.it/v1/ (named in the page's configuration, with season and competition ids such as serie-a::Football_Season::<hex>); Lega Serie A does not document that API and its paths were not found, so nothing was asked of it. Candidate until an address that carries the table or the results is found and checked. Checked again at 22:38Z: the standings page still answered 200 with NO DATA where the table goes."
+}

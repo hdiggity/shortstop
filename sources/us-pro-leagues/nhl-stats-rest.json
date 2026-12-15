@@ -1,0 +1,183 @@
+{
+  "id": "nhl-stats-rest",
+  "name": "NHL stats REST API",
+  "operator": "National Hockey League",
+  "homepage": "https://www.nhl.com/stats",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "skater-stats",
+      "about": "NHL skater leaders for one season: goals, assists, points, plus-minus, penalty minutes, power-play and short-handed points, shots, time on ice, sorted by the statistic asked for",
+      "url": "https://api.nhle.com/stats/rest/en/skater/summary?limit={limit}&sort=%5B%7B%22property%22:%22{sortBy}%22,%22direction%22:%22DESC%22%7D%5D&cayenneExp=seasonId={season}%20and%20gameTypeId={gameType}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "int",
+          "example": "20262027",
+          "about": "Season as its two years run together: 20262027 is 2026-27"
+        },
+        "gameType": {
+          "type": "enum",
+          "values": [
+            "2",
+            "3"
+          ],
+          "default": "2",
+          "example": "2",
+          "about": "2 regular season, 3 playoffs"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "10",
+          "about": "How many rows, from the top of the sort"
+        },
+        "sortBy": {
+          "type": "enum",
+          "values": [
+            "points",
+            "goals",
+            "assists",
+            "plusMinus",
+            "penaltyMinutes",
+            "ppGoals",
+            "ppPoints",
+            "shGoals",
+            "shots",
+            "gameWinningGoals",
+            "timeOnIcePerGame",
+            "gamesPlayed"
+          ],
+          "default": "points",
+          "example": "points",
+          "about": "The statistic to rank by, highest first"
+        }
+      }
+    },
+    {
+      "name": "goalie-stats",
+      "about": "NHL goaltender statistics for one season, most wins first: games, wins, losses, overtime losses, goals against average, save percentage, saves, shutouts",
+      "url": "https://api.nhle.com/stats/rest/en/goalie/summary?limit={limit}&sort=%5B%7B%22property%22:%22wins%22,%22direction%22:%22DESC%22%7D%5D&cayenneExp=seasonId={season}%20and%20gameTypeId={gameType}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "int",
+          "example": "20262027",
+          "about": "Season as its two years run together: 20262027 is 2026-27"
+        },
+        "gameType": {
+          "type": "enum",
+          "values": [
+            "2",
+            "3"
+          ],
+          "default": "2",
+          "example": "2",
+          "about": "2 regular season, 3 playoffs"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "10",
+          "about": "How many rows, from the top of the sort"
+        }
+      }
+    },
+    {
+      "name": "team-stats",
+      "about": "Every NHL team's statistics for one season, most points first: wins, losses, goals for and against per game, power-play and penalty-kill percentage, shots per game, faceoff percentage",
+      "url": "https://api.nhle.com/stats/rest/en/team/summary?sort=%5B%7B%22property%22:%22points%22,%22direction%22:%22DESC%22%7D%5D&cayenneExp=seasonId={season}%20and%20gameTypeId={gameType}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "int",
+          "example": "20262027",
+          "about": "Season as its two years run together: 20262027 is 2026-27"
+        },
+        "gameType": {
+          "type": "enum",
+          "values": [
+            "2",
+            "3"
+          ],
+          "default": "2",
+          "example": "2",
+          "about": "2 regular season, 3 playoffs"
+        }
+      }
+    },
+    {
+      "name": "franchises",
+      "about": "Every NHL franchise past and present with its id and name",
+      "url": "https://api.nhle.com/stats/rest/en/franchise",
+      "format": "json"
+    },
+    {
+      "name": "report-catalogue",
+      "about": "The catalogue of stat reports and columns this API offers",
+      "url": "https://api.nhle.com/stats/rest/en/config",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.nhle.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file also disallows named AI training crawlers; ShortstopBot is not named.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://www.nhl.com/info/terms-of-service",
+    "summary": "NHL terms of service (last updated 2025-10-29) allow access, use and display only for non-commercial, informational, personal use, bar distributing or retransmitting the content, and bar \"unauthorized spidering, scraping, or harvesting\" and \"unauthorized automated means to compile information\". This host's robots.txt adds Content-Signal: search=yes, ai-train=no, use=reference, so collecting for search results is granted, AI training is refused and AI input (grounding) is left unstated.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:20:47Z",
+    "url": "https://api.nhle.com/stats/rest/en/skater/summary?limit=10&sort=%5B%7B%22property%22:%22points%22,%22direction%22:%22DESC%22%7D%5D&cayenneExp=seasonId=20262027%20and%20gameTypeId=2",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 4652,
+    "sample_fields": [
+      "data[].playerId",
+      "data[].skaterFullName",
+      "data[].teamAbbrevs",
+      "data[].goals",
+      "data[].points",
+      "data[].seasonId",
+      "total"
+    ]
+  },
+  "status": "verified",
+  "notes": "The season and career stat tables behind nhl.com/stats, served without documentation for outside programs, so it is read as a public endpoint. robots.txt allows every path; its Content-Signal says search=yes, ai-train=no, which does not refuse this reader. Rows are filtered with a query language (cayenneExp, here season and game type) and ordered with a JSON sort. Verified on 2026-12-15 at 22:20Z with the declared agent and no login: the skater summary for the 2026-27 regular season sorted by points (now the probe) returned the top 10 of 826 skaters, Connor McDavid first with 75 points, and 26 columns per row; the goalie summary sorted by wins returned the top 10 of 81 goalies; the team summary sorted by points returned all 32 teams. The franchise and config paths come from the community reference (github.com/Zmalski/NHL-API-Reference) and were not requested today, so they take no parameters yet. Responses carry cache-control max-age=60. No live data; how soon the tables update after a game was not measured."
+}

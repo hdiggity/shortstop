@@ -1,0 +1,77 @@
+{
+  "id": "cfl-scoreboard",
+  "name": "CFL scoreboard feed",
+  "operator": "Canadian Football League",
+  "homepage": "https://www.cfl.ca",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "canadian-football"
+    ],
+    "competitions": [
+      "CFL"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Every CFL game of the current season, round by round from preseason to the Grey Cup: teams, score, status, quarter, clock, possession, timeouts and betting lines",
+      "url": "https://cflscoreboard.cfl.ca/json/scoreboard/rounds.json",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://cflscoreboard.cfl.ca/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.cfl.ca/terms-of-use",
+    "summary": "CFL terms of use cover the league's websites and online services and allow them only for individual, non-commercial, informational purposes. They say \"Systematic retrieval of data or other content from the Services, whether to create or compile, directly or indirectly, a collection, compilation, database or directory, is prohibited absent our express prior written consent\", and bar spiders, robots and intelligent agents that collect information for any commercial purpose.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:12:51Z",
+    "url": "https://cflscoreboard.cfl.ca/json/scoreboard/rounds.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 309393,
+    "sample_fields": [
+      "[].name",
+      "[].status",
+      "[].tournaments[].date",
+      "[].tournaments[].status",
+      "[].tournaments[].homeSquad.name",
+      "[].tournaments[].homeSquad.score",
+      "[].tournaments[].awaySquad.score",
+      "[].tournaments[].markets"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON file behind the scoreboard on cfl.ca, served from S3 at cflscoreboard.cfl.ca. robots.txt allows it and it answered the declared agent on 2026-12-15 with no login: HTTP 200, application/json, 309,393 bytes, last modified 08:35 UTC that day. It holds 27 rounds of the 2026 season, Preseason Week 1 (May 18) to the 113th Grey Cup (November 15, Edmonton 37, Montreal 30), each game with home and away squad, score, status, activePeriod, clock, possession, timeouts, winner and sportsbook lines (markets, marketsBCLC, marketsScorebet, marketsBet365). Only the current season is in the file; no per-game or past-season path is known. The season is over, so live updates and latency were not observed. api.stats.cfl.ca has no robots.txt (HTTP 404) and was not requested. Re-checked at 22:27 to 22:28Z: the probe passed and the file answered HTTP 200 unchanged (309,393 bytes, 95 games, all of 2026)."
+}

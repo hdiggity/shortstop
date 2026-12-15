@@ -1,0 +1,109 @@
+{
+  "id": "leaguepedia",
+  "name": "Leaguepedia Cargo API",
+  "operator": "Leaguepedia (Fandom)",
+  "homepage": "https://lol.fandom.com",
+  "docs": "https://lol.fandom.com/wiki/Help:Leaguepedia_API",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports",
+      "league-of-legends"
+    ],
+    "competitions": [
+      "Professional League of Legends leagues and tournaments"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read: the API help page that would state them answered the declared agent with a 403 challenge page on 2026-12-15.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "tournaments",
+      "about": "Professional League of Legends tournaments Leaguepedia lists for one year, newest first (up to 500): name, league, region, start and end dates, prize pool and its OverviewPage",
+      "url": "https://lol.fandom.com/api.php?action=cargoquery&format=json&tables=Tournaments%3DT&fields=T.Name%2CT.OverviewPage%2CT.League%2CT.Region%2CT.DateStart%2CT.Date%2CT.Prizepool&where=T.Year%3D{year}&order_by=T.DateStart%20DESC&limit=500",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    },
+    {
+      "name": "matches",
+      "about": "Every professional League of Legends match on one UTC date across all leagues (LCK, LPL, LEC, LTA, Worlds, MSI and more): teams, series score, winner, best-of and tournament",
+      "url": "https://lol.fandom.com/api.php?action=cargoquery&format=json&tables=MatchSchedule%3DMS&fields=MS.DateTime_UTC%2CMS.Team1%2CMS.Team2%2CMS.Team1Score%2CMS.Team2Score%2CMS.Winner%2CMS.BestOf%2CMS.OverviewPage&where=MS.DateTime_UTC%20LIKE%20%27{date}%25%27&order_by=MS.DateTime_UTC&limit=200",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-11-14",
+          "about": "The day, in UTC"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One professional League of Legends player by in-game name: real name, country, birth date, team, role, residency and whether retired",
+      "url": "https://lol.fandom.com/api.php?action=cargoquery&format=json&tables=Players&fields=Players.ID%2CPlayers.Name%2CPlayers.Country%2CPlayers.Birthdate%2CPlayers.Team%2CPlayers.Role%2CPlayers.Residency%2CPlayers.IsRetired&where=Players.ID%3D%27{player}%27&limit=5",
+      "format": "json",
+      "params": {
+        "player": {
+          "type": "slug",
+          "example": "Faker",
+          "about": "In-game name as Leaguepedia writes it, capitals included"
+        }
+      }
+    },
+    {
+      "name": "cargo-query",
+      "about": "Any Leaguepedia Cargo table (ScoreboardGames, ScoreboardPlayers, Standings, TournamentResults and more) with chosen fields; the query language is documented on Help:Leaguepedia_API",
+      "url": "https://lol.fandom.com/api.php?action=cargoquery&format=json&tables={tables}&fields={fields}&limit={limit}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://lol.fandom.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403. Earlier on 2026-12-15 the body was a \"Just a moment...\" challenge page; RFC 9309 treats a robots.txt the reader cannot get (4xx) as no rules"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: fandom.com/terms-of-use and the wiki's API help page both answered 403 with a challenge page to the declared user agent on 2026-12-15.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://lol.fandom.com/api.php?action=cargoquery&format=json&tables=Tournaments&fields=Name&limit=1",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 82,
+    "sample_fields": [
+      "cargoquery[].title.Name"
+    ]
+  },
+  "status": "verified",
+  "notes": "Leaguepedia documents its Cargo API for outside programs on Help:Leaguepedia_API, so it is read as a documented API. Fandom's edge answers page requests from the declared agent (robots.txt, that help page, Fandom's terms) with a 403 challenge page, recorded earlier on 2026-12-15, so neither the crawl rules nor the documentation could be read; the robots tool records HTTP 403, which RFC 9309 treats as no robots.txt. api.php itself is not challenged: with the declared agent and no login, the recorded probe passed again at 23:12:49Z, and matches for 2026-11-14 (57 matches on the day of the Worlds 2026 final) at 23:14:13Z, player for Faker at 23:14:19Z and tournaments for 2026 at 23:14:23Z answered HTTP 200 with data. Those three are callable. tournaments returns the newest 500 of the year, and 2026 has more than 500, so the oldest are cut off. cargo-query takes free table and field lists, which no typed parameter can carry, so it is not callable. If Fandom's edge starts challenging api.php, this becomes blocked."
+}

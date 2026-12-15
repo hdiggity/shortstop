@@ -1,0 +1,153 @@
+{
+  "id": "nrl-draw-data",
+  "name": "NRL.com draw data",
+  "operator": "National Rugby League",
+  "homepage": "https://www.nrl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rugby-league"
+    ],
+    "competitions": [
+      "Telstra Premiership",
+      "Telstra Women's Premiership",
+      "Ampol State of Origin",
+      "Pre-Season Challenge",
+      "Pacific Championships",
+      "Rugby League World Cup",
+      "The Knock On Effect NSW Cup",
+      "Hostplus Cup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "live",
+      "venues",
+      "rankings",
+      "stats",
+      "play-by-play",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "round-fixtures",
+      "about": "NRL fixture and results for one round of one competition and season (Telstra Premiership, NRLW, State of Origin, NSW Cup and more): teams, scores, match state, game clock, venue, kick-off and matchCentreUrl",
+      "url": "https://www.nrl.com/draw/data?competition={competition}&season={season}&round={round}",
+      "format": "json",
+      "cadence_s": 60,
+      "params": {
+        "competition": {
+          "type": "int",
+          "example": "111",
+          "default": "111",
+          "about": "NRL competition id: 111 Telstra Premiership, 161 NRLW, 116 State of Origin, 113 NSW Cup, 114 Hostplus Cup; every answer lists all 24 in filterCompetitions[]"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026"
+        },
+        "round": {
+          "type": "int",
+          "example": "10",
+          "about": "Round number; finals continue the count after the last regular round"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One NRL match in detail from the match centre: score, try and goal scorers by minute, both teams, team and player statistics, play-by-play timeline and match officials",
+      "url": "https://www.nrl.com/draw/{competitionSlug}/{season}/{roundSlug}/{matchSlug}/data",
+      "format": "json",
+      "params": {
+        "competitionSlug": {
+          "type": "slug",
+          "example": "nrl-premiership",
+          "default": "nrl-premiership",
+          "about": "First part of a fixture's matchCentreUrl from the round-fixtures endpoint"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026"
+        },
+        "roundSlug": {
+          "type": "slug",
+          "example": "round-10",
+          "about": "Round part of matchCentreUrl, such as round-10 or finals-week-1"
+        },
+        "matchSlug": {
+          "type": "slug",
+          "example": "storm-v-wests-tigers",
+          "about": "Match part of matchCentreUrl (home-v-away nicknames), from the round-fixtures endpoint"
+        }
+      }
+    },
+    {
+      "name": "ladder",
+      "about": "NRL ladder for one competition and season: position, played, wins, draws, losses, byes, points for and against, home and away records, points",
+      "url": "https://www.nrl.com/ladder/data?competition={competition}&season={season}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "int",
+          "example": "111",
+          "default": "111",
+          "about": "NRL competition id: 111 Telstra Premiership, 161 NRLW"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.nrl.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.nrl.com/terms-of-use/",
+    "summary": "The NRL terms say \"you will only use the NRL Network for personal, non-commercial use\"; users may view it \"using their web browser\" and download or print \"only for their own private, non-commercial use\", and nothing may be \"reproduced, copied, published, framed, or transmitted\" without prior written consent. No clause names robots, scraping or automated reading.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:35Z",
+    "url": "https://www.nrl.com/draw/data?competition=111&season=2026&round=1",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 32190,
+    "sample_fields": [
+      "fixtures[].matchState",
+      "fixtures[].matchMode",
+      "fixtures[].venue",
+      "fixtures[].homeTeam.nickName",
+      "fixtures[].homeTeam.score",
+      "fixtures[].awayTeam.score",
+      "fixtures[].clock.kickOffTimeLong",
+      "fixtures[].clock.gameTime",
+      "fixtures[].matchCentreUrl",
+      "filterCompetitions[].value"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind nrl.com's draw, match-centre and ladder pages, served without documentation for outside programs, so it is read as a public endpoint. robots.txt allows every path read here. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:08Z, and between 23:12Z and 23:13Z round 10 of the 2026 Telstra Premiership (eight finished games with scores, venue and matchCentreUrl), the match centre of Storm v Wests Tigers (score, try and goal scorers by minute, both 19-man teams, team and player statistics, 122 timeline events, officials) and the 2026 ladder (17 clubs with played, wins, draws, losses, byes, points for and against and points) answered HTTP 200 with data. Those three are callable. Every draw and ladder answer lists the 24 competitions with their ids in filterCompetitions. The season is over, so no live game was measured."
+}

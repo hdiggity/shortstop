@@ -1,0 +1,65 @@
+{
+  "id": "kbl-site",
+  "name": "KBL site",
+  "operator": "Korean Basketball League",
+  "homepage": "https://www.kbl.or.kr",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "KBL"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "KBL schedule page (a script shell; the games come from api.kbl.or.kr)",
+      "url": "https://www.kbl.or.kr/match/schedule",
+      "format": "html"
+    },
+    {
+      "name": "match-list",
+      "about": "KBL games between two dates, the call the schedule page makes (refuses a plain request)",
+      "url": "https://api.kbl.or.kr/match/list?fromDate={fromDate}&toDate={toDate}&tcodeList=all",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.kbl.or.kr/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served; api.kbl.or.kr serves no robots.txt (404)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the page served is a script shell with no links to terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: the league's data API refuses a plain request from the declared agent. The site's pages are script shells (the schedule page answered 200 at 21:26:06Z with 5,241 bytes and no games); its script reads the games from https://api.kbl.or.kr (match/list with fromDate, toDate and tcodeList, plus box score, play-by-play and standings calls). At 21:26:37Z match/list for 2026-12-14 to 2026-12-15 answered HTTP 400 {\"resultCode\": \"Fail\", \"message\": \"필수 헤더 정보가 누락되었습니다.\"} (\"required header information is missing\"). Shortstop does not add another client's headers to get past that, so this is a refusal, and it was not asked again. The KBL publishes no developer API, per a web search. The KBL season is in progress in December."
+}

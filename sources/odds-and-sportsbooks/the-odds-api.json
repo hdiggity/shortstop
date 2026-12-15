@@ -1,0 +1,225 @@
+{
+  "id": "the-odds-api",
+  "name": "The Odds API",
+  "operator": "The Odds API Pty Ltd",
+  "homepage": "https://the-odds-api.com",
+  "docs": "https://the-odds-api.com/liveapi/guides/v4/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "golf",
+      "mma",
+      "boxing",
+      "cricket",
+      "rugby-league",
+      "rugby-union",
+      "australian-football"
+    ],
+    "competitions": [
+      "NFL",
+      "NCAA Football",
+      "NBA",
+      "NCAA Basketball",
+      "MLB",
+      "NHL",
+      "EPL",
+      "UEFA Champions League"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "scores",
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "THE_ODDS_API_KEY"
+    ],
+    "signup": "https://the-odds-api.com/#get-access",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Starter plan is free: 500 credits a month, all sports, most bookmakers. Paid plans on the home page: $30 a month for 20,000 credits, $59 for 100,000, $119 for 5 million, $249 for 15 million.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Sports and leagues in season, with the sport key every other endpoint takes (americanfootball_nfl, basketball_nba, soccer_epl and so on); free of quota",
+      "url": "https://api.the-odds-api.com/v4/sports/?apiKey={THE_ODDS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "events",
+      "about": "Live and upcoming games of one sport or league with event id, teams and start time, no odds; free of quota",
+      "url": "https://api.the-odds-api.com/v4/sports/{sport}/events?apiKey={THE_ODDS_API_KEY}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "americanfootball_nfl",
+          "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Bookmaker odds for every live and upcoming game of one sport or league: moneyline (h2h), point spreads, totals or futures, price per bookmaker with last update time",
+      "url": "https://api.the-odds-api.com/v4/sports/{sport}/odds/?apiKey={THE_ODDS_API_KEY}&regions={regions}&markets={markets}&oddsFormat={oddsFormat}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "americanfootball_nfl",
+          "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+        },
+        "regions": {
+          "type": "enum",
+          "values": [
+            "us",
+            "us2",
+            "uk",
+            "eu",
+            "au"
+          ],
+          "default": "us",
+          "example": "us",
+          "about": "Which bookmakers: us and us2 (United States), uk, eu, au; each region costs quota"
+        },
+        "markets": {
+          "type": "enum",
+          "values": [
+            "h2h",
+            "spreads",
+            "totals",
+            "outrights",
+            "h2h,spreads,totals"
+          ],
+          "default": "h2h",
+          "example": "h2h",
+          "about": "h2h is the moneyline, spreads the point spread, totals the over/under, outrights futures; each market costs quota"
+        },
+        "oddsFormat": {
+          "type": "enum",
+          "values": [
+            "american",
+            "decimal"
+          ],
+          "default": "american",
+          "example": "american"
+        }
+      }
+    },
+    {
+      "name": "scores",
+      "about": "Live scores and final results of one sport or league: live and upcoming games plus games completed in the last days, with each team's score",
+      "url": "https://api.the-odds-api.com/v4/sports/{sport}/scores/?apiKey={THE_ODDS_API_KEY}&daysFrom={daysFrom}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "americanfootball_nfl",
+          "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+        },
+        "daysFrom": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "How many days back to include completed games"
+        }
+      }
+    },
+    {
+      "name": "event-odds",
+      "about": "Every market for one game, including player props and alternate lines (for example player_pass_tds, player_points, alternate_spreads), price per bookmaker",
+      "url": "https://api.the-odds-api.com/v4/sports/{sport}/events/{eventId}/odds?apiKey={THE_ODDS_API_KEY}&regions={regions}&markets={markets}&oddsFormat={oddsFormat}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "slug",
+          "example": "americanfootball_nfl",
+          "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+        },
+        "eventId": {
+          "type": "slug",
+          "example": "a512a48a58c4329048174217b2cc7ce0",
+          "about": "Event id from the events or odds endpoint (id); the example is the one in the v4 guide"
+        },
+        "regions": {
+          "type": "enum",
+          "values": [
+            "us",
+            "us2",
+            "uk",
+            "eu",
+            "au"
+          ],
+          "default": "us",
+          "example": "us",
+          "about": "Which bookmakers: us and us2 (United States), uk, eu, au; each region costs quota"
+        },
+        "markets": {
+          "type": "slug",
+          "example": "player_pass_tds",
+          "default": "h2h",
+          "about": "One market key: h2h, spreads, totals, or a prop or alternate market such as player_pass_tds, player_points, alternate_spreads"
+        },
+        "oddsFormat": {
+          "type": "enum",
+          "values": [
+            "american",
+            "decimal"
+          ],
+          "default": "american",
+          "example": "american"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.the-odds-api.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://the-odds-api.com/terms-and-conditions.html",
+    "summary": "Terms last updated 2026-08-31 allow storing the data indefinitely and \"displaying our data in a UI, website, or mobile app, including for commercial use\". They forbid reselling, repackaging or redistributing it as a standalone data product, which names \"offering our data through your own API\" or data feed. Attribution \"is not required, but is always appreciated\".",
+    "public_display": "yes",
+    "attribution": "not required",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:17Z",
+    "url": "https://api.the-odds-api.com/v4/sports/",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 152,
+    "sample_fields": [
+      "message",
+      "error_code",
+      "details_url"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API, sold by plan, with the key in the apiKey query parameter (or an x-api-key header). On 2026-12-15 the recorded probe (/v4/sports/ without a key) answered 401 again, as recorded (error_code MISSING_KEY), and api.the-odds-api.com serves no robots.txt (404). The v4 guide (the-odds-api.com/liveapi/guides/v4/) and the plans on the home page were read the same day; the plans match access.limits. Params from documentation, not called: the endpoint paths, the regions, markets and daysFrom values and the quota notes come from the guide, and the event-odds example (event a512a48a58c4329048174217b2cc7ce0, market player_pass_tds) is the guide's own. The guide also documents participants, per-event market lists and historical odds and events (paid plans)."
+}

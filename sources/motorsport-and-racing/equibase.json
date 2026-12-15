@@ -1,0 +1,53 @@
+{
+  "id": "equibase",
+  "name": "Equibase",
+  "operator": "Equibase Company",
+  "homepage": "https://www.equibase.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "horse-racing"
+    ],
+    "competitions": [
+      "North American thoroughbred racing"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.equibase.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 5 s between requests",
+    "crawl_delay_s": 5
+  },
+  "terms": {
+    "url": "https://www.equibase.com/static/terms.html",
+    "summary": "Could not be read: the terms URL returned an anti-bot interstitial instead of the terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by its own servers. On 2026-12-15 robots.txt was served and allows every path (asking 5 s between requests), but www.equibase.com answered the declared agent with a bot challenge, an interstitial titled \"Pardon Our Interruption\" (HTTP 200, 5,871 bytes) saying the visitor looks like a bot. A challenge is a refusal: nothing is tried to get past it, and no data page was requested after it. Equibase is the industry-owned database of record for North American thoroughbred racing."
+}

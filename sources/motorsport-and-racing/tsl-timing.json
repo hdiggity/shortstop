@@ -1,0 +1,134 @@
+{
+  "id": "tsl-timing",
+  "name": "TSL Timing results",
+  "operator": "Timing Solutions Ltd",
+  "homepage": "https://www.tsl-timing.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "motorsport",
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "British Touring Car Championship",
+      "British Superbike Championship",
+      "British GT Championship",
+      "GT World Challenge Asia"
+    ],
+    "data": [
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "about": "TSL Timing's results index for the current year: every series and club it times (BTCC and support, British Superbikes, British GT, GT World Challenge Asia, club racing), with the code series-events takes for each",
+      "url": "https://www.tsl-timing.com/Results",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "series-events",
+      "about": "Every event TSL timed this year for one series or club, with dates, circuit and each event's id: toca is the BTCC and its support races, bsb British Superbikes, bf3gt British GT, gtasia GT World Challenge Asia, intgtc Intercontinental GT Challenge",
+      "url": "https://www.tsl-timing.com/Results/{series}/",
+      "format": "html",
+      "params": {
+        "series": {
+          "type": "enum",
+          "values": [
+            "750mc",
+            "attack",
+            "barc",
+            "bf3gt",
+            "bmcrc",
+            "brdc-classic",
+            "brscc",
+            "bsb",
+            "ccrc",
+            "cscc",
+            "eerc",
+            "emra",
+            "equipe",
+            "goodwood",
+            "gtasia",
+            "hscc",
+            "intgtc",
+            "msvr",
+            "ngroadracing",
+            "nolimits",
+            "rallyx",
+            "special",
+            "sprint",
+            "tcruk",
+            "toca",
+            "vscc"
+          ],
+          "example": "toca",
+          "about": "Series or club code from the results index"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One event TSL timed: its dates and circuit, every championship racing there and the timing sheets published for each (practice, qualifying, grids, race results, championship points); the sheets themselves are PDF files under /file, which robots.txt disallows, so the results are not read",
+      "url": "https://www.tsl-timing.com/event/{eventId}",
+      "format": "html",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "264103",
+          "about": "Event id from the series-events page's links (264103 is the 2026 BTCC finale at Brands Hatch)"
+        }
+      }
+    },
+    {
+      "name": "session-sheet",
+      "about": "One timing sheet as PDF: a classification, grid, lap analysis or championship points file linked from an event page. robots.txt disallows /file, so it is never read",
+      "url": "https://www.tsl-timing.com/file/?f={folder}/{year}/{sheet}.pdf",
+      "format": "pdf"
+    }
+  ],
+  "robots": {
+    "url": "https://www.tsl-timing.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *) for the results pages; the same group disallows /file and /file/, where the PDF timing sheets are"
+  },
+  "terms": {
+    "url": "https://www.tsl-timing.com/About/Terms",
+    "summary": "Website terms: \"You may not, without our prior written consent, copy, reproduce, crawl, frame, scrape, republish, download, print, post, distribute, re-post, broadcast, record, transmit, edit, communicate to the public, link to, deep-link into, or distribute in any way the web pages or materials on the website\" other than \"solely for your own personal or internal business use\", and the content may not be used \"for any commercial purposes whatsoever\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:35:40Z",
+    "url": "https://www.tsl-timing.com/Results/toca/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 50481,
+    "sample_fields": [
+      "British Touring Car and Support Races Events - 2026",
+      "British Touring Car Championship - Round 10",
+      "/event/264103"
+    ]
+  },
+  "status": "verified",
+  "notes": "The timing contractor's own results pages, pages people read, so they are read as public pages. robots.txt allows the results pages and disallows /file, where the PDF timing sheets are. Status judged on 2026-12-15 by robots.txt and the servers' answers: with the declared agent and no login, the results index (26 series and clubs), the BTCC and support page for 2026 (34 events: 10 race meetings and 24 test days) and the BTCC finale at Brands Hatch (event 264103, with sessions for the BTCC, British F4, Porsche Carrera Cup GB, Porsche Sprint Challenge GB, MINI Challenge and Caterham Seven UK) answered HTTP 200 between 22:35Z and 22:36Z. Classifications, grids, lap analysis and championship points are PDF files linked from each event page (such as /file/?f=TOCA/2026/264103rc1trg.pdf); robots.txt disallows /file, so they are never read and are not callable, and the results themselves are out of reach: the pages give the events, dates, circuits and the names of the sheets, not the times or finishing orders. So covers.data was cut on 2026-12-15 from live, scores, schedule and history to schedule and history: no listed page carries results, and TSL's live timing app was not examined. Rechecked between 22:52Z and 22:56Z: the index, the BTCC page and event 264103 answered HTTP 200 again, and the series codes on the index match the 26 in the enum. The index takes another year as /Results/?y=2025; the series pages' year switch was not checked."
+}

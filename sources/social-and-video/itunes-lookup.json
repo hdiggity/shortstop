@@ -1,0 +1,84 @@
+{
+  "id": "itunes-lookup",
+  "name": "Apple iTunes lookup (podcast episodes by id)",
+  "operator": "Apple Inc.",
+  "homepage": "https://podcasts.apple.com",
+  "docs": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "About 20 calls a minute, subject to change: Apple's Search API documentation says \"The Search API is limited to approximately 20 calls per minute (subject to change)\" on its Constructing Searches page (developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/Searching.html, which now redirects to performance-partners.apple.com/search-api), as quoted in web search results on 2026-12-15. That page could not be read from this machine; the overview page read the same day states no rate.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "podcast-episodes",
+      "about": "One podcast's newest episodes by its Apple Podcasts id (a sports show such as The Bill Simmons Podcast): title, release time, description, length and audio file link",
+      "url": "https://itunes.apple.com/lookup?id={podcastId}&entity=podcastEpisode&limit={limit}",
+      "format": "json",
+      "params": {
+        "podcastId": {
+          "type": "int",
+          "example": "1043699613",
+          "about": "The show's Apple Podcasts id: the number after /id in its podcasts.apple.com address"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many episodes, newest first"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://itunes.apple.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /lookup; the same file disallows /search*, so the name search (itunes-search) is refused. The file states no usage preference."
+  },
+  "terms": {
+    "url": "https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/index.html",
+    "summary": "Apple's Search API page (read today) lets developers use promotional content from the API, such as previews and artwork, \"only to promote store content and not for entertainment purposes\", placed next to a store badge that links to the item, and says terms and conditions apply. It sets no rule for plain facts such as titles and dates.",
+    "public_display": "unclear",
+    "attribution": "When artwork or audio previews are shown, place them next to an Apple badge linking to the item (trackViewUrl).",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:14:30Z",
+    "url": "https://itunes.apple.com/lookup?id=1043699613&entity=podcastEpisode&limit=5",
+    "status": 200,
+    "content_type": "text/javascript",
+    "bytes": 16976,
+    "sample_fields": [
+      "resultCount",
+      "results[].kind",
+      "results[].collectionName",
+      "results[].trackName",
+      "results[].releaseDate",
+      "results[].shortDescription",
+      "results[].episodeUrl",
+      "results[].feedUrl"
+    ]
+  },
+  "status": "verified",
+  "notes": "Podcast episodes for a show whose Apple id is already known. Apple documents the ID-based lookup for outside programs on its Search API overview (read 2026-12-15), so it is read as a documented API, and robots.txt allows /lookup. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:17Z The Bill Simmons Podcast (id 1043699613) answered HTTP 200 with the show record (publisher The Ringer, its own feed address) and its five newest episodes, the newest released 2026-12-14T08:06Z, each with title, release time, description, length and audio file URL. The one endpoint is callable. Finding a show by name is refused on this host (robots.txt disallows /search*, see itunes-search), so ids come from elsewhere: the number after /id in a podcasts.apple.com address, podcast-index-api, or a hand-kept list. The publisher's own feed (feedUrl) is the first-hand source for episodes; each publisher's host has its own robots.txt."
+}

@@ -1,0 +1,65 @@
+{
+  "id": "itf-tennis",
+  "name": "ITF Tennis",
+  "operator": "International Tennis Federation",
+  "homepage": "https://www.itftennis.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ITF World Tennis Tour",
+      "Davis Cup",
+      "Billie Jean King Cup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.itftennis.com",
+      "format": "html"
+    },
+    {
+      "name": "tournament-calendar",
+      "url": "https://www.itftennis.com/en/tournament-calendar/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.itftennis.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); the file is served from www.world.tennis, where www.itftennis.com now redirects (301)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: on 2026-12-15 at 21:43Z the tournament calendar (www.itftennis.com/en/tournament-calendar/, which redirects 301 to www.world.tennis) answered the declared agent with an Imperva Incapsula challenge page instead of the calendar: HTTP 200, 212 bytes, a /_Incapsula_Resource script and a noindex tag, no data. robots.txt allows everything, so the refusal is the servers' alone. Shortstop does not get past a challenge, so this source is not used, and the request was not repeated."
+}

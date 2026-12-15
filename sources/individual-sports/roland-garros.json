@@ -1,0 +1,120 @@
+{
+  "id": "roland-garros",
+  "name": "Roland-Garros official site",
+  "operator": "Fédération Française de Tennis",
+  "homepage": "https://www.rolandgarros.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "Roland-Garros"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.rolandgarros.com",
+      "format": "html"
+    },
+    {
+      "name": "draw",
+      "about": "The latest Roland-Garros (French Open) draw for one event, from the tournament's own site: every round and match with players, seeds, nationality, scores and status; between tournaments, the last one played",
+      "url": "https://www.rolandgarros.com/en-us/results/{event}",
+      "format": "html",
+      "params": {
+        "event": {
+          "type": "enum",
+          "values": [
+            "SM",
+            "SD",
+            "DM",
+            "DD",
+            "MX",
+            "QM",
+            "QD",
+            "SG",
+            "SF",
+            "DG",
+            "DF",
+            "HM",
+            "HD",
+            "HH",
+            "HF",
+            "CM",
+            "CH",
+            "HB",
+            "HC",
+            "HG",
+            "HL"
+          ],
+          "default": "SM",
+          "example": "SM",
+          "about": "SM men's singles, SD women's singles, DM/DD men's/women's doubles, MX mixed, QM/QD qualifying, SG/SF boys'/girls' singles, DG/DF juniors' doubles, HM/HD/HH/HF/CM/CH/HB/HC/HG/HL wheelchair and quad"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One player's Roland-Garros page: profile and the player's matches at the tournament",
+      "url": "https://www.rolandgarros.com/en-us/players/{player}",
+      "format": "html",
+      "params": {
+        "player": {
+          "type": "slug",
+          "example": "39723-j.sinner",
+          "about": "The site's player id and short name, as linked from the draw (/en-us/players/39723-j.sinner)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.rolandgarros.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:49:13Z",
+    "url": "https://www.rolandgarros.com/en-us/results/SM",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 869861,
+    "sample_fields": [
+      "Men's Singles",
+      "SINNER",
+      "Court Philippe-Chatrier",
+      "FINISHED"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today: the tournament's own pages are rendered on the server with the draw in the page data, answered the declared agent with no login, and robots.txt has no rule against this reader. On 2026-12-15 draw answered 200 for men's singles (the 2026 draw, 128 players with ids, seeds, nationality, scores and match status; the site already labels the next edition 2027) and player answered 200 for Jannik Sinner (ranking, birth, height, plays, titles, matches). The 21 event codes come from the draw page's own event menu; only SM was requested. No match was being played, so live updates and latency were not seen. The home page carries news only between tournaments."
+}

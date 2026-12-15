@@ -1,0 +1,71 @@
+{
+  "id": "eredivisie-site",
+  "name": "Eredivisie official site",
+  "operator": "Eredivisie CV",
+  "homepage": "https://eredivisie.nl",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Eredivisie"
+    ],
+    "data": [
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. The page carried cache-control s-maxage of about 950 s.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Eredivisie table, the Dutch top division: position, club, played, won, drawn, lost, goals for and against, goal difference, points",
+      "url": "https://eredivisie.nl/competitie/stand/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://eredivisie.nl/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://eredivisie.nl/algemene-voorwaarden/",
+    "summary": "Not read today (request budget for the host). The standings page links its general terms at this address.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:09:46Z",
+    "url": "https://eredivisie.nl/competitie/stand/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 130821,
+    "sample_fields": [
+      "Stand",
+      "Club",
+      "DV-DT",
+      "PSV",
+      "Ajax"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 with the declared agent and no login. robots.txt has no rule against the page and states no usage preferences; the page sends X-Robots-Tag: all. A public page people read. The table is in the HTML, in Dutch (# position, Club, GS played, W won | G drawn | V lost, DV-DT goals for and against, DS goal difference, P points), and the recorded probe's fields were there at 23:09:46Z (200; PSV first with 38 points from 16 games, Ajax second on 35). That endpoint is callable. The fixtures-and-results page (/competitie/wedstrijden/, 200 at 23:10:11Z) and the attacking stats page (/stats/aanval/, 200 at 23:11:26Z) carry no match or stats data in their HTML: they load it in the browser from Opta ids named in the page, so they are not listed. The site's news feeds sit under /cache/, which robots.txt disallows, so they are not used. No data API was identified. A second check that evening found the same: robots.txt still has no rule against the page (it disallows /cpresources/, /vendor/, /.env and /cache/), the page answered 200 at 23:32:30Z with all 18 clubs in two HTML tables (PSV first on 38 points, Ajax second on 35, Willem II last on 8) and meta robots \"all\", and the recorded probe passed at 23:35:21Z."
+}

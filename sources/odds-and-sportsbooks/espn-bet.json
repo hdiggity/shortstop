@@ -1,0 +1,48 @@
+{
+  "id": "espn-bet",
+  "name": "ESPN BET",
+  "operator": "PENN Entertainment",
+  "homepage": "https://espnbet.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://espnbet.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ERR_TLS_CERT_ALTNAME_INVALID"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the sportsbook no longer exists under this name.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "dead",
+  "notes": "Gone. PENN and ESPN ended their partnership and the sportsbook was renamed theScore Bet on 2025-12-01, per trade press found by web search; ESPN then named DraftKings its sportsbook and odds provider. On 2026-12-15 espnbet.com no longer served a valid certificate for its own name, so nothing was fetched. theScore Bet was not probed."
+}

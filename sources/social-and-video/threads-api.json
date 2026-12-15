@@ -1,0 +1,127 @@
+{
+  "id": "threads-api",
+  "name": "Threads API",
+  "operator": "Meta Platforms, Inc.",
+  "homepage": "https://www.threads.com",
+  "docs": "https://developers.facebook.com/docs/threads",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "THREADS_ACCESS_TOKEN"
+    ],
+    "signup": "https://developers.facebook.com/apps/",
+    "cost": "free",
+    "documented": true,
+    "limits": "Keyword search: 2,200 queries a user in any 24 hours, queries with no results not counted; profile lookup: 1,000 requests a user in any 24 hours, public profiles with at least 100 followers only. Searching other people's posts needs the threads_keyword_search permission and looking up profiles threads_profile_discovery, both through Meta's App Review: without them, search covers only the token owner's posts and lookup only Meta's own accounts (keyword search and profiles documentation, read 2026-12-15). The token goes in the access_token query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Search public Threads posts by keyword or topic tag, most popular or most recent first: text, time, author username and link",
+      "url": "https://graph.threads.com/v1.0/keyword_search?q={query}&search_type={order}&fields=id,text,media_type,permalink,timestamp,username&limit={limit}&access_token={THREADS_ACCESS_TOKEN}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "NBA trade"
+        },
+        "order": {
+          "type": "enum",
+          "values": [
+            "TOP",
+            "RECENT"
+          ],
+          "default": "RECENT",
+          "example": "RECENT",
+          "about": "TOP for the most popular posts, RECENT for the newest"
+        },
+        "limit": {
+          "type": "int",
+          "default": "25",
+          "example": "25",
+          "about": "Posts to return, at most 100"
+        }
+      }
+    },
+    {
+      "name": "account-search",
+      "about": "Search one Threads account's public posts by keyword (a league, team, reporter or athlete), newest first",
+      "url": "https://graph.threads.com/v1.0/keyword_search?q={query}&author_username={username}&search_type=RECENT&fields=id,text,media_type,permalink,timestamp,username&limit={limit}&access_token={THREADS_ACCESS_TOKEN}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "game"
+        },
+        "username": {
+          "type": "slug",
+          "example": "nba",
+          "about": "The account's exact username, without the @"
+        },
+        "limit": {
+          "type": "int",
+          "default": "25",
+          "example": "25",
+          "about": "Posts to return, at most 100"
+        }
+      }
+    },
+    {
+      "name": "profile",
+      "about": "One public Threads profile: name, bio, verified flag, follower count, and likes, reposts, quotes and views over the past 7 days",
+      "url": "https://graph.threads.com/v1.0/profile_lookup?username={username}&access_token={THREADS_ACCESS_TOKEN}",
+      "format": "json",
+      "params": {
+        "username": {
+          "type": "slug",
+          "example": "nba",
+          "about": "The account's exact username, without the @"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://graph.threads.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *). graph.threads.net, the host used before, serves the same rule."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:31:05Z",
+    "url": "https://graph.threads.com/v1.0/keyword_search?q=nba",
+    "status": 400,
+    "content_type": "application/json",
+    "bytes": 128,
+    "sample_fields": [
+      "error.message",
+      "error.type",
+      "error.code"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key, free but reviewed: Meta documents the Threads API for outside programs at developers.facebook.com/docs/threads (the keyword search and profiles pages read on 2026-12-15), so it is read as a documented API although robots.txt on graph.threads.com, as on graph.threads.net, disallows every path for every agent. The documentation now writes the host as graph.threads.com, so the endpoints use it. Without a token the keyword search answered HTTP 400 with an OAuthException (\"Invalid OAuth 2.0 Access Token\", code 190) at 23:31:05Z, so the host answers the declared agent and only the token is missing; that request was not repeated. A Meta app with Threads permissions, approved in App Review, can search public posts and look up public profiles at no charge. Params from documentation, not called: q, search_type, author_username, limit and the fields are the keyword search page's, and profile_lookup's username is the profiles page's; the example account nba is assumed, not looked up. Many leagues and athletes cross-post here from Instagram."
+}

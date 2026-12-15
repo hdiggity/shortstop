@@ -1,0 +1,114 @@
+{
+  "id": "world-rowing-stats-api",
+  "name": "World Rowing stats API",
+  "operator": "World Rowing",
+  "homepage": "https://www.worldrowing.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rowing"
+    ],
+    "competitions": [
+      "World Rowing Championships",
+      "World Rowing Cup",
+      "European Rowing Championships",
+      "Olympic rowing"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "World Rowing competitions in one year (World Championships, World Cups, Olympic and continental regattas) with start and end dates and the competition id",
+      "url": "https://world-rowing-api.soticcloud.net/stats/api/competition/?filter[Year]={year}&sort[StartDate]=asc",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2025"
+        }
+      }
+    },
+    {
+      "name": "events",
+      "about": "Boat classes raced at one World Rowing competition (men's single sculls, women's eight and so on) with event ids",
+      "url": "https://world-rowing-api.soticcloud.net/stats/api/event/?filter[competitionId]={competitionId}&include=boatClass",
+      "format": "json"
+    },
+    {
+      "name": "races",
+      "about": "Every race of one World Rowing competition (heats, repechages, quarterfinals, semifinals, finals) with boat class, phase and start time",
+      "url": "https://world-rowing-api.soticcloud.net/stats/api/race/?filter[event.competitionId]={competitionId}&include=racePhase,event.boatClass&sort[Date]=asc",
+      "format": "json",
+      "params": {
+        "competitionId": {
+          "type": "slug",
+          "example": "27a4ea89-1bb9-4812-8f84-14b056a06298",
+          "about": "Competition id from the competitions endpoint (data[].id); the example is the 2025 World Rowing Championships"
+        }
+      }
+    },
+    {
+      "name": "race-result",
+      "about": "Result of one World Rowing race: each crew's rank, lane, finish time, rowers and 500 m split times",
+      "url": "https://world-rowing-api.soticcloud.net/stats/api/race/{raceId}/?include=racePhase,event.boatClass,raceBoats.raceBoatAthletes.person,raceBoats.raceBoatIntermediates.distance",
+      "format": "json",
+      "params": {
+        "raceId": {
+          "type": "slug",
+          "example": "06394194-c8a9-490c-970f-303b2a70b001",
+          "about": "Race id from the races endpoint (data[].id); the example is the 2025 world championship men's single sculls final A"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://world-rowing-api.soticcloud.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 421 on the API host, so there is no file to obey there; www.worldrowing.com/robots.txt has no rule that matches"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:38:46Z",
+    "url": "https://world-rowing-api.soticcloud.net/stats/api/event/?options=limit%3D3",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 299579,
+    "sample_fields": [
+      "data[].DisplayName",
+      "data[].RscCode",
+      "data[].boatClassId",
+      "data[].competitionId",
+      "data[].id"
+    ]
+  },
+  "status": "verified",
+  "notes": "The API behind the worldrowing.com results pages, served from World Rowing's contractor host and not documented, so access.basis is public-endpoint. On 2026-12-15 the recorded probe re-ran at 21:29Z and passed, and three endpoints answered 200 JSON to the declared agent: competitions for 2025 (87 competitions), races of the 2025 World Rowing Championships (138 races with boat class, phase and start time) and race-result for that championship's men's single sculls final A (six crews with rank, lane, finish time, rower and 500 m splits). Date fields are UTC; DateString carries the venue's offset. The events endpoint was not called today, so it takes no params. The recorded probe's options=limit=3 was ignored (1000 events came back, 300 KB), which is why the event list is now filtered by competition. Live race tracking exists on the same API but was not looked at."
+}

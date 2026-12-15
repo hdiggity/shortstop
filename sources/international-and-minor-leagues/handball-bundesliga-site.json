@@ -1,0 +1,65 @@
+{
+  "id": "handball-bundesliga-site",
+  "name": "Handball-Bundesliga site",
+  "operator": "HBL GmbH (Handball-Bundesliga GmbH)",
+  "homepage": "https://www.opel-hbl.de",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "handball"
+    ],
+    "competitions": [
+      "Handball-Bundesliga"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule-page",
+      "about": "Handball-Bundesliga schedule page (the matches are drawn by script, not in the HTML)",
+      "url": "https://www.opel-hbl.de/de/hbl/spielplan",
+      "format": "html"
+    },
+    {
+      "name": "standings-page",
+      "about": "Handball-Bundesliga table page (the table is drawn by script, not in the HTML)",
+      "url": "https://www.opel-hbl.de/de/hbl/tabelle",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.opel-hbl.de/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the host serves no robots.txt"
+  },
+  "terms": {
+    "url": "https://www.opel-hbl.de/de/hbl/hbl-gmbh/impressum",
+    "summary": "Not read: the only legal page linked is the Impressum, which was not fetched.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "candidate",
+  "notes": "Stays a candidate: the pages answer but carry no match data. On 2026-12-15 www.opel-hbl.de, where www.daikin-hbl.de now redirects, served its home page (21:22:09Z), the Spielplan (/de/hbl/spielplan, 21:22:36Z) and the Tabelle (/de/hbl/tabelle, 21:23:05Z) to the declared agent with 200 and no robots.txt (404), but neither page names a single club in its HTML. Both draw their data by script from Sportradar's OTT API at ott.opel-hbl.de/api/v3/ (srSpottApiBaseUrl in the page config), which is undocumented and was not requested. The same site has 2. HBL and DHB-Pokal pages (/de/2-hbl/spielplan, /de/2-hbl/tabelle, /de/dhb-pokal/spielplan). The German federation's results platform, linked from the site (www.handball.net/ligen/sportradar.dhbdata.15984/spielplan), was not checked for the HBL and may be the better route; the registry's handball-net manifest reads that platform but lists only the 3. Liga and below."
+}

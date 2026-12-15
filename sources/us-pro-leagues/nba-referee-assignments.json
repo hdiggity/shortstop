@@ -1,0 +1,74 @@
+{
+  "id": "nba-referee-assignments",
+  "name": "NBA referee assignments",
+  "operator": "National Basketball Association",
+  "homepage": "https://official.nba.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBA",
+      "NBA G League"
+    ],
+    "data": [
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt asks for a crawl delay of 1 second",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "referee-assignments",
+      "about": "Today's NBA and G League referee crews for every game (crew chief, referee, umpire, alternate) and the replay center officials, posted about 9 a.m. ET each game day",
+      "url": "https://official.nba.com/referee-assignments/",
+      "format": "html",
+      "cadence_s": 3600,
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://official.nba.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 1 s between requests. The group disallows any URL with a query string (Disallow: /*?*).",
+    "crawl_delay_s": 1
+  },
+  "terms": {
+    "url": "https://www.nba.com/termsofuse",
+    "summary": "NBA terms of use (last updated 2026-07-13) hold no clause on automated reading that was found. Materials of the Services are for personal, noncommercial use and may not be distributed, displayed or used on another website for public or commercial purposes without the NBA's written permission.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:17:12Z",
+    "url": "https://official.nba.com/referee-assignments/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 43074,
+    "sample_fields": [
+      "Referee Assignments",
+      "Crew Chief",
+      "Umpire",
+      "Alternate",
+      "nba-refs-content"
+    ]
+  },
+  "status": "verified",
+  "notes": "One HTML page with the day's crews (crew chief, referee, umpire, alternate) for each NBA and G League game, plus the replay center officials; the page says assignments are posted at about 9:00 a.m. ET each game day. It is a public page: robots.txt allows it and asks for 1 s between requests, and it disallows any URL with a query string, so only the current day's page is read. Verified on 2026-12-15 at 22:17Z with the declared agent and no login: HTTP 200, text/html, 43 KB, and the recorded probe found every listed field again. The site also hosts the Last Two Minute reports, which were not requested."
+}

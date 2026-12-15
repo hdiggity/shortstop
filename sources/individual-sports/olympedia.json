@@ -1,0 +1,121 @@
+{
+  "id": "olympedia",
+  "name": "Olympedia",
+  "operator": "OlyMADMen (Olympic historians)",
+  "homepage": "https://www.olympedia.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Summer Olympics",
+      "Winter Olympics",
+      "Youth Olympics",
+      "Intercalated Games"
+    ],
+    "data": [
+      "history",
+      "identity",
+      "scores",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt asks 10 s between requests",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.olympedia.org",
+      "format": "html"
+    },
+    {
+      "name": "editions",
+      "about": "Every Olympic Games edition (Summer, Winter, Youth, Intercalated, ancient): number, year, host city, opening and closing dates, and the edition id the other endpoints take",
+      "url": "https://www.olympedia.org/editions",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "edition",
+      "about": "One Olympic Games in detail from Olympedia: dates, host, participating nations and athletes, and every sport and event with links to results",
+      "url": "https://www.olympedia.org/editions/{editionId}",
+      "format": "html",
+      "params": {
+        "editionId": {
+          "type": "int",
+          "example": "63",
+          "about": "Olympedia edition id from the editions endpoint: 63 is Paris 2024, 61 Tokyo 2020, 72 Milano-Cortina 2026"
+        }
+      }
+    },
+    {
+      "name": "athlete",
+      "about": "One Olympian's full record from Olympedia: biography (born, died, height, nations), and every Games, event, rank and medal",
+      "url": "https://www.olympedia.org/athletes/{athleteId}",
+      "format": "html",
+      "params": {
+        "athleteId": {
+          "type": "int",
+          "example": "140408",
+          "about": "Olympedia athlete id, as linked from edition, event result and country pages (/athletes/<id>)"
+        }
+      }
+    },
+    {
+      "name": "country",
+      "about": "One nation's Olympic history from Olympedia: every Games it entered with athletes and medals won, by Summer and Winter Games",
+      "url": "https://www.olympedia.org/countries/{noc}",
+      "format": "html",
+      "params": {
+        "noc": {
+          "type": "slug",
+          "example": "USA",
+          "about": "Three-letter National Olympic Committee code (USA, FRA, GBR, CHN and so on)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.olympedia.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 10 s between requests",
+    "crawl_delay_s": 10
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:43:41Z",
+    "url": "https://www.olympedia.org/editions",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 144413,
+    "sample_fields": [
+      "Athina",
+      "Paris",
+      "Milano-Cortina",
+      "Los Angeles"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today: the Olympic historians' database answers the declared agent with plain HTML and no login, and robots.txt allows every path for every agent, asking 10 s between requests. On 2026-12-15 editions answered 200 (every Games from Athina 1896 to Los Angeles 2028, with edition ids), edition answered 200 for Paris 2024 (id 63: dates, 10,762 participants from 206 nations, 329 medal events, sports and events), athlete answered 200 for id 140408 (Imane Khelif: biography, NOC, every Games, event, place and medal) and country answered 200 for USA (participants, flagbearers, medals by Games). Pages are HTML only; there is no API."
+}

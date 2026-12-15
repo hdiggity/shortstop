@@ -1,0 +1,57 @@
+{
+  "id": "wnba-cdn-live",
+  "name": "WNBA live data CDN",
+  "operator": "Women's National Basketball Association",
+  "homepage": "https://www.wnba.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "WNBA"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "today's scoreboard",
+      "url": "https://cdn.wnba.com/static/json/liveData/scoreboard/todaysScoreboard_10.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://cdn.wnba.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ERR_HTTP2_STREAM_ERROR for the declared user agent"
+  },
+  "terms": {
+    "url": "https://www.nba.com/termsofuse",
+    "summary": "NBA terms of use (last updated 2026-07-13) hold no clause on automated reading that was found. NBA Statistics may be used, displayed or published only for legitimate news reporting or private, non-commercial purposes, with prominent attribution to NBA.com, and not with gambling, fantasy games, live or archived play-by-play products, or a comprehensive, regularly updated statistics database of NBA, WNBA or G-League games. Materials may not be displayed on another website for public or commercial purposes without written permission.",
+    "public_display": "no",
+    "attribution": "NBA.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 the CDN reset the HTTP/2 stream (INTERNAL_ERROR) for the declared agent on robots.txt and on the scoreboard file, as cdn.nba.com does. Shortstop does not disguise itself, so this source is not used. data.wnba.com, the older feed host, answered 403 AccessDenied for robots.txt and for one mobile scores path."
+}

@@ -1,0 +1,92 @@
+{
+  "id": "northwoods-league-site",
+  "name": "Northwoods League website",
+  "operator": "Northwoods League",
+  "homepage": "https://northwoodsleague.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball",
+      "softball"
+    ],
+    "competitions": [
+      "Northwoods League",
+      "Northwoods League Softball"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "Northwoods League (summer collegiate) standings by division for the baseball or the softball league: wins, losses, games behind",
+      "url": "https://northwoodsleague.com/{sport}/standings/",
+      "format": "html"
+    },
+    {
+      "name": "scoreboard",
+      "about": "Northwoods League scoreboard: the day's games with scores and status",
+      "url": "https://northwoodsleague.com/scoreboard",
+      "format": "html"
+    },
+    {
+      "name": "schedule",
+      "about": "Northwoods League season schedule",
+      "url": "https://northwoodsleague.com/schedule/",
+      "format": "html"
+    },
+    {
+      "name": "league-records",
+      "about": "Northwoods League baseball all-time league records",
+      "url": "https://northwoodsleague.com/baseball/statistics/league-records/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://northwoodsleague.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:54Z",
+    "url": "https://northwoodsleague.com/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 212982,
+    "sample_fields": [
+      "Northwoods League",
+      "/baseball/standings/",
+      "/scoreboard",
+      "Battle Creek Battle Jacks"
+    ]
+  },
+  "status": "candidate",
+  "notes": "Candidate: robots.txt allows and the site answered the declared agent 200 with no login on 2026-12-15, but /baseball/standings/ and /scoreboard carry no standings or scores in their HTML. The league's statistics live on Pointstreak (northwoods.bbstats.pointstreak.com, linked over http from the standings page), which was not checked. Summer league: off-season now. Three requests to the host in all."
+}

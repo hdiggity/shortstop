@@ -1,0 +1,69 @@
+{
+  "id": "pro-sports-transactions",
+  "name": "Pro Sports Transactions",
+  "operator": "Pro Sports Transactions",
+  "homepage": "https://www.prosportstransactions.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "basketball",
+      "baseball",
+      "american-football",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NBA",
+      "MLB",
+      "NFL",
+      "NHL"
+    ],
+    "data": [
+      "transactions",
+      "injuries"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "NBA transaction search",
+      "url": "https://www.prosportstransactions.com/basketball/Search/SearchResults.php",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.prosportstransactions.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the robots.txt read too"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.prosportstransactions.com/basketball/Search/SearchResults.php?Player=&Team=&BeginDate=2026-12-01&EndDate=2026-12-15&ILChkBx=yes&submit=Search",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 5589,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked (servers): a transaction search answered HTTP 403 with a Cloudflare challenge page ('Just a moment...', asking for JavaScript and cookies) at 21:15:33Z, and robots.txt answered 403 as well. Not asked again."
+}

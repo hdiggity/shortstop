@@ -1,0 +1,191 @@
+{
+  "id": "uefa-match-api",
+  "name": "UEFA match API",
+  "operator": "UEFA",
+  "homepage": "https://www.uefa.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "UEFA Champions League",
+      "UEFA Europa League",
+      "UEFA Conference League",
+      "UEFA European Championship"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "venues",
+      "officials",
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published. Responses carried cache-control max-age=4 (livescore) to 1,195 seconds (a finished match).",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "UEFA club and national-team matches between two dates (Champions League, Europa League, Conference League, EURO): status, score, kick-off, round, stadium, referees",
+      "url": "https://match.uefa.com/v5/matches?competitionId={competition}&seasonYear={season}&fromDate={fromDate}&toDate={toDate}&offset=0&limit={limit}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "1",
+            "14",
+            "2019",
+            "3"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "1 Champions League, 14 Europa League, 2019 Conference League, 3 EURO"
+        },
+        "season": {
+          "type": "year",
+          "default": "2027",
+          "example": "2027",
+          "about": "The year the season ends: 2027 is 2026/27 (a EURO uses its own year, such as 2024)"
+        },
+        "fromDate": {
+          "type": "date",
+          "example": "2026-12-01",
+          "about": "First day, UTC"
+        },
+        "toDate": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "Last day, UTC"
+        },
+        "limit": {
+          "type": "int",
+          "default": "50",
+          "example": "20",
+          "about": "How many matches at most"
+        }
+      }
+    },
+    {
+      "name": "livescore",
+      "about": "UEFA matches in play now, from the live score feed behind uefa.com; it answered an empty list when none was in play, so its fields are not yet known",
+      "url": "https://match.uefa.com/v5/livescore",
+      "format": "json"
+    },
+    {
+      "name": "standings",
+      "about": "UEFA competition tables for one season (Champions League, Europa League, Conference League league phase, EURO groups): position, played, won, drawn, lost, goals, points",
+      "url": "https://standings.uefa.com/v1/standings?competitionId={competition}&seasonYear={season}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "1",
+            "14",
+            "2019",
+            "3"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "1 Champions League, 14 Europa League, 2019 Conference League, 3 EURO"
+        },
+        "season": {
+          "type": "year",
+          "default": "2027",
+          "example": "2027",
+          "about": "The year the season ends: 2027 is 2026/27 (a EURO uses its own year, such as 2024)"
+        }
+      }
+    },
+    {
+      "name": "lineups",
+      "about": "Both teams' line-ups for one UEFA match: starting eleven, substitutes, coaches, shirt numbers, positions",
+      "url": "https://match.uefa.com/v5/matches/{matchId}/lineups",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "2049660",
+          "about": "Match id from matches or livescore ([].id)"
+        }
+      }
+    },
+    {
+      "name": "events",
+      "about": "The key events of one UEFA match in order: goals, cards and substitutions with minute and player",
+      "url": "https://match.uefa.com/v5/matches/{matchId}/events?filter=LINEUP&order=ASC&offset=0&limit=100",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "2049660",
+          "about": "Match id from matches or livescore ([].id)"
+        }
+      }
+    },
+    {
+      "name": "match-stats",
+      "about": "Team statistics for one UEFA match, some 430 figures per team: possession, attempts on and off target, passes, fouls, cards, corners, offsides, saves, distance covered",
+      "url": "https://matchstats.uefa.com/v1/team-statistics/{matchId}",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "2049660",
+          "about": "Match id from matches or livescore ([].id)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://match.uefa.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules: match.uefa.com/robots.txt and matchstats.uefa.com/robots.txt redirect to www.uefa.com/errors/404, an HTML error page, and standings.uefa.com/robots.txt is HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.uefa.com/termsconditions/",
+    "summary": "UEFA's Terms and Conditions (last updated 18 March 2025) license its platforms for private, non-commercial viewing only. Clause 6.2 forbids collecting content into a collection or database, forbids 'using automated tools, such as robots, spiders, or scripts, to scrape or collect Content', and forbids using content to develop or train AI tools.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:14:26Z",
+    "url": "https://match.uefa.com/v5/matches?competitionId=1&seasonYear=2027&fromDate=2026-12-01&toDate=2026-12-15&offset=0&limit=20",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 517363,
+    "sample_fields": [
+      "[].id",
+      "[].status",
+      "[].kickOffTime.dateTime",
+      "[].homeTeam.internationalName",
+      "[].awayTeam.internationalName",
+      "[].score.total",
+      "[].matchday.longName",
+      "[].stadium.id",
+      "[].referees"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt sets no rules on these hosts (on match.uefa.com and matchstats.uefa.com it redirects to UEFA's HTML 404 page, and standings.uefa.com answers HTTP 404), and on 2026-12-15 every endpoint called answered the declared agent with no key. These are the feeds behind uefa.com; UEFA does not document them for outside programs, so access.basis is public-endpoint, and the paths beyond matches come from a community TypeScript package (uefa-api on npm). Called today: matches (200, 517 KB: the 18 Champions League matchday 6 matches of 8 and 9 Dec 2026 with status, score, scorers, player of the match, referees, stadium and weather), standings (200, the 36-team league-phase table), and for match 2049660, Lens v Bodø/Glimt: lineups (200: starting eleven, bench, coaches), events (200, 15 events in match order, the first a goal at 20:27 with scorer, assisting player and pitch position) and match-stats (200, two teams with 430 figures each). livescore answered 200 with an empty list at 22:14Z because no UEFA match was in play, so its fields were not seen and it has no params until a call during a match shows them. A season is counted by the year it ends (2027 is 2026/27). Checked again at 22:34-22:39Z: the probe passed; standings answered 200 for competition 14 (Europa League, 36-team league phase, 2026/27), 2019 (Conference League, 36 teams) and 3 with season 2024 (the six EURO 2024 groups), so every competition id in the enum answers on standings (matches was called with 1 only); events for match 2049660 answered 200 with 15 events, the first a goal in minute 20; match-stats answered 200 with figures named ball_possession, attempts_on_target, passes_accuracy, fouls_committed, yellow_cards, red_cards, corners, offsides, saves and distance covered."
+}

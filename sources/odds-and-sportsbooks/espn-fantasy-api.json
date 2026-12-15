@@ -1,0 +1,138 @@
+{
+  "id": "espn-fantasy-api",
+  "name": "ESPN Fantasy API",
+  "operator": "ESPN (The Walt Disney Company)",
+  "homepage": "https://fantasy.espn.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL"
+    ],
+    "data": [
+      "stats",
+      "rankings",
+      "injuries",
+      "schedule",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "season",
+      "about": "State of one ESPN fantasy season (NFL, NBA, MLB or NHL fantasy): name, whether it is active, current scoring period (the week in football), start and end dates",
+      "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}/seasons/{season}",
+      "format": "json",
+      "params": {
+        "game": {
+          "type": "enum",
+          "values": [
+            "ffl",
+            "fba",
+            "flb",
+            "fhl"
+          ],
+          "default": "ffl",
+          "example": "ffl",
+          "about": "ESPN fantasy game: ffl football (NFL), fba basketball (NBA), flb baseball (MLB), fhl hockey (NHL)"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season, named by the year it ends in for NBA and NHL (2027 for 2026-27)"
+        }
+      }
+    },
+    {
+      "name": "pro-team-schedules",
+      "about": "Every pro team in one ESPN fantasy game (NFL, NBA, MLB or NHL) with its games by scoring period, and its bye week in football",
+      "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}/seasons/{season}?view=proTeamSchedules_wl",
+      "format": "json",
+      "params": {
+        "game": {
+          "type": "enum",
+          "values": [
+            "ffl",
+            "fba",
+            "flb",
+            "fhl"
+          ],
+          "default": "ffl",
+          "example": "ffl",
+          "about": "ESPN fantasy game: ffl football (NFL), fba basketball (NBA), flb baseball (MLB), fhl hockey (NHL)"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season, named by the year it ends in for NBA and NHL (2027 for 2026-27)"
+        }
+      }
+    },
+    {
+      "name": "players",
+      "about": "50 NFL players with ESPN fantasy football's default league scoring: name, NFL team, position, injury status, percent owned, draft ranks, ratings and fantasy stats",
+      "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{season}/segments/0/leaguedefaults/3?view=kona_player_info",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The NFL season"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://lm-api-reads.fantasy.espn.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": "https://disneytermsofuse.com/english/",
+    "summary": "Disney Terms of Use (last updated 2024-05-24) license the products for \"personal, noncommercial use only\". They forbid reproducing or transforming any Disney Product \"in connection with any use, creation, development, modification, prompting, fine-tuning, training, testing, benchmarking or validation of any artificial intelligence or machine learning tool\", and forbid users to \"access, monitor, copy or extract the Disney Products using a robot, spider, script, or other automated means\", with an exception only for public search engines' spiders.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:33Z",
+    "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/2026?view=proTeamSchedules_wl",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 108834,
+    "sample_fields": [
+      "settings.proTeams[].id",
+      "settings.proTeams[].abbrev",
+      "settings.proTeams[].location",
+      "settings.proTeams[].name",
+      "settings.proTeams[].byeWeek",
+      "settings.proTeams[].proGamesByScoringPeriod"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON API behind ESPN's fantasy games, served without a login and not documented by ESPN. Its robots.txt answers 403 with a bare load-balancer page (awselb, no challenge), which the registry reads as no robots file; the API paths answer the same agent 200. On 2026-12-15 the declared agent got 200 for three fantasy football (ffl) paths: the 2026 season state (current scoring period 15), the pro team schedules view (33 entries, each NFL team with its bye week and games by scoring period; fields checked) and the default-league player view (50 players with name, team, position, injury status, percent owned, draft ranks, ratings and stats; fields checked; 1.48 MB). A second reader re-ran the probe at 21:44Z (pass) and asked the season endpoint for each game code: FFL 2026, FBA 2027, FHL 2027 and FLB 2026 all answered 200 and active, which confirms the codes and that NBA and NHL seasons are named by the year they end in. The pro team schedules view was requested for ffl only. The player view uses a football default league (leaguedefaults/3) and was requested for ffl only, so it is callable for NFL alone. A private league needs its owner's cookies and is not listed."
+}

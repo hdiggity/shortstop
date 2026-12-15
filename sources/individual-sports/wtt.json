@@ -1,0 +1,78 @@
+{
+  "id": "wtt",
+  "name": "World Table Tennis",
+  "operator": "World Table Tennis",
+  "homepage": "https://www.worldtabletennis.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "table-tennis"
+    ],
+    "competitions": [
+      "WTT Finals",
+      "WTT Grand Smash",
+      "WTT Champions",
+      "WTT Contender",
+      "WTT Feeder"
+    ],
+    "data": [
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.worldtabletennis.com",
+      "format": "html"
+    },
+    {
+      "name": "events",
+      "about": "Every World Table Tennis and ITTF table tennis event from 2021 to the published calendar (WTT Finals, Grand Smash, Champions, Contender, Feeder, ITTF World Championships and World Cup, youth events): event id, name with its dates, and venue",
+      "url": "https://wtt-web-frontdoor-cthahjeqhbh6aqe3.a01.azurefd.net/websitestaticapifiles/general/wtt_all_events_only_name.json",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://wtt-web-frontdoor-cthahjeqhbh6aqe3.a01.azurefd.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 400"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:46:26Z",
+    "url": "https://wtt-web-frontdoor-cthahjeqhbh6aqe3.a01.azurefd.net/websitestaticapifiles/general/wtt_all_events_only_name.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 447992,
+    "sample_fields": [
+      "[].eventId",
+      "[].eventName",
+      "[].venueName"
+    ]
+  },
+  "status": "verified",
+  "notes": "The homepage was wrong: www.wtt.com is World Team Tennis, a tennis league; World Table Tennis is www.worldtabletennis.com, fixed on 2026-12-15. That site is a single-page app whose HTML holds no data. Its event list is a static JSON file on the WTT content network, which answered ShortstopBot with no login on 2026-12-15 (616 events, 2021 to WTT Finals Hong Kong 2027, rewritten minutes before the read; no robots.txt on that host). Only the calendar is callable. The site reads rankings through an API gateway with a key built into its own script, which Shortstop does not use. Its keyless live-events API answered 422 with an empty body to GetEventSchedule/3255 (WTT Finals Hong Kong 2026), and the cached schedule and official-result files the script names for that event came back as the site's HTML shell, so scores, draws and live results were not read."
+}

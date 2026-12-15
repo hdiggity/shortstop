@@ -1,0 +1,163 @@
+{
+  "id": "sportsdataio",
+  "name": "SportsDataIO",
+  "operator": "SportsDataIO",
+  "homepage": "https://sportsdata.io",
+  "docs": "https://sportsdata.io/developers/api-documentation/nfl",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "baseball",
+      "basketball",
+      "ice-hockey",
+      "soccer",
+      "golf",
+      "motorsport",
+      "mma",
+      "tennis"
+    ],
+    "competitions": [
+      "NFL",
+      "MLB",
+      "NBA",
+      "NHL",
+      "NCAA football",
+      "NCAA basketball",
+      "PGA Tour",
+      "NASCAR",
+      "UFC"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "injuries",
+      "news",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SPORTSDATAIO_API_KEY"
+    ],
+    "signup": "https://sportsdata.io/free-trial",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Commercial licences are quoted by sales and carry minimum fees. The API reference pages read on 2026-12-15 say the API free trial only covers the UEFA Champions League (competition 3) and point to SportsDataIO Replay or sales for other testing. Discovery Lab (discoverylab.sportsdata.io) gives free access to last season's data with no card, for personal non-commercial use only. The key goes in the key query parameter or the Ocp-Apim-Subscription-Key header; the reference gives each endpoint a call interval (5 seconds for live scores, 5 minutes for standings).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "nfl-current-season",
+      "about": "The current NFL season year",
+      "url": "https://api.sportsdata.io/v3/nfl/scores/json/CurrentSeason?key={SPORTSDATAIO_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "nfl-scores-by-week",
+      "about": "NFL games for one week with score, quarter, clock and game details, live and final",
+      "url": "https://api.sportsdata.io/v3/nfl/scores/json/ScoresByWeek/{season}/{week}?key={SPORTSDATAIO_API_KEY}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "2026REG",
+          "about": "Season year and type: 2026REG, 2026PRE or 2026POST"
+        },
+        "week": {
+          "type": "int",
+          "example": "14",
+          "about": "Week of that season type"
+        }
+      }
+    },
+    {
+      "name": "nba-games-by-date",
+      "about": "NBA games on one date with score, quarter, clock and status, live and final",
+      "url": "https://api.sportsdata.io/v3/nba/scores/json/GamesByDate/{date}?key={SPORTSDATAIO_API_KEY}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "slug",
+          "example": "2026-DEC-14",
+          "about": "The game date written YYYY-MON-DD, such as 2026-DEC-14"
+        }
+      }
+    },
+    {
+      "name": "nba-box-score",
+      "about": "NBA box score for one game: team and player stats, live and final",
+      "url": "https://api.sportsdata.io/v3/nba/stats/json/BoxScore/{gameId}?key={SPORTSDATAIO_API_KEY}",
+      "format": "json",
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "14620",
+          "about": "SportsDataIO GameID, from nba-games-by-date"
+        }
+      }
+    },
+    {
+      "name": "nba-standings",
+      "about": "NBA regular-season standings for one season",
+      "url": "https://api.sportsdata.io/v3/nba/scores/json/Standings/{season}?key={SPORTSDATAIO_API_KEY}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the season ends: 2026 is 2025-26"
+        }
+      }
+    },
+    {
+      "name": "nba-odds-by-date",
+      "about": "NBA pre-game odds from several sportsbooks for games on one date: spread, moneyline and total",
+      "url": "https://api.sportsdata.io/v3/nba/odds/json/GameOddsByDate/{date}?key={SPORTSDATAIO_API_KEY}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-14"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.sportsdata.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 401 for robots.txt itself, which RFC 9309 reads as no rules"
+  },
+  "terms": {
+    "url": "https://sportsdata.io/help/data-rights-and-licensing-questions",
+    "summary": "The data-rights FAQ says 'Displaying scores, schedules, statistics, injuries, and similar data inside your licensed product is a standard licensed use', that 'Redistributing or reselling the feed itself as a standalone data product is not permitted', and that attribution is a standard requirement. That is under a paid commercial licence; personal projects go through Discovery Lab, which is non-commercial only.",
+    "public_display": "yes",
+    "attribution": "Required by commercial licences; placement and wording are set in each agreement.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:57Z",
+    "url": "https://api.sportsdata.io/v3/nfl/scores/json/CurrentSeason",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 137,
+    "sample_fields": [
+      "HttpStatusCode",
+      "Description"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. A keyless request answered 401 'API key missing in request' (the recorded probe, 19:45Z, and the same answer again at 22:14Z on 2026-12-15); robots.txt on api.sportsdata.io answers 401, read as no rules. Params from documentation, not called: paths, parameter formats and example ids come from the NFL and NBA API reference pages on sportsdata.io, read that day. The key can go in the key query parameter, so these URLs carry the placeholder. GamesByDate takes its date as YYYY-MON-DD (2026-DEC-14), not an ISO date, so that parameter is a slug. The tier moved from licensed to aggregator on 2026-12-15: nothing read that day names a league licence. The general Terms of Service are at https://sportsdata.io/terms-of-service. The leagues are from the site's own menu."
+}

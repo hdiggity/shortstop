@@ -1,0 +1,195 @@
+{
+  "id": "smarkets-api",
+  "name": "Smarkets API v3",
+  "operator": "Smarkets",
+  "homepage": "https://smarkets.com",
+  "docs": "https://docs.smarkets.com/",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "soccer",
+      "tennis",
+      "basketball",
+      "american-football",
+      "ice-hockey",
+      "baseball",
+      "cricket",
+      "golf",
+      "horse-racing",
+      "greyhound-racing",
+      "rugby-union",
+      "rugby-league",
+      "australian-football",
+      "gaelic-football",
+      "hurling",
+      "boxing",
+      "mma",
+      "darts",
+      "snooker",
+      "table-tennis",
+      "handball",
+      "volleyball",
+      "cycling",
+      "motorsport",
+      "winter-sports",
+      "esports"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "odds",
+      "schedule",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "From the OpenAPI (api.smarkets.com/v0/control/openapi/): API users get 1,200 requests per 60 s per account and 50 per 60 s on quotes; limits for other callers are lower. Quotes read without a session token are delayed, by an amount not stated, and the latest prices without restrictions need a Smarkets API account.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Upcoming and live matches on the Smarkets exchange in one sport, soonest first, with name, start time, state and whether in-play betting is on",
+      "url": "https://api.smarkets.com/v3/events/?type_domain={sport}&type_scope=single_event&sort=start_datetime,id&limit={limit}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "tennis",
+            "basketball",
+            "american_football",
+            "ice_hockey",
+            "baseball",
+            "cricket",
+            "golf",
+            "horse_racing",
+            "greyhound_racing",
+            "rugby_union",
+            "rugby_league",
+            "australian_rules",
+            "gaelic_football",
+            "gaelic_hurling",
+            "boxing",
+            "mma",
+            "darts",
+            "snooker",
+            "table_tennis",
+            "handball",
+            "volleyball",
+            "cycling",
+            "motorsports",
+            "winter_sports",
+            "esports",
+            "csgo",
+            "dota_2",
+            "league_of_legends",
+            "valorant"
+          ],
+          "default": "football",
+          "example": "football",
+          "about": "Smarkets sport domain: football is soccer, american_football the NFL and college game, australian_rules AFL"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "3",
+          "about": "How many matches"
+        }
+      }
+    },
+    {
+      "name": "markets",
+      "about": "Every market Smarkets offers on one event (match odds, totals, handicaps and more), with ids for the quotes endpoint",
+      "url": "https://api.smarkets.com/v3/events/{eventId}/markets/",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "45491007",
+          "about": "Event id from the matches endpoint (events[].id)"
+        }
+      }
+    },
+    {
+      "name": "quotes",
+      "about": "Order book of one Smarkets market, delayed when read without a login: bids and offers per contract, prices in basis points of probability (5000 is 50%) with quantities",
+      "url": "https://api.smarkets.com/v3/markets/{marketId}/quotes/",
+      "format": "json",
+      "cadence_s": 5,
+      "params": {
+        "marketId": {
+          "type": "int",
+          "example": "184293063",
+          "about": "Market id from the markets endpoint (markets[].id)"
+        }
+      }
+    },
+    {
+      "name": "contracts",
+      "about": "Contracts (selections such as each team or the draw) of one market, with names and settled outcome",
+      "url": "https://api.smarkets.com/v3/markets/{market_id}/contracts/",
+      "format": "json"
+    },
+    {
+      "name": "last-executed-prices",
+      "about": "Last traded price and time for each contract of one market",
+      "url": "https://api.smarkets.com/v3/markets/{market_id}/last_executed_prices/",
+      "format": "json"
+    },
+    {
+      "name": "event-states",
+      "about": "Live state of events: score, clock, match period",
+      "url": "https://api.smarkets.com/v3/events/{event_ids}/states/",
+      "format": "json"
+    },
+    {
+      "name": "events",
+      "about": "The event tree for one sport: leagues, outrights and matches",
+      "url": "https://api.smarkets.com/v3/events/?state=upcoming&type_domain={sport}&limit={limit}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.smarkets.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the API host serves no robots.txt. smarkets.com itself answers Allow: / for every agent."
+  },
+  "terms": {
+    "url": "https://smarkets.com/terms-and-conditions/",
+    "summary": "Not read: the terms page is script-rendered and gave no terms text to a plain request, and the API docs page was a shell too. Whether the exchange allows storing or showing its prices is unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:44Z",
+    "url": "https://api.smarkets.com/v3/events/?state=upcoming&type_domain=football&limit=3",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 2616,
+    "sample_fields": [
+      "events[].id",
+      "events[].name",
+      "events[].type",
+      "events[].state",
+      "events[].full_slug",
+      "events[].inplay_enabled",
+      "pagination.next_page"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: a UK betting exchange whose HTTP API Smarkets documents at docs.smarkets.com, a Swagger page that loads its OpenAPI from api.smarkets.com/v0/control/openapi/ (read today); these reads answered the declared agent today with no login. The recorded probe (the top of the football event tree) passed again at 21:14Z. Called at 21:29Z with the examples: matches for football (three, first Dunfermline vs Morton, live since 19:45Z), markets for that match (50, first Full-time result, id 184293063) and quotes for that market (bids and offers on its three contracts). Quotes are keyed by contract id; the names (each team, the draw) come from the contracts endpoint, which was not requested today and so takes no params, so pair the two before showing a price. Prices are basis points of probability (5000 is 50%), and without a session token they are delayed, by an amount the docs do not state. Cache-Control is public, max-age 15 s on matches and 5 s on markets; quotes are not cached. Sports other than football come from the documented type_domain list and were not requested today; the OpenAPI, read again at 21:50Z, lists every value of the sport enum in its type_domain enum and says of the quotes path \"If session token is not sent, these prices will be delayed\". Rechecked at 21:46-21:48Z: the probe passed and matches for football answered (first Spartans vs Dumbarton, live), but the example match had ended, and quotes for its market 184293063 answered 200 with empty bids and offers on all three contracts; take ids from a match that has not finished. Contracts, last executed prices and event states (score, clock, period) are from the OpenAPI and take no params."
+}

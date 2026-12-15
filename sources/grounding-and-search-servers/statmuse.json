@@ -1,0 +1,92 @@
+{
+  "id": "statmuse",
+  "name": "StatMuse",
+  "operator": "StatMuse",
+  "homepage": "https://www.statmuse.com",
+  "docs": null,
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football",
+      "baseball",
+      "ice-hockey",
+      "golf",
+      "soccer"
+    ],
+    "competitions": [
+      "NBA",
+      "WNBA",
+      "NFL",
+      "MLB",
+      "NHL",
+      "College football",
+      "PGA Tour",
+      "StatMuse FC (club soccer)"
+    ],
+    "data": [
+      "stats",
+      "scores",
+      "history",
+      "rankings",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "ask",
+      "about": "Answers a plain-English sports stats question (leaders, player and team stats, records, game logs, head-to-head) as a sentence plus a table, for the NBA, WNBA, NFL, MLB, NHL, college football, PGA Tour and club soccer",
+      "url": "https://www.statmuse.com/ask?q={query}",
+      "format": "html",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "who leads the nfl in passing yards",
+          "about": "The question as a person would type it, naming the league, player or team; the answer sentence is in the page's og:description"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.statmuse.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /ask or for the answer pages it redirects to (/nfl/ask/..., /nba/ask/..., /fc/ask/...); no usage preferences stated"
+  },
+  "terms": {
+    "url": "https://www.statmuse.com/terms",
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:19:33Z",
+    "url": "https://www.statmuse.com/ask?q=who%20leads%20the%20nfl%20in%20passing%20yards",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 654150,
+    "sample_fields": [
+      "og:description",
+      "og:title",
+      "/nfl/ask/who-leads-the-nfl-in-passing-yards",
+      "<table"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: it answered the declared agent today with no login, robots.txt has no rule for /ask or the answer pages it redirects to, and it states no usage preferences. A sports question-answering engine, not a web search: it answers from its own statistics database, and its pages do not say where that data comes from. The recorded probe (21:19Z) re-ran and passed at 21:35Z, and the ask endpoint called with its example answered 200 text/html (654,195 bytes) at 21:35Z. A question resolves to a league page (here the canonical https://www.statmuse.com/nfl/ask/who-leads-the-nfl-in-passing-yards), with the one-sentence answer in og:description (\"Joe Burrow has the most passing yards, with 3,759 yards this season.\" at 21:19Z) and the numbers in HTML tables. Two more questions answered the same way at 21:36Z: an NBA one resolved to /nba/ask/ (\"Luka Dončić has put up the most points per game this season, with 35.9 per game.\") and a Premier League one to /fc/ask/ (\"Erling Haaland has tallied the most goals in the Premier League this season, with 13 goals.\"). WNBA, MLB, NHL, college football and PGA come from the site navigation and were not asked today. Pages are cached for 60 s at the edge (s-maxage=60)."
+}

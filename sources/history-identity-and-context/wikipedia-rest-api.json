@@ -1,0 +1,104 @@
+{
+  "id": "wikipedia-rest-api",
+  "name": "Wikipedia REST API (English)",
+  "operator": "Wikimedia Foundation",
+  "homepage": "https://en.wikipedia.org",
+  "docs": "https://www.mediawiki.org/wiki/Wikimedia_REST_API",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "history",
+      "identity",
+      "venues",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Not read today. Wikimedia asks automated clients to send a User-Agent with contact details; the declared agent names its site.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "summary",
+      "about": "The lead of a Wikipedia article on a player, team, venue, season or event: short description, first paragraph, coordinates for a place, image, and the Wikidata id (wikibase_item) that links it to other registers",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/{title}",
+      "format": "json",
+      "params": {
+        "title": {
+          "type": "slug",
+          "example": "Lambeau_Field",
+          "about": "Article title with underscores for spaces, as in its URL; search returns it as pages[].key. Titles with parentheses, apostrophes or accents do not pass"
+        }
+      }
+    },
+    {
+      "name": "search",
+      "about": "Search English Wikipedia by words and get matching articles with title, key, short description and a snippet, to find the title for the other endpoints",
+      "url": "https://en.wikipedia.org/w/rest.php/v1/search/page?q={query}&limit=5",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Wrigley Field"
+        }
+      }
+    },
+    {
+      "name": "article",
+      "about": "A whole Wikipedia article as HTML: season and tournament results tables, series and game summaries, venue history, records, rosters, officials and attendance where the article has them",
+      "url": "https://en.wikipedia.org/api/rest_v1/page/html/{title}",
+      "format": "html",
+      "params": {
+        "title": {
+          "type": "slug",
+          "example": "2025_World_Series",
+          "about": "Article title with underscores for spaces, as in its URL (search returns it as pages[].key)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://en.wikipedia.org/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api/ (group *). The search endpoint sits under /w/, also disallowed (Disallow: /w/)."
+  },
+  "terms": {
+    "url": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "Wikipedia (CC BY-SA 4.0)",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:20:49Z",
+    "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Fenway_Park",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8; profile=\"https://www.mediawiki.org/wiki/Specs/Summary/1.5.0\"",
+    "bytes": 3296,
+    "sample_fields": [
+      "title",
+      "description",
+      "extract",
+      "wikibase_item",
+      "coordinates.lat",
+      "coordinates.lon"
+    ]
+  },
+  "status": "verified",
+  "notes": "The Wikimedia REST API for English Wikipedia, with the MediaWiki REST API for search. Both are documented for programs. mediawiki.org/wiki/Wikimedia_REST_API (read on 2026-12-15) says English Wikipedia endpoints \"may be called through the base path https://en.wikipedia.org/api/rest_v1/\", gives page/summary as its example, and notes that RESTBase, the technology behind it, is being deprecated; mediawiki.org/wiki/API:REST_API/Reference documents /w/rest.php/v1/search/page with an English Wikipedia example. docs used to name en.wikipedia.org/api/rest_v1/, which robots.txt disallows; the documentation path it allows, /api/rest_v1/?doc, now redirects to Special:RestSandbox, which answered \"The given API parameter is not supported: wmf-rest\". robots.txt on en.wikipedia.org disallows /api/ and /w/ for crawlers, with no usage preferences: recorded, and the documented-api exception applies. The probe on 2026-12-15 read the Fenway Park summary: 200 with description, extract, coordinates (42.3464, -71.0978) and Wikidata id Q49136; it passed again at 21:49Z. Calls answered 200: summary for Lambeau_Field, search for \"Wrigley Field\" (5 pages with key, title and description) and article for 2025_World_Series (985 KB of HTML); search and article answered 200 again at about 21:53Z. The summary's wikibase_item is the bridge to Wikidata, which the registry lists as wikidata-entity-data and wikidata-query-service. Articles are community-written and can trail events."
+}

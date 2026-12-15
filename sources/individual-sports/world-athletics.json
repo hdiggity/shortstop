@@ -1,0 +1,93 @@
+{
+  "id": "world-athletics",
+  "name": "World Athletics",
+  "operator": "World Athletics",
+  "homepage": "https://worldathletics.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "athletics"
+    ],
+    "competitions": [
+      "Diamond League",
+      "World Championships",
+      "Olympic athletics",
+      "World Indoor Tour"
+    ],
+    "data": [
+      "history",
+      "identity",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://worldathletics.org",
+      "format": "html"
+    },
+    {
+      "name": "records",
+      "about": "Athletics world records from World Athletics, outdoor and indoor, men and women, every event: mark, wind, venue, date and record holder with athlete id and profile link",
+      "url": "https://www.worldathletics.org/en/stats/records",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "athlete",
+      "about": "One athlete's World Athletics profile overview: country, birth date, events, headline honours (world records held, Olympic titles) and personal bests with mark and date",
+      "url": "https://www.worldathletics.org/en/athletes/{athlete}",
+      "format": "html",
+      "params": {
+        "athlete": {
+          "type": "slug",
+          "example": "usain-bolt-14201847",
+          "about": "Name and World Athletics id joined by hyphens, as in profile links from records (athlete.url): usain-bolt-14201847"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.worldathletics.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated. worldathletics.org redirects to www.worldathletics.org, which says the same"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:48:20Z",
+    "url": "https://www.worldathletics.org/en/stats/records",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 540097,
+    "sample_fields": [
+      "World Records",
+      "Usain BOLT",
+      "9.58",
+      "KIPYEGON"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today for records and athlete profiles, which the governing body's site renders on the server with the data in the page. robots.txt allows every path. On 2026-12-15 records answered 200 (world records by event, outdoor and indoor, with mark, wind, venue, date and holder, e.g. 100 m 9.58 by Usain BOLT, Berlin 2009) and athlete answered 200 for usain-bolt-14201847 (date of birth, personal bests such as 200 m 19.19 WR, honours). The site was rebuilt under /en/: the old /world-rankings/{event}/{gender} paths now redirect to /en/stats/world-rankings, whose served HTML carried no ranking table today (the table loads in the browser). An earlier check found the browser data comes from a GraphQL gateway that needs a client key embedded in the site's pages, which counts as a key and is not documented, so rankings, top lists and results are not read. Diamond League has its own site (diamondleague.com), not checked here. A second check at 22:01-22:04Z the same day passed the probe and read athlete and records again: records carries each mark with wind, venue, date, environment (outdoor or indoor) and athlete id; the athlete overview carries country, birth date, events, headline honours and personal bests, but no season bests or recent results (those are on the profile's other tabs, not read), so the athlete about line was narrowed to what is served."
+}

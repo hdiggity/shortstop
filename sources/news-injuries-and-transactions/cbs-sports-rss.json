@@ -1,0 +1,103 @@
+{
+  "id": "cbs-sports-rss",
+  "name": "CBS Sports RSS feeds",
+  "operator": "CBS Sports (Paramount)",
+  "homepage": "https://www.cbssports.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA football",
+      "NCAA basketball"
+    ],
+    "data": [
+      "news",
+      "injuries",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "CBS Sports headlines across US sports: headline, summary, author, link and time",
+      "url": "https://www.cbssports.com/rss/headlines/",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "league-news",
+      "about": "CBS Sports headlines for one league or sport: NFL, NBA, MLB, NHL, college football and basketball, golf or soccer news, injuries and trades",
+      "url": "https://www.cbssports.com/rss/headlines/{league}/",
+      "format": "rss",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball",
+            "golf",
+            "soccer"
+          ],
+          "example": "nfl",
+          "about": "The CBS Sports section, as in its web address (cbssports.com/<section>/)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.cbssports.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.cbssports.com/rss/headlines/",
+    "status": 200,
+    "content_type": "text/xml; charset=UTF-8",
+    "bytes": 36920,
+    "sample_fields": [
+      "rss.channel.lastBuildDate",
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].description",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].dc:creator",
+      "rss.channel.item[].guid"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against /rss/ for *, and the headlines feed answered at 21:15:33Z with RSS 2.0: 36 items, the newest 240 s old. Called today: news (200) and league-news with league=nfl (200; 28 of the 36 item links were NFL stories, the rest betting and prediction pieces, checked with one extra read at 21:21:14Z; 200 again at 21:29Z) and league=soccer (200 at 21:29Z; read again at 21:31Z, 35 of its 36 item links were under /soccer/, the other a prediction piece). The soccer feed's channel title reads CBS Sports Headlines, so the item links, not the title, show which league a feed holds. The other league values follow CBS Sports section names and were not requested."
+}

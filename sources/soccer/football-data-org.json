@@ -1,0 +1,223 @@
+{
+  "id": "football-data-org",
+  "name": "football-data.org API",
+  "operator": "Daniel Freitag (football-data.org)",
+  "homepage": "https://www.football-data.org",
+  "docs": "https://www.football-data.org/documentation/quickstart",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League",
+      "Championship",
+      "Bundesliga",
+      "Primera Division",
+      "Serie A",
+      "Ligue 1",
+      "Eredivisie",
+      "Primeira Liga",
+      "Campeonato Brasileiro Série A",
+      "UEFA Champions League",
+      "European Championship",
+      "FIFA World Cup"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "stats",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "FOOTBALL_DATA_API_TOKEN"
+    ],
+    "signup": "https://www.football-data.org/client/register",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free plan: 12 competitions, league tables, scores and schedules delayed, 10 calls a minute. Live scores from EUR 12 a month (20 calls a minute); line-ups, goal scorers, cards and squads from EUR 29 (30 a minute); 30 competitions EUR 49 (60 a minute), 50 EUR 99 (100 a minute), 100 EUR 199 (120 a minute); odds and statistics add-ons from EUR 15 (pricing page, read 2026-12-15). With no token: the competition list only, 100 requests in 24 hours.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "competitions",
+      "about": "Every competition football-data.org covers, with its code, type, current season and matchday, and the plan that unlocks it",
+      "url": "https://api.football-data.org/v4/competitions",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "matches-today",
+      "about": "Today's football matches in every competition the key's plan covers: teams, status, score, kick-off time (delayed on the free plan)",
+      "url": "https://api.football-data.org/v4/matches",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "season-matches",
+      "about": "Every match of one season of a league or cup (Premier League, Bundesliga, La Liga, Serie A, Ligue 1, Champions League and more): date, matchday, teams, status, score",
+      "url": "https://api.football-data.org/v4/competitions/{competition}/matches?season={season}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "PL",
+            "ELC",
+            "BL1",
+            "PD",
+            "SA",
+            "FL1",
+            "DED",
+            "PPL",
+            "BSA",
+            "CL",
+            "EC",
+            "WC"
+          ],
+          "example": "PL",
+          "about": "Competition code: PL Premier League, ELC Championship, BL1 Bundesliga, PD La Liga, SA Serie A, FL1 Ligue 1, DED Eredivisie, PPL Primeira Liga, BSA Brasileirão, CL Champions League, EC European Championship, WC World Cup (the free plan's twelve)"
+        },
+        "season": {
+          "type": "year",
+          "default": "2026",
+          "example": "2026",
+          "about": "The year the season starts: 2026 is 2026/27"
+        }
+      }
+    },
+    {
+      "name": "matchday",
+      "about": "The matches of one matchday (round) of a league's current season: teams, kick-off, status, score",
+      "url": "https://api.football-data.org/v4/competitions/{competition}/matches?matchday={matchday}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "PL",
+            "ELC",
+            "BL1",
+            "PD",
+            "SA",
+            "FL1",
+            "DED",
+            "PPL",
+            "BSA",
+            "CL",
+            "EC",
+            "WC"
+          ],
+          "example": "PL",
+          "about": "Competition code: PL Premier League, ELC Championship, BL1 Bundesliga, PD La Liga, SA Serie A, FL1 Ligue 1, DED Eredivisie, PPL Primeira Liga, BSA Brasileirão, CL Champions League, EC European Championship, WC World Cup (the free plan's twelve)"
+        },
+        "matchday": {
+          "type": "int",
+          "example": "15",
+          "about": "Matchday number; the competitions endpoint gives the current one (currentSeason.currentMatchday)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Current table of a league or the group tables of a cup: position, played, won, drawn, lost, goals, goal difference, points, form (home and away tables too)",
+      "url": "https://api.football-data.org/v4/competitions/{competition}/standings",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "PL",
+            "ELC",
+            "BL1",
+            "PD",
+            "SA",
+            "FL1",
+            "DED",
+            "PPL",
+            "BSA",
+            "CL",
+            "EC",
+            "WC"
+          ],
+          "example": "PL",
+          "about": "Competition code: PL Premier League, ELC Championship, BL1 Bundesliga, PD La Liga, SA Serie A, FL1 Ligue 1, DED Eredivisie, PPL Primeira Liga, BSA Brasileirão, CL Champions League, EC European Championship, WC World Cup (the free plan's twelve)"
+        }
+      }
+    },
+    {
+      "name": "scorers",
+      "about": "Top scorers of a competition's current season: goals and assists per player, with team",
+      "url": "https://api.football-data.org/v4/competitions/{competition}/scorers?limit={limit}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "enum",
+          "values": [
+            "PL",
+            "ELC",
+            "BL1",
+            "PD",
+            "SA",
+            "FL1",
+            "DED",
+            "PPL",
+            "BSA",
+            "CL",
+            "EC",
+            "WC"
+          ],
+          "example": "PL",
+          "about": "Competition code: PL Premier League, ELC Championship, BL1 Bundesliga, PD La Liga, SA Serie A, FL1 Ligue 1, DED Eredivisie, PPL Primeira Liga, BSA Brasileirão, CL Champions League, EC European Championship, WC World Cup (the free plan's twelve)"
+        },
+        "limit": {
+          "type": "int",
+          "default": "10",
+          "example": "10",
+          "about": "How many players"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.football-data.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://docs.football-data.org/general/v4/policies.html",
+    "summary": "No terms-of-use page was found (www.football-data.org/terms answered HTTP 404). The API policies page and the pricing page set the rate limits and call the free plan free forever, with delayed scores; nothing read covers public display, commercial use or credit.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:58:15Z",
+    "url": "https://api.football-data.org/v4/competitions",
+    "status": 200,
+    "content_type": "application/json;charset=UTF-8",
+    "bytes": 74356,
+    "sample_fields": [
+      "count",
+      "competitions[].id",
+      "competitions[].name",
+      "competitions[].code",
+      "competitions[].type",
+      "competitions[].plan",
+      "competitions[].lastUpdated"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key: football-data.org documents its v4 API for outside programs (docs.football-data.org, read 2026-12-15), and api.football-data.org has no robots.txt (HTTP 404). The token goes in the X-Auth-Token request header, not in the URL. With no token the competition list still answers: the recorded probe passed again at 22:08Z (200, X-Authenticated-Client: anonymous, 192 competitions, each marked with the plan tier that unlocks it), and earlier today the matches path answered 200 with an empty list. The free plan covers the twelve competitions in the enum, with scores delayed by an amount the operator does not state, so it is not a live source until a paid plan is used. Cost and limits are from the pricing page, read today. Params from documentation, not called; only the competition list was requested. Checked again at 22:34-22:37Z: the probe answered 200 as recorded, and the quickstart (www.football-data.org/documentation/quickstart) documents each listed path and filter: /v4/matches, competitions/{id}/matches with season and matchday, standings, and scorers with limit."
+}

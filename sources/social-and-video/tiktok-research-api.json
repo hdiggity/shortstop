@@ -1,0 +1,60 @@
+{
+  "id": "tiktok-research-api",
+  "name": "TikTok Research API",
+  "operator": "TikTok",
+  "homepage": "https://www.tiktok.com",
+  "docs": "https://developers.tiktok.com/products/research-api/",
+  "kind": "search",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "video",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "license",
+    "env": [
+      "TIKTOK_RESEARCH_CLIENT_KEY",
+      "TIKTOK_RESEARCH_CLIENT_SECRET"
+    ],
+    "signup": "https://developers.tiktok.com/products/research-api/",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Not read today.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "video-query",
+      "about": "Public TikTok videos matching keywords, hashtags, regions and dates, for approved researchers only; a POST with a JSON query body and a client token, so it takes no typed parameters",
+      "url": "https://open.tiktokapis.com/v2/research/video/query/",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://open.tiktokapis.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://developers.tiktok.com/products/research-api/",
+    "summary": "Access is by application only (page read today): applicants must be \"Academic institutions in the U.S., EEA, UK, Canada, or Switzerland\" or not-for-profit or independent research bodies in the EU, with a research plan that has had ethical review, and must accept the TikTok Research Tools Terms of Service, which were not read. A sports search product does not qualify.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a key, and only an approved research body can get one: TikTok documents the Research API for outside programs at developers.tiktok.com/products/research-api, which (read on 2026-12-15) admits academic institutions in the U.S., EEA, UK, Canada or Switzerland and not-for-profit or independent research bodies in the EU, each with an ethically reviewed research plan. The query endpoint is a POST with a JSON body and a client token, so it is not callable through typed URL parameters. One plain GET to that path on 2026-12-15 answered 404 \"Unsupported path(Janus)\", as a POST-only path does; nothing more was sent, so no probe is recorded. open.tiktokapis.com serves no robots.txt (HTTP 404). No fee is named on the page, so cost is unknown. TikTok's keyless oEmbed endpoint is recorded separately (tiktok-oembed)."
+}

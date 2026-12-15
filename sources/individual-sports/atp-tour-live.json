@@ -1,0 +1,60 @@
+{
+  "kind": "poll",
+  "tier": "official",
+  "docs": null,
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "id": "atp-tour-live",
+  "name": "ATP Tour live scores",
+  "operator": "ATP Tour",
+  "homepage": "https://www.atptour.com",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ATP Tour",
+      "Grand Slams",
+      "ATP Finals"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "rankings",
+      "schedule"
+    ]
+  },
+  "endpoints": [
+    {
+      "name": "live matches (app gateway)",
+      "url": "https://app.atptour.com/api/v2/gateway/livematches/website",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://app.atptour.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 on the gateway's host; www.atptour.com/robots.txt has no rule that matches (group *)"
+  },
+  "status": "blocked",
+  "notes": "On 2026-12-15 the live-matches gateway answered 403 with a Cloudflare \"Just a moment...\" challenge page for the declared ShortstopBot agent. Shortstop does not solve challenges or disguise itself, so ATP is not used."
+}

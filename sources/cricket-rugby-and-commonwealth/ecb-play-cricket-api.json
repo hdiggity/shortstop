@@ -1,0 +1,79 @@
+{
+  "id": "ecb-play-cricket-api",
+  "name": "ECB Play-Cricket API",
+  "operator": "England and Wales Cricket Board",
+  "homepage": "https://play-cricket.ecb.co.uk",
+  "docs": "https://play-cricket.ecb.co.uk/hc/en-us/articles/360000130385-Match-Summary-API",
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [
+      "English and Welsh club and league cricket"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "PLAY_CRICKET_API_TOKEN"
+    ],
+    "signup": "https://play-cricket.ecb.co.uk/hc/en-us/articles/115004270145-Do-You-Have-an-API-to-Access-Play-Cricket-Data",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Not for real-time use: the help centre says the API supports only low-traffic transfers, such as reading results after play or syncing competitions overnight (search excerpt of the help-centre articles, 2026-12-15); no call figure published",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "url": "https://play-cricket.com/api/v2/matches.json?site_id={siteId}&season={year}&api_token={PLAY_CRICKET_API_TOKEN}",
+      "format": "json",
+      "about": "Every fixture of one club or league site in a season (the Match Summary API)"
+    },
+    {
+      "name": "result-summary",
+      "url": "https://play-cricket.com/api/v2/result_summary.json?site_id={siteId}&season={year}&api_token={PLAY_CRICKET_API_TOKEN}",
+      "format": "json",
+      "about": "Results and innings totals for a site's matches that are in progress or finished"
+    },
+    {
+      "name": "match-detail",
+      "url": "https://play-cricket.com/api/v2/match_detail.json?match_id={matchId}&api_token={PLAY_CRICKET_API_TOKEN}",
+      "format": "json",
+      "about": "One match: fixture details, team sheets and full scorecard"
+    },
+    {
+      "name": "league-table",
+      "url": "https://play-cricket.com/api/v2/league_table.json?division_id={divisionId}&api_token={PLAY_CRICKET_API_TOKEN}",
+      "format": "json",
+      "about": "League table for one division: column headings, each position's values and the key"
+    }
+  ],
+  "robots": {
+    "url": "https://play-cricket.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the Play-Cricket help centre answered the declared agent with a Cloudflare challenge (HTTP 403), so neither the API articles nor any terms could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked on 2026-12-15: the operator's own servers refused the declared agent twice that day, and a refusal is the answer. The API host's F5 edge answered a request to the matches route (sent with the literal placeholder in place of a token) with HTTP 403 and the page \"The requested URL was rejected\", which is the edge's refusal page, not the API's own answer to a bad token; whether the placeholder's braces or the agent set it off is not known, and a refused request is not repeated. The Play-Cricket help centre, which holds the API documentation, answered the declared agent with a Cloudflare challenge (HTTP 403), so the documentation could not be read either. robots.txt on play-cricket.com has no rules, so robots.txt is not the reason. What is known of the API comes from search excerpts of the help-centre articles (Match Summary, Result Summary, Match Detail and League Table APIs, taking site_id, season, match_id, division_id and api_token), which say it supports only low-traffic transfers, not real-time use. Tokens go only to clubs and leagues that run their sites on Play-Cricket. It covers recreational club and league cricket in England and Wales, not the professional game. A second check the same day lowered it from needs-key on that record and took the params off its endpoints: a blocked source is never called. The ECB website's own script carries a Play-Cricket token for its club finder; it counts as a key and is not used."
+}

@@ -1,0 +1,67 @@
+{
+  "id": "nevada-gcb-revenue",
+  "name": "Nevada Gaming Control Board monthly revenue reports",
+  "operator": "Nevada Gaming Control Board",
+  "homepage": "https://www.gaming.nv.gov",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "revenue-reports",
+      "about": "Nevada Gaming Control Board index of monthly gaming revenue reports (PDF links); each report's sports pool lines give Nevada's sports betting win by sport, statewide and by area",
+      "url": "https://www.gaming.nv.gov/about-us/gaming-revenue-information-gri/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.gaming.nv.gov/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.gaming.nv.gov/about-us/disclaimer-privacy-policy/",
+    "summary": "The site's disclaimer page (last updated 2025-08-27) disclaims liability and warranties for the information and says nothing that restricts automated reading or reuse. It grants no explicit licence either.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:22:13Z",
+    "url": "https://www.gaming.nv.gov/about-us/gaming-revenue-information-gri/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 143657,
+    "sample_fields": [
+      "Gaming Revenue Information",
+      "monthly-revenue-report"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt on www.gaming.nv.gov has no rule against the page, and it answered the declared agent 200 (143,657 bytes) with a PDF link for every monthly revenue report, October 2026 the latest. The old address gaming.nv.gov/about/gaming-revenue/information/ redirects here, so the probe now asks for this page directly. The October 2026 report (48 pages, 465,773 bytes) was read at 21:43Z: it has a \"Sports Pool\" line and per-sport lines (\"Sports - Football\", Basketball, Baseball, Hockey, Parlay Cards and \"Sports - Mobile\") with location and unit counts, win amount in thousands of dollars, percent change and win percentage over one, three and twelve months, statewide and for each area (Clark County, the Las Vegas Strip, Downtown and others). Reports are monthly, so this is history and handle context, not live data. File names are not regular, so the index page has to be read to find each month."
+}

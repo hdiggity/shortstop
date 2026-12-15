@@ -1,0 +1,72 @@
+{
+  "id": "stratz-api",
+  "name": "STRATZ GraphQL API",
+  "operator": "STRATZ, LLC",
+  "homepage": "https://stratz.com",
+  "docs": "https://stratz.com/api",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "esports",
+      "dota-2"
+    ],
+    "competitions": [
+      "Dota 2 pro and public matches"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "live",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "STRATZ_API_TOKEN"
+    ],
+    "signup": "https://stratz.com/api",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Tokens are shown on stratz.com/api to a logged-in account and sent as a bearer token. The page is a script app that shows nothing to a reader without a login (read 2026-12-15), so the per-token caps and whether a token costs anything were not confirmed.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "graphql",
+      "about": "GraphQL: Dota 2 matches (pro, league and public) with every player's hero, items, kills, deaths, assists and net worth, live pro matches, leagues, teams, players and hero statistics",
+      "url": "https://api.stratz.com/graphql",
+      "format": "graphql"
+    }
+  ],
+  "robots": {
+    "url": "https://api.stratz.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://api.stratz.com/graphql",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 95,
+    "sample_fields": [
+      "message"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: STRATZ offers its GraphQL API to outside programs through stratz.com/api, where a logged-in account gets a token. Without a token the API answered 403 with a message that a bearer token is required and a pointer to stratz.com/api at the 19:48Z probe on 2026-12-15, and the recorded probe answered the same again at about 23:06Z, so the host answers the declared agent and only the token is missing. The API is GraphQL only: the query goes in a POST body that typed URL parameters cannot carry, so no endpoint is callable. OpenDota (opendota-api) covers much of the same Dota 2 ground with no key."
+}

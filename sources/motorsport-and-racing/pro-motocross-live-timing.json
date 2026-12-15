@@ -1,0 +1,96 @@
+{
+  "id": "pro-motocross-live-timing",
+  "name": "Pro Motocross live timing feed",
+  "operator": "AMA Pro Racing (American Motorcyclist Association)",
+  "homepage": "https://americanmotocrosslive.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "AMA Pro Motocross Championship"
+    ],
+    "data": [
+      "live",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "live-timing",
+      "about": "AMA Pro Motocross live timing: the current or last session (moto, practice or qualifying) with every rider's position, laps, last and best lap, gaps, bike and team",
+      "url": "https://americanmotocrosslive.com/xml/mx/RaceResults.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "session-state",
+      "about": "AMA Pro Motocross session status for the current or last session: its state (such as Session Complete), the time left on the clock and the time of day",
+      "url": "https://americanmotocrosslive.com/xml/mx/RaceData.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "lap-times",
+      "about": "Every lap time of every rider in the current or last AMA Pro Motocross session",
+      "url": "https://americanmotocrosslive.com/xml/mx/RaceLaptimes.json",
+      "format": "json"
+    },
+    {
+      "name": "announcements",
+      "about": "Race control announcements for the current AMA Pro Motocross session",
+      "url": "https://americanmotocrosslive.com/xml/mx/Announcements.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://americanmotocrosslive.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found: the timing host has no terms page that was located, and the championship site's terms were not read. The feed is undocumented.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:49:29Z",
+    "url": "https://americanmotocrosslive.com/xml/mx/RaceResults.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 20559,
+    "sample_fields": [
+      "S",
+      "E",
+      "T",
+      "B[].N",
+      "B[].F",
+      "B[].L",
+      "B[].LL",
+      "B[].BL",
+      "B[].V",
+      "B[].T"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind the AMA Pro Motocross live timing page, served without documentation for outside programs, so it is read as a public endpoint. The page's footer reads \"© 2011 - 2023 AMA Pro Racing\", the American Motorcyclist Association's professional racing arm, which sanctions and times the championship; MX Sports Pro Racing promotes it. The host has no robots.txt (HTTP 404), which is no objection. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 22:24Z, and live-timing and session-state answered HTTP 200 at 22:27Z. Out of season both still held the last session: the second 450MX moto at Ironman (Crawfordsville, Indiana), 40 riders, session state \"Session Complete\". Keys are short: S session, E event, T track, DT time of day, B[] one row per rider with N number, F name, L laps, LL last lap, BL best lap, G and D gaps, V bike, T team and SR[] sector times; session-state holds the time of day (A), the session state (B) and a clock (T), plus C, D and L, whose meaning was not established (L read 65535 after the session). Rechecked at 22:50Z: live-timing and session-state answered HTTP 200 again with the same session; the session-state about line no longer promises a flag or laps remaining, which were not seen. The lap-times and announcements files are named in the page's timing script (javascript/web/timing/json/timing.js) and were not requested today, so they are not callable. It was not seen during a live moto, so its delay is unknown."
+}

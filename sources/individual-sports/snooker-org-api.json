@@ -1,0 +1,178 @@
+{
+  "id": "snooker-org-api",
+  "name": "snooker.org API",
+  "operator": "snooker.org",
+  "homepage": "https://www.snooker.org",
+  "docs": "https://api.snooker.org/",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "snooker"
+    ],
+    "competitions": [
+      "World Snooker Tour",
+      "World Championship",
+      "UK Championship",
+      "Masters",
+      "Q Tour"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SNOOKER_ORG_REQUESTED_BY"
+    ],
+    "signup": "https://api.snooker.org/",
+    "cost": "free",
+    "documented": true,
+    "limits": "Free for non-commercial use with snooker.org named as the source; commercial use by arrangement. Each application needs an approved X-Requested-By header value, given on request by email to the address on the API page; the value goes in that header, not the URL. Results from the last few days return at most 500 matches. The host also limits requests per address (see notes); no rate is published.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "season-events",
+      "about": "Snooker tournaments of one season (World Snooker Tour or Q Tour) with event id, dates, venue and type",
+      "url": "https://api.snooker.org/?t=5&s={season}&tr={tour}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2015",
+          "about": "First year of the season: 2015 is 2015/2016"
+        },
+        "tour": {
+          "type": "enum",
+          "values": [
+            "main",
+            "q"
+          ],
+          "default": "main",
+          "example": "main",
+          "about": "main for the World Snooker Tour, q for the Q Tour"
+        }
+      }
+    },
+    {
+      "name": "event-matches",
+      "about": "Every match of one snooker tournament with round, players, frame score, start time and status",
+      "url": "https://api.snooker.org/?t=6&e={eventId}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "398",
+          "about": "Event id from season-events; the example is the 2015 Shanghai Masters qualifiers"
+        }
+      }
+    },
+    {
+      "name": "ongoing-matches",
+      "about": "Snooker matches being played now, including those between sessions, with the live frame score",
+      "url": "https://api.snooker.org/?t=7&tr={tour}",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "main",
+            "q"
+          ],
+          "default": "main",
+          "example": "main",
+          "about": "main for the World Snooker Tour, q for the Q Tour"
+        }
+      }
+    },
+    {
+      "name": "upcoming-matches",
+      "about": "Snooker matches scheduled next on one tour, with players and start time",
+      "url": "https://api.snooker.org/?t=14&tr={tour}",
+      "format": "json",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "main",
+            "q"
+          ],
+          "default": "main",
+          "example": "main",
+          "about": "main for the World Snooker Tour, q for the Q Tour"
+        }
+      }
+    },
+    {
+      "name": "recent-results",
+      "about": "Snooker results from today and the days before it on one tour (at most 500 matches)",
+      "url": "https://api.snooker.org/?t=15&ds={days}&tr={tour}",
+      "format": "json",
+      "params": {
+        "days": {
+          "type": "int",
+          "example": "2",
+          "default": "0",
+          "about": "Days before today to include: 0 is today only"
+        },
+        "tour": {
+          "type": "enum",
+          "values": [
+            "main",
+            "q"
+          ],
+          "default": "main",
+          "example": "main",
+          "about": "main for the World Snooker Tour, q for the Q Tour"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "Snooker ranking list for one season, such as the world money rankings, with each player's position and points",
+      "url": "https://api.snooker.org/?rt={rankingType}&s={season}",
+      "format": "json",
+      "params": {
+        "rankingType": {
+          "type": "slug",
+          "example": "MoneyRankings",
+          "default": "MoneyRankings",
+          "about": "Ranking type as the API's help page names it; MoneyRankings is the world ranking"
+        },
+        "season": {
+          "type": "year",
+          "example": "2015",
+          "about": "First year of the season: 2015 is 2015/2016"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.snooker.org/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a key: the snooker.org API (the ScoreKeeper data behind snooker.org) is documented on its own info page at api.snooker.org, read on 2026-12-15, which invites applications and lists dozens that use it, but answers only callers with an approved X-Requested-By header value, given on request by email. A plain data request answered 401 (IIS 401.5) earlier that day and was not repeated. The help page with the tour codes and ranking types answered 403.502 a minute after the info page answered 200; IIS uses that code for too many requests from one address, so it was not retried, and the host's rate limit is unknown. Params from documentation, not called: the examples are the info page's own (event 398, the 2015 Shanghai Masters qualifiers; the 2015 money rankings), tour is limited to the two codes that page shows (main, q), and ranking type is a slug because the list of types sits on the unread help page. The API also serves single events, matches and players, head-to-head records, seedings, round info and finals by event, which are not listed here."
+}

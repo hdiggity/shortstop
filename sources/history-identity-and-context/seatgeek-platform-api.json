@@ -1,0 +1,87 @@
+{
+  "id": "seatgeek-platform-api",
+  "name": "SeatGeek Platform API",
+  "operator": "SeatGeek",
+  "homepage": "https://seatgeek.com",
+  "docs": "https://developer.seatgeek.com/",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "tickets",
+      "schedule",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SEATGEEK_CLIENT_ID"
+    ],
+    "signup": "https://seatgeek.com/account/develop",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Not known: the documentation is behind a developer login."
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "Upcoming events on SeatGeek matching words (a team or matchup): date, venue, performers, and listing statistics such as lowest, average and highest resale price and listing count",
+      "url": "https://api.seatgeek.com/2/events?client_id={SEATGEEK_CLIENT_ID}&q={query}&per_page=25",
+      "format": "json"
+    },
+    {
+      "name": "team-events",
+      "about": "Upcoming events for one team or performer by its SeatGeek slug, with resale price statistics",
+      "url": "https://api.seatgeek.com/2/events?client_id={SEATGEEK_CLIENT_ID}&performers.slug={team}&per_page=25",
+      "format": "json"
+    },
+    {
+      "name": "performers",
+      "about": "Teams and performers on SeatGeek matching words, with slug, type and upcoming event count",
+      "url": "https://api.seatgeek.com/2/performers?client_id={SEATGEEK_CLIENT_ID}&q={query}",
+      "format": "json"
+    },
+    {
+      "name": "venues",
+      "about": "Venues on SeatGeek matching words: address, city, coordinates, capacity where known",
+      "url": "https://api.seatgeek.com/2/venues?client_id={SEATGEEK_CLIENT_ID}&q={query}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.seatgeek.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *). The whole file is User-agent: * and Disallow: /, with no usage preferences."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "SeatGeek",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:46Z",
+    "url": "https://api.seatgeek.com/2/events?per_page=1",
+    "status": 403,
+    "content_type": "application/json",
+    "bytes": 222,
+    "sample_fields": [
+      "status",
+      "message",
+      "errors[].code"
+    ]
+  },
+  "status": "blocked",
+  "notes": "Blocked by robots.txt (rule A): api.seatgeek.com/robots.txt disallows every path (User-agent: *, Disallow: /), and the documented-api exception does not hold because SeatGeek's API documentation is not published. Checked 2026-12-15 between 21:44Z and 21:47Z: platform.seatgeek.com, where the public API reference used to be, answers 308 to developer.seatgeek.com. That page is a developer portal that shows nothing without JavaScript, and the portal's own API (kong-devportal-api.seatgeek.com/api/v2/portal) reports is_public: false with role-based access; it answered 401 Unauthorized to an anonymous read of its product catalog (/api/v2/products). So no page an outside program can read invites it to call api.seatgeek.com. An earlier pass the same day asked /2/events once without a client id (21:21Z, the recorded probe) and got 403 {\"status\":403,\"message\":\"Client is required - visit \\\"https://seatgeek.com/account/develop\\\"\", code 40307}: a key requirement, not a refusal of the agent. It was not asked again, because robots.txt disallows the path. seatgeek.com/robots.txt itself answered 403 to the declared agent. None of the four endpoints was ever called and their documentation could not be read, so none is callable. Re-judge as needs-key (access.basis documented-api) only if SeatGeek publishes its API reference again."
+}

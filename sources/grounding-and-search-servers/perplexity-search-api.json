@@ -1,0 +1,74 @@
+{
+  "id": "perplexity-search-api",
+  "name": "Perplexity Search and Sonar API",
+  "operator": "Perplexity AI",
+  "homepage": "https://www.perplexity.ai",
+  "docs": "https://docs.perplexity.ai/api-reference/search-post",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "PERPLEXITY_API_KEY"
+    ],
+    "signup": null,
+    "cost": "paid",
+    "documented": true,
+    "limits": "Search API $5.00 per 1,000 requests ($1.00 with fast search), billed per successful POST /search; Sonar model prices are on the same pricing page (docs.perplexity.ai/docs/getting-started/pricing, read earlier today).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Ranked web results with page text for a query",
+      "url": "https://api.perplexity.ai/search",
+      "format": "json"
+    },
+    {
+      "name": "chat-completions",
+      "about": "A Sonar model answer grounded in live web search, with citations",
+      "url": "https://api.perplexity.ai/chat/completions",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.perplexity.ai/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:10Z",
+    "url": "https://api.perplexity.ai/search",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 129,
+    "sample_fields": [
+      "error.type",
+      "error.code"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. Perplexity's reference (https://docs.perplexity.ai/api-reference/search-post, read today) says POST /search \"returns ranked web results for one query or up to five queries, with title, URL, extracted text, and dates for each result\"; Sonar answers come from POST /chat/completions. Both take the key in the Authorization: Bearer header, so no endpoint is callable through typed URL parameters and none has params. robots.txt on api.perplexity.ai is absent (404), and the API answered this agent: a GET of /search with no key returned 401 JSON (invalid_api_key) at 21:21Z and again at 21:35Z, which asks for the key and refuses nothing. Re-judged on 2026-12-15 from blocked: the earlier block rested on how Perplexity's own fetchers treat other sites, which is not one of the things that decide a status here (robots.txt, usage preferences and the source's own servers), and none of those refuses this reader. As a record: Perplexity's crawler page says its index crawler PerplexityBot follows robots.txt but that Perplexity-User, which fetches pages to answer a question, \"generally ignores robots.txt rules\" (https://docs.perplexity.ai/docs/resources/perplexity-crawlers); Cloudflare reported on 2025-08-04 that Perplexity fetched sites that had blocked its declared crawlers with an undeclared one posing as Chrome (https://blog.cloudflare.com/perplexity-is-using-stealth-undeclared-crawlers-to-evade-website-no-crawl-directives/), which Perplexity disputes."
+}

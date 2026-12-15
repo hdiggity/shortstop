@@ -1,0 +1,64 @@
+{
+  "id": "ufl",
+  "name": "UFL site (theufl.com)",
+  "operator": "United Football League",
+  "homepage": "https://www.theufl.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "UFL"
+    ],
+    "data": [
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "scores",
+      "about": "UFL scores page: the games of a week with teams and score, drawn in the browser from the site's own /api",
+      "url": "https://www.theufl.com/scores",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.theufl.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": "https://www.theufl.com/terms",
+    "summary": "UFL terms (last modified 2024-02-08) allow personal, non-commercial use only and say users must not \"Use any robot, spider or other automatic device, process or means to access the Website for any purpose, including monitoring or copying any of the material on the Website\". Publicly displaying or republishing the material is also barred.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:14:48Z",
+    "url": "https://www.theufl.com/scores",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 315507,
+    "sample_fields": []
+  },
+  "status": "candidate",
+  "notes": "Not usable yet because the page holds no game data, not because anything refused: robots.txt has no rules and the site answered the declared agent on 2026-12-15. /scores returned HTTP 200 (text/html, 315,507 bytes), a Nuxt page whose server-rendered HTML and embedded data carry only the season and week pickers (2024 to 2026; for 2026 the Playoffs and United Bowl weeks), not scores. The games are fetched in the browser from the site's own API (config apiPrefix /api on www.theufl.com; the scores view reads scheduleWeek, scheduleEvent, team leaders and team statistics). The main script and the scores script were read once each and do not hold the API's paths, so no route was identified. A second read at 22:39Z (HTTP 200, 315,507 bytes) agreed: the page's embedded data (__NUXT_DATA__) holds one data entry, weeks-of-season-5, which is season id 5 (2026) with schedule weeks 25 (Playoffs) and 26 (United Bowl), and no game, score or result. Next step: find the /api route for a week's schedule events, then probe it. The league is out of season until spring 2027."
+}

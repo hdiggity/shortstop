@@ -1,0 +1,80 @@
+{
+  "id": "owgr-api",
+  "name": "Official World Golf Ranking API",
+  "operator": "Official World Golf Ranking",
+  "homepage": "https://www.owgr.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "golf"
+    ],
+    "competitions": [
+      "OWGR"
+    ],
+    "data": [
+      "rankings",
+      "identity",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "The Official World Golf Ranking (men's professional golf), 100 players a page: rank, player, country, average points, total points, events counted, last week's rank and last year-end rank",
+      "url": "https://apiweb.owgr.com/api/owgr/rankings/getRankings?regionId=0&pageSize=100&pageNumber={page}&countryId=0&sortString=Rank+ASC",
+      "format": "json",
+      "params": {
+        "page": {
+          "type": "int",
+          "example": "1",
+          "default": "1",
+          "about": "Page of 100, counting from 1: page 1 is ranks 1 to 100; totalNumberOfPages gives the last"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://apiweb.owgr.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.owgr.com/terms-and-conditions",
+    "summary": "Clause \"No text or data mining, or web scraping\" forbids any bot, spider, scraper or automated tool, and the site may not be reproduced except through its Sharing Widget.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:40:13Z",
+    "url": "https://apiweb.owgr.com/api/owgr/rankings/getRankings?regionId=0&pageSize=100&pageNumber=1&countryId=0&sortString=Rank+ASC",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 57375,
+    "sample_fields": [
+      "rankingsList[].rank",
+      "rankingsList[].player.fullName",
+      "rankingsList[].player.country.iocCode",
+      "rankingsList[].pointsAverage",
+      "totalNumberOfRankings"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feed behind owgr.com; OWGR does not document it. It answered ShortstopBot with no login on 2026-12-15 and apiweb.owgr.com has no robots.txt. Called today: pages 1 and 2 of the current ranking (9,517 players in 96 pages, Scottie Scheffler first). weekEndDate came back null, so the answer does not say which ranking week it is. Only the ranking path was called; the other feeds the site uses (events, player histories) were not looked for."
+}

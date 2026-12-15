@@ -1,0 +1,70 @@
+{
+  "id": "sportsbet-au",
+  "name": "Sportsbet (Australia)",
+  "operator": "Sportsbet Pty Ltd (Flutter Entertainment)",
+  "homepage": "https://www.sportsbet.com.au",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "australian-football",
+      "rugby-league",
+      "cricket",
+      "basketball",
+      "soccer",
+      "tennis"
+    ],
+    "competitions": [
+      "AFL",
+      "NRL"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "class-events",
+      "about": "Sportsbet events and prices for one sport class (the feed its own site loads)",
+      "url": "https://www.sportsbet.com.au/apigw/sportsbook-sports/Sportsbook/Sports/Class/{classId}/Events",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.sportsbet.com.au/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the declared agent the robots file itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:25:29Z",
+    "url": "https://www.sportsbet.com.au/apigw/sportsbook-sports/Sportsbook/Sports/Class/71/Events",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 3803,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Australia's largest online bookmaker refuses this reader at its edge: the events feed answered 403 (server: AkamaiGHost) with a \"Sportsbet Location Error\" page (\"SPORTSBET IS NOT AVAILABLE HERE ... can't be accessed in certain locations\"), and robots.txt answered 403 too. The refusal is by location, so it is what a reader outside Australia gets. Asked once; not asked again."
+}

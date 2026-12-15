@@ -1,0 +1,199 @@
+{
+  "id": "therundown",
+  "name": "TheRundown API",
+  "operator": "TheRundown",
+  "homepage": "https://therundown.io",
+  "docs": "https://docs.therundown.io/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "baseball",
+      "basketball",
+      "ice-hockey",
+      "mma",
+      "soccer",
+      "tennis",
+      "golf",
+      "motorsport"
+    ],
+    "competitions": [
+      "NFL",
+      "NCAA Football",
+      "MLB",
+      "NBA",
+      "NCAA Men's Basketball",
+      "WNBA",
+      "NHL",
+      "UFC",
+      "MLS",
+      "Premier League",
+      "UEFA Champions League",
+      "UEFA Europa League",
+      "Liga MX",
+      "Copa del Rey",
+      "ATP",
+      "WTA",
+      "PGA Tour",
+      "Formula 1"
+    ],
+    "data": [
+      "odds",
+      "markets",
+      "schedule",
+      "scores",
+      "history",
+      "stats",
+      "live",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "THERUNDOWN_API_KEY"
+    ],
+    "signup": "https://therundown.io/api",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free key: 20,000 data points per UTC day and 200,000 per UTC month, 1 request a second, prices delayed 5 minutes, no player props, 7 days of history by date. Paid plans (pricing page, 2026-12-15): Starter $69 a month (25 million data points, 60-second delay), Pro $249 (125 million, 30 seconds), Ultra $599 (500 million, real time, WebSocket, live game state and play-by-play), up to Max at $3,499. An event costs 2 data points plus 1 per returned price.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "TheRundown's sports and leagues with the sport id the other endpoints take; answers without a key",
+      "url": "https://therundown.io/api/v2/sports",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "odds",
+      "about": "Every game of one league on one date with moneyline, spread and total at each sportsbook (DraftKings, FanDuel, BetMGM, Pinnacle, Circa and more), plus status and score",
+      "url": "https://therundown.io/api/v2/sports/{sportId}/events/{date}?key={THERUNDOWN_API_KEY}&offset={offset}&main_line=true",
+      "format": "json",
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "11",
+            "16",
+            "17",
+            "34",
+            "38",
+            "39",
+            "44"
+          ],
+          "example": "4",
+          "about": "TheRundown sport id: 1 NCAA football, 2 NFL, 3 MLB, 4 NBA, 5 NCAA men's basketball, 6 NHL, 7 UFC, 8 WNBA, 10 MLS, 11 Premier League, 16 Champions League, 17 Europa League, 34 Liga MX, 38 ATP, 39 WTA, 44 Copa del Rey"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "Game day; free and Starter keys reach back 7 days, Pro 30, Ultra 90"
+        },
+        "offset": {
+          "type": "int",
+          "default": "300",
+          "example": "300",
+          "about": "Minutes behind UTC where the day starts: US Eastern 300 in winter and 240 in summer, Central 360/300, Mountain 420/360, Pacific 480/420; 0 for UTC"
+        }
+      }
+    },
+    {
+      "name": "scores",
+      "about": "Scores and status only for every game of one league on one date: final and live scores, score by period, winner; no prices, 2 data points a game",
+      "url": "https://therundown.io/api/v2/sports/{sportId}/events/{date}?key={THERUNDOWN_API_KEY}&offset={offset}&affiliate_ids=0",
+      "format": "json",
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "10",
+            "11",
+            "16",
+            "17",
+            "34",
+            "38",
+            "39",
+            "44"
+          ],
+          "example": "4",
+          "about": "TheRundown sport id: 1 NCAA football, 2 NFL, 3 MLB, 4 NBA, 5 NCAA men's basketball, 6 NHL, 7 UFC, 8 WNBA, 10 MLS, 11 Premier League, 16 Champions League, 17 Europa League, 34 Liga MX, 38 ATP, 39 WTA, 44 Copa del Rey"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "Game day; free and Starter keys reach back 7 days, Pro 30, Ultra 90"
+        },
+        "offset": {
+          "type": "int",
+          "default": "300",
+          "example": "300",
+          "about": "Minutes behind UTC where the day starts: US Eastern 300 in winter and 240 in summer, Central 360/300, Mountain 420/360, Pacific 480/420; 0 for UTC"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One game by id with its score, status and main moneyline, spread and total at each sportsbook; works for old games outside the date window",
+      "url": "https://therundown.io/api/v2/events/{eventId}?key={THERUNDOWN_API_KEY}&main_line=true",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "slug",
+          "example": "0cee9236b5436d45d3b83581e3536bff",
+          "about": "event_id from the odds or scores endpoint; the example is the NBA game in the API reference"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://therundown.io/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://therundown.io/terms",
+    "summary": "Not read: the terms page is script-rendered and returned no text to the declared agent. The operator sells this API to outside programs, with public documentation and pricing, so programs are invited; the conditions themselves were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 300,
+    "basis": "documented"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:17Z",
+    "url": "https://therundown.io/api/v2/sports",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1531,
+    "sample_fields": [
+      "sports[].sport_id",
+      "sports[].sport_name"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API with a free tier. robots.txt on therundown.io has no rule against the API paths (checked 2026-12-15). The recorded probe, the sports list, answered 200 without a key again on 2026-12-15, and the call tool read it at 21:22Z and 21:54Z (38 sports with their ids), so that endpoint is callable as it stands; every other path needs the key. The documentation (docs.therundown.io: authentication, rate limits and the OpenAPI entry for /api/v2/sports/{sportID}/events/{date}, read 2026-12-15) recommends the X-TheRundown-Key header and still accepts the key in the key query parameter, which is how these URLs carry it. Params from documentation, not called: the sport ids, the offset values, affiliate_ids=0 as the scores-only switch and the example event come from that reference. The sport ids that odds and scores take are those that both the live sports list and the docs' sport-id tables (docs.therundown.io/reference/sports, read 21:55Z) give for dated games: sport 9 (CFL), which the OpenAPI parameter note still names, is in neither, so CFL is not listed; PGA (40) and Formula 1 (41) are futures-only there (the futures endpoint, Ultra plan and up), so the dated endpoints do not take them; 17, listed as UEFAEURO, carries the Europa League (33 returns no events). Free keys get prices 5 minutes late and no player props; live game state, play-by-play and the WebSocket need the Ultra plan."
+}

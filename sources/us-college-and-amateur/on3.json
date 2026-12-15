@@ -1,0 +1,142 @@
+{
+  "id": "on3",
+  "name": "On3 and Rivals",
+  "operator": "On3 Media",
+  "homepage": "https://www.on3.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball"
+    ],
+    "competitions": [
+      "college recruiting",
+      "transfer portal",
+      "NIL"
+    ],
+    "data": [
+      "rankings",
+      "news",
+      "transactions"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "recruit-rankings",
+      "about": "College football or basketball recruiting rankings for one high school class from On3's Rivals Industry Ranking (a composite of the major recruiting services): the top 50 recruits with rank, high school and hometown, position, height and weight, stars, rating, national, position and state rank, commitment or signing status and NIL valuation",
+      "url": "https://www.on3.com/rivals/rankings/industry-player/{sport}/{year}/",
+      "format": "html",
+      "cadence_s": 86400,
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball"
+          ],
+          "default": "football",
+          "example": "football"
+        },
+        "year": {
+          "type": "year",
+          "example": "2027",
+          "about": "The recruiting class: the year the players finish high school and enroll in college"
+        }
+      }
+    },
+    {
+      "name": "team-recruiting-rankings",
+      "about": "College football or basketball team recruiting rankings for one class from On3's Rivals Industry Ranking: each school's rank, conference, five-, four- and three-star commits, total commits, average rating and class score",
+      "url": "https://www.on3.com/rivals/rankings/industry-team/{sport}/{year}/",
+      "format": "html",
+      "cadence_s": 86400,
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball"
+          ],
+          "default": "football",
+          "example": "football"
+        },
+        "year": {
+          "type": "year",
+          "example": "2027",
+          "about": "The recruiting class: the year the players finish high school and enroll in college"
+        }
+      }
+    },
+    {
+      "name": "transfer-portal-top",
+      "about": "Top college football players in the NCAA transfer portal on On3",
+      "url": "https://www.on3.com/transfer-portal/top/football/",
+      "format": "html"
+    },
+    {
+      "name": "transfer-portal-wire",
+      "about": "Latest college football transfer portal entries and commitments on On3",
+      "url": "https://www.on3.com/transfer-portal/wire/football/",
+      "format": "html"
+    },
+    {
+      "name": "nil-valuations",
+      "about": "On3's NIL valuations of college and high school athletes",
+      "url": "https://www.on3.com/nil/rankings/player/nil-valuations/",
+      "format": "html"
+    },
+    {
+      "name": "home",
+      "url": "https://www.on3.com/",
+      "format": "html"
+    },
+    {
+      "name": "rivals-home",
+      "url": "https://www.on3.com/rivals/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.on3.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preference (Content-Signal or Content-Usage) is stated for these paths"
+  },
+  "terms": {
+    "url": "https://www.on3.com/page/terms-of-service/",
+    "summary": "Not read: the link is in the footer, but the request budget for this host was already spent. Read it before use.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:11:11Z",
+    "url": "https://www.on3.com/rivals/rankings/industry-player/football/2027/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 749037,
+    "sample_fields": [
+      "Player Recruiting Rankings",
+      "Rivals Industry",
+      "NIL Valuation",
+      "Natl"
+    ]
+  },
+  "status": "verified",
+  "notes": "Server-rendered pages people read on on3.com, used as public pages; Rivals is part of the same site (www.rivals.com redirected to www.on3.com/rivals/ earlier on 2026-12-15). robots.txt has no rule against these paths and states no usage preference. Verified on 2026-12-15 with the declared agent and no login: the 2027 Rivals Industry football player ranking answered HTTP 200 at 23:11Z (the top 50 of 2,963 ranked athletes, last updated 12/15/26, each with school, position, size, stars, rating, national, position and state rank, signing status and NIL valuation), and the 2027 football team ranking answered HTTP 200 at 23:11Z (Notre Dame first at 93.649, then Miami and Ohio State, each with conference, star counts, commits, average rating and score). Calls of recruit-rankings and team-recruiting-rankings with those examples answered HTTP 200 at 23:11Z and 23:12Z, so both are callable. Checked again on 2026-12-15 with the declared agent: the recorded probe passed at 23:28Z, the 2027 football team ranking answered HTTP 200 at 23:29Z (276 schools ranked, Notre Dame first at 93.649), and recruit-rankings with sport=basketball answered HTTP 200 at 23:29Z (the top 50 of 368 ranked 2027 basketball recruits, Beckham Black first, with the same columns). The basketball team ranking is linked from the same pages but was not requested. The transfer portal, NIL valuation and home pages are listed from the site's own menu and were not requested today, so they take no parameters. Much of the article content is for subscribers; the ranking pages are public."
+}

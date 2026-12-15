@@ -1,0 +1,155 @@
+{
+  "id": "oddspapi",
+  "name": "OddsPapi API",
+  "operator": "OddsPapi",
+  "homepage": "https://oddspapi.io",
+  "docs": "https://oddspapi.io/docs",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets",
+      "schedule",
+      "scores",
+      "history",
+      "live"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ODDSPAPI_API_KEY"
+    ],
+    "signup": "https://oddspapi.io/pricing",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free plan: 250 requests a month, pre-game REST only, historical data included. Live odds, player props and the WebSocket are on custom and business plans priced by quote.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Sports OddsPapi covers with their sportId (10 soccer, 11 basketball, 13 baseball, 14 American football and about 60 more)",
+      "url": "https://api.oddspapi.io/v4/sports?apiKey={ODDSPAPI_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "tournaments",
+      "about": "Leagues and tournaments of one sport with their tournamentId and how many upcoming, future and live fixtures each has",
+      "url": "https://api.oddspapi.io/v4/tournaments?sportId={sportId}&apiKey={ODDSPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "sportId": {
+          "type": "int",
+          "example": "10",
+          "about": "Sport id from the sports endpoint: 10 soccer, 11 basketball, 13 baseball, 14 American football"
+        }
+      }
+    },
+    {
+      "name": "fixtures",
+      "about": "Upcoming, live and recent games of one league with fixtureId, the two participants, start time, status (0 not started, 1 live, 2 finished, 3 cancelled) and whether odds exist",
+      "url": "https://api.oddspapi.io/v4/fixtures?tournamentId={tournamentId}&apiKey={ODDSPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "tournamentId": {
+          "type": "int",
+          "example": "17",
+          "about": "League id from the tournaments endpoint; 17 is the Premier League"
+        }
+      }
+    },
+    {
+      "name": "odds-by-league",
+      "about": "Every upcoming game of one league with all of one bookmaker's markets and prices (1X2 or moneyline, handicaps, totals) in one call",
+      "url": "https://api.oddspapi.io/v4/odds-by-tournaments?bookmaker={bookmaker}&tournamentIds={tournamentId}&apiKey={ODDSPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "bookmaker": {
+          "type": "enum",
+          "values": [
+            "pinnacle+30",
+            "bet365",
+            "draftkings",
+            "fanduel",
+            "betfair-ex",
+            "singbet",
+            "sbobet",
+            "1xbet"
+          ],
+          "default": "pinnacle+30",
+          "example": "pinnacle+30",
+          "about": "Bookmaker slug; pinnacle+30 is Pinnacle with the 30-second delay of self-serve plans, betfair-ex the Betfair exchange"
+        },
+        "tournamentId": {
+          "type": "int",
+          "example": "17",
+          "about": "League id from the tournaments endpoint; 17 is the Premier League"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Every bookmaker's prices on every market of one game, with when each bookmaker last changed them",
+      "url": "https://api.oddspapi.io/v4/odds?fixtureId={fixtureId}&apiKey={ODDSPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "fixtureId": {
+          "type": "slug",
+          "example": "id1000001764618978",
+          "about": "fixtureId from the fixtures or odds-by-league endpoint; the example is the one in the quickstart"
+        }
+      }
+    },
+    {
+      "name": "scores",
+      "about": "The score of one game broken down by period (halves, quarters, sets), for live and finished games",
+      "url": "https://api.oddspapi.io/v4/scores?fixtureId={fixtureId}&apiKey={ODDSPAPI_API_KEY}",
+      "format": "json",
+      "params": {
+        "fixtureId": {
+          "type": "slug",
+          "example": "id65236323277832",
+          "about": "fixtureId from the fixtures or odds-by-league endpoint; the example is the one on the scores page"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.oddspapi.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: only the pricing page and the site's llms.txt summary were fetched, and neither states terms of use. The operator sells this API to outside programs, with public documentation and pricing, so programs are invited; the conditions themselves were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:12:04Z",
+    "url": "https://api.oddspapi.io/v4/sports",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 158,
+    "sample_fields": [
+      "error.message",
+      "error.code",
+      "error.details"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API with a free plan; the key (a UUID) goes in the apiKey query parameter. On 2026-12-15 the recorded probe (/v4/sports without a key) answered 401 again, as recorded, and api.oddspapi.io serves no robots.txt (404). Read that day on oddspapi.io: llms.txt, the pricing page (which matches access.limits), the quickstart and the fixtures and scores pages. Params from documentation, not called: the paths, the sport and league ids (10 soccer, 17 Premier League), the bookmaker slugs and the example fixture ids come from those pages. Each call costs one request of the quota however many markets come back, and the docs ask for at least half a second between calls to one endpoint. Historical odds do not count against the quota. A separate v5 business API with WebSocket channels is documented at docs.oddspapi.io and was not looked at."
+}

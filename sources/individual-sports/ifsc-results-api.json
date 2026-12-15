@@ -1,0 +1,60 @@
+{
+  "kind": "poll",
+  "tier": "official",
+  "docs": null,
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "id": "ifsc-results-api",
+  "name": "IFSC results API",
+  "operator": "International Federation of Sport Climbing",
+  "homepage": "https://ifsc.results.info",
+  "covers": {
+    "sports": [
+      "climbing"
+    ],
+    "competitions": [
+      "World Cup",
+      "World Championships",
+      "Olympic climbing"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "endpoints": [
+    {
+      "name": "api root",
+      "url": "https://ifsc.results.info/api/v1/",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://ifsc.results.info/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "status": "blocked",
+  "notes": "On 2026-12-15 /api/v1/ answered 401 {\"message\":\"Not Authorized!\"}. The results site is a single-page app that authenticates its own calls; there is no documented public access, so it is blocked until the IFSC publishes one."
+}

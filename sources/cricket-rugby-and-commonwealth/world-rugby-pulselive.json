@@ -1,0 +1,148 @@
+{
+  "id": "world-rugby-pulselive",
+  "name": "World Rugby match API (Pulselive)",
+  "operator": "World Rugby (platform by Pulselive)",
+  "homepage": "https://www.world.rugby",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [
+      "World Rugby Men's Rankings",
+      "World Rugby Women's Rankings",
+      "international tests",
+      "EPCR Champions Cup",
+      "EPCR Challenge Cup",
+      "Japan Rugby League One",
+      "Premiership Women's Rugby",
+      "English Championship",
+      "Pro D2",
+      "Asia Rugby Championship"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "live",
+      "play-by-play",
+      "rankings",
+      "venues",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "about": "Rugby union matches worldwide between two dates, men's and women's (internationals, EPCR Champions Cup, Japan League One, Premiership Women's Rugby and more): teams, score, status, clock, venue, competition and matchId",
+      "url": "https://api.wr-rims-prod.pulselive.com/rugby/v3/match?startDate={startDate}&endDate={endDate}&sort=asc&pageSize=100",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "startDate": {
+          "type": "date",
+          "example": "2026-12-13",
+          "about": "First day of the window"
+        },
+        "endDate": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "Last day of the window; keep it to a few days, as at most 100 matches come back"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "World Rugby rankings: every national team's position, rating points and previous position, men's or women's",
+      "url": "https://api.wr-rims-prod.pulselive.com/rugby/v3/rankings/{sport}",
+      "format": "json",
+      "cadence_s": 86400,
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "mru",
+            "wru"
+          ],
+          "default": "mru",
+          "example": "wru",
+          "about": "mru for the men's rankings, wru for the women's"
+        }
+      }
+    },
+    {
+      "name": "match-summary",
+      "about": "One rugby union match in detail: score, status, venue, both team lists, every try, conversion, penalty and drop goal by player and minute, yellow and red cards",
+      "url": "https://api.wr-rims-prod.pulselive.com/rugby/v3/match/{matchId}/summary",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "slug",
+          "example": "44c4f5cb-2039-4ce4-aa86-b9f976d83f83",
+          "about": "Match id (a UUID) from the matches endpoint (content[].matchId)"
+        }
+      }
+    },
+    {
+      "name": "match-timeline",
+      "about": "Every event of one rugby union match in order (play-by-play): tries, conversions, penalties, cards and replacements with the match clock",
+      "url": "https://api.wr-rims-prod.pulselive.com/rugby/v3/match/{matchId}/timeline",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "slug",
+          "example": "44c4f5cb-2039-4ce4-aa86-b9f976d83f83",
+          "about": "Match id (a UUID) from the matches endpoint (content[].matchId)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.wr-rims-prod.pulselive.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.world.rugby/terms-and-conditions",
+    "summary": "No terms name this API. The world.rugby site terms allow content only \"for your own personal non-commercial private use\" and say \"You may not copy, store in any medium ..., spider (i.e. use a computer programme to collect or aggregate material from the site), publish, distribute ...\" without World Rugby's prior written permission. Whether the Pulselive API host counts as \"the site\" is not stated, so ask World Rugby before relying on it.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:37Z",
+    "url": "https://api.wr-rims-prod.pulselive.com/rugby/v3/match?startDate=2026-12-08&endDate=2026-12-22&sort=asc&pageSize=10",
+    "status": 200,
+    "content_type": "application/json;charset=UTF-8",
+    "bytes": 14206,
+    "sample_fields": [
+      "pageInfo.numEntries",
+      "content[].matchId",
+      "content[].time.millis",
+      "content[].status",
+      "content[].teams[].name",
+      "content[].scores",
+      "content[].clock.label",
+      "content[].competition",
+      "content[].venue.name",
+      "content[].events[].label"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feed behind world.rugby, served without documentation for outside programs, so it is read as a public endpoint; it carries club and women's rugby as well as internationals. robots.txt answers 404 (no rules). Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:08Z, and between 23:11Z and 23:12Z the matches of 13 to 14 December (12, all complete: EPCR Champions Cup and Challenge Cup, Japan League One, Premiership Women's Rugby, the English Championship), the summary of Racing 92 v Gloucester in the Champions Cup (23-player team lists, scoring by player and minute, cards), its timeline (56 events) and the women's rankings (72 teams, effective 2026-12-14, England first) answered HTTP 200 with data; the men's rankings answered an earlier pass the same day (114 teams, France first). Those four endpoints are callable. Match ids are UUIDs. No match was live during the check, so latency was not measured; the payload carries a match clock and status for live play. Undocumented, so field names may change."
+}

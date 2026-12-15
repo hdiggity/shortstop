@@ -1,0 +1,128 @@
+{
+  "id": "sportsbookreview",
+  "name": "Sportsbook Review (SBR) odds",
+  "operator": "S Holdings Ltd.",
+  "homepage": "https://www.sportsbookreview.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA Football",
+      "NCAA Basketball",
+      "Premier League",
+      "UEFA Champions League",
+      "MLS"
+    ],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "odds-spread",
+      "about": "NFL point spreads for this week's games at each US sportsbook the site shows (BetMGM, bet365, DraftKings, FanDuel, Caesars and others): opening and latest line with price, plus consensus bet percentages; JSON inside the page (__NEXT_DATA__), which can be a cached copy several hours old",
+      "url": "https://www.sportsbookreview.com/betting-odds/{league}/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl-football"
+          ],
+          "default": "nfl-football",
+          "example": "nfl-football",
+          "about": "The league's odds page; only the NFL pages carried odds on 2026-12-15 (the NBA and NHL pages said no odds were available)"
+        }
+      }
+    },
+    {
+      "name": "odds-moneyline",
+      "about": "NFL moneyline prices for this week's games at each US sportsbook the site shows (BetMGM, bet365, DraftKings, FanDuel, Caesars and others): opening and latest price for each side; JSON inside the page (__NEXT_DATA__), which can be a cached copy several hours old",
+      "url": "https://www.sportsbookreview.com/betting-odds/{league}/money-line/full-game/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl-football"
+          ],
+          "default": "nfl-football",
+          "example": "nfl-football",
+          "about": "The league's odds page; only the NFL pages carried odds on 2026-12-15 (the NBA and NHL pages said no odds were available)"
+        }
+      }
+    },
+    {
+      "name": "odds-totals",
+      "about": "NFL over/under totals for this week's games at each US sportsbook the site shows: opening and latest total with over and under prices; JSON inside the page (__NEXT_DATA__), which can be a cached copy several hours old",
+      "url": "https://www.sportsbookreview.com/betting-odds/{league}/totals/full-game/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl-football"
+          ],
+          "default": "nfl-football",
+          "example": "nfl-football",
+          "about": "The league's odds page; only the NFL pages carried odds on 2026-12-15 (the NBA and NHL pages said no odds were available)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.sportsbookreview.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.sportsbookreview.com/terms-of-use/",
+    "summary": "User Agreement (last updated 2025-08-13): users may not \"Use any data mining, bots, or similar data gathering and extraction tools on the Site\", and \"You will not copy or redistribute any of the content appearing on this Site\"; materials may not be republished or transmitted without written consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:15Z",
+    "url": "https://www.sportsbookreview.com/betting-odds/nfl-football/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 530219,
+    "sample_fields": [
+      "props.pageProps.oddsTables[].oddsTableModel.gameRows[].gameView.startDate",
+      "props.pageProps.oddsTables[].oddsTableModel.gameRows[].oddsViews[].sportsbook",
+      "props.pageProps.oddsTables[].oddsTableModel.gameRows[].oddsViews[].openingLine",
+      "props.pageProps.oddsTables[].oddsTableModel.gameRows[].oddsViews[].currentLine",
+      "props.pageProps.oddsTables[].oddsTableModel.gameRows[].gameView.consensus.homeSpreadPickPercent"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified for the NFL only: the odds pages answer the declared agent and robots.txt has no rule against them, but on 2026-12-15 only the NFL pages carried odds. That day the recorded probe (the NFL spread page) passed at 21:14Z and again at 21:51Z; the NFL moneyline page answered 200 at 21:18:55Z and 21:52:31Z (528,920 bytes both times) with four odds tables and, per game, eight sportsbooks (BetMGM, bet365, DraftKings, FanDuel, Fanatics, BetRivers, Caesars, Hard Rock) each with opening and current price, plus consensus pick percentages; the NFL totals page answered 200 at 21:54:01Z (529,704 bytes) with the week's 16 games, each with eight sportsbooks' opening and current total and over and under prices, so odds-totals is callable too. The NFL pages came from the CloudFront cache: the totals page carried Date 14:28:26Z and age 26,735 s (RefreshHit) and the moneyline page age 26,556 s, so their prices can be hours old. The NBA and NHL spread pages, rendered fresh (Miss from cloudfront) at 21:52:42Z and 21:53:22Z, answered 200 with \"No odds available at this time for this league\" and an empty oddsTables although NHL games were on that night, as the same pages with ?date=2026-12-15 had earlier, so the league parameter lists only nfl-football; the other leagues in covers have pages on the site that were not seen with odds. The odds are JSON inside the page (__NEXT_DATA__, props.pageProps.oddsTables[].oddsTableModel.gameRows[]); the registry's re-check looks for the last name of each sample field in the page, and those names are absent from a page with no odds. The NFL moneyline page for 2026-12-20 answered 500, so the endpoints read the current page and take no date. The site placed the reader in Illinois (regionCode il), and the sportsbooks shown follow that state."
+}

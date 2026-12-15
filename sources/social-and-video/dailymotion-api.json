@@ -1,0 +1,103 @@
+{
+  "id": "dailymotion-api",
+  "name": "Dailymotion Data API",
+  "operator": "Dailymotion SA",
+  "homepage": "https://www.dailymotion.com",
+  "docs": "https://developers.dailymotion.com/v0/reference/api-list-videos",
+  "kind": "search",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "video",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "No rate is stated in the pages read today. Answers came with cache-control max-age=900.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "video-search",
+      "about": "Search public Dailymotion videos by words, newest first: title, upload time, length, uploader and link; some European broadcasters such as RMC Sport post highlights here beside fan uploads",
+      "url": "https://api.dailymotion.com/videos?search={query}&fields=id,title,created_time,duration,owner.screenname,owner.username,url&sort=recent&limit={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Ligue 1",
+          "about": "Words to search for in titles, tags and descriptions"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many videos, at most 100"
+        }
+      }
+    },
+    {
+      "name": "channel-videos",
+      "about": "One Dailymotion channel's newest videos, such as a broadcaster's highlights (RMC Sport): title, upload time, length and link",
+      "url": "https://api.dailymotion.com/user/{user}/videos?fields=id,title,created_time,duration,url&sort=recent&limit={limit}",
+      "format": "json",
+      "params": {
+        "user": {
+          "type": "slug",
+          "example": "rmcsport",
+          "about": "The channel username, as in video-search (list[].owner.username) or dailymotion.com/<username>"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many videos, at most 100"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.dailymotion.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:31:41Z",
+    "url": "https://api.dailymotion.com/videos?search=Ligue%201&fields=id,title,created_time,duration,owner.screenname,owner.username,url&sort=recent&limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1400,
+    "sample_fields": [
+      "page",
+      "has_more",
+      "list[].id",
+      "list[].title",
+      "list[].created_time",
+      "list[].duration",
+      "list[].url"
+    ]
+  },
+  "status": "verified",
+  "notes": "Dailymotion still publishes the documentation of its legacy API for outside programs. Read on 2026-12-15 between 23:42Z and 23:45Z: the List videos reference (developers.dailymotion.com/v0/reference/api-list-videos, updated 2026-09-21) gives GET https://api.dailymotion.com/videos with the fields, search, sort and limit parameters (limit at most 100) and an empty security list, so no token, and the User connections reference describes a user's videos connection. The welcome page of the same documentation calls API v2, which needs authentication, the current and recommended version. api.dailymotion.com/robots.txt disallows every path for every agent, so under the documented-API rule both endpoints are called by name, the way that documentation describes, and the robots verdict is kept as recorded. Verified on 2026-12-15 with the declared agent and no login: at 23:31Z a search for \"Ligue 1\" (the 5 newest of 1,000 matches, the first from RMC Sport) and RMC Sport's 5 newest videos answered HTTP 200 with id, title, upload time, length and link; the recorded probe passed again at 23:45Z and RMC Sport's videos answered again at 23:46Z. Both endpoints are callable. Sports value is moderate: some European broadcasters, RMC Sport among them, post highlights here beside many fan uploads, so prefer known channels."
+}

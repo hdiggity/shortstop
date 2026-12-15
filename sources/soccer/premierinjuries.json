@@ -1,0 +1,73 @@
+{
+  "id": "premierinjuries",
+  "name": "Premier Injuries",
+  "operator": "Premier Injuries",
+  "homepage": "https://www.premierinjuries.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League"
+    ],
+    "data": [
+      "injuries"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "injury-table",
+      "about": "Premier League injuries and suspensions, club by club: player, injury or reason, latest detail (often a dated quote from the manager), expected return date, condition and status",
+      "url": "https://www.premierinjuries.com/injury-table.php",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.premierinjuries.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.premierinjuries.com/terms",
+    "summary": "Not fetched today (request budget for the host). A search engine's summary of the page, from a copy about five years old, says content may not be reproduced, copied or resold without written authorisation, and that a visitor may view it, save one copy or print one copy for personal, non-commercial use.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:09:45Z",
+    "url": "https://www.premierinjuries.com/injury-table.php",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 201271,
+    "sample_fields": [
+      "EPL Injury Table",
+      "Player",
+      "Reason",
+      "Further Detail",
+      "Potential Return",
+      "Condition",
+      "Status"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15 with the declared agent and no login. robots.txt has no rule against the page and states no usage preferences. A public page people read, served through Cloudflare. The injury table answered 200 at 23:09:45Z (201,271 bytes) and the recorded probe's fields were all there: one table per Premier League club, all 20 clubs, each row with player, reason (injury or suspension), further detail (usually a dated quote from the manager, such as Bukayo Saka's thigh injury on 11 December), potential return date, condition and status. That endpoint is callable. HTML only; no structured feed was seen. A second check that evening found the same: robots.txt still allows every path, the table answered 200 at 23:33:03Z with no challenge page (20 clubs, 98 player rows; Saka's row carries a quote dated 11 December and a potential return of 30/12/2026), and the recorded probe passed at 23:35:22Z."
+}

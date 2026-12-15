@@ -1,0 +1,83 @@
+{
+  "id": "uww-wrestling",
+  "name": "United World Wrestling events and world rankings",
+  "operator": "United World Wrestling",
+  "homepage": "https://uww.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "wrestling"
+    ],
+    "competitions": [
+      "World Championships",
+      "Continental championships",
+      "Ranking Series",
+      "Olympic qualifiers"
+    ],
+    "data": [
+      "schedule",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "United World Wrestling's calendar of international events (World Championships, continental championships, Ranking Series): dates, city and country, styles, age group, whether live now, and links to result and schedule PDFs",
+      "url": "https://uww.org/events",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "world-rankings",
+      "about": "United World Wrestling world rankings for senior men's freestyle, every weight class: rank, previous rank, ranking points, wrestler, country and birth date, as JSON inside the page",
+      "url": "https://uww.org/athletes-results",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://uww.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No site terms were found: the events page links none, and /terms-and-conditions answered 200 with an empty page shell on 2026-12-15. The sign-in flow mentions Terms & Conditions for UWW+ accounts, which were not located.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://uww.org/events",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 459424,
+    "sample_fields": [
+      "node--event",
+      "event_type",
+      "is_live",
+      "results_url",
+      "schedule_url"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on uww.org, the governing body's own site, so they are read as public pages. robots.txt has no rule that matches these paths. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 22:22Z, and events (105 events, none live) and world-rankings answered HTTP 200 with data at 22:32Z. Both pages carry their data as JSON inside the page rather than as visible text. On events, each entry has a title, dates, city and country, styles (fs, gr, ww), age group, an is_live flag and links to result and schedule PDFs on cdn.uww.org and athena.uww.org. world-rankings (the Athletes & Results page, about 940 KB) held the 2026 senior men's freestyle ranking, 734 wrestlers in 10 weight classes with rank, previous rank, UWW points, country and birth date; Greco-Roman and women's rankings were not in the page as served. Bout-level results sit in UWW's Arena system (arena.uww.org) and the PDFs on other hosts; none of those was requested."
+}

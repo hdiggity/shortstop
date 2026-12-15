@@ -1,0 +1,58 @@
+{
+  "id": "afl-official-api",
+  "name": "AFL statistics API (api.afl.com.au)",
+  "operator": "Australian Football League",
+  "homepage": "https://www.afl.com.au",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "australian-football"
+    ],
+    "competitions": [
+      "AFL",
+      "AFLW"
+    ],
+    "data": [
+      "live",
+      "stats",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "match items (refused without the site token)",
+      "url": "https://api.afl.com.au/cfs/afl/matchItems",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.afl.com.au/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the afl.com.au terms link answered 404 to the declared agent. The refusal below decides the status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 this host answered the declared agent 403 for robots.txt and 401 for the match-items route. It serves only callers that hold the token the afl.com.au site obtains for itself (the fitzRoy R package fetches one from a token route on the same host; that was not requested). A client token handed to a website counts as a key, and there is no signup that would issue one to Shortstop, so this source is not used. Fixtures and scores are open on the sibling host (see afl-api-v2) and from squiggle-api. The route name and the data types are from the fitzRoy package, not seen in a payload."
+}

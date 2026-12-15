@@ -1,0 +1,181 @@
+{
+  "id": "mlb-stats-api-winter-and-partner-leagues",
+  "name": "MLB Stats API: winter, Australian, Mexican and partner leagues",
+  "operator": "MLB Advanced Media, L.P.",
+  "homepage": "https://www.mlb.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "Australian Baseball League",
+      "Liga Mexicana del Pacifico",
+      "LIDOM",
+      "LVBP",
+      "Liga de Beisbol Profesional Roberto Clemente",
+      "Caribbean Series",
+      "Mexican League",
+      "Atlantic League",
+      "American Association",
+      "Frontier League",
+      "Pioneer League",
+      "Cape Cod Baseball League",
+      "MLB Draft League",
+      "Appalachian League",
+      "World Baseball Classic"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "identity",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. Responses carry their own cache times: 10 s for a live game feed, 60 s for standings, 120 s for the schedule, 900 s for the league list.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Winter, independent and international baseball games between two dates (Liga Mexicana del Pacifico, LIDOM, LVBP, Puerto Rico's Roberto Clemente league, Australian Baseball League, Mexican League, Atlantic League and others): teams, league, venue, state and score, each with its gamePk",
+      "url": "https://statsapi.mlb.com/api/v1/schedule?sportId=17,23,51&startDate={startDate}&endDate={endDate}&hydrate=team(league)",
+      "format": "json",
+      "params": {
+        "startDate": {
+          "type": "date",
+          "example": "2026-12-11",
+          "about": "First day"
+        },
+        "endDate": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "Last day"
+        }
+      }
+    },
+    {
+      "name": "schedule-by-sport",
+      "about": "Games between two dates for one group of leagues: 17 the winter leagues, 23 the independent leagues, 22 the Cape Cod, MLB Draft and Appalachian summer leagues, 51 international play such as the World Baseball Classic",
+      "url": "https://statsapi.mlb.com/api/v1/schedule?sportId={sportId}&startDate={startDate}&endDate={endDate}&hydrate=team(league)",
+      "format": "json",
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "17",
+            "22",
+            "23",
+            "51"
+          ],
+          "example": "17",
+          "about": "17 winter leagues, 22 summer collegiate and draft leagues, 23 independent leagues, 51 international"
+        },
+        "startDate": {
+          "type": "date",
+          "example": "2026-12-11",
+          "about": "First day"
+        },
+        "endDate": {
+          "type": "date",
+          "example": "2026-12-15",
+          "about": "Last day"
+        }
+      }
+    },
+    {
+      "name": "leagues",
+      "about": "Every league the Stats API knows, with its id, sport id, season, season dates and whether it is in season",
+      "url": "https://statsapi.mlb.com/api/v1/league",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "game-feed",
+      "about": "One winter-league or partner-league game live or final: status, inning, line score, every play and pitch, box score, players and decisions",
+      "url": "https://statsapi.mlb.com/api/v1.1/game/{gamePk}/feed/live",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "gamePk": {
+          "type": "int",
+          "example": "872008",
+          "about": "Game id from the schedule (dates[].games[].gamePk)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Standings of one winter league for a season: each club's wins, losses, percentage, games behind and streak (LVBP, LIDOM, Liga Mexicana del Pacifico, Roberto Clemente league, Australian Baseball League)",
+      "url": "https://statsapi.mlb.com/api/v1/standings?leagueId={leagueId}&season={season}",
+      "format": "json",
+      "params": {
+        "leagueId": {
+          "type": "enum",
+          "values": [
+            "131",
+            "132",
+            "133",
+            "135",
+            "595"
+          ],
+          "example": "135",
+          "about": "131 LIDOM (Dominican Republic), 132 Liga Mexicana del Pacifico, 133 Roberto Clemente league (Puerto Rico), 135 LVBP (Venezuela), 595 Australian Baseball League"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The year the winter season starts: 2026 is 2026-27"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://statsapi.mlb.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://gdx.mlb.com/components/copyright.txt",
+    "summary": "Every response names this notice, read today: \"Only individual, non-commercial, non-bulk use of the Materials is permitted and any other use of the Materials is prohibited without prior written authorization from MLBAM.\" MLB's site terms were not read in this pass; the mlb-stats-api manifest quotes their rule against automated scripts.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:33Z",
+    "url": "https://statsapi.mlb.com/api/v1/schedule?sportId=17,23,51&startDate=2026-12-11&endDate=2026-12-15&hydrate=team(league)",
+    "status": 200,
+    "content_type": "application/json;charset=UTF-8",
+    "bytes": 265532,
+    "sample_fields": [
+      "totalGames",
+      "dates[].date",
+      "dates[].games[].gamePk",
+      "dates[].games[].gameDate",
+      "dates[].games[].status.detailedState",
+      "dates[].games[].teams.home.team.name",
+      "dates[].games[].teams.home.team.league.name",
+      "dates[].games[].venue.name"
+    ]
+  },
+  "status": "verified",
+  "notes": "The same API as mlb-stats-api (us-pro-leagues), written up here for the leagues in this category; MLB does not document it. Verified on 2026-12-15: the schedule for sport ids 17, 23 and 51 over 11 to 15 December answered 200 at the probe re-run with 65 games, all sport id 17 (Liga Mexicana del Pacifico 20, LVBP 16, LIDOM 12, Roberto Clemente league 11, Australian Baseball League 6), and schedule-by-sport with 17 alone returned the same; leagues returned 119 leagues; the live feed of game 872008 (Senadores de San Juan at Criollos de Caguas) answered at 21:21Z with the game in progress, bottom of the 2nd and 13 plays in, and asks clients to wait 10 s between polls; standings for league 135 (LVBP) in season 2026 returned Leones 30-17 at the top. Sport id 23 holds the Mexican League (125), Atlantic League (436), American Association (6045), Frontier League (442) and Pioneer League (128); sport id 22 holds the Cape Cod Baseball League (565), MLB Draft League and Appalachian League. None of those play in December, so their games were not seen today. The league list's KBO (season 2024) and CPBL (season 2010) entries look stale and nothing is named for NPB: do not rely on it for Asia. A second check at 21:50-21:54Z found game 872008 still in progress (top of the 4th, 28 plays), its feed naming league 133 as the Roberto Clemente league, and standings for 131 (LIDOM, Estrellas 27-16 first) and 595 (Australian Baseball League, season 2026, Giants 11-5 first) answered 200; 132 comes from the schedule's league ids and was not requested."
+}

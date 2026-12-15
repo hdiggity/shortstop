@@ -1,0 +1,69 @@
+{
+  "id": "fivethirtyeight-sports-data",
+  "name": "FiveThirtyEight sports forecasts and Elo data",
+  "operator": "ABC News (FiveThirtyEight)",
+  "homepage": "https://projects.fivethirtyeight.com",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football",
+      "baseball",
+      "soccer"
+    ],
+    "competitions": [
+      "NBA",
+      "NFL",
+      "MLB"
+    ],
+    "data": [
+      "history",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "nba-elo",
+      "about": "Historical NBA Elo ratings and forecasts (gone)",
+      "url": "https://projects.fivethirtyeight.com/nba-model/nba_elo.csv",
+      "format": "csv"
+    }
+  ],
+  "robots": {
+    "url": "https://projects.fivethirtyeight.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "FiveThirtyEight",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:56Z",
+    "url": "https://projects.fivethirtyeight.com/nba-model/nba_elo.csv",
+    "status": 302,
+    "content_type": "",
+    "bytes": 0,
+    "sample_fields": []
+  },
+  "status": "dead",
+  "notes": "Gone. On 2026-12-15 the NBA Elo file answered 302 (no Content-Type or Content-Length header) to https://abcnews.go.com/politics, which redirects to https://abcnews.com/politics (an ABC News politics page, 200 text/html): the sports models and their data files no longer exist at this host. Re-checked on 2026-12-15 at 21:48Z without following redirects: the NBA Elo file, the MLB Elo file (mlb-api/mlb_elo.csv) and the club soccer SPI file (soccer-api/club/spi_matches.csv) each answered 302 with an empty body to https://abcnews.go.com/politics. FiveThirtyEight's public GitHub repository (github.com/fivethirtyeight/data) was not requested today; it held frozen copies of some sports datasets."
+}

@@ -1,0 +1,164 @@
+{
+  "id": "api-tennis",
+  "name": "API-Tennis",
+  "operator": "API-Tennis",
+  "homepage": "https://api-tennis.com",
+  "docs": "https://api-tennis.com/documentation",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ATP",
+      "WTA",
+      "ITF",
+      "Grand Slams",
+      "Challenger"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "odds",
+      "history",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "API_TENNIS_KEY"
+    ],
+    "signup": "https://api-tennis.com/register",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Starter $40 a month for 8,000 requests a day, Premium $60 for 80,000, Business $80 for 200,000 (adds in-play odds and WebSockets), Ultra $120 for 2,000,000 (adds AI-written news); a 14-day trial on each, and discounts for 3, 6 and 12 months. The key goes in the APIkey query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "livescore",
+      "about": "Tennis matches being played now (ATP, WTA, Challenger, ITF) with set scores, point-by-point and match statistics",
+      "url": "https://api.api-tennis.com/tennis/?method=get_livescore&APIkey={API_TENNIS_KEY}",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {}
+    },
+    {
+      "name": "fixtures",
+      "about": "Tennis matches between two dates (ATP, WTA, Challenger, ITF) with result, set scores, point-by-point and statistics such as aces and break points",
+      "url": "https://api.api-tennis.com/tennis/?method=get_fixtures&date_start={dateStart}&date_stop={dateStop}&APIkey={API_TENNIS_KEY}",
+      "format": "json",
+      "params": {
+        "dateStart": {
+          "type": "date",
+          "example": "2019-07-24",
+          "about": "First day, in the feed's time zone (Europe/Berlin unless set)"
+        },
+        "dateStop": {
+          "type": "date",
+          "example": "2019-07-24",
+          "about": "Last day"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "Current ATP or WTA rankings: place, player, country, points and movement",
+      "url": "https://api.api-tennis.com/tennis/?method=get_standings&event_type={tour}&APIkey={API_TENNIS_KEY}",
+      "format": "json",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "ATP",
+            "WTA"
+          ],
+          "example": "WTA"
+        }
+      }
+    },
+    {
+      "name": "head-to-head",
+      "about": "Head-to-head record of two tennis players, with their past meetings and each player's recent results",
+      "url": "https://api.api-tennis.com/tennis/?method=get_H2H&first_player_key={player1}&second_player_key={player2}&APIkey={API_TENNIS_KEY}",
+      "format": "json",
+      "params": {
+        "player1": {
+          "type": "int",
+          "example": "30",
+          "about": "Player key from fixtures or rankings (player_key)"
+        },
+        "player2": {
+          "type": "int",
+          "example": "5",
+          "about": "Player key of the opponent"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Pre-match betting odds for one tennis match from several bookmakers (bet365, bwin, 1xbet and others): match winner, first-set correct score and other markets",
+      "url": "https://api.api-tennis.com/tennis/?method=get_odds&match_key={matchKey}&APIkey={API_TENNIS_KEY}",
+      "format": "json",
+      "params": {
+        "matchKey": {
+          "type": "int",
+          "example": "159923",
+          "about": "Match key from fixtures or livescore (event_key)"
+        }
+      }
+    },
+    {
+      "name": "draw",
+      "about": "Draw (bracket) of one tennis tournament and season: rounds, seeds, byes and each match's result where played",
+      "url": "https://api.api-tennis.com/tennis/?method=get_draw&tournament_key={tournamentKey}&tournament_season={season}&APIkey={API_TENNIS_KEY}",
+      "format": "json",
+      "params": {
+        "tournamentKey": {
+          "type": "int",
+          "example": "1214",
+          "about": "Tournament key from the tournaments list or fixtures (tournament_key)"
+        },
+        "season": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.api-tennis.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404; api-tennis.com/robots.txt, where the documentation lives, has no rule that matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:37:47Z",
+    "url": "https://api.api-tennis.com/tennis/?method=get_events",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 147,
+    "sample_fields": [
+      "error",
+      "result[].msg"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a commercial tennis feed (ATP, WTA, Challenger, ITF), documented for outside programs at api-tennis.com/documentation (read 2026-12-15, API version 2.9.5). The keyless request that day answered 200 JSON with error 1 and 'The field is mandatory' for APIkey, so the host answers the declared agent and only the key is missing. Plans and prices were read on the operator's homepage the same day. Params from documentation, not called: every example is the documentation's own. Fixtures and livescore carry set scores, point-by-point and match statistics inline, so no separate statistics call is needed. Tier set to aggregator: the draw documentation says the data comes from its own data provider, so it resells match data rather than holding tour rights. The documentation also offers in-play odds, AI-written news (Ultra plan only), a WebSocket feed and an MCP server, not listed here."
+}

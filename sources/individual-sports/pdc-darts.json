@@ -1,0 +1,93 @@
+{
+  "id": "pdc-darts",
+  "name": "PDC",
+  "operator": "Professional Darts Corporation",
+  "homepage": "https://www.pdc.tv",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "darts"
+    ],
+    "competitions": [
+      "PDC World Championship",
+      "Premier League Darts",
+      "Players Championship",
+      "PDC Order of Merit"
+    ],
+    "data": [
+      "rankings",
+      "identity",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.pdc.tv",
+      "format": "html"
+    },
+    {
+      "name": "order-of-merit",
+      "about": "The 128 PDC tour card holders with their PDC Order of Merit rank (the darts world ranking), two-year ranking prize money, total prize money, nickname, birth date and country",
+      "url": "https://participants.darts.web.gc.pdcservices.co.uk/v2/?page.size=128&filter=isCurrentTourCardHolder:eq:1",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "player",
+      "about": "One PDC darts player: name, nickname, birth date, country, Order of Merit rank, ranking and total prize money, tour card years",
+      "url": "https://participants.darts.web.gc.pdcservices.co.uk/v2/{playerId}",
+      "format": "json",
+      "params": {
+        "playerId": {
+          "type": "int",
+          "example": "40676",
+          "about": "PDC participant id, as in order-of-merit (data[].id); 40676 is Luke Littler"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://participants.darts.web.gc.pdcservices.co.uk/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt on the data host, which RFC 9309 treats as no file; www.pdc.tv/robots.txt: Allow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:50:27Z",
+    "url": "https://participants.darts.web.gc.pdcservices.co.uk/v2/?page.size=128&filter=isCurrentTourCardHolder:eq:1",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 110000,
+    "sample_fields": [
+      "data[].attributes.lastName",
+      "data[].attributes.ranking",
+      "data[].attributes.worldRankingPrizeMoney",
+      "meta.totalCount"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today through the PDC's own data service, which the www.pdc.tv app reads in the browser without credentials (participants.darts.web.gc.pdcservices.co.uk; undocumented, so public-endpoint). The pdc.tv pages are an app shell: /rankings and the old Order of Merit page answered 200 with no player data in the served HTML. On 2026-12-15 order-of-merit answered 200 (128 tour card holders, Luke Littler ranked 1 with 2,947,500 in ranking prize money) and player answered 200 for Littler (rank, prize money, tour card years, statistics, last five fixtures). The site's competitions, standings and fixtures services sit on *.admin.gc.pdcservices.co.uk hosts that did not resolve from here, and its CMS and advertising clients send an Authorization token from the page, which counts as a key, so World Championship results and live scores are not read. The data host answers robots.txt with 403, which RFC 9309 treats as no file."
+}

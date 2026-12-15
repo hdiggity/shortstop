@@ -1,0 +1,88 @@
+{
+  "id": "jleague-data-site",
+  "name": "J.League Data Site",
+  "operator": "Japan Professional Football League (J.League)",
+  "homepage": "https://data.j-league.or.jp/SFTP01/",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "J1 League",
+      "J.League"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history",
+      "venues",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "latest-results",
+      "about": "The latest J1 League round from the league's official records site, in Japanese: each match's score, date, kick-off, stadium and attendance, with its match id (HTML page)",
+      "url": "https://data.j-league.or.jp/SFTP01/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "match",
+      "about": "One J.League match from the official record, in Japanese: score by half, goals with minute and scorer, shots, corners and free kicks, line-ups and substitutes, substitutions, cards, coaches, referees and VAR, stadium, weather and attendance (HTML page)",
+      "url": "https://data.j-league.or.jp/SFMS02/?match_card_id={matchCardId}",
+      "format": "html",
+      "params": {
+        "matchCardId": {
+          "type": "int",
+          "example": "34697",
+          "about": "Match id from latest-results (the score links, /SFMS02?match_card_id=...)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://data.j-league.or.jp/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms or site-policy link was found on the page served; its footer reserves all rights for the Japan Professional Football League. Nothing was read about automated access or reuse.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:17:39Z",
+    "url": "https://data.j-league.or.jp/SFTP01/",
+    "status": 200,
+    "content_type": "text/html;charset=UTF-8",
+    "bytes": 125206,
+    "sample_fields": [
+      "J. League Data Site",
+      "日付",
+      "入場者",
+      "KO時刻"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's official records site, in Japanese, rendered on the server and read as public pages (access.basis public-page). It has no robots.txt (HTTP 404) and answered the declared agent, so it is verified. On 2026-12-15 the recorded probe passed at 22:10Z; at 22:17Z latest-results answered 200 (round 19 of the 2026/27 Meiji Yasuda J1 League, the 10 matches of 12 and 13 December, for example Cerezo Osaka 1-2 Machida, 15,651 spectators) and match answered 200 for id 34697 (that match: goals at 5', 48' and 63' with scorers, line-ups, substitutions, a caution, referees and VAR, weather and attendance). The match path redirects to /SFMS02/ with a slash, so the listed URL has it. The standings page (/SFRT01/) answered 200 but opens as a search form that needs a season, a competition id and a round (the ids come from /SFRT01/competition), so no standings endpoint is listed; the schedule (/SFMS01/) and scoring (/SFRT09/) pages, and the site's all-time, appearance, suspension and referee pages, were not requested. The 2026/27 J1 season runs from autumn to spring and has season id 2026 on the site."
+}

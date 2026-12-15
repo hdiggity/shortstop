@@ -1,0 +1,79 @@
+{
+  "id": "draftkings-dfs",
+  "name": "DraftKings daily fantasy contests and draftables",
+  "operator": "DraftKings Inc.",
+  "homepage": "https://www.draftkings.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "golf",
+      "mma",
+      "motorsport"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL"
+    ],
+    "data": [
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "contests",
+      "about": "DraftKings daily fantasy lobby for one sport: contests, entry fees, prize pools and draft groups",
+      "url": "https://www.draftkings.com/lobby/getcontests?sport={sport}",
+      "format": "json"
+    },
+    {
+      "name": "draftables",
+      "about": "Players in one DraftKings draft group with salary, position and status",
+      "url": "https://api.draftkings.com/draftgroups/v1/draftgroups/{draftGroupId}/draftables",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.draftkings.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the declared agent the robots file itself (api.draftkings.com/robots.txt: HTTP 403 too)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:10Z",
+    "url": "https://www.draftkings.com/lobby/getcontests?sport=NFL",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 398,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "DraftKings's own servers refuse the declared agent: the DFS lobby feed answered 403 with Akamai's \"Access Denied\" page (server: AkamaiGHost), and robots.txt on both www.draftkings.com and api.draftkings.com answered 403. Asked once; not asked again. The sportsbook itself has its own manifest (draftkings-sportsbook)."
+}

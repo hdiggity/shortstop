@@ -1,0 +1,56 @@
+{
+  "id": "nfl-next-gen-stats",
+  "name": "NFL Next Gen Stats",
+  "operator": "National Football League",
+  "homepage": "https://nextgenstats.nfl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "stats",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "passing stat board",
+      "url": "https://nextgenstats.nfl.com/api/statboard/passing?season={season}&seasonType=REG",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://nextgenstats.nfl.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): \"User-agent: *\" with an empty Disallow"
+  },
+  "terms": {
+    "url": "https://www.nfl.com/legal/terms/",
+    "summary": "NFL terms (updated 2024-05-16) allow the Services only for individual, non-commercial, informational purposes. Section 1.3 says \"Systematic retrieval of data or other content from the Services, whether to create or compile, directly or indirectly, a collection, compilation, database, or directory, is prohibited absent our express prior written consent\", and the conduct rules bar spiders, robots and intelligent agents that collect information for any commercial purpose.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: on 2026-12-15 the passing stat board answered HTTP 401 with an empty body to the declared agent, as in an earlier pass that day, although robots.txt allows the path and no key or account is offered. Shortstop does not log in, borrow a session or change headers to get past a refusal, so this source is not used."
+}

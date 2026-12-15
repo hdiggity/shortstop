@@ -1,0 +1,196 @@
+{
+  "id": "gemini-predictions-api",
+  "name": "Gemini Predictions market data API",
+  "operator": "Gemini Titan, LLC (Gemini)",
+  "homepage": "https://www.gemini.com/predictions",
+  "docs": "https://developer.gemini.com/prediction-markets/market-data",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "golf",
+      "cricket",
+      "mma",
+      "boxing",
+      "motorsport",
+      "esports",
+      "darts",
+      "rugby-union",
+      "australian-football",
+      "lacrosse",
+      "athletics",
+      "cycling",
+      "chess",
+      "sailing"
+    ],
+    "competitions": [
+      "NBA",
+      "NCAA men's basketball",
+      "NHL",
+      "EPL",
+      "NFL",
+      "MLB"
+    ],
+    "data": [
+      "markets",
+      "odds",
+      "live",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none stated for the public market-data routes in the pages read; trading, positions and account streams need an account and an API key",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "sports-events",
+      "about": "Open sports prediction markets on Gemini for one sport: every game event with title, start time, live flag, contracts and their best bid, best ask and last price (0 to 1, the implied probability), plus child spread, total and player-prop events",
+      "url": "https://api.gemini.com/v1/prediction-markets/events?status=active&sport={sport}&limit={limit}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "american_football",
+            "athletics",
+            "australian_rules_football",
+            "baseball",
+            "basketball",
+            "boxing",
+            "chess",
+            "cricket",
+            "cycling",
+            "darts",
+            "esports",
+            "golf",
+            "hockey",
+            "lacrosse",
+            "mixed_martial_arts",
+            "motorsports",
+            "rugby",
+            "sailing",
+            "soccer",
+            "tennis"
+          ],
+          "example": "basketball",
+          "about": "Gemini's sport classification (sportsMarket.sport): hockey is ice hockey, rugby covers both codes, american_football covers the NFL and college football"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "Events per page, up to 500; each game event carries its child markets, so a page of 10 can run to a megabyte"
+        }
+      }
+    },
+    {
+      "name": "search-events",
+      "about": "Open Gemini prediction markets whose title matches words: game titles name the teams by city (San Antonio vs Cleveland), so search a city, player or event name, with current contract prices",
+      "url": "https://api.gemini.com/v1/prediction-markets/events?status=active&search={query}&limit={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Cleveland",
+          "about": "Words to find in event titles, such as a team's city"
+        },
+        "limit": {
+          "type": "int",
+          "example": "3",
+          "default": "5",
+          "about": "Events per page; each game event carries its child markets, so keep it small"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One Gemini prediction market event in full: its contracts with best bid, best ask and last trade price, order-book depth where present, sportsMarket classification, and child events for one game",
+      "url": "https://api.gemini.com/v1/prediction-markets/events/{eventTicker}",
+      "format": "json",
+      "params": {
+        "eventTicker": {
+          "type": "slug",
+          "example": "NBA-2612160100-SAS-CLE-M",
+          "about": "Event ticker from sports-events (data[].ticker), such as NBA-2612160100-SAS-CLE-M for a game's moneyline"
+        }
+      }
+    },
+    {
+      "name": "recently-settled",
+      "about": "Gemini sports prediction markets settled in the last 24 hours, every sport, most recently settled first (parlay combos included), each contract with its resolutionSide (yes or no): game results as the markets resolved them",
+      "url": "https://api.gemini.com/v1/prediction-markets/events/recently-settled?category=Sports&limit={limit}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "example": "3",
+          "default": "20"
+        }
+      }
+    },
+    {
+      "name": "upcoming-events",
+      "about": "Gemini sports prediction markets approved but not yet open for trading, soonest first",
+      "url": "https://api.gemini.com/v1/prediction-markets/events/upcoming?sport={sport}&limit=10",
+      "format": "json"
+    },
+    {
+      "name": "categories",
+      "about": "The event categories Gemini Predictions lists (sports, politics, crypto and others)",
+      "url": "https://api.gemini.com/v1/prediction-markets/categories",
+      "format": "json"
+    },
+    {
+      "name": "market-stream",
+      "about": "Gemini WebSocket: best bid and ask, depth and trades for one contract by instrumentSymbol (stream names such as {instrumentSymbol}@bookTicker)",
+      "url": "wss://ws.gemini.com",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.gemini.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: api.gemini.com serves no robots.txt."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read for this entry: in this registry the wording of a source's terms decides nothing.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:53Z",
+    "url": "https://api.gemini.com/v1/prediction-markets/events?status=active&sport=basketball&limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 715843,
+    "sample_fields": [
+      "data[].ticker",
+      "data[].title",
+      "data[].sportsMarket.sport",
+      "data[].contracts[].prices.bestBid",
+      "data[].contracts[].instrumentSymbol",
+      "pagination.total"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Gemini's CFTC-registered prediction market (Gemini Titan) documents its market-data REST routes for outside programs (developer.gemini.com, Market Data: \"Use the public REST API to discover the markets\", with curl examples), api.gemini.com serves no robots.txt, and the routes answered the declared agent without a key today. Orders and account streams need an account and key. Probed 2026-12-15T21:17:53Z: sport=basketball listed 244 open events (NCAA men's basketball and NBA games), each with a sportsMarket classification, contracts whose prices (bestBid, bestAsk, lastTradePrice) are strings from 0 to 1, and child spread, total and player-prop events; five events came to 716 KB, so keep limit small. First pass, same day: sports-events (sport=hockey: 87 open NHL events), event and recently-settled answered; on recently-settled sport=basketball alone returned a crypto market first, though the reference documents a sport filter there, so the callable URL filters on category=Sports only and returns every sport. Second pass, 21:29 to 21:35Z, five requests to api.gemini.com: the probe passed again; event (NBA-2612160100-SAS-CLE-M: San Antonio vs Cleveland, 464 KB, two team contracts, five child markets) and recently-settled (limit=3: 251 settled sports events, an EPL match first) answered; at offset 250 the oldest had resolved 2026-12-14T22:08:57Z, inside the documented 24 hours, and its contract carried resolutionSide; search-events (search=Cleveland) answered 20 events and is now callable. The reference (developer.gemini.com/prediction-markets-spec/markets) documents status, category, sport (the 20 values in the enum here), search on titles, limit 1 to 500 (default 50) and offset. upcoming-events and categories were not called and are not callable. The WebSocket (wss://ws.gemini.com) carries book and trade streams per instrumentSymbol and is never callable. Latency was not measured."
+}

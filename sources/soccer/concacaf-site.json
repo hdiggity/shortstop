@@ -1,0 +1,139 @@
+{
+  "id": "concacaf-site",
+  "name": "Concacaf official site and data feed",
+  "operator": "Concacaf",
+  "homepage": "https://www.concacaf.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Concacaf Champions Cup",
+      "Concacaf Gold Cup",
+      "Concacaf Nations League",
+      "Concacaf Central American Cup",
+      "Concacaf Caribbean Cup",
+      "Concacaf Caribbean Club Shield",
+      "Concacaf W Gold Cup",
+      "Concacaf W Champions Cup",
+      "Concacaf W Championship",
+      "Concacaf World Cup Qualifiers",
+      "Concacaf W Qualifiers",
+      "Concacaf Gold Cup Qualification",
+      "Concacaf W Gold Cup Qualification",
+      "Concacaf U20",
+      "Concacaf U20 Qualification",
+      "Concacaf U17",
+      "Concacaf U15",
+      "Concacaf Women's U20",
+      "Concacaf Women's U20 Qualification",
+      "Concacaf Women's U17",
+      "FIFA World Cup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "history",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. Responses carried cache-control private, max-age=60 (matches, seasons) and 86400 (competitions).",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "home-page",
+      "about": "Concacaf's home page: news and links to each competition, with no results or tables in its HTML",
+      "url": "https://www.concacaf.com/",
+      "format": "html"
+    },
+    {
+      "name": "matches",
+      "about": "Concacaf matches of one competition season between two dates (Champions Cup, Gold Cup, Nations League, W Gold Cup, youth and qualifying tournaments): kick-off time, status, round, home and away teams, score, aggregate, stadium",
+      "url": "https://api-sdp.concacaf.com/v1/concacaf/football/seasons/concacaf::Football_Season::{season}/matches?locale=en-US&startDate={from}&endDate={to}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "b12d9695b57744019a720e7fb860a459",
+          "about": "Season id from the seasons endpoint (the part after concacaf::Football_Season::): b12d9695b57744019a720e7fb860a459 is the 2026 Champions Cup"
+        },
+        "from": {
+          "type": "date",
+          "example": "2026-04-01",
+          "about": "First day of the window"
+        },
+        "to": {
+          "type": "date",
+          "example": "2026-06-30",
+          "about": "Last day of the window"
+        }
+      }
+    },
+    {
+      "name": "competitions",
+      "about": "Every competition in Concacaf's match centre (21, from the Champions Cup, Gold Cup and Nations League to women's, youth and qualifying tournaments and the FIFA World Cup) with its competition id: look up the id the seasons endpoint needs",
+      "url": "https://api-sdp.concacaf.com/v1/concacaf/football/competitions?locale=en-US",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "seasons",
+      "about": "The seasons of one Concacaf competition with their season ids: look up the id the matches endpoint needs",
+      "url": "https://api-sdp.concacaf.com/v1/concacaf/football/competitions/concacaf::Football_Competition::{competition}/seasons?locale=en-US",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "slug",
+          "example": "8f4d0567b7104de7ad50b23af41ee9d8",
+          "about": "Competition id from the competitions endpoint (the part after concacaf::Football_Competition::): 6430d6c8e51644b49a2c2a9d7e119959 is the Champions Cup, f87088fdc8934ca0b5b42a935de73ecc the Gold Cup, 8f4d0567b7104de7ad50b23af41ee9d8 the Nations League"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api-sdp.concacaf.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the data host has no robots.txt. www.concacaf.com/robots.txt: Allow: / (group *)"
+  },
+  "terms": {
+    "url": "https://www.concacaf.com/terms-conditions",
+    "summary": "Not read today (request budget for the host). The home page links its terms at this address.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:16:01Z",
+    "url": "https://api-sdp.concacaf.com/v1/concacaf/football/seasons/concacaf::Football_Season::b12d9695b57744019a720e7fb860a459/matches?locale=en-US&startDate=2026-04-01&endDate=2026-06-30",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 56619,
+    "sample_fields": [
+      "competition.name",
+      "matches[].matchId",
+      "matches[].status",
+      "matches[].matchDateUtc",
+      "matches[].homeScorePush",
+      "matches[].awayScorePush",
+      "matches[].home.officialName",
+      "matches[].away.officialName"
+    ]
+  },
+  "status": "verified",
+  "notes": "The data feed behind concacaf.com, on a host with no robots.txt (HTTP 404); the site's own pages name it as their data API (SDP_API_URL_WITH_VERSION), and it is served without documentation for outside programs, so it is read as a public endpoint. www.concacaf.com/robots.txt allows every path and states no usage preferences. Verified on 2026-12-15 with the declared agent and no login: the 2026 Champions Cup matches between 1 April and 30 June answered 200 at 23:16:01Z (13 matches from the quarter-finals to the final, the final Toluca 1-1 Tigres UANL on 30 May local time (00:00Z on 31 May), Toluca winning 6-5 on penalties, with round, aggregate and stadium), the competitions list answered 200 at 23:16:12Z (21 competitions with ids) and the Nations League seasons answered 200 at 23:16:23Z (2026/2027 is 951c7c356934422188cf34833e9e12ba, 2024/2025 c4ddc83b7b8d4ed59c5822e03f3df4fd). Those three endpoints are callable. The platform's standings path (/football/seasons/<id>/standings) answered 200 with no table (teams null) for both Nations League seasons at 23:16:29Z and 23:16:38Z, so no standings endpoint is listed. The site's own match pages carry no results in their HTML (the Champions Cup matches page, 200 at 23:15:42Z, holds only configuration) and the home page, requested earlier that day, holds news, not data. A second check that evening found the same: the data host still has no robots.txt (404), the three endpoints answered 200 with their examples at 23:32:27Z (the same 13 matches, each with kick-off time, status, round in matchSet.name, aggregate on second legs, stadium and city), 23:35:27Z (21 competitions; the ids in the seasons parameter's about are the Champions Cup, Gold Cup and Nations League) and 23:35:30Z (the two Nations League seasons), and the recorded probe passed at 23:35:19Z. No match was in play, so live speed was not measured."
+}

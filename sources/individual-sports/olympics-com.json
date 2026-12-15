@@ -1,0 +1,61 @@
+{
+  "id": "olympics-com",
+  "name": "Olympics.com",
+  "operator": "International Olympic Committee",
+  "homepage": "https://olympics.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "Summer Olympics",
+      "Winter Olympics",
+      "Youth Olympics"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "history",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://olympics.com",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://olympics.com/robots.txt",
+    "verdict": "unreachable",
+    "checked": "2026-12-15",
+    "note": "ERR_HTTP2_STREAM_ERROR: the server reset the HTTP/2 stream for robots.txt (curl with the same agent: stream 1 reset by server, INTERNAL_ERROR)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: the site's servers reset the declared agent's requests. On 2026-12-15 two reads of olympics.com/robots.txt with the declared agent, one by the registry's tool and one by curl, were each answered by an HTTP/2 stream reset from the server (INTERNAL_ERROR) with no response, and an earlier check the same day saw the same. No data request was made and none is repeated."
+}

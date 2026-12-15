@@ -1,0 +1,86 @@
+{
+  "id": "soccerway",
+  "name": "Soccerway",
+  "operator": "Livesport s.r.o.",
+  "homepage": "https://www.soccerway.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [],
+    "data": [
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published. Pages carried cache-control max-age=300.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home page",
+      "url": "https://www.soccerway.com/",
+      "format": "html",
+      "about": "Soccerway's front page; its HTML lists competitions only, the day's scores load by script, so it is not callable"
+    },
+    {
+      "name": "results",
+      "about": "Latest results and next fixtures of one league or cup in any country: teams, score, round and kick-off time",
+      "url": "https://www.soccerway.com/{country}/{league}/results/",
+      "format": "html",
+      "params": {
+        "country": {
+          "type": "slug",
+          "example": "england",
+          "about": "Country (or region such as europe) as it appears in Soccerway addresses: england, spain, germany, italy, france, usa, europe"
+        },
+        "league": {
+          "type": "slug",
+          "example": "premier-league",
+          "about": "Competition as it appears in Soccerway addresses under that country: premier-league, laliga, bundesliga, serie-a, champions-league"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.soccerway.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.soccerway.com/terms-of-use/",
+    "summary": "The Terms of Use allow personal use only and no commercial purpose. They forbid extracting or republishing database content without explicit consent, forbid burdening the server with automated requests, and say the content may not be used 'by embedding, aggregating, scraping or recreating it' without express consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:17:18Z",
+    "url": "https://www.soccerway.com/england/premier-league/results/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 1402690,
+    "sample_fields": [
+      "summary-results",
+      "summary-fixtures",
+      "¬~AA÷",
+      "Premier League"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: robots.txt has no rule against these paths for * and states no usage preferences, and the pages answered the declared agent with no login on 2026-12-15. The front page carries no scores in its HTML (they load by script), so it stays listed without params. A competition's results page does carry its data: the probe at 22:17:18Z read the Premier League results page (1.4 MB) with two feeds embedded in a script, summary-results (the 20 latest results, rounds 14 and 15, such as Hull 2-0 Tottenham) and summary-fixtures (the next 20 matches, rounds 16 and 17). The feeds use Livesport's compact text format: each match starts with ¬~AA÷ and its id, and fields are ¬code÷value (AE home team, AF away team, AG and AH the goals, AD kick-off as Unix time, ER the round). Called today: results for england/premier-league and spain/laliga, both 200. The standings page was read once and has no table in its HTML (it loads by script), so it is not listed. Country and competition slugs are those in Soccerway's own addresses (soccerway.com/<country>/<competition>/), covering hundreds of competitions. The terms name Livesport s.r.o. of Prague as the operator. Checked again at 22:34-22:36Z: the probe passed and results for germany/bundesliga answered 200 with both feeds (round 13 results such as Werder Bremen 0-3 Bayer Leverkusen, round 14 fixtures)."
+}

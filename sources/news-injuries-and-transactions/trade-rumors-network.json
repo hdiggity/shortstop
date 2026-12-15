@@ -1,0 +1,104 @@
+{
+  "id": "trade-rumors-network",
+  "name": "MLB Trade Rumors, Hoops Rumors, Pro Football Rumors and Pro Hockey Rumors feeds",
+  "operator": "MLB Trade Rumors",
+  "homepage": "https://www.mlbtraderumors.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "baseball",
+      "basketball",
+      "american-football",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "MLB",
+      "NBA",
+      "NFL",
+      "NHL"
+    ],
+    "data": [
+      "news",
+      "transactions",
+      "injuries"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published; each site's robots.txt asks 1 s between requests",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "mlb-rumors",
+      "about": "MLB trades, free-agent signings, contract news and rumors from MLB Trade Rumors, newest first",
+      "url": "https://www.mlbtraderumors.com/feed",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "nba-rumors",
+      "about": "NBA trades, signings, waivers, contract and injury news from Hoops Rumors, newest first",
+      "url": "https://www.hoopsrumors.com/feed",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "nfl-rumors",
+      "about": "NFL trades, signings, releases, contract and injury news from Pro Football Rumors, newest first",
+      "url": "https://www.profootballrumors.com/feed",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "nhl-rumors",
+      "about": "NHL trades, signings, waivers, contract and injury news from Pro Hockey Rumors, newest first",
+      "url": "https://www.prohockeyrumors.com/feed",
+      "format": "rss",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.mlbtraderumors.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); asks 1 s between requests",
+    "crawl_delay_s": 1
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: written terms decide nothing in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:15:33Z",
+    "url": "https://www.mlbtraderumors.com/feed",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 111538,
+    "sample_fields": [
+      "rss.channel.lastBuildDate",
+      "rss.channel.item[].title",
+      "rss.channel.item[].link",
+      "rss.channel.item[].dc:creator",
+      "rss.channel.item[].pubDate",
+      "rss.channel.item[].category",
+      "rss.channel.item[].description",
+      "rss.channel.item[].content:encoded"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: each site's robots.txt has no rule against /feed for * and asks 1 s between requests; the verdict recorded is MLB Trade Rumors', and the three sister sites' files read the same today. The MLB Trade Rumors feed answered at 21:15:33Z with RSS 2.0: 15 items with title, author, categories, summary and full text, the newest 2,700 s old. It was labelled text/html then and application/rss+xml on the later call, with an RSS body both times; the sister feeds were labelled text/html with RSS bodies. Called today: mlb-rumors, nba-rumors (Hoops Rumors), nfl-rumors (Pro Football Rumors) and nhl-rumors (Pro Hockey Rumors), all 200."
+}

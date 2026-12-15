@@ -1,0 +1,135 @@
+{
+  "id": "lichess-api",
+  "name": "Lichess API",
+  "operator": "Lichess",
+  "homepage": "https://lichess.org",
+  "docs": "https://lichess.org/api",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "chess"
+    ],
+    "competitions": [
+      "Lichess broadcasts of over-the-board tournaments",
+      "Games played on Lichess"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "rankings",
+      "identity",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "From the API documentation: one request at a time, and a full minute's wait after an HTTP 429.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "broadcast-top",
+      "about": "Chess broadcasts of over-the-board tournaments on Lichess: those live now, upcoming and recently finished, each with its tournament id, current round id, dates and tier",
+      "url": "https://lichess.org/api/broadcast/top",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "broadcast-round",
+      "about": "One round of a broadcast chess tournament: every board with its two players, the current position (FEN), the last move and the result, plus the tournament's name, format, time control and location",
+      "url": "https://lichess.org/api/broadcast/-/-/{roundId}",
+      "format": "json",
+      "params": {
+        "roundId": {
+          "type": "slug",
+          "example": "KKpOOgvg",
+          "about": "Round id from broadcast-top (active[].round.id) or broadcast-tournament (rounds[].id)"
+        }
+      }
+    },
+    {
+      "name": "broadcast-tournament",
+      "about": "One broadcast chess tournament: its name, dates, location and time control, and every round with its id, start time and whether it is live or finished",
+      "url": "https://lichess.org/api/broadcast/{tournamentId}",
+      "format": "json",
+      "params": {
+        "tournamentId": {
+          "type": "slug",
+          "example": "MxDZBZhA",
+          "about": "Tournament id from broadcast-top (active[].tour.id)"
+        }
+      }
+    },
+    {
+      "name": "round-pgn",
+      "about": "The moves of every game in one broadcast round as PGN, with players, ratings, clocks and results",
+      "url": "https://lichess.org/api/broadcast/round/{roundId}.pgn",
+      "format": "pgn",
+      "params": {
+        "roundId": {
+          "type": "slug",
+          "example": "KKpOOgvg",
+          "about": "Round id from broadcast-top (active[].round.id) or broadcast-tournament (rounds[].id)"
+        }
+      }
+    },
+    {
+      "name": "broadcasts",
+      "about": "Every official Lichess broadcast, newest first, one JSON object per line",
+      "url": "https://lichess.org/api/broadcast",
+      "format": "ndjson"
+    },
+    {
+      "name": "round-pgn-stream",
+      "about": "A live stream of one broadcast round's games as PGN, pushed move by move while the round is played",
+      "url": "https://lichess.org/api/stream/broadcast/round/{roundId}.pgn",
+      "format": "pgn"
+    },
+    {
+      "name": "leaderboards",
+      "about": "The top 10 Lichess players in every online time control and variant, with rating and progress",
+      "url": "https://lichess.org/api/player",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://lichess.org/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /api/ (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": "https://lichess.org/terms-of-service",
+    "summary": "Terms of Service (read 2026-12-15) say its services, API access included, can be used \"for your own personal or commercial use, such as in your own applications, projects, research, or products\". The refusal here comes from robots.txt, not from the terms.",
+    "public_display": "yes",
+    "attribution": "Lichess",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:10:23Z",
+    "url": "https://lichess.org/api/broadcast/top",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 60446,
+    "sample_fields": [
+      "active[].tour.id",
+      "active[].tour.name",
+      "active[].round.id",
+      "active[].round.name",
+      "past.currentPageResults[].tour.id"
+    ]
+  },
+  "status": "verified",
+  "notes": "Lichess documents this API for outside programs (lichess.org/api), so it is read as a documented API. robots.txt disallows /api/ for every agent and states no usage preferences: recorded, and the documented-api exception applies. Verified on 2026-12-15 with the declared agent and no login: broadcast-top answered HTTP 200 at 23:10:23Z with 38 live broadcasts (the probe, which passed again at 23:11:22Z); broadcast-round for round KKpOOgvg (round 2 of the bonabanco Wroclaw Chess Festival 2026 Open B, played 2026-12-14: 5 boards with players, ratings, FEN, last move and result) at 23:10:51Z; broadcast-tournament for MxDZBZhA (its 9 rounds) at 23:10:58Z; and round-pgn for the same round (21,191 bytes of PGN with clocks and results) at 23:11:03Z. Those four are callable. The ndjson list of every broadcast and the live PGN stream are not (one object per line, and a stream that does not end), and leaderboards was not requested today. A broadcast's organiser may delay the moves (this round: 900 s). Lichess also offers broadcast pages (lichess-broadcast-pages) and monthly PGN archives (lichess-database)."
+}

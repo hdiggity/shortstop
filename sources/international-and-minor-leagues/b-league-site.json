@@ -1,0 +1,80 @@
+{
+  "id": "b-league-site",
+  "name": "B.LEAGUE site",
+  "operator": "Japan Professional Basketball League (B.LEAGUE)",
+  "homepage": "https://www.bleague.jp",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "B.LEAGUE PREMIER",
+      "B.LEAGUE ONE",
+      "B.LEAGUE NEXT"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "B.LEAGUE (Japan) basketball games of the current game day: both clubs, tip-off time and arena, each with its ScheduleKey, in Japanese",
+      "url": "https://www.bleague.jp/schedule/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "B.LEAGUE PREMIER (Japan) basketball standings by East and West conference: wins, losses, win percentage, games behind, points for and against, home and away records, streak, in Japanese",
+      "url": "https://www.bleague.jp/standings/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.bleague.jp/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); no usage preference stated"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No site terms were found. The pages linked from the schedule are an audience policy and /rule/, which was read and is the league's articles, rules and regulations, not terms for using the site.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:24:42Z",
+    "url": "https://www.bleague.jp/schedule/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 192554,
+    "sample_fields": [
+      "日程・結果",
+      "ScheduleKey",
+      "game_detail"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's own site, in Japanese. robots.txt sets no rule against these paths and states no usage preference, and both pages answered the declared agent with no login on 2026-12-15, so it is verified. schedule lists the current game day (12 games when called) with both clubs, tip-off, arena and a game_detail link keyed by ScheduleKey; none had been played, so no score was seen today. standings shows the B.LEAGUE PREMIER table by East and West conference; B.ONE and B.NEXT are tabs on the same page and were not checked. From 2026-27 the divisions are B.LEAGUE PREMIER, ONE and NEXT, which replaced B1, B2 and B3. Game detail pages (/game_detail/?ScheduleKey=...) and the English schedule (/schedule/en/) were not requested."
+}

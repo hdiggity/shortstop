@@ -1,0 +1,96 @@
+{
+  "id": "one-championship-events",
+  "name": "ONE Championship events, results and rankings",
+  "operator": "ONE Championship",
+  "homepage": "https://www.onefc.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "mma",
+      "muay-thai",
+      "kickboxing",
+      "submission-grappling"
+    ],
+    "competitions": [
+      "ONE Championship",
+      "ONE Fight Night",
+      "ONE Friday Fights"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "ONE Championship events coming up and recently held (ONE Fight Night, ONE Friday Fights and numbered cards): name, date and start time, venue and link",
+      "url": "https://www.onefc.com/events/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "event",
+      "about": "One ONE Championship event: the fight card bout by bout with weight class and sport (MMA, Muay Thai, kickboxing, submission grappling), fighters and their countries, and the winner, method and round once fought",
+      "url": "https://www.onefc.com/events/{eventSlug}/",
+      "format": "html",
+      "params": {
+        "eventSlug": {
+          "type": "slug",
+          "example": "one-friday-fights-182",
+          "about": "Event path from the events page (/events/<eventSlug>/)"
+        }
+      }
+    },
+    {
+      "name": "rankings",
+      "about": "ONE Championship's official athlete rankings, so far Muay Thai only (flyweight, bantamweight, featherweight and women's atomweight): the world champion and the top five contenders with country, team and movement since the last ranking",
+      "url": "https://www.onefc.com/athlete-rankings/",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.onefc.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.onefc.com/terms-of-use/",
+    "summary": "Terms of Use (read 2026-12-15) have no clause on automated reading. They permit copying and printing portions of the site \"for personal and non-commercial use\" and prohibit any other use, \"modification, distribution or republication\" included, without ONE Championship's prior written permission.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:52:41Z",
+    "url": "https://www.onefc.com/events/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 158901,
+    "sample_fields": [
+      "simple-post-card is-event",
+      "data-timestamp",
+      "/events/#upcoming"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on onefc.com, the promotion's own site, so they are read as public pages. robots.txt has no rule that matches these paths. Checked on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 22:22Z, and events, the event one-friday-fights-182 (11 December 2026 at Lumpinee Stadium, every bout with its result) and the athlete rankings answered HTTP 200 with data between 22:31:00 and 22:31:23Z. Each card on the events page carries a Unix data-timestamp for the start and links to the event page (/events/<eventSlug>/); further pages of the list are at /events/page/<n>/ and were not requested. The live results page in the site menu was not requested. A second check at 22:44 to 22:46Z (event one-friday-fights-182, rankings and events, all HTTP 200 to the declared agent) found the rankings page narrower than first described: it ranks four Muay Thai divisions only (flyweight, bantamweight, featherweight, women's atomweight), dated Sep 22, 2026, and says other weight classes and sports are coming, so MMA, kickboxing and submission grappling have no ranking there yet."
+}

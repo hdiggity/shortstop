@@ -1,0 +1,97 @@
+{
+  "id": "incrowd-rugby-union-feeds",
+  "name": "Cortex rugby union feeds (formerly InCrowd)",
+  "operator": "Cortex (formerly the InCrowd Sports platform)",
+  "homepage": "https://developer.cortextech.io",
+  "docs": "https://developer.cortextech.io/docs/rugby-union",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "rugby-union"
+    ],
+    "competitions": [
+      "Gallagher PREM (Premiership Rugby)",
+      "United Rugby Championship"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "rankings",
+      "play-by-play",
+      "identity",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "CORTEX_API_KEY",
+      "CORTEX_APP_ID",
+      "CORTEX_REALM"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": true,
+    "limits": "none published",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "matches",
+      "url": "https://rugby-union-feeds.cortextech.io/v1/matches?compId={compId}&season={season}",
+      "format": "json",
+      "about": "Fixtures and results for one or more competitions and a season; also filters by team, status and date range"
+    },
+    {
+      "name": "table",
+      "url": "https://rugby-union-feeds.cortextech.io/v1/tables/{compId}",
+      "format": "json",
+      "about": "Standings table for a competition, optionally with each team's recent form"
+    },
+    {
+      "name": "match-dates",
+      "url": "https://rugby-union-feeds.cortextech.io/v1/matchdates",
+      "format": "json",
+      "about": "Every kick-off time, without match details"
+    },
+    {
+      "name": "matches-legacy-host",
+      "url": "https://rugby-union-feeds.incrowdsports.com/v1/matches?compId={compId}&season={season}&provider=rugbyviz",
+      "format": "json",
+      "about": "The same matches route on the old InCrowd host, which still answers (and asks for the same header)"
+    }
+  ],
+  "robots": {
+    "url": "https://rugby-union-feeds.cortextech.io/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 400: the feed hosts (cortextech.io and the old incrowdsports.com) answer every path that way without their headers"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No public terms found for the feed. Keys are issued per app and realm by Cortex, so access is by agreement with Cortex.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:37Z",
+    "url": "https://rugby-union-feeds.incrowdsports.com/v1/matches?compId=1011&season=202601&provider=rugbyviz",
+    "status": 400,
+    "content_type": "application/json;charset=UTF-8",
+    "bytes": 106,
+    "sample_fields": [
+      "status",
+      "data.X-APP-ID"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key on 2026-12-15: Cortex, the platform InCrowd Sports' feeds now run on, documents this feed (Sport Feeds - Rugby Union) with matches, match by id, commentary, teams, players, team and player stats, head to head, match dates and tables. Every call needs three request headers: X-API-KEY (a key Cortex issues for an app and realm pair), X-APP-ID and X-REALM. There is no public signup. Not callable through Shortstop, so no endpoint takes params: the reader only sends keys in the URL. The recorded probe on the old host answered 400 {\"status\":\"fail\",\"data\":{\"X-APP-ID\":\"Missing header\"}}, which shows the route is live. Club and league websites embed their own ids; a client key embedded in a website counts as a key and is not used. Competition 1011 in the probe is the one the old Premiership Rugby setup used; the docs' examples name the United Rugby Championship. The documentation page answered the declared agent with HTTP 200 on 2026-12-15 (second check) and confirms it: rugby union middleware \"available for all clients and partners\", production base URL rugby-union-feeds.cortextech.io, and an API key made of three values passed as the X-API-KEY, X-APP-ID and X-REALM headers on every request, otherwise 401."
+}

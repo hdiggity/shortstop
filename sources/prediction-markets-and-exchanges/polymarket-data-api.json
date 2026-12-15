@@ -1,0 +1,175 @@
+{
+  "id": "polymarket-data-api",
+  "name": "Polymarket Data API v2 (trades, price history, open interest)",
+  "operator": "Polymarket",
+  "homepage": "https://polymarket.com",
+  "docs": "https://docs.polymarket.com/api-reference/data-api/overview",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "tennis",
+      "cricket",
+      "rugby-union",
+      "golf",
+      "motorsport",
+      "boxing",
+      "handball",
+      "volleyball",
+      "lacrosse",
+      "table-tennis",
+      "darts",
+      "australian-football",
+      "esports"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "odds",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Cloudflare throttling per IP: 800 requests per 10 s across /v2, /v2/trades 300 per 10 s, /v2/prices-history 200 per 10 s, /v2/status 100 per 10 s (docs.polymarket.com/api-reference/rate-limits). A market filter takes at most 20 condition ids.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "trades",
+      "about": "Recent trades on every market of one Polymarket event (a game or futures question), newest first: outcome, side, price and size",
+      "url": "https://data-api.polymarket.com/v2/trades?event_id={eventId}&limit={limit}",
+      "format": "json",
+      "cadence_s": 5,
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "1488169",
+          "about": "Polymarket event id from polymarket-gamma-api (id of a game or futures event)"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "5",
+          "about": "How many trades, up to 1000"
+        }
+      }
+    },
+    {
+      "name": "price-history",
+      "about": "Price history of one Polymarket outcome token over a window (last hour to whole life): how the odds moved",
+      "url": "https://data-api.polymarket.com/v2/prices-history?token_id={tokenId}&interval={interval}",
+      "format": "json",
+      "params": {
+        "tokenId": {
+          "type": "slug",
+          "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+          "about": "Outcome token id from a market's clobTokenIds in polymarket-gamma-api"
+        },
+        "interval": {
+          "type": "enum",
+          "values": [
+            "1h",
+            "6h",
+            "1d",
+            "1w",
+            "1m",
+            "max"
+          ],
+          "default": "1d",
+          "example": "1d",
+          "about": "Window back from now: 1m is one month, max the market's whole life"
+        }
+      }
+    },
+    {
+      "name": "live-volume",
+      "about": "Traded volume on each market of one Polymarket event, largest first, with the event total",
+      "url": "https://data-api.polymarket.com/v2/live-volume?event_id={eventId}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "1488169",
+          "about": "Polymarket event id from polymarket-gamma-api (id of a game or futures event)"
+        }
+      }
+    },
+    {
+      "name": "trades-by-market",
+      "about": "Recent trades in up to 20 markets by condition id",
+      "url": "https://data-api.polymarket.com/v2/trades?condition={condition_id}&limit={limit}",
+      "format": "json"
+    },
+    {
+      "name": "open-interest",
+      "about": "Open interest per market by condition id, or the global figure",
+      "url": "https://data-api.polymarket.com/v2/oi",
+      "format": "json"
+    },
+    {
+      "name": "resolutions",
+      "about": "Resolution state of markets by question, condition or event",
+      "url": "https://data-api.polymarket.com/v2/resolutions",
+      "format": "json"
+    },
+    {
+      "name": "status",
+      "about": "How fresh the Data API's data is",
+      "url": "https://data-api.polymarket.com/v2/status",
+      "format": "json"
+    },
+    {
+      "name": "openapi",
+      "about": "The Data API v2 OpenAPI description",
+      "url": "https://data-api.polymarket.com/v2/openapi.json",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://data-api.polymarket.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 410: the host answers every retired v1 path, robots.txt included, with 410, so no robots rules are served."
+  },
+  "terms": {
+    "url": "https://polymarket.com/tos",
+    "summary": "Terms of Use (effective 2026-08-11) bind anyone \"connecting via an API\". They bar \"data mining tools, robots, crawlers, or similar data gathering and extraction tools to scrape or otherwise remove data from the Site, any other Interface, or Features\", and bar any use of Polymarket data \"directly or through an API\" by capital-markets firms (the list names financial technology companies) or by a \"market data distributor\" unless Polymarket agrees in writing, as well as reselling or redistributing the data to them. The developer docs separately describe these read APIs as public, with no authentication and published rate limits; nothing in the terms grants public display.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 2,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T20:10:47Z",
+    "url": "https://data-api.polymarket.com/v2/trades?limit=3",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 2910,
+    "sample_fields": [
+      "data[].condition_id",
+      "data[].token_id",
+      "data[].side",
+      "data[].price",
+      "data[].size",
+      "data[].timestamp",
+      "data[].title",
+      "data[].outcome",
+      "pagination.next_cursor"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Polymarket documents Data API v2 for outside programs with no authentication (its OpenAPI, served at /v2/openapi.json, was read today) and it answered the declared agent today with no login. v1 was retired on 2026-11-02, so v1 paths, robots.txt included, answer 410. The recorded probe (the unfiltered trade feed) passed again at 21:14Z. Called at 21:26Z with the examples: trades for event 1488169 (Spurs vs. Cavaliers tonight: five trades, the newest 6 s old, such as a buy of Spurs -4.5 at 0.55), price-history for the Yes token of \"Will Atlanta Hawks win the 2027 NBA Finals?\" over 1d (1,103 one-minute points) and live-volume for the same game (530,963 traded across 117 markets). Rechecked at 21:46-21:53Z: the probe passed, trades for event 1488169 answered five trades (the newest 6 s old) and price-history over 1d 1,125 one-minute points; the v2 OpenAPI gives these paths no security requirement and lists event_id on trades and live-volume and the interval values max, all, 1m, 1w, 1d, 6h and 1h. Event ids come from polymarket-gamma-api (id); token ids from a market's clobTokenIds there. Cache-Control is public with max-age 300 s on trades and 90 s on price history, though the trades read was fresh; latency_s is one reading from earlier today. Trade rows include the trader's wallet, display name and pseudonym; Shortstop has no use for those and should drop them. The other paths are from the OpenAPI and were not requested today, so they take no params."
+}

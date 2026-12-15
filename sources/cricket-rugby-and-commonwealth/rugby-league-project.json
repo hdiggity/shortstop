@@ -1,0 +1,126 @@
+{
+  "id": "rugby-league-project",
+  "name": "Rugby League Project",
+  "operator": "Rugby League Project (Shawn Dollin, Andrew Ferguson and Tim Costello)",
+  "homepage": "https://www.rugbyleagueproject.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "rugby-league"
+    ],
+    "competitions": [
+      "NRL",
+      "NRLW",
+      "Super League",
+      "Women's Super League",
+      "State of Origin",
+      "internationals",
+      "English league and cup since 1895/96"
+    ],
+    "data": [
+      "history",
+      "scores",
+      "stats",
+      "officials",
+      "identity",
+      "rankings",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "Rugby League Project home page with the season archive index",
+      "url": "https://www.rugbyleagueproject.org/",
+      "format": "html"
+    },
+    {
+      "name": "season-results",
+      "about": "Every rugby league game of one competition season (NRL, NRLW and the other competitions in the archive), round by round: date, score, referee, venue and crowd",
+      "url": "https://www.rugbyleagueproject.org/seasons/{season}/results.html",
+      "format": "html",
+      "cadence_s": 86400,
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "nrl-2025",
+          "about": "Competition and year as the site writes them, such as nrl-2025 or nrlw-2025"
+        }
+      }
+    },
+    {
+      "name": "season-summary",
+      "about": "One rugby league competition season summarised: premiers, runners-up, minor premiers, top try scorer and point scorer, crowds, scorelines and the ladder",
+      "url": "https://www.rugbyleagueproject.org/seasons/{season}/summary.html",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "nrlw-2025",
+          "about": "Competition and year as the site writes them, such as nrl-2025 or nrlw-2025"
+        }
+      }
+    },
+    {
+      "name": "ladder",
+      "about": "Rugby league ladder after one round of one competition season: home, away and overall played, won, lost, drawn, byes, points for and against, points",
+      "url": "https://www.rugbyleagueproject.org/seasons/{season}/round-{round}/ladder.html",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "slug",
+          "example": "nrl-2025",
+          "about": "Competition and year as the site writes them, such as nrl-2025 or nrlw-2025"
+        },
+        "round": {
+          "type": "int",
+          "example": "27",
+          "about": "Round number; the last regular round gives the final ladder"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.rugbyleagueproject.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.rugbyleagueproject.org/about",
+    "summary": "No terms of use were found on the home page or the About page. The pages carry a copyright line for the three maintainers and nothing on reuse or automated reading, so reuse rights are unknown.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:44:39Z",
+    "url": "https://www.rugbyleagueproject.org/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 97013,
+    "sample_fields": [
+      "Rugby League Project",
+      "Archive",
+      "1895/96",
+      "State of Origin"
+    ]
+  },
+  "status": "verified",
+  "notes": "A volunteer-run history archive in static HTML: NSWRL to NRL from 1908, English league and cup from 1895/96, internationals, State of Origin, NRLW and Women's Super League. robots.txt allows every path read here. Verified on 2026-12-15 with the declared agent and no login: the recorded probe (the home page) passed again at 23:08Z, and between 23:18Z and 23:19Z the 2025 NRL results (213 games, round by round, with score, referee, venue and crowd), the 2025 NRL ladder after round 27 and the 2025 NRLW season summary (premiers, top try and point scorers, crowds, ladder) answered HTTP 200 with data. Those three are callable. Finals rounds are written ef, qlf, sf, pf and gf, which the whole-number round parameter cannot reach. Pages are rebuilt once a day. Not a live source."
+}

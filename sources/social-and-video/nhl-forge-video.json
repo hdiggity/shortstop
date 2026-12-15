@@ -1,0 +1,103 @@
+{
+  "id": "nhl-forge-video",
+  "name": "NHL video content API (Forge)",
+  "operator": "National Hockey League",
+  "homepage": "https://www.nhl.com/video/",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "video",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "videos",
+      "about": "The newest NHL videos (highlights, goals, recaps, interviews): title, description, duration, publication time and tags, with the slug of each video's page on nhl.com",
+      "url": "https://forge-dapi.d3.nhle.com/v2/content/en-us/videos?context.slug=nhl&$limit={limit}",
+      "format": "json",
+      "params": {
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many videos, newest first"
+        }
+      }
+    },
+    {
+      "name": "videos-by-tag",
+      "about": "The newest NHL videos with one tag (a show, topic or season slug such as nhl-tonight, nhl-betting or 2026-27): title, description, duration, publication time and page slug",
+      "url": "https://forge-dapi.d3.nhle.com/v2/content/en-us/videos?context.slug=nhl&tags.slug={tag}&$limit={limit}",
+      "format": "json",
+      "params": {
+        "tag": {
+          "type": "slug",
+          "example": "nhl-tonight",
+          "about": "A tag slug as listed in items[].tags[].slug of the videos endpoint"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many videos, newest first"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://forge-dapi.d3.nhle.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file's Content-Signal line also says use=reference, and it disallows named AI training crawlers (GPTBot, ClaudeBot, CCBot, Google-Extended and others); ShortstopBot is not named.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://www.nhl.com/info/terms-of-service",
+    "summary": "NHL terms of service (last updated 2025-10-29, read today) allow access, use and display \"only for non-commercial, informational, personal use\", say embedded NHL content \"must be for non-commercial purposes only\", and bar \"unauthorized spidering, scraping, or harvesting of content or information\" and \"any other unauthorized automated means to compile information\". This host's robots.txt grants collecting for search, refuses AI training and leaves input to AI answers unstated. The video itself belongs to the NHL and its broadcasters: link to nhl.com, do not rehost.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:38Z",
+    "url": "https://forge-dapi.d3.nhle.com/v2/content/en-us/videos?context.slug=nhl&$limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 17987,
+    "sample_fields": [
+      "meta.generatedAt",
+      "pagination.nextUrl",
+      "items[].title",
+      "items[].slug",
+      "items[].contentDate",
+      "items[].fields.description",
+      "items[].fields.duration",
+      "items[].fields.brightcoveId",
+      "items[].tags[].slug"
+    ]
+  },
+  "status": "verified",
+  "notes": "The content store behind the video pages of nhl.com. The NHL does not document it for outside programs, so it is read as a public endpoint. robots.txt allows every path; its Content-Signal says search=yes, ai-train=no, which does not refuse this reader. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:08Z the five newest videos (the newest published at 22:49Z, \"Norwegian Cruise Line: Goals of the Week\") and the five newest tagged nhl-tonight answered HTTP 200 with data. Both endpoints are callable. Each video has title, slug, short and long description, duration, publication time, a thumbnail, tags and a Brightcove video id; the slug ends in that id. There is no media URL in the answer, so a clip is shown by linking to its page on nhl.com, not by playing it. Tags seen today were shows, topics and the season (nhl-network, nhl-now, nhl-tonight, nhl-betting, 2026-27); whether games, teams and players have tags of their own was not checked. How soon a goal clip appears after the goal was not measured (no game was on)."
+}

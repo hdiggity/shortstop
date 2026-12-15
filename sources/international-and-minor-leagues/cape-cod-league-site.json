@@ -1,0 +1,79 @@
+{
+  "id": "cape-cod-league-site",
+  "name": "Cape Cod Baseball League site",
+  "operator": "Cape Cod Baseball League (site run on MLB platform)",
+  "homepage": "https://www.capecodleague.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "Cape Cod Baseball League"
+    ],
+    "data": [
+      "news",
+      "rankings",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. Pages are cached for 60 to 180 seconds.",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "news",
+      "about": "Cape Cod Baseball League (collegiate summer baseball) home page: latest league news headlines with links, and club links",
+      "url": "https://www.capecodleague.com/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "Cape Cod Baseball League (collegiate summer baseball) standings by East and West division: wins, losses, ties, points, percentage, last ten, streak, runs scored and allowed, home and away records",
+      "url": "https://www.capecodleague.com/standings",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.capecodleague.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.capecodleague.com/about/terms-of-use",
+    "summary": "The terms of use say a user must not \"(xii) use automated scripts to collect information from or otherwise interact with this Website or the other MLB Draft League, Appalachian League and/or Cape Cod League\". They limit the content to \"private, non-commercial use\" and forbid distributing or displaying it without written permission.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:30:21Z",
+    "url": "https://www.capecodleague.com/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 798891,
+    "sample_fields": [
+      "Cape Cod Baseball League",
+      "__NEXT_DATA__",
+      "Cotuit",
+      "Hyannis"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's site on MLB's club-site platform. The host serves no robots.txt (404), so nothing objects, and both pages answered the declared agent with no login on 2026-12-15, so it is verified. The home page carries the latest news headlines and club links in its HTML and a __NEXT_DATA__ block; standings is server-rendered with the final 2026 regular-season table (dated 2 August 2026) for the East and West divisions. The season runs June to August, so nothing was live. The site names statsapi.mlb.com, where the league's games are league 565 (see mlb-stats-api-winter-and-partner-leagues); /schedule and /stats were not requested."
+}

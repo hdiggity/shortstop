@@ -1,0 +1,198 @@
+{
+  "id": "sleeper-api",
+  "name": "Sleeper API",
+  "operator": "Blitz Studios, Inc. (Sleeper)",
+  "homepage": "https://sleeper.com",
+  "docs": "https://docs.sleeper.com/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA"
+    ],
+    "data": [
+      "identity",
+      "injuries",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "The documentation asks callers to stay under 1000 calls a minute or risk an IP block.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "season-state",
+      "about": "Where the fantasy season stands on Sleeper: current season, week, season type (pre, regular, post) and the week the app shows",
+      "url": "https://api.sleeper.app/v1/state/{sport}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba"
+          ],
+          "default": "nfl",
+          "example": "nfl"
+        }
+      }
+    },
+    {
+      "name": "trending-players",
+      "about": "Fantasy players most added or dropped across all Sleeper leagues in the last hours (waiver-wire pickups and drops), as player_id and count; names come from players-by-position",
+      "url": "https://api.sleeper.app/v1/players/{sport}/trending/{trend}?lookback_hours={hours}&limit={limit}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba"
+          ],
+          "default": "nfl",
+          "example": "nfl"
+        },
+        "trend": {
+          "type": "enum",
+          "values": [
+            "add",
+            "drop"
+          ],
+          "default": "add",
+          "example": "add",
+          "about": "add for the most picked up, drop for the most released"
+        },
+        "hours": {
+          "type": "int",
+          "default": "24",
+          "example": "24",
+          "about": "How many hours back to count"
+        },
+        "limit": {
+          "type": "int",
+          "default": "25",
+          "example": "25",
+          "about": "How many players to return"
+        }
+      }
+    },
+    {
+      "name": "players",
+      "about": "Every Sleeper player of a sport keyed by player_id (about 5 MB; Sleeper asks for at most one call a day, so it is not called per question)",
+      "url": "https://api.sleeper.app/v1/players/{sport}",
+      "format": "json"
+    },
+    {
+      "name": "players-by-position",
+      "about": "NFL players at one fantasy position that Sleeper flags active, keyed by Sleeper player_id: name, team, number, depth chart, injury status and practice participation; turns the ids in rosters, matchups and trending into names (the active flag also stays on some retired players)",
+      "url": "https://api.sleeper.app/v1/players/nfl?position={position}&active=true",
+      "format": "json",
+      "params": {
+        "position": {
+          "type": "enum",
+          "values": [
+            "QB",
+            "RB",
+            "WR",
+            "TE",
+            "K",
+            "DEF",
+            "DL",
+            "LB",
+            "DB"
+          ],
+          "example": "QB",
+          "about": "Fantasy position; DL, LB and DB are defensive players for leagues that score them"
+        }
+      }
+    },
+    {
+      "name": "league",
+      "about": "One Sleeper fantasy league: name, season, status, number of teams, scoring and roster settings",
+      "url": "https://api.sleeper.app/v1/league/{leagueId}",
+      "format": "json"
+    },
+    {
+      "name": "league-rosters",
+      "about": "Every team in one Sleeper fantasy league with its owner, starters, bench and reserve player ids, and its record: wins, losses, ties, points for and against (the league's standings)",
+      "url": "https://api.sleeper.app/v1/league/{leagueId}/rosters",
+      "format": "json",
+      "params": {
+        "leagueId": {
+          "type": "slug",
+          "example": "289646328504385536",
+          "about": "Sleeper league id: the 18 or so digits in the league's address on sleeper.com (the example is the 2018 league from Sleeper's documentation)"
+        }
+      }
+    },
+    {
+      "name": "league-matchups",
+      "about": "One week's head-to-head matchups in one Sleeper fantasy league: each team's starters, players and points (two teams with the same matchup_id play each other)",
+      "url": "https://api.sleeper.app/v1/league/{leagueId}/matchups/{week}",
+      "format": "json",
+      "params": {
+        "leagueId": {
+          "type": "slug",
+          "example": "289646328504385536",
+          "about": "Sleeper league id: the 18 or so digits in the league's address on sleeper.com (the example is the 2018 league from Sleeper's documentation)"
+        },
+        "week": {
+          "type": "int",
+          "example": "1",
+          "about": "Week of the NFL season, 1 to 18; season-state gives the current one"
+        }
+      }
+    },
+    {
+      "name": "draft-picks",
+      "about": "Every pick of one Sleeper draft in order, with the player taken and the team that took him",
+      "url": "https://api.sleeper.app/v1/draft/{draftId}/picks",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.sleeper.app/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": "https://docs.sleeper.com/",
+    "summary": "The API documentation says the read-only API \"is free to use for non-commercial purposes\", needs no token, and sends commercial use to a licence; it asks for attribution where the trending data is shown. The General Terms of Use (last updated 2026-12-14, support.sleeper.com/en/articles/5486620-general-terms-of-use) bar crawling, scraping and automated access \"without the express written consent of Sleeper\" (12.1) and say no third party may retrieve data except under a written agreement \"or other approval given by Sleeper\" (12.3). The documented API is read here as that approval, for non-commercial use only.",
+    "public_display": "unclear",
+    "attribution": "Sleeper (asked for where trending data is shown)",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:12Z",
+    "url": "https://api.sleeper.app/v1/state/nfl",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 214,
+    "sample_fields": [
+      "week",
+      "season",
+      "season_type",
+      "leg",
+      "display_week",
+      "season_start_date"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: the fantasy platform's own documented, keyless, read-only API (docs.sleeper.com, read 2026-12-15), and robots.txt on api.sleeper.app holds no rules. On 2026-12-15 the recorded probe (/v1/state/nfl, week 15 of the 2026 regular season) passed again at 21:14Z and 21:51Z, and four calls answered 200 with what their about lines promise: trending-players (the 25 most-added NFL players of the last 24 hours, player_id and count), players-by-position (QB: 434,026 bytes of quarterbacks Sleeper flags active, keyed by player_id, with injury status and depth chart; the flag also covers retired players such as Matt Ryan and Ben Roethlisberger), league-rosters and league-matchups for the documentation's 2018 example league (12 teams with wins, losses and points; week 1 points for every starter). season-state's example is the probe's own URL. trending-players, players-by-position and league-rosters answered the same again at 21:51-21:52Z. league, draft-picks and the full players map were not called today, so they take no parameters; the full map is about 5 MB and Sleeper asks for one call a day at most. The documentation lists nba (and lcs) for the sport parameter; only nfl was requested. It asks callers to stay under 1000 calls a minute or risk an IP block, and to credit Sleeper where trending data is shown."
+}

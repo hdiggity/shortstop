@@ -1,0 +1,177 @@
+{
+  "id": "sidearm-sports",
+  "name": "Sidearm Sports athletics sites (University of Washington as the example school)",
+  "operator": "Sidearm Sports (Learfield), for each school",
+  "homepage": "https://sidearmsports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "NCAA, NAIA and NJCAA athletic departments on Sidearm"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "news",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "robots.txt on gohuskies.com asks for 30 s between requests (Crawl-delay: 30)",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "url": "https://gohuskies.com/sports/{sport}/schedule",
+      "format": "html",
+      "cadence_s": 30,
+      "about": "University of Washington Huskies schedule and results for one sport: date, opponent, home or away, result and score, with links to box scores (gohuskies.com, a Sidearm school site)",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "baseball",
+            "cross-country",
+            "football",
+            "mens-basketball",
+            "mens-golf",
+            "mens-rowing",
+            "mens-soccer",
+            "mens-tennis",
+            "softball",
+            "track-and-field",
+            "womens-basketball",
+            "womens-beach-volleyball",
+            "womens-golf",
+            "womens-gymnastics",
+            "womens-rowing",
+            "womens-soccer",
+            "womens-tennis",
+            "womens-volleyball"
+          ],
+          "default": "football",
+          "example": "mens-basketball",
+          "about": "The sport's path on gohuskies.com, as in its menu"
+        }
+      }
+    },
+    {
+      "name": "schedule-text",
+      "url": "https://gohuskies.com/sports/{sport}/schedule/text",
+      "format": "html",
+      "about": "The same University of Washington schedule and results for one sport as a plain-text table: date, opponent, location, time or result",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "baseball",
+            "cross-country",
+            "football",
+            "mens-basketball",
+            "mens-golf",
+            "mens-rowing",
+            "mens-soccer",
+            "mens-tennis",
+            "softball",
+            "track-and-field",
+            "womens-basketball",
+            "womens-beach-volleyball",
+            "womens-golf",
+            "womens-gymnastics",
+            "womens-rowing",
+            "womens-soccer",
+            "womens-tennis",
+            "womens-volleyball"
+          ],
+          "default": "football",
+          "example": "womens-basketball",
+          "about": "The sport's path on gohuskies.com, as in its menu"
+        }
+      }
+    },
+    {
+      "name": "rss-feeds",
+      "url": "https://gohuskies.com/rss_feeds.aspx",
+      "format": "html",
+      "about": "The list of RSS news feeds the University of Washington athletics site offers, one per sport",
+      "params": {}
+    },
+    {
+      "name": "news",
+      "about": "Newest University of Washington athletics news stories as RSS (headline, link, date, summary), for one sport or for every sport with general",
+      "url": "https://gohuskies.com/rss?path={feed}",
+      "format": "rss",
+      "params": {
+        "feed": {
+          "type": "enum",
+          "values": [
+            "general",
+            "football",
+            "mbball",
+            "wbball",
+            "bsb",
+            "softball",
+            "wvball",
+            "wbvball",
+            "msoc",
+            "wsoc",
+            "mgolf",
+            "wgolf",
+            "mten",
+            "wten",
+            "mrow",
+            "wrow",
+            "wgym",
+            "cross"
+          ],
+          "default": "general",
+          "example": "mbball",
+          "about": "The site's feed code: general (every sport), football, mbball and wbball (men's and women's basketball), bsb (baseball), softball, wvball and wbvball (volleyball, beach volleyball), msoc and wsoc (soccer), mgolf, wgolf, mten, wten, mrow, wrow, wgym (gymnastics), cross (cross country)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://gohuskies.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); asks 30 s between requests. The same group has Disallow: /services/",
+    "crawl_delay_s": 30
+  },
+  "terms": {
+    "url": "https://sidearmsports.com/terms-of-service",
+    "summary": "The Sidearm Sports terms, linked from the site footer, say the contents are for personal, noncommercial use and that Content may not be published, reproduced, distributed, displayed or otherwise exploited (sections 2.1 to 2.3, 4.2). They name RSS and API among the Services and carry no clause on robots or automated access.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:13:06Z",
+    "url": "https://gohuskies.com/sports/mens-basketball/schedule",
+    "status": 200,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 1460364,
+    "sample_fields": [
+      "game_state_display",
+      "game_center_link",
+      "location_indicator",
+      "opponent_history_path"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15: robots.txt on gohuskies.com allows these paths (Allow: / with Disallow: /services/ and Crawl-delay: 30), and every endpoint answered ShortstopBot 200, read 30 s apart. Sidearm Sports (Learfield) runs hundreds of school athletics sites, each on its own host with the same paths; the endpoints read the University of Washington's site (gohuskies.com) as the example school, and another school's sport paths and feed codes may differ. schedule is server-rendered and embeds the games as a Nuxt data payload (game_state_display, game_center_link, location_indicator, opponent, result): men's basketball showed the 12/13 loss to UCLA, 78-91, and the games to come with times, TV and live-stats links. schedule-text is one HTML table (date, time, home or away, opponent, location, tournament, result): women's basketball showed W 75-58 against Northern Colorado on 12/12. news (rss?path=, which redirects to /api/v2/rss/xml) gave 10 men's basketball stories, newest 12/13; rss-feeds lists the 18 feed codes. Live stats links point to stats.statbroadcast.com. Everything under /services/ (the scoreboard and schedule JSON handlers) is closed by robots.txt. One robots.txt read, at 22:13:39Z, was reset by the server and the next read answered; a poller waits 30 s between requests to one school's host. A second check at 22:44-22:47Z: the probe passed again; rss-feeds listed exactly the 18 feed codes of news and linked exactly the 18 sport paths of schedule; news (mbball) gave 10 stories, newest 12/13 (the 91-78 loss to UCLA). schedule-text was not requested again."
+}

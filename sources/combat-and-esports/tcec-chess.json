@@ -1,0 +1,95 @@
+{
+  "id": "tcec-chess",
+  "name": "TCEC live files",
+  "operator": "TCEC (Top Chess Engine Championship)",
+  "homepage": "https://tcec-chess.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "chess"
+    ],
+    "competitions": [
+      "TCEC seasons (computer chess)"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "live-game",
+      "about": "The TCEC computer chess game in progress (or the last one finished): event, engines, result, every move with clock, evaluation and position",
+      "url": "https://tcec-chess.com/live.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "live-game-pgn",
+      "about": "The same current TCEC game as PGN",
+      "url": "https://tcec-chess.com/live.pgn",
+      "format": "pgn"
+    },
+    {
+      "name": "crosstable",
+      "about": "Standings of the current TCEC computer chess event: each engine's score, rank, rating, games played and results against every opponent",
+      "url": "https://tcec-chess.com/crosstable.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "Every game of the current TCEC computer chess event in order: engines, result, opening, number of moves, start time and duration",
+      "url": "https://tcec-chess.com/schedule.json",
+      "format": "json",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://tcec-chess.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt, so no objection"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page: the home page links none (checked 2026-12-15), so reuse and display rules are unstated.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://tcec-chess.com/live.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 725114,
+    "sample_fields": [
+      "Headers.Event",
+      "Headers.White",
+      "Headers.Black",
+      "Headers.Result",
+      "Headers.GameStartTime",
+      "Moves[].m",
+      "Moves[].fen"
+    ]
+  },
+  "status": "verified",
+  "notes": "The data files the tcec-chess.com viewer loads, served without documentation for outside programs, so they are read as a public endpoint. There is no robots.txt (HTTP 404), so nothing objects. Engine-versus-engine chess, not human events. Checked on 2026-12-15 with the declared agent and no login: the recorded probe of live.json passed again at 22:22Z, and crosstable.json (TCEC Season 30 - GPU Middle Bonus, three engines) and schedule.json (18 games) answered HTTP 200 with data at 22:25Z. live.json (about 725 KB) holds the current or last game with every move and position; at the 19:48Z probe it was a finished Season 30 bonus game, and the file's Last-Modified header matched the game's end time to the second, so it appears to be rewritten as moves arrive. The PGN copy was not requested today, so it is not callable. No game was in progress at the probe, so no live lag was measured."
+}

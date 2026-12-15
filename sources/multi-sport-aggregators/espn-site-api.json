@@ -1,0 +1,57 @@
+{
+  "id": "espn-site-api",
+  "name": "ESPN site API",
+  "operator": "ESPN (The Walt Disney Company)",
+  "homepage": "https://www.espn.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "url": "https://site.api.espn.com/apis/site/v2/sports/{sport}/{league}/scoreboard",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://site.api.espn.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the host refuses the declared agent even for robots.txt"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: on 2026-12-15 site.api.espn.com answered HTTP 403 to the declared ShortstopBot user agent on every path tried, robots.txt included, and the data paths were not asked again; a later robots.txt read, at about 22:41Z, got 403 too. Shortstop does not disguise itself, so this source is not used. ESPN's server-rendered pages (espn-web-pages) and its RSS feeds answer the same agent."
+}

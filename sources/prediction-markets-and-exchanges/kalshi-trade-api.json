@@ -1,0 +1,216 @@
+{
+  "id": "kalshi-trade-api",
+  "name": "Kalshi Trade API v2 (public market data)",
+  "operator": "Kalshi",
+  "homepage": "https://kalshi.com",
+  "docs": "https://docs.kalshi.com/getting_started/quick_start_market_data",
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "soccer",
+      "esports"
+    ],
+    "competitions": [
+      "NFL",
+      "college football",
+      "NBA",
+      "WNBA",
+      "college basketball",
+      "MLB",
+      "NHL"
+    ],
+    "data": [
+      "markets",
+      "odds",
+      "history",
+      "schedule",
+      "live",
+      "scores",
+      "play-by-play",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "Unauthenticated public requests have their own limits, which are not published: they are charged to the caller's IP address, and the docs say to back off on 429 (docs.kalshi.com/getting_started/rate_limits). Listing responses are cached and \"can lag the exchange by several seconds\".",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "Open Kalshi game markets for one league series (NBA, NFL, NHL or MLB games): each game with its markets' yes bid, ask, last price and volume, plus the game's teams and start time",
+      "url": "https://external-api.kalshi.com/trade-api/v2/events?series_ticker={series}&status=open&limit={limit}&with_nested_markets=true&with_milestones=true",
+      "format": "json",
+      "cadence_s": 30,
+      "params": {
+        "series": {
+          "type": "slug",
+          "example": "KXNHLGAME",
+          "about": "Kalshi series ticker. Game winners: KXNBAGAME (NBA), KXNFLGAME (NFL), KXNHLGAME (NHL), KXMLBGAME (MLB); other series hold spreads, totals and futures"
+        },
+        "limit": {
+          "type": "int",
+          "default": "20",
+          "example": "3",
+          "about": "How many games, up to 200"
+        }
+      }
+    },
+    {
+      "name": "event",
+      "about": "One Kalshi game or event with every market on it and each market's yes bid, ask, last price, volume and rules",
+      "url": "https://external-api.kalshi.com/trade-api/v2/events/{eventTicker}",
+      "format": "json",
+      "params": {
+        "eventTicker": {
+          "type": "slug",
+          "example": "KXNHLGAME-26DEC15CARCBJ",
+          "about": "Event ticker from the games endpoint (events[].event_ticker): series, date and the two teams"
+        }
+      }
+    },
+    {
+      "name": "market",
+      "about": "One Kalshi market (one outcome of a game, such as a team to win): yes and no bid and ask, last price, volume, open interest, close time and rules",
+      "url": "https://external-api.kalshi.com/trade-api/v2/markets/{ticker}",
+      "format": "json",
+      "params": {
+        "ticker": {
+          "type": "slug",
+          "example": "KXNHLGAME-26DEC15CARCBJ-CBJ",
+          "about": "Market ticker from the games or event endpoint (markets[].ticker): the event ticker plus the outcome"
+        }
+      }
+    },
+    {
+      "name": "live-game",
+      "about": "Live state of one game Kalshi lists (NFL, college football, NBA, WNBA, college basketball, soccer, NHL, MLB): status, score and clock",
+      "url": "https://external-api.kalshi.com/trade-api/v2/live_data/milestone/{milestoneId}",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "milestoneId": {
+          "type": "slug",
+          "example": "3e22ef6d-4d6f-5d72-8da3-be58add6a167",
+          "about": "Milestone id of the game, from the games endpoint (milestones[].id)"
+        }
+      }
+    },
+    {
+      "name": "markets",
+      "about": "Open markets in one series, without the event grouping",
+      "url": "https://external-api.kalshi.com/trade-api/v2/markets?series_ticker={series_ticker}&status=open",
+      "format": "json"
+    },
+    {
+      "name": "orderbook",
+      "about": "Order book of one market: yes and no bid levels in dollars",
+      "url": "https://external-api.kalshi.com/trade-api/v2/markets/{ticker}/orderbook?depth={depth}",
+      "format": "json",
+      "cadence_s": 5
+    },
+    {
+      "name": "trades",
+      "about": "Recent trades in one market",
+      "url": "https://external-api.kalshi.com/trade-api/v2/markets/trades?ticker={ticker}",
+      "format": "json"
+    },
+    {
+      "name": "candlesticks",
+      "about": "Price candles (open, high, low, close) for one market over a time range",
+      "url": "https://external-api.kalshi.com/trade-api/v2/series/{series_ticker}/markets/{ticker}/candlesticks?start_ts={start_ts}&end_ts={end_ts}&period_interval={minutes}",
+      "format": "json"
+    },
+    {
+      "name": "series-list",
+      "about": "Every sports series Kalshi lists, with its ticker and title",
+      "url": "https://external-api.kalshi.com/trade-api/v2/series?category=Sports",
+      "format": "json"
+    },
+    {
+      "name": "milestones",
+      "about": "Games and other real-world occurrences Kalshi markets settle on",
+      "url": "https://external-api.kalshi.com/trade-api/v2/milestones?limit={limit}&category=Sports",
+      "format": "json"
+    },
+    {
+      "name": "live-games-batch",
+      "about": "Live state of several milestones in one request",
+      "url": "https://external-api.kalshi.com/trade-api/v2/live_data/batch",
+      "format": "json"
+    },
+    {
+      "name": "game-stats",
+      "about": "Play-by-play of one game by period, for the sports the docs list",
+      "url": "https://external-api.kalshi.com/trade-api/v2/live_data/milestone/{milestone_id}/game_stats",
+      "format": "json"
+    },
+    {
+      "name": "sports-filters",
+      "about": "Sports, competitions and scopes Kalshi uses to filter its sports markets",
+      "url": "https://external-api.kalshi.com/trade-api/v2/search/filters_by_sport",
+      "format": "json"
+    },
+    {
+      "name": "historical-markets",
+      "about": "Settled markets past the live cutoff",
+      "url": "https://external-api.kalshi.com/trade-api/v2/historical/markets",
+      "format": "json"
+    },
+    {
+      "name": "historical-trades",
+      "about": "Trades past the live cutoff",
+      "url": "https://external-api.kalshi.com/trade-api/v2/historical/trades",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://external-api.kalshi.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the API host serves no robots.txt. api.elections.kalshi.com, the second production host, also answered 404."
+  },
+  "terms": {
+    "url": "https://kalshi.com/developer-agreement",
+    "summary": "Not read. Kalshi's docs name this Developer Agreement as the terms for API use, but kalshi.com answered HTTP 429 with a \"Vercel Security Checkpoint\" page to the declared user agent, for /robots.txt and for the agreement. What it allows for storing, redistributing or showing market data is unverified.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:10:47Z",
+    "url": "https://external-api.kalshi.com/trade-api/v2/events?series_ticker=KXNBAGAME&status=open&limit=3&with_nested_markets=true&with_milestones=true",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 36054,
+    "sample_fields": [
+      "events[].event_ticker",
+      "events[].title",
+      "events[].series_ticker",
+      "events[].markets[].ticker",
+      "events[].markets[].yes_bid_dollars",
+      "events[].markets[].yes_ask_dollars",
+      "events[].markets[].last_price_dollars",
+      "events[].markets[].volume_fp",
+      "milestones[].id",
+      "milestones[].type",
+      "milestones[].start_date",
+      "milestones[].details.status"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified: Kalshi documents these market-data reads as public (its OpenAPI gives them no security requirement) and they answered the declared agent today with no login. The recorded probe (three open NBA games) passed again at 21:14Z. Called at 21:23-21:24Z with the examples: games for KXNHLGAME (three NHL games tonight, each with one market per team and a hockey_match milestone), event KXNHLGAME-26DEC15CARCBJ (Carolina vs Columbus, two markets), market KXNHLGAME-26DEC15CARCBJ-CBJ (\"Columbus wins\", yes bid 0.29, ask 0.30) and live-game for that game's milestone (status scheduled, 0-0, period 1, 20:00 left, provider statsperform). Rechecked at 21:46-21:51Z: the probe passed, games for KXNHLGAME again led with Carolina at Columbus, live-game for its milestone answered status scheduled, 0-0, period 1, 20:00 left, and the market-data quick start names external-api.kalshi.com and says no authentication headers are needed. Prices are dollar strings (*_dollars) and sizes fixed-point strings (*_fp). Responses carry Cache-Control: public, max-age 15 s for the games list, 5 s for an event or market and 1 s for live data. The other endpoints are from the docs and were not requested today, so they take no params; among them game-stats, the play-by-play the docs list for NFL, college football, NBA, WNBA, college basketball, soccer, NHL and MLB. Earlier today the order book also answered without a login on the second host (api.elections.kalshi.com), and a milestones call filtered by competition \"Pro Basketball (M)\" came back empty, so filter milestones by type or related event instead. kalshi.com itself (the website, not this API host) turned the declared agent away with 429. Kalshi's WebSocket needs an API key and is not listed here."
+}

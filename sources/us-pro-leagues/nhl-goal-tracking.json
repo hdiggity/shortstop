@@ -1,0 +1,27 @@
+{
+  "id": "nhl-goal-tracking",
+  "name": "NHL goal tracking replays",
+  "operator": "National Hockey League",
+  "homepage": "https://www.nhl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": { "sports": ["ice-hockey"], "competitions": ["NHL"], "data": ["play-by-play"] },
+  "access": { "auth": "none", "env": [], "signup": null, "cost": "free", "documented": false, "limits": "" },
+  "endpoints": [
+    { "name": "puck and player positions through one goal", "url": "https://wsr.nhle.com/sprites/{season}/{gameId}/ev{eventId}.json", "format": "json" }
+  ],
+  "robots": { "url": "https://wsr.nhle.com/robots.txt", "verdict": "allowed", "checked": "2026-12-15", "note": "Allow: / (group *); usage: search=yes, ai-train=no", "signals": "search=yes, ai-train=no" },
+  "terms": { "url": "https://www.nhl.com/info/terms-of-service", "summary": "Not read for this host.", "public_display": "unclear", "attribution": "", "checked": "2026-12-15" },
+  "freshness": { "latency_s": null, "basis": "unknown" },
+  "probe": {
+    "at": "2026-12-15T19:42:45Z",
+    "url": "https://wsr.nhle.com/sprites/20262027/2026020532/ev255.json",
+    "status": 403,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 2523,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: robots.txt allows the path and its usage line (search=yes, ai-train=no) does not refuse this reader, but on 2026-12-15 wsr.nhle.com answered the declared agent with HTTP 403 Access Denied (the probe recorded here), so it was not asked again. The play-by-play feed of nhl-api-web links one of these files per goal (pptReplayUrl). Shortstop does not disguise itself, so goals are drawn from the play-by-play position only."
+}

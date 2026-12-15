@@ -1,0 +1,106 @@
+{
+  "id": "hockeytech-feed",
+  "name": "HockeyTech LeagueStat feed",
+  "operator": "HockeyTech",
+  "homepage": "https://www.hockeytech.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "AHL",
+      "ECHL",
+      "PWHL"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "play-by-play"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "HOCKEYTECH_AHL_KEY",
+      "HOCKEYTECH_ECHL_KEY",
+      "HOCKEYTECH_PWHL_KEY"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "Each league has its own client_code and key. No public signup: a key has to come from HockeyTech or the league.",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "ahl-scoreboard",
+      "about": "AHL (American Hockey League) live and recent games: score, period and clock for each game",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=ahl&key={HOCKEYTECH_AHL_KEY}&fmt=json",
+      "format": "json",
+      "cadence_s": 15,
+      "params": {}
+    },
+    {
+      "name": "echl-scoreboard",
+      "about": "ECHL live and recent games: score, period and clock for each game",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=echl&key={HOCKEYTECH_ECHL_KEY}&fmt=json",
+      "format": "json",
+      "cadence_s": 15,
+      "params": {}
+    },
+    {
+      "name": "pwhl-scoreboard",
+      "about": "PWHL (Professional Women's Hockey League) live and recent games: score, period and clock for each game",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=pwhl&key={HOCKEYTECH_PWHL_KEY}&fmt=json",
+      "format": "json",
+      "cadence_s": 15,
+      "params": {}
+    },
+    {
+      "name": "ahl-schedule",
+      "about": "The AHL season schedule: dates, teams and results",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=schedule&client_code=ahl&key={HOCKEYTECH_AHL_KEY}&fmt=json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "ahl-game-summary",
+      "about": "One AHL game in detail: goals, penalties, shots by period and the box score",
+      "url": "https://lscluster.hockeytech.com/feed/index.php?feed=statviewfeed&view=gameSummary&game_id={gameId}&client_code=ahl&key={HOCKEYTECH_AHL_KEY}&fmt=json",
+      "format": "json",
+      "cadence_s": 10
+    }
+  ],
+  "robots": {
+    "url": "https://lscluster.hockeytech.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms for the feed were found: HockeyTech does not document it publicly, and the terms of the league sites that embed it were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:54Z",
+    "url": "https://lscluster.hockeytech.com/feed/index.php?feed=modulekit&view=scorebar&client_code=ahl&fmt=json",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 12,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "HockeyTech's LeagueStat platform is the stats system behind the AHL, ECHL and PWHL sites, so one adapter covers all three. HockeyTech is the leagues' stats vendor, not a league, so the tier is licensed. The feed has no public documentation and no public signup: each league's client code comes with its own key, which has to come from HockeyTech or the league, so it is needs-key. Without a key the feed answers HTTP 200 with the text \"Invalid key.\"; the recorded keyless probe answered that way again on 2026-12-15 at 22:23Z. Each league's key also sits in its public web pages, and Shortstop treats those as keys: it does not lift one. Callable endpoints: params from documentation, not called. HockeyTech publishes no documentation, so the paths are the community-documented ones, and none could be called without a key. The scoreboards and the AHL schedule take no parameter beyond the key; the game summary is not callable until a key shows which game ids it takes. The same views are expected for the ECHL and PWHL schedules and game summaries."
+}

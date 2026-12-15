@@ -1,0 +1,108 @@
+{
+  "id": "livesoccertv-schedules",
+  "name": "Live Soccer TV",
+  "operator": "LiveSoccerTV.com",
+  "homepage": "https://www.livesoccertv.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Premier League",
+      "La Liga",
+      "Bundesliga",
+      "Serie A",
+      "Ligue 1",
+      "Major League Soccer",
+      "UEFA Champions League"
+    ],
+    "data": [
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule-today",
+      "about": "Today's soccer matches worldwide with kick-off time, live minute or full-time marker, and which TV channels and streams carry each one",
+      "url": "https://www.livesoccertv.com/schedules/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "Soccer matches worldwide on one date with kick-off time and which TV channels and streams carry each one",
+      "url": "https://www.livesoccertv.com/schedules/{date}/",
+      "format": "html",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-16",
+          "about": "The day; the page lists that day's matches"
+        }
+      }
+    },
+    {
+      "name": "competition",
+      "about": "Recent and upcoming matches of one soccer competition (Premier League, La Liga, Champions League, MLS and others) with kick-off times and the TV channels and streams for each",
+      "url": "https://www.livesoccertv.com/competitions/{country}/{competition}/",
+      "format": "html",
+      "params": {
+        "country": {
+          "type": "slug",
+          "example": "england",
+          "about": "The competition's country or region as in the site's competition links: england, spain, germany, italy, france, portugal, united-states, international and so on"
+        },
+        "competition": {
+          "type": "slug",
+          "example": "premier-league",
+          "about": "The competition's slug in the site's links: premier-league, primera-division (La Liga), bundesliga, serie-a, ligue-1, major-league-soccer, uefa-champions-league and so on"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.livesoccertv.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /schedules/, /schedules/<date>/ or /competitions/; the file states no usage preference."
+  },
+  "terms": {
+    "url": "https://www.livesoccertv.com/disclaimer/",
+    "summary": "The site's disclaimer (read today) says: \"Downloading, printing or copying of any content from this web site is permitted only for the purposes of personal use in which case you must acknowledge the source of the material. All other uses of the content are expressly prohibited.\" It does not mention automated reading. Showing its listings to others is refused.",
+    "public_display": "no",
+    "attribution": "Acknowledge LiveSoccerTV.com as the source; the disclaimer requires it even for personal use.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:39Z",
+    "url": "https://www.livesoccertv.com/schedules/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 254444,
+    "sample_fields": [
+      "tr.matchrow",
+      "tr.matchrow.data-ko",
+      "tr.matchrow.data-has-tv",
+      "a./match/",
+      "a./channels/"
+    ]
+  },
+  "status": "verified",
+  "notes": "Which channel or stream carries a soccer match, by country: a web page people read, so it is read as a public page. robots.txt allows the schedule and competition pages and states no usage preference, and the site answered the declared agent without a login. Verified on 2026-12-15: the recorded probe passed again at 23:06Z, and between 23:09Z and 23:10Z today's schedule, the schedule for 2026-12-16 (23 match rows, 263 channel links) and the Premier League page (14 match rows from 2026-12-13 on, 172 channel links) answered HTTP 200. All three endpoints are callable. Each match is a table row (class matchrow, plus livematch while in play) with a kick-off time (data-ko, no time zone given), a live-minute or FT marker (data-timer), a flag for whether TV listings exist (data-has-tv) and links to the match page and to channel pages (Peacock, Paramount Plus and MLS Season Pass on Apple TV among them). Competition slugs are the site's own and not always the common name (La Liga is spain/primera-division). Match pages were not requested."
+}

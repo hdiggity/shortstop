@@ -1,0 +1,68 @@
+{
+  "id": "tbf-site",
+  "name": "Turkish Basketball Federation website",
+  "operator": "Türkiye Basketbol Federasyonu (TBF)",
+  "homepage": "https://www.tbf.org.tr",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "Basketbol Süper Ligi (BSL)",
+      "Kadınlar Basketbol Süper Ligi",
+      "Turkish Cup"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "TBF home page: Turkish leagues' fixtures, results and standings",
+      "url": "https://www.tbf.org.tr/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.tbf.org.tr/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: under this registry's rules the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:18:54Z",
+    "url": "https://www.tbf.org.tr/",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 5074,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "Blocked by its own servers (rule B). On 2026-12-15T21:18:54Z the home page answered the declared agent 403 with a Cloudflare challenge page (\"Just a moment...\", cf-mitigated: challenge); robots.txt answered 403 too. One request, not retried. The federation runs the Basketbol Süper Ligi's official results and statistics; none of it was seen today."
+}

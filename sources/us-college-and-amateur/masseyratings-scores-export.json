@@ -1,0 +1,62 @@
+{
+  "id": "masseyratings-scores-export",
+  "name": "Massey Ratings score export",
+  "operator": "Kenneth Massey",
+  "homepage": "https://masseyratings.com",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "basketball",
+      "american-football",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NCAA",
+      "NAIA"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published"
+  },
+  "endpoints": [
+    {
+      "name": "games-export",
+      "url": "https://masseyratings.com/scores.php?s={season}&sub={division}&all=1&mode=3&format=1",
+      "format": "csv",
+      "about": "Every game of one season and level as fixed-width text or CSV (date, teams, home marker, scores, flags)"
+    }
+  ],
+  "robots": {
+    "url": "https://masseyratings.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /scores.php* (group *); the same group also disallows /cgi-bin/ and /data/. No usage preference is stated."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the data pages are closed by robots.txt.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: Disallow: /scores.php* for every agent covers this export (checked again 2026-12-15), and /data/ is closed too. The help page for the export (masseyratings.com/scorehelp.htm, read on 2026-12-15 and again at 23:30Z) describes its fixed-width and Matlab CSV formats and says the data are intended for use with databases, spreadsheets or other software, but it is a format guide for files people download, not an API reference inviting programs to call scores.php, so the documented-API exception does not apply. Nothing under the closed paths was requested. The rating pages are a separate question: see masseyratings-ratings."
+}

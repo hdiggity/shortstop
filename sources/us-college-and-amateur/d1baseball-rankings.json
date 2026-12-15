@@ -1,0 +1,92 @@
+{
+  "id": "d1baseball-rankings",
+  "name": "D1Baseball",
+  "operator": "D1Baseball.com",
+  "homepage": "https://d1baseball.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "NCAA Division I baseball"
+    ],
+    "data": [
+      "rankings",
+      "scores",
+      "news",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "rankings",
+      "about": "The D1Baseball Top 25 for NCAA Division I college baseball: rank and team, with the date it was last updated",
+      "url": "https://d1baseball.com/rankings/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "news",
+      "about": "Newest D1Baseball college baseball stories as RSS: headline, link, date and summary (rankings, transfers, coaching changes, previews)",
+      "url": "https://d1baseball.com/feed/",
+      "format": "rss",
+      "params": {}
+    },
+    {
+      "name": "team",
+      "about": "One NCAA Division I baseball team's season: overall, home, away, neutral and conference record, RPI and strength-of-schedule ranks, and record against RPI tiers",
+      "url": "https://d1baseball.com/team/{team}/",
+      "format": "html",
+      "params": {
+        "team": {
+          "type": "slug",
+          "example": "alabama",
+          "about": "The team's path on d1baseball.com, as linked from the rankings (alabama, floridast, gatech)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://d1baseball.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *): the file disallows only /wp-admin/, the cart, checkout and account pages"
+  },
+  "terms": {
+    "url": "https://d1baseball.com/terms-of-service/",
+    "summary": "The terms say \"You shall not use any robot, spider or other automated process to monitor, data mine or copy the Site or Services or information\", with a $500 excessive-use fee, and bar using the site to provide database services to third parties.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:24:49Z",
+    "url": "https://d1baseball.com/rankings/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 227749,
+    "sample_fields": [
+      "D1Baseball Top 25",
+      "standings rankings",
+      "More on the Top 25"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified on 2026-12-15: robots.txt allows these paths and each endpoint answered ShortstopBot 200 with its data, no login asked. rankings is one table of the Top 25 (rank, team) headed \"Updated June 1, 2026\": the last poll of the 2026 season, since college baseball is out of season until February. news (the WordPress feed) gave 25 stories, newest 2026-12-15 20:00 UTC (fall reports, transfers). team gave Alabama's 2026 season: overall 42-21, home, away, neutral and conference records, RPI 6 and SOS 3, and record against RPI tiers. Scores and statistics pages exist (/scores/, /statistics/) and were not requested; scores are empty out of season. A second check at 22:44-22:48Z: the probe passed again; rankings showed the Top 25 headed Updated June 1, 2026 (Oklahoma first), team (alabama) the same 2026 season (42-21, RPI 6, SOS 3), and news 25 stories, newest 2026-12-15 20:00 UTC."
+}

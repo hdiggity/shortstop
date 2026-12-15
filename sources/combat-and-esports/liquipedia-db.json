@@ -1,0 +1,90 @@
+{
+  "id": "liquipedia-db",
+  "name": "LiquipediaDB API",
+  "operator": "Liquipedia (Team Liquid)",
+  "homepage": "https://liquipedia.net",
+  "docs": "https://liquipedia.net/api-terms-of-use",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "esports",
+      "counter-strike",
+      "dota-2",
+      "league-of-legends",
+      "valorant",
+      "rocket-league",
+      "overwatch",
+      "call-of-duty",
+      "fighting-games",
+      "teamfight-tactics"
+    ],
+    "competitions": [
+      "All Liquipedia wikis"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "history",
+      "rankings",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "LIQUIPEDIA_DB_API_KEY"
+    ],
+    "signup": "https://liquipedia.net/api",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "The rate limit of the plan granted; plans and prices could not be read on 2026-12-15 (liquipedia.net/api answered the declared agent with a challenge page).",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "match",
+      "about": "Esports matches on one Liquipedia wiki (Counter-Strike, Dota 2, Valorant, League of Legends and more) filtered by date, team or tournament: opponents, scores, format and stream links",
+      "url": "https://api.liquipedia.net/api/v3/match?wiki={wiki}&conditions={conditions}&limit={limit}",
+      "format": "json"
+    },
+    {
+      "name": "tournament",
+      "about": "Esports tournaments on one Liquipedia wiki: name, tier, dates, prize pool, location and winner",
+      "url": "https://api.liquipedia.net/api/v3/tournament?wiki={wiki}&conditions={conditions}&limit={limit}",
+      "format": "json"
+    },
+    {
+      "name": "team",
+      "about": "Esports teams on one Liquipedia wiki: name, region, roster links and earnings",
+      "url": "https://api.liquipedia.net/api/v3/team?wiki={wiki}&conditions={conditions}&limit={limit}",
+      "format": "json"
+    },
+    {
+      "name": "player",
+      "about": "Esports players on one Liquipedia wiki: in-game name, real name, nationality, team and earnings",
+      "url": "https://api.liquipedia.net/api/v3/player?wiki={wiki}&conditions={conditions}&limit={limit}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.liquipedia.net/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *); no usage preferences stated"
+  },
+  "terms": {
+    "url": "https://liquipedia.net/api-terms-of-use",
+    "summary": "API Terms of Use (read 2026-12-15): access is granted \"upon approved request\" for use in your own projects, within the plan's rate limit, with keys not shared; content is CC-BY-SA 3.0 and Liquipedia must be credited; results should be cached.",
+    "public_display": "yes",
+    "attribution": "Liquipedia, CC-BY-SA 3.0",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "The data route Liquipedia offers outside programs: LiquipediaDB, given with a key on approved request, so it is a documented API that needs a key. Liquipedia's API terms page (liquipedia.net/api-terms-of-use, read again at 23:36:36Z on 2026-12-15) says that upon approved request Liquipedia \"grants access to the information in our wikis through the LiquipediaDB API for use in your own projects\", within the rate limit of the plan, that its documentation is available after logging in to the LiquipediaDB Dashboard, and that anyone \"interested in using data from Liquipedia\" for purposes other than editing should use this API rather than the MediaWiki API. robots.txt on api.liquipedia.net disallows every path: recorded, and the documented-api exception applies. The API itself was not requested. liquipedia.net/api, the page that describes access and plans, answered the declared agent with HTTP 403 and a \"Verify you are human\" challenge on 2026-12-15, so cost and plans could not be read there; a third-party client's documentation (liquipydia) says access is free for educational, non-commercial open-source and community projects and paid (Basic, Premium, Enterprise) for commercial use. The four v3 paths listed are the form third-party clients use (/api/v3/{datatype}?wiki=&conditions=&limit=), not confirmed against Liquipedia's own reference, which needs a login, so they take no parameters: their conditions are written as [[field::value]], which no typed parameter can carry, and how the key is sent (a request header in those clients, not the URL) was not confirmed. The keyless MediaWiki API (liquipedia-mediawiki) is blocked: robots.txt disallows it and the same terms page reserves it for editing."
+}

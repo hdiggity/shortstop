@@ -1,0 +1,154 @@
+{
+  "id": "sofascore-api",
+  "name": "Sofascore app API",
+  "operator": "Sofascore",
+  "homepage": "https://www.sofascore.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "basketball",
+      "tennis",
+      "ice-hockey",
+      "american-football",
+      "baseball",
+      "cricket",
+      "rugby-union",
+      "rugby-league",
+      "handball",
+      "volleyball",
+      "table-tennis",
+      "esports",
+      "futsal",
+      "darts",
+      "snooker",
+      "badminton",
+      "australian-football",
+      "floorball",
+      "water-polo",
+      "beach-volleyball",
+      "mma"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "play-by-play",
+      "venues",
+      "officials"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "live-scores",
+      "about": "Every game in play now in one sport (soccer, basketball, tennis, ice hockey, cricket and more), worldwide: live score, period, status, both teams, competition and round",
+      "url": "https://api.sofascore.com/api/v1/sport/{sport}/events/live",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "football",
+            "basketball",
+            "tennis",
+            "ice-hockey",
+            "american-football",
+            "baseball",
+            "cricket",
+            "rugby",
+            "handball",
+            "volleyball",
+            "table-tennis",
+            "esports",
+            "futsal",
+            "darts",
+            "snooker",
+            "badminton",
+            "aussie-rules",
+            "floorball",
+            "waterpolo",
+            "beach-volley",
+            "mma"
+          ],
+          "default": "football",
+          "example": "football",
+          "about": "Sofascore's sport name: football is soccer, rugby holds both codes, aussie-rules is Australian football"
+        }
+      }
+    },
+    {
+      "name": "game",
+      "about": "One game in detail: score by period, status, both teams with managers, competition, season, round, venue and referee",
+      "url": "https://api.sofascore.com/api/v1/event/{eventId}",
+      "format": "json",
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "17625399",
+          "about": "Game id from live-scores (events[].id)"
+        }
+      }
+    },
+    {
+      "name": "game-incidents",
+      "about": "Everything that happened in one game in order: goals, cards, substitutions, period ends, with the minute and the running score",
+      "url": "https://api.sofascore.com/api/v1/event/{eventId}/incidents",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "eventId": {
+          "type": "int",
+          "example": "17625399",
+          "about": "Game id from live-scores (events[].id)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.sofascore.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /api/v1/sport/{sport}/events/live or /api/v1/event/{id}. The file disallows /*/standings/ and every path with a date from 2017 to 2025 in it (/*/2017- to /*/2025-) for every agent, and every path for Bytespider; no usage preferences, no crawl delay."
+  },
+  "terms": {
+    "url": "https://www.sofascore.com/terms-and-conditions",
+    "summary": "The page is script-rendered: it answered the declared agent with HTTP 200 but no terms text. Two web searches of that page on 2026-12-15 report that it prohibits using the site's content 'by embedding, aggregating, scraping or reproducing it without express consent' and prohibits loading its servers with automated requests.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:10:12Z",
+    "url": "https://api.sofascore.com/api/v1/sport/football/events/live",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 53681,
+    "sample_fields": [
+      "events[].id",
+      "events[].slug",
+      "events[].startTimestamp",
+      "events[].tournament",
+      "events[].homeTeam",
+      "events[].homeScore",
+      "events[].status"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows the paths used and the API answered the declared agent with no login. live-scores (football) at 22:10:12Z: 200, 53,681 bytes, 13 games in play, cache-control max-age=5. game for event 17625399 (Copa del Rey round of 32, Antequera 1-1 Villarreal, in extra time) at 22:10:49Z: 200, 9,437 bytes with score by period, venue and referee. game-incidents for the same game at 22:11:17Z: 200, 35,831 bytes, 23 incidents. It is the undocumented backend of the Sofascore apps, so access.basis is public-endpoint. Not kept: standings, because robots.txt disallows /*/standings/ (the tool refused it before any request); and scheduled-events by date (/api/v1/sport/football/scheduled-events/2026-12-15), which answered 404 Not found on both api.sofascore.com and www.sofascore.com today. Re-checked the same evening: the probe passed at 22:46:11Z, game 17625399 answered 200 at 22:46:30Z (finished, decided on penalties, with venue and referee), and live-scores for basketball answered 200 at 22:46:36Z with 9 games in play. Only football and basketball were called; the other sport values are from the site menu. Latency behind the match was not measured."
+}

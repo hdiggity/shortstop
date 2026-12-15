@@ -1,0 +1,62 @@
+{
+  "id": "colorado-division-of-gaming-sports-betting",
+  "name": "Colorado Division of Gaming sports betting proceeds",
+  "operator": "Colorado Division of Gaming",
+  "homepage": "https://sbg.colorado.gov",
+  "docs": null,
+  "kind": "bulk",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "markets",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "sports-betting-proceeds",
+      "about": "Colorado sports betting handle, net proceeds and taxes by month, with handle by sport",
+      "url": "https://sbg.colorado.gov/sports-betting-proceeds",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://sbg.colorado.gov/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge refused the declared agent the robots file itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:17:10Z",
+    "url": "https://sbg.colorado.gov/sports-betting-proceeds",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 919,
+    "sample_fields": []
+  },
+  "status": "blocked",
+  "notes": "The site refuses the declared agent: the proceeds page answered 403 \"Request blocked\" from CloudFront, and robots.txt answered 403. Asked once."
+}

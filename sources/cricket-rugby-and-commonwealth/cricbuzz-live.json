@@ -1,0 +1,56 @@
+{
+  "id": "cricbuzz-live",
+  "name": "Cricbuzz",
+  "operator": "Cricbuzz (Times Internet)",
+  "homepage": "https://www.cricbuzz.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "live scores page",
+      "url": "https://www.cricbuzz.com/cricket-match/live-scores",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.cricbuzz.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 (Access Denied) for robots.txt itself"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The edge refused the declared agent, so the terms were not needed to decide.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 the Akamai edge answered 403 \"Access Denied\" to the declared ShortstopBot agent for both robots.txt and the live scores page; an earlier pass the same day recorded the same refusal on another path. Shortstop does not disguise itself, so this source is not used."
+}

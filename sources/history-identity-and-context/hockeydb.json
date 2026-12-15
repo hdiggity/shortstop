@@ -1,0 +1,93 @@
+{
+  "id": "hockeydb",
+  "name": "The Internet Hockey Database (HockeyDB)",
+  "operator": "hockeydb.com",
+  "homepage": "https://www.hockeydb.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL",
+      "AHL",
+      "ECHL",
+      "OHL",
+      "WHL",
+      "QMJHL",
+      "NCAA",
+      "KHL",
+      "SHL"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published that were read today",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "player",
+      "about": "One hockey player's career in every league he played (junior, college, minor, European and NHL): season-by-season regular-season and playoff games, goals, assists, points and penalty minutes, with birth date and place, position and draft",
+      "url": "https://www.hockeydb.com/ihdb/stats/pdisplay.php?pid={playerId}",
+      "format": "html",
+      "params": {
+        "playerId": {
+          "type": "int",
+          "example": "2035",
+          "about": "HockeyDB player id, the pid in its player URLs (2035 is Wayne Gretzky)"
+        }
+      }
+    },
+    {
+      "name": "leagues",
+      "about": "Every league HockeyDB covers, linking to each league's seasons, standings and team rosters",
+      "url": "https://www.hockeydb.com/ihdb/stats/leagues.html",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.hockeydb.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "hockeydb.com",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:32Z",
+    "url": "https://www.hockeydb.com/ihdb/stats/pdisplay.php?pid=2035",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 40206,
+    "sample_fields": [
+      "Regular Season",
+      "Playoffs",
+      "Born"
+    ]
+  },
+  "status": "verified",
+  "notes": "A long-running reference for hockey careers across junior, college, minor, European and NHL leagues, read as public pages. robots.txt allows everything and states search=yes, ai-train=no; this reader looks a page up to answer one question and trains nothing, so the training refusal does not apply. On 2026-12-15 the probe and the player call (pid 2035, Wayne Gretzky) answered 200, and leagues answered 200 with the all-time league list. Player ids appear in its page URLs; no search endpoint is listed."
+}

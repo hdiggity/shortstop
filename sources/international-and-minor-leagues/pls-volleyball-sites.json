@@ -1,0 +1,115 @@
+{
+  "id": "pls-volleyball-sites",
+  "name": "Polska Liga Siatkówki sites (TAURON Liga, TAURON Liga Kobiet)",
+  "operator": "Polska Liga Siatkówki S.A.",
+  "homepage": "https://www.pls.pl",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "volleyball"
+    ],
+    "competitions": [
+      "TAURON Liga (men, PlusLiga until 2026)",
+      "TAURON Liga Kobiet (women)"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "games",
+      "about": "TAURON Liga (Polish men's top volleyball league, called PlusLiga until 2026) games of one season, round by round: date, clubs, set scores, each with its game id",
+      "url": "https://www.tauronliga.pl/games/tour/{season}/nocookies/1.html",
+      "format": "html",
+      "params": {
+        "season": {
+          "type": "int",
+          "default": "53",
+          "example": "53",
+          "about": "Season id: 53 is 2026/2027, 52 2025/2026, 47 2024/2025"
+        }
+      }
+    },
+    {
+      "name": "games-women",
+      "about": "TAURON Liga Kobiet (Polish women's top volleyball league) games of the current season, round by round: date, clubs, set scores, each with its game id",
+      "url": "https://www.tauronligakobiet.pl/games.html",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "standings",
+      "about": "TAURON Liga (Polish men's top volleyball league, PlusLiga until 2026) standings of the current season after each round: points, matches won and lost, sets and rally points with ratios, results by score",
+      "url": "https://www.tauronliga.pl/table.html",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "game",
+      "about": "One TAURON Liga (Polish men's volleyball) game: result, set scores with durations, MVP, referees, attendance and statistics once played; lineups only before",
+      "url": "https://www.tauronliga.pl/games/action/show/id/{gameId}.html",
+      "format": "html",
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "1104860",
+          "about": "Game id from games (the /games/action/show/id/ link of a game)"
+        }
+      }
+    },
+    {
+      "name": "standings-women",
+      "about": "TAURON Liga Kobiet (Polish women's top volleyball league) standings of the current season after each round: points, matches won and lost, sets and rally points with ratios, results by score",
+      "url": "https://www.tauronligakobiet.pl/table.html",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.tauronliga.pl/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *). www.tauronligakobiet.pl gives the same answer, and www.plusliga.pl redirects to www.tauronliga.pl."
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page was found linked from the games page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:23:12Z",
+    "url": "https://www.tauronliga.pl/games/tour/53/nocookies/1.html",
+    "status": 200,
+    "content_type": "text/html;charset=utf-8",
+    "bytes": 833619,
+    "sample_fields": [
+      "TAURON Liga",
+      "Mecze",
+      "data-game-id",
+      "ZAKSA"
+    ]
+  },
+  "status": "verified",
+  "notes": "The Polish volleyball league company's two league sites, plain HTML in Polish. The men's league, PlusLiga until 2026, is now TAURON Liga at www.tauronliga.pl (www.plusliga.pl redirects there); the women's league is TAURON Liga Kobiet at www.tauronligakobiet.pl. An earlier note had these the wrong way round. Both sites send a client without cookies to a /nocookies/1.html copy of each page, which answers 200. robots.txt on both allows every path. Verified on 2026-12-15: the men's 2026/2027 games (season 53) answered 200 as the probe; the men's and women's tables and the women's games answered 200 through that redirect; game 1104860 (Aluron CMC Warta Zawiercie 3, Jastrzębie Barkom 0, 24.11.2026) answered 200 with set scores (25-17, 25-23, 27-25) and statistics, and game 1104898, not yet played, with lineups only. No game was followed live, so latency was not measured. A second check at 21:50-21:56Z repeated game 1104860 (MVP Kamil Rychlicki, 1,500 spectators, referees named), both tables and the women's games, each 200 after the redirect."
+}

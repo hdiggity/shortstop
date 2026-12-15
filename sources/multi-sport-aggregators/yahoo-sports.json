@@ -1,0 +1,139 @@
+{
+  "id": "yahoo-sports",
+  "name": "Yahoo Sports",
+  "operator": "Yahoo",
+  "homepage": "https://sports.yahoo.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "College football",
+      "Men's college basketball"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "rankings",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard",
+      "about": "Today's games in one league on Yahoo Sports (NFL, NBA, MLB, NHL, college football and basketball; this week's for the NFL and college football): teams, start time, live or final score",
+      "url": "https://sports.yahoo.com/{league}/scoreboard/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball"
+          ],
+          "default": "nba",
+          "example": "nba",
+          "about": "Yahoo Sports' league path: nfl, nba, mlb, nhl, college-football, college-basketball (men's)"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "Current standings for one league on Yahoo Sports (NFL, NBA, MLB, NHL): every team's record, home and away records, last ten and streak, by conference or division",
+      "url": "https://sports.yahoo.com/{league}/standings/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl"
+          ],
+          "example": "nba",
+          "about": "Yahoo Sports' league path"
+        }
+      }
+    },
+    {
+      "name": "odds",
+      "about": "Betting lines for the coming games in one league on Yahoo Sports (NFL, NBA, MLB, NHL, college football and basketball): point spread, total (over/under) and money line for each game",
+      "url": "https://sports.yahoo.com/{league}/odds/",
+      "format": "html",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "nba",
+            "mlb",
+            "nhl",
+            "college-football",
+            "college-basketball"
+          ],
+          "example": "nba",
+          "about": "Yahoo Sports' league path"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://sports.yahoo.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /{league}/scoreboard/, /{league}/standings/ or /{league}/odds/. For every agent the file disallows internal paths (/api/, /_td_api/, /caas/, /site/ and others); it disallows every path for 43 named agents, among them anthropic-ai, ClaudeBot, Claude-Web, ChatGPT-User, GPTBot, PerplexityBot and Google-Extended. ShortstopBot is not named. No usage preferences, no crawl delay."
+  },
+  "terms": {
+    "url": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+    "summary": "The Yahoo Terms of Service (last updated 11 December 2026) forbid anyone to 'access or collect data ... from our Services using any automated means ... including but not limited to robots, spiders, scrapers, data mining tools ... for any purpose without our express, prior permission', and to use its content to create a database, data feed or other aggregated source that competes with or substitutes for its services.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:15:42Z",
+    "url": "https://sports.yahoo.com/nba/scoreboard/",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 438718,
+    "sample_fields": [
+      "application/ld+json",
+      "ItemList",
+      "SportsEvent",
+      "startDate",
+      "homeTeam",
+      "awayTeam"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified 2026-12-15: robots.txt allows these pages for every agent it does not name (it names 43, ShortstopBot not among them), and they answered the declared agent with no login. scoreboard (nba) at 22:15:42Z: 200, 438,718 bytes, with a JSON-LD ItemList of SportsEvent entries; the probe found every sample field at 22:15:46Z and again at 22:46:20Z. standings (nba) at 22:15:48Z: 200, 718,232 bytes; standings (nhl) at 22:47:46Z: 200, 748,733 bytes, with the full table in the HTML (games played, wins, losses, overtime losses, points, goals for and against, home, away, last 10, streak) by conference. odds (nba) at 22:15:51Z: 200, 678,396 bytes; read through at 22:47:38Z, it carried each coming game's spread, total and money line (for example San Antonio -5.5, under 223.5, -227 at Cleveland). Only the NBA and the NHL were requested; the other league values are the site's own paths. Pages for soccer, golf, tennis, MMA and racing exist on the site but are not listed. Yahoo's documented Fantasy Sports API (OAuth login) is a separate source."
+}

@@ -1,0 +1,114 @@
+{
+  "id": "scorebat",
+  "name": "ScoreBat Video API",
+  "operator": "ScoreBat LLC",
+  "homepage": "https://www.scorebat.com",
+  "docs": "https://www.scorebat.com/video-api/docs/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [],
+    "data": [
+      "video"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "SCOREBAT_API_TOKEN"
+    ],
+    "signup": "https://www.scorebat.com/video-api/access/",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free plan: free-feed only (up to 50 matches at least seven days old, no credits charged). Paid plans share monthly credits between the API (5 credits a request) and widgets: Starter $69 a month (5,000 credits), Standard $139 (20,000), Advanced $299 (100,000); paid endpoints answer 429 once the allowance is used (documentation and pricing page, read 2026-12-15)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "free-feed",
+      "about": "Official highlight videos (embed codes) for up to 50 football matches at least a week old, from selected competitions; the free plan's only feed",
+      "url": "https://www.scorebat.com/football-api/v1/video/free-feed/?token={SCOREBAT_API_TOKEN}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "featured-feed",
+      "about": "Official highlight videos (embed codes) for up to 60 recent and important football matches, chosen by ScoreBat (paid plan)",
+      "url": "https://www.scorebat.com/football-api/v1/video/featured-feed/?token={SCOREBAT_API_TOKEN}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "competition-videos",
+      "about": "Highlight videos for the latest matches of one competition, 20 a page, newest first (paid plan)",
+      "url": "https://www.scorebat.com/football-api/v1/video/competition/{competition}/?token={SCOREBAT_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "competition": {
+          "type": "slug",
+          "example": "england-premier-league",
+          "about": "Competition slug from ScoreBat's catalog, such as england-premier-league; never made from the display name"
+        }
+      }
+    },
+    {
+      "name": "team-videos",
+      "about": "Highlight videos for one team's latest matches, 20 a page, newest first (paid plan)",
+      "url": "https://www.scorebat.com/football-api/v1/video/team/{team}/?token={SCOREBAT_API_TOKEN}",
+      "format": "json",
+      "params": {
+        "team": {
+          "type": "slug",
+          "example": "real-madrid",
+          "about": "Team slug from ScoreBat's team directory (the team/ route), such as real-madrid or arsenal"
+        }
+      }
+    },
+    {
+      "name": "live-streams",
+      "about": "Official live streams and full-match replays available now, with embed codes (paid plan)",
+      "url": "https://www.scorebat.com/football-api/v1/video/live-streams/?token={SCOREBAT_API_TOKEN}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "video feed",
+      "url": "https://www.scorebat.com/video-api/v3/",
+      "format": "json",
+      "about": "ScoreBat's earlier v3 video feed; robots.txt disallows /video-api/v, so it is never read"
+    }
+  ],
+  "robots": {
+    "url": "https://www.scorebat.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /football-api/v1/video/; Disallow: /video-api/v (group *) covers the old v3 feed, which is not read"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:20:22Z",
+    "url": "https://www.scorebat.com/football-api/v1/video/free-feed/",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 297,
+    "sample_fields": [
+      "error.code",
+      "error.text"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "needs-key: ScoreBat documents its Video API v1 for outside programs (https://www.scorebat.com/video-api/docs/, reference updated 13 Dec 2026: base https://www.scorebat.com/football-api/v1/video/ and a token query parameter on every request), and robots.txt has no rule against that path. Without a token the free feed answered HTTP 403 at 22:20:22Z with a JSON error asking for a developer plan and token, as the documentation says it will. The free plan opens only free-feed (older matches); featured-feed, competition-videos, team-videos and live-streams need a paid plan. Each answer is a list of matches with embed codes for official highlight videos hosted by leagues and clubs, not the video files. The earlier feed at /video-api/v3/ stays listed but robots.txt disallows /video-api/v, so it is never read. The pricing page names SCOREBAT LLC as the operator. Params from documentation, not called. Checked again at 22:34-22:38Z: the probe answered 403 as recorded, and the documentation, read again, gives that same 403 body as the answer to a missing token and lists free-feed, featured-feed, team/{slug}, competition/{slug} and live-streams under the v1 base, with only free-feed open on the free plan."
+}

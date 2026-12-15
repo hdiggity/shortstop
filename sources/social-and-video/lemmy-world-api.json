@@ -1,0 +1,105 @@
+{
+  "id": "lemmy-world-api",
+  "name": "Lemmy API (lemmy.world)",
+  "operator": "Lemmy.World (Fedihosting Foundation)",
+  "homepage": "https://lemmy.world",
+  "docs": "https://join-lemmy.org/docs/contributors/04-api.html",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "robots.txt asks for 60 s between requests (Crawl-delay: 60). Lemmy's API page (read 2026-12-15) says each server rate-limits by client IP and sets its own limits; lemmy.world publishes no figure.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "community-posts",
+      "about": "The newest posts in one Lemmy community on lemmy.world (one per sport or league: nba, nfl, soccer, hockey and others), with title, link, author, time and comment count; game threads included",
+      "url": "https://lemmy.world/api/v3/post/list?community_name={community}&sort=New&limit={limit}",
+      "format": "json",
+      "cadence_s": 60,
+      "params": {
+        "community": {
+          "type": "slug",
+          "example": "nba",
+          "about": "The community's name on lemmy.world, as in lemmy.world/c/<name>"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many posts, newest first (at most 50)"
+        }
+      }
+    },
+    {
+      "name": "post-comments",
+      "about": "The newest comments on one Lemmy post, such as a game thread: text, author, time and score",
+      "url": "https://lemmy.world/api/v3/comment/list?post_id={postId}&sort=New&limit={limit}",
+      "format": "json",
+      "cadence_s": 60,
+      "params": {
+        "postId": {
+          "type": "int",
+          "example": "55676181",
+          "about": "The post's id from community-posts (posts[].post.id)"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "10",
+          "about": "How many comments, newest first (at most 50)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://lemmy.world/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *) for /api/v3/; asks 60 s between requests. The file disallows only account and admin pages (/login, /settings, /search/, /modlog and others), has no Content-Signal line and names no agent.",
+    "crawl_delay_s": 60
+  },
+  "terms": {
+    "url": "https://legal.lemmy.world/tos/",
+    "summary": "Lemmy.World's terms of service (read today) set rules for accounts, content and posting bots (a bot must be marked as one, name its owner and have a community's permission to post) and say nothing on reading the public API. Nothing in them grants or refuses showing posts elsewhere; posts belong to their authors.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:13:35Z",
+    "url": "https://lemmy.world/api/v3/post/list?community_name=nba&sort=New&limit=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 19828,
+    "sample_fields": [
+      "posts[].post.name",
+      "posts[].post.published",
+      "posts[].post.ap_id",
+      "posts[].post.featured_community",
+      "posts[].creator.name",
+      "posts[].creator.bot_account",
+      "posts[].community.name"
+    ]
+  },
+  "status": "verified",
+  "notes": "The largest general Lemmy server; each sport or league is a community (c/nba, c/nfl and so on). Lemmy documents its HTTP API for outside clients (join-lemmy.org, the API page read 2026-12-15), so it is read as a documented API; robots.txt allows the API paths and asks for 60 s between requests, which the tools keep to. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z; at 23:13Z the five newest posts in c/nba answered HTTP 200 (among them the bot-posted daily game thread for 2026-12-15 and a fan's post on Julius Randle's buzzer-beater), and at 23:14Z, 68 s later, the newest comments on the 2026-12-14 game thread answered HTTP 200 (the newest five were the thread bot's comments, each headed with one game's final score, such as \"Lakers defeat Pelicans 111-103\"). Both endpoints are callable. Communities are small, so this is fan discussion, not official word. A pinned c/nba post of 2026-10-19 is titled \"New Season and Instance Move\"; whether the community is moving to another server was not read, but its game threads were still posted here today."
+}

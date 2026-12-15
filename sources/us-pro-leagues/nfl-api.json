@@ -1,0 +1,60 @@
+{
+  "id": "nfl-api",
+  "name": "NFL API (api.nfl.com)",
+  "operator": "National Football League",
+  "homepage": "https://www.nfl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "american-football"
+    ],
+    "competitions": [
+      "NFL"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "NFL_API_TOKEN"
+    ],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": "No public signup. Tokens are minted for the NFL's own apps."
+  },
+  "endpoints": [
+    {
+      "name": "games for a week",
+      "url": "https://api.nfl.com/football/v2/games/season/{season}/seasonType/REG/week/{week}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api.nfl.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 401: the host answers 401 Unauthorized on every path, robots.txt included"
+  },
+  "terms": {
+    "url": "https://www.nfl.com/legal/terms/",
+    "summary": "NFL terms (updated 2024-05-16) allow the Services only for individual, non-commercial, informational purposes. Section 1.3 says \"Systematic retrieval of data or other content from the Services, whether to create or compile, directly or indirectly, a collection, compilation, database, or directory, is prohibited absent our express prior written consent\", and the conduct rules bar spiders, robots and intelligent agents that collect information for any commercial purpose.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by the source's own servers: api.nfl.com answers the declared agent with HTTP 401 Unauthorized on every path. On 2026-12-15 both robots.txt and one games-by-week path returned that (a 434-byte error page), so it was not asked again. The API behind nfl.com and the NFL apps wants a token those apps obtain for themselves; the league offers no public signup or documentation, so no deployment can hold one legitimately and the variable named here is only a placeholder the schema asks for. What the API covers is from general knowledge, not from a response. For NFL injuries, scores and transactions see nfl-com."
+}

@@ -1,0 +1,72 @@
+{
+  "id": "mojeek-search-api",
+  "name": "Mojeek Web Search API",
+  "operator": "Mojeek",
+  "homepage": "https://www.mojeek.com",
+  "docs": "https://www.mojeek.com/support/api/search/request_parameters.html",
+  "kind": "search",
+  "tier": "search",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "search",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "MOJEEK_API_KEY"
+    ],
+    "signup": "https://www.mojeek.com/services/search/web-search-api/",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Startup £2 per 1,000 requests (5 queries a second, 100,000 a day, up to 10 results a request); Business £3 per 1,000 (10 a second, up to 40 results); Enterprise by quote. The Startup plan comes with a free credit, but a bank card is needed to open the account. The key goes in the api_key query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "search",
+      "about": "Searches Mojeek's independent web index (its own crawler, no other engine's results) and returns titles, URLs and snippets, for sports news and pages no structured source carries",
+      "url": "https://api.mojeek.com/search?q={query}&fmt=json&api_key={MOJEEK_API_KEY}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "premier league table",
+          "about": "Search words, as typed in a search box"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.mojeek.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.mojeek.com/about/legal/api-terms.html",
+    "summary": "Not read for this entry: terms do not decide a status in this registry.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:21:02Z",
+    "url": "https://api.mojeek.com/search?q=nfl&fmt=json",
+    "status": 403,
+    "content_type": "text/html",
+    "bytes": 0,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. The parameter reference (https://www.mojeek.com/support/api/search/request_parameters.html, read today) gives GET https://api.mojeek.com/search with api_key, q and fmt (json or xml, xml by default); the search endpoint is written from it with the key as a URL placeholder, so it becomes callable once a deployment has MOJEEK_API_KEY. Params from documentation, not called. robots.txt on api.mojeek.com is absent (404). A GET of /search?q=nfl&fmt=json with no key answered 403 with an empty text/html body at 21:21Z and again at 21:35Z. The JSON response reference (https://www.mojeek.com/support/api/search/json_response.html, read today) says errors come back inside the JSON as response.status \"ERROR: ...\", so the empty 403 is not the documented error: whether it means the missing key or a refusal of this agent cannot be told without a key, and the first keyed call settles it (blocked if it is refused). How it gets results, as a record: Mojeek is an independent search engine with its own index, built by its crawler MojeekBot, which \"obeys the Robot Exclusion Standard\" and follows the first robots.txt record naming MojeekBot (https://www.mojeek.com/bot.html)."
+}

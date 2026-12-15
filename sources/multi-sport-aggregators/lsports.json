@@ -1,0 +1,70 @@
+{
+  "id": "lsports",
+  "name": "LSports",
+  "operator": "LSports",
+  "homepage": "https://lsports.eu",
+  "docs": "https://docs.lsports.eu/",
+  "kind": "stream",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "odds",
+      "markets",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "license",
+    "env": [
+      "LSPORTS_USERNAME",
+      "LSPORTS_PASSWORD",
+      "LSPORTS_PACKAGE_ID"
+    ],
+    "signup": null,
+    "cost": "paid",
+    "documented": true,
+    "limits": "B2B contract for sportsbooks and operators; no self-serve signup, trial or public price was found. The Snapshot API allows one call a second in all, and a full request without filters once every 15 seconds; snapshots of fixtures that ended more than 24 hours earlier are not served.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "inplay-snapshot",
+      "about": "Current state of live fixtures: live scores, betting markets and settlements, as a fallback to the push feed (POST with a JSON body)",
+      "url": "https://stm-snapshot.lsports.eu/InPlay/{action}",
+      "format": "json"
+    },
+    {
+      "name": "prematch-snapshot",
+      "about": "Fixtures not yet started, with their markets and settlements, filterable by start date (POST with a JSON body)",
+      "url": "https://stm-snapshot.lsports.eu/PreMatch/{action}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://stm-snapshot.lsports.eu/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the snapshot host serves no robots.txt. The documentation host (docs.lsports.eu) allows every path and states search=yes, ai-input=yes, ai-train=yes."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Commercial licence only; the terms are in the contract and were not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a licence: an odds, scores and settlement feed for betting operators, documented in public at docs.lsports.eu (ARENA360, read 2026-12-15). TRADE delivers by push over RabbitMQ; the Snapshot API (https://stm-snapshot.lsports.eu/InPlay/{action} and /PreMatch/{action}) is the documented fallback, and every call is a POST whose JSON body carries the Package ID, user name and password LSports issues (Getting Started, step 1), so nothing is callable through typed URL parameters and nothing was called. The docs also cover a Coverage Hub with live scores and a STATSCORE API section. No self-serve tier was found; access is by contract."
+}

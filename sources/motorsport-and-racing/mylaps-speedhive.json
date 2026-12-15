@@ -1,0 +1,55 @@
+{
+  "id": "mylaps-speedhive",
+  "name": "MYLAPS Speedhive event results API",
+  "operator": "MYLAPS",
+  "homepage": "https://speedhive.mylaps.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "motorsport",
+      "motorcycle-racing"
+    ],
+    "competitions": [],
+    "data": [
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "url": "https://eventresults-api.speedhive.com/api/v0.2.3/eventresults/events?count={count}&offset={offset}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://eventresults-api.speedhive.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: robots.txt already refuses.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: the API host eventresults-api.speedhive.com disallows every path for all agents (rechecked 2026-12-15T22:44Z), so no request was made to it. No documentation from MYLAPS inviting programs to call this API was found (web search 2026-12-15): the only description is a third-party integrator's page, and the Swagger page it mentions sits on the same disallowed host, so the documented-API exception does not apply. The public site speedhive.mylaps.com allows crawling, but at 22:43Z it served a 3 KB client-rendered shell with no results in it; its data comes from the disallowed API, so it offers no readable path either. Speedhive is the results platform for club and national events timed with MYLAPS transponders."
+}

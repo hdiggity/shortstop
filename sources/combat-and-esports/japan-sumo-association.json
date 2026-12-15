@@ -1,0 +1,95 @@
+{
+  "id": "japan-sumo-association",
+  "name": "Japan Sumo Association site",
+  "operator": "Japan Sumo Association (Nihon Sumo Kyokai)",
+  "homepage": "https://www.sumo.or.jp/En/",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "sumo"
+    ],
+    "competitions": [
+      "Grand Sumo"
+    ],
+    "data": [
+      "rankings",
+      "identity",
+      "schedule",
+      "scores"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "banzuke",
+      "about": "The official Grand Sumo banzuke (rankings) of the latest tournament for one whole division: every rikishi's rank, side (east or west), shikona, stable and home prefecture, from the Japan Sumo Association",
+      "url": "https://www.sumo.or.jp/EnHonbashoBanzuke/indexAjax/{division}/1/",
+      "format": "json",
+      "params": {
+        "division": {
+          "type": "enum",
+          "values": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "1 Makuuchi (top division), 2 Juryo, 3 Makushita, 4 Sandanme, 5 Jonidan, 6 Jonokuchi"
+        }
+      }
+    },
+    {
+      "name": "banzuke-page",
+      "about": "The English banzuke page, a shell whose table loads from the banzuke endpoint",
+      "url": "https://www.sumo.or.jp/EnHonbashoBanzuke/index/",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.sumo.or.jp/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: the host serves no robots.txt"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not located.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:21:40Z",
+    "url": "https://www.sumo.or.jp/EnHonbashoBanzuke/indexAjax/1/1/",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 15149,
+    "sample_fields": [
+      "BanzukeTable[].banzuke_name",
+      "BanzukeTable[].shikona",
+      "BanzukeTable[].heya_name",
+      "basho_name",
+      "list_max"
+    ]
+  },
+  "status": "verified",
+  "notes": "The English banzuke page on sumo.or.jp is a shell: its script (/js/banzuke.js, read 2026-12-15) loads the table from /EnHonbashoBanzuke/indexAjax/{division}/{page}/, a route the site serves but does not document, so it is read as a public endpoint. The script sends a POST; the same route answers a GET with the same JSON (served as text/html), and that GET is what is called here. The host serves no robots.txt, so nothing objects. Verified on 2026-12-15 with the declared agent and no login: banzuke for division 1 answered HTTP 200 at 23:21:26Z and through the call tool at 23:21:40Z and about 23:38:50Z with the November 2026 Grand Sumo Tournament makuuchi banzuke (Yokozuna Onosato and Hoshoryu first), recorded as the probe, which passed at 23:21:49Z and 23:36:22Z. The page segment only changes the heading the site shows: Makushita page 2 (23:40:32Z) and Sandanme page 1 (23:40:46Z) each answered HTTP 200 with the whole division (120 and 160 rikishi, as list_max says) and only the heading's rank range changed, so the URL fixes the page at 1 and division is the only parameter. Between tournaments it carries the last tournament's banzuke until the next is announced. Daily bouts and results were not found: an earlier check on 2026-12-15 had /EnHonbashoMain/torikumi/1/15/ redirect to an error page between tournaments. sumo-api carries results meanwhile."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "racing-post",
+  "name": "Racing Post",
+  "operator": "Spotlight Sports Group",
+  "homepage": "https://www.racingpost.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "horse-racing",
+      "greyhound-racing"
+    ],
+    "competitions": [
+      "British and Irish racing"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "news",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "unknown",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [],
+  "robots": {
+    "url": "https://www.racingpost.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": "https://www.racingpost.com/terms-and-conditions/",
+    "summary": "Could not be read: the site's firewall refused the declared agent on this page.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 the site's web application firewall answered the declared agent with HTTP 406 and a \"website is currently not available\" page: a refusal by the source's own servers, so this source is blocked and was not requested again. robots.txt, read again on 2026-12-15, matches no rule (group *), so the block rests on that refusal alone."
+}

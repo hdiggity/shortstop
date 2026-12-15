@@ -1,0 +1,234 @@
+{
+  "id": "rolling-insights-datafeeds",
+  "name": "DataFeeds by Rolling Insights",
+  "operator": "Rolling Insights",
+  "homepage": "https://rolling-insights.com",
+  "docs": "https://docs.datafeeds.rolling-insights.com/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "golf",
+      "soccer",
+      "darts"
+    ],
+    "competitions": [
+      "NFL",
+      "NBA",
+      "MLB",
+      "NHL",
+      "NCAA football",
+      "NCAA basketball",
+      "PGA Tour",
+      "Premier League",
+      "Serie A",
+      "La Liga"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "injuries",
+      "identity",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ROLLING_INSIGHTS_RSC_TOKEN"
+    ],
+    "signup": "https://accounts.rolling-insights.com/register",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Per sport (price page, read 2026-12-15): Pre Game $99 a month, Post Game $349, Live $599; All Sports Live is $1,499 a month or $14,990 a year. Every plan starts with a 30-day free trial with no card; trial tokens cannot reach data older than the latest two seasons. The price page says 'No rate limits'. The token goes in the RSC_token query parameter.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Games on one date (GMT) for one US league, the PGA Tour or darts: teams, start time, status and score",
+      "url": "https://rest.datafeeds.rolling-insights.com/api/v1/schedule/{date}/{sport}?RSC_token={ROLLING_INSIGHTS_RSC_TOKEN}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "The day, GMT"
+        },
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "NCAAFB",
+            "NCAABB",
+            "PGA",
+            "DARTS"
+          ],
+          "example": "NBA"
+        }
+      }
+    },
+    {
+      "name": "soccer-schedule",
+      "about": "Soccer matches on one date (GMT) in the Premier League, Serie A or La Liga",
+      "url": "https://rest.datafeeds.rolling-insights.com/api/v1/schedule/{date}/SOCCER?league={league}&RSC_token={ROLLING_INSIGHTS_RSC_TOKEN}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-13",
+          "about": "The day, GMT"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "EPL",
+            "SERIEA",
+            "LALIGA"
+          ],
+          "example": "EPL"
+        }
+      }
+    },
+    {
+      "name": "live",
+      "about": "Game data for one date (GMT) while games are played: score, period and stats",
+      "url": "https://rest.datafeeds.rolling-insights.com/api/v1/live/{date}/{sport}?RSC_token={ROLLING_INSIGHTS_RSC_TOKEN}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "The day, GMT"
+        },
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "NCAAFB",
+            "NCAABB",
+            "PGA",
+            "DARTS"
+          ],
+          "example": "NBA"
+        }
+      }
+    },
+    {
+      "name": "season-schedule",
+      "about": "Every game of one season for one league",
+      "url": "https://rest.datafeeds.rolling-insights.com/api/v1/schedule-season/{season}/{sport}?RSC_token={ROLLING_INSIGHTS_RSC_TOKEN}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2025",
+          "about": "The year the season started"
+        },
+        "sport": {
+          "type": "enum",
+          "values": [
+            "NFL",
+            "NBA",
+            "MLB",
+            "NHL",
+            "NCAAFB",
+            "NCAABB",
+            "PGA",
+            "DARTS"
+          ],
+          "example": "NBA"
+        }
+      }
+    },
+    {
+      "name": "injuries",
+      "about": "Current injuries for one MLB, NBA, NFL or NHL league",
+      "url": "https://rest.datafeeds.rolling-insights.com/api/v1/injuries/{sport}?RSC_token={ROLLING_INSIGHTS_RSC_TOKEN}",
+      "format": "json",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "MLB",
+            "NBA",
+            "NFL",
+            "NHL"
+          ],
+          "example": "NBA"
+        }
+      }
+    },
+    {
+      "name": "team-stats",
+      "about": "Season team stats for one league",
+      "url": "https://rest.datafeeds.rolling-insights.com/api/v1/team-stats/{season}/{sport}?RSC_token={ROLLING_INSIGHTS_RSC_TOKEN}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2025",
+          "about": "The year the season started"
+        },
+        "sport": {
+          "type": "enum",
+          "values": [
+            "MLB",
+            "NBA",
+            "NCAABB",
+            "NCAAFB",
+            "NFL",
+            "NHL"
+          ],
+          "example": "NBA"
+        }
+      }
+    },
+    {
+      "name": "play-by-play",
+      "about": "Play-by-play for one MLB, NBA, NFL or NHL game, by the game id the schedule gives",
+      "url": "https://rest.datafeeds.rolling-insights.com/api/v1/play-by-play/{sport}?game_id={gameId}&RSC_token={ROLLING_INSIGHTS_RSC_TOKEN}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://rest.datafeeds.rolling-insights.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404, so no rules"
+  },
+  "terms": {
+    "url": "https://rolling-insights.com/terms-of-services/",
+    "summary": "Grants a 'non-exclusive, non-transferable, revocable, limited licence to access and use DataFeeds' for consuming sports data through the API and says 'This licence includes the right to use the DataFeeds data outputs for internal and commercial purposes'. Nothing read there settles whether passing the data on to other programs is covered, so ask before re-serving the feed.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:57:05Z",
+    "url": "https://rest.datafeeds.rolling-insights.com/api/v1/schedule/2026-12-15/NBA",
+    "status": 404,
+    "content_type": "text/plain",
+    "bytes": 13,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API. The keyless request to the documented schedule path answered 404 'Not Found' (the recorded probe, 19:57Z, and the same answer again at 22:14Z on 2026-12-15; the docs say a missing token gives 400 or 401, so the 404 may be how the edge treats a request with no token); robots.txt on the API host is a 404, which sets no rules. Params from documentation, not called: paths, sport codes, soccer league codes and parameter formats come from the operator's API reference (docs.datafeeds.rolling-insights.com), read that day, and prices from its price page. The token goes in the URL as RSC_token, so these URLs carry the placeholder. Play-by-play takes a game id from the schedule; the reference's only example id is a sample value, so that endpoint has no params here. The vendor aims the feed at AI agents: the price page says every plan and trial key works with its hosted MCP server."
+}

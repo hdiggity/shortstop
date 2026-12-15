@@ -1,0 +1,201 @@
+{
+  "id": "mlb-stats-api",
+  "name": "MLB Stats API",
+  "operator": "MLB Advanced Media",
+  "homepage": "https://www.mlb.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB",
+      "Minor League Baseball (Triple-A, Double-A, High-A, Single-A, Rookie)",
+      "Winter leagues (LIDOM, LVBP, LBPRC, LMP)"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "transactions",
+      "rankings",
+      "identity",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "No rate limit published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "sports",
+      "about": "Every level the MLB Stats API covers with its sportId: 1 MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie, 17 winter leagues, plus independent, Japanese, Korean and college baseball",
+      "url": "https://statsapi.mlb.com/api/v1/sports",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "Every MLB, minor league or winter league baseball game on one date: teams, start time, status, final or live score, runs by inning and the current inning",
+      "url": "https://statsapi.mlb.com/api/v1/schedule?sportId={sportId}&date={date}&hydrate=linescore",
+      "format": "json",
+      "cadence_s": 20,
+      "params": {
+        "sportId": {
+          "type": "enum",
+          "values": [
+            "1",
+            "11",
+            "12",
+            "13",
+            "14",
+            "16",
+            "17"
+          ],
+          "default": "1",
+          "example": "1",
+          "about": "Level: 1 MLB, 11 Triple-A, 12 Double-A, 13 High-A, 14 Single-A, 16 Rookie, 17 winter leagues (Dominican Republic, Venezuela, Puerto Rico, Mexico)"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-07-10",
+          "about": "The game date as the league lists it (the local date where the game is played)"
+        }
+      }
+    },
+    {
+      "name": "game",
+      "about": "Everything about one baseball game, live or final: status, inning, count, outs, runners, score by inning, every play and pitch with speed and location, box score and winning and losing pitchers",
+      "url": "https://statsapi.mlb.com/api/v1.1/game/{gamePk}/feed/live",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {
+        "gamePk": {
+          "type": "int",
+          "example": "824252",
+          "about": "Game id from the schedule endpoint (dates[].games[].gamePk)"
+        }
+      }
+    },
+    {
+      "name": "game-changes",
+      "about": "What changed in one game's live feed since a timecode, for following a game without reading the whole feed again",
+      "url": "https://statsapi.mlb.com/api/v1.1/game/{gamePk}/feed/live/diffPatch?startTimecode={timecode}",
+      "format": "json",
+      "cadence_s": 4
+    },
+    {
+      "name": "linescore",
+      "about": "One game's score by inning with runs, hits and errors, the current inning, count and runners",
+      "url": "https://statsapi.mlb.com/api/v1/game/{gamePk}/linescore",
+      "format": "json",
+      "cadence_s": 10
+    },
+    {
+      "name": "boxscore",
+      "about": "One game's box score: batting and pitching lines for every player, team totals, batting order and officials",
+      "url": "https://statsapi.mlb.com/api/v1/game/{gamePk}/boxscore",
+      "format": "json",
+      "cadence_s": 15
+    },
+    {
+      "name": "play-by-play",
+      "about": "Every plate appearance and pitch of one game in order, with the result of each play",
+      "url": "https://statsapi.mlb.com/api/v1/game/{gamePk}/playByPlay",
+      "format": "json"
+    },
+    {
+      "name": "standings",
+      "about": "MLB standings for one season by division: wins, losses, winning percentage, games back, wild card games back, streak and run differential",
+      "url": "https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season={season}",
+      "format": "json",
+      "params": {
+        "season": {
+          "type": "year",
+          "example": "2026",
+          "about": "The season year"
+        }
+      }
+    },
+    {
+      "name": "stat-leaders",
+      "about": "League leaders in one statistic for a season, such as home runs or earned run average",
+      "url": "https://statsapi.mlb.com/api/v1/stats/leaders?leaderCategories={category}&season={season}&sportId={sportId}",
+      "format": "json"
+    },
+    {
+      "name": "teams",
+      "about": "Every team at one level with its id, name, abbreviation, league, division and ballpark",
+      "url": "https://statsapi.mlb.com/api/v1/teams?sportId={sportId}",
+      "format": "json"
+    },
+    {
+      "name": "team-roster",
+      "about": "One team's current roster with each player's id, jersey number, position and status",
+      "url": "https://statsapi.mlb.com/api/v1/teams/{teamId}/roster",
+      "format": "json"
+    },
+    {
+      "name": "player",
+      "about": "One baseball player: biography, position, bats and throws, current team, and hitting and pitching statistics for every season plus career totals",
+      "url": "https://statsapi.mlb.com/api/v1/people/{personId}?hydrate=currentTeam,stats(group=[hitting,pitching],type=[yearByYear,career])",
+      "format": "json",
+      "params": {
+        "personId": {
+          "type": "int",
+          "example": "660271",
+          "about": "Player id, as in a game's box score or a team roster (people[].id, person.id)"
+        }
+      }
+    },
+    {
+      "name": "transactions",
+      "about": "Every roster move between two dates: signings, trades, injured list placements, options and releases",
+      "url": "https://statsapi.mlb.com/api/v1/transactions?startDate={startDate}&endDate={endDate}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://statsapi.mlb.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://gdx.mlb.com/components/copyright.txt",
+    "summary": "Every response names the notice at gdx.mlb.com/components/copyright.txt: \"Only individual, non-commercial, non-bulk use of the Materials is permitted and any other use of the Materials is prohibited without prior written authorization from MLBAM.\" MLB's site terms (https://www.mlb.com/official-information/terms-of-use, last updated 2025-03-11) cover every MLBAM product and service and also say users must not \"use automated scripts to collect information from or otherwise interact with the MLB Digital Properties\" (conduct rule xi).",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:15:24Z",
+    "url": "https://statsapi.mlb.com/api/v1/sports",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 2946,
+    "sample_fields": [
+      "copyright",
+      "sports[].id",
+      "sports[].name",
+      "sports[].abbreviation"
+    ]
+  },
+  "status": "verified",
+  "notes": "The data API behind mlb.com and the MLB apps. robots.txt is absent (HTTP 404) and MLB publishes no documentation for outside programs, so it is read as a public endpoint the operator serves. Verified on 2026-12-15 at 22:15Z: with the declared agent and no login, every callable endpoint answered HTTP 200 with data: /sports (20 levels; this is the recorded probe), the schedule for 2026-07-10 (15 MLB games with scores and line scores), the live feed of game 824252 (Phillies at Tigers, final; 766 KB with game data, players, venue, weather, every play and the box score), the 2026 standings (six divisions of five teams) and Shohei Ohtani's record with season-by-season and career hitting and pitching. The other paths come from the community documentation (github.com/toddrob99/MLB-StatsAPI) and were not requested today, so they take no parameters yet. Responses carry cache-control max-age from 10 s (live feed) to 900 s (/sports) and the live feed's metaData.wait asks for 10 s between reads; the cadences follow those. No game was live during the check, so latency was not measured."
+}

@@ -1,0 +1,80 @@
+{
+  "id": "cbf-tables",
+  "name": "CBF competition tables",
+  "operator": "Confederação Brasileira de Futebol (CBF)",
+  "homepage": "https://www.cbf.com.br",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "soccer"
+    ],
+    "competitions": [
+      "Campeonato Brasileiro Série A"
+    ],
+    "data": [
+      "rankings",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "serie-a-standings",
+      "about": "Brazilian Série A (Brasileirão) table for one season from the CBF, in Portuguese: position, points, games, wins, draws, losses, goals for and against, goal difference, yellow and red cards, percentage of points won, recent form and next opponent, plus the top ten scorers (HTML page of about 0.9 MB; no match results)",
+      "url": "https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/{year}",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Season year (a Brazilian season runs within one calendar year)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.cbf.com.br/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://www.cbf.com.br/termos-de-uso",
+    "summary": "CBF's terms of use forbid users to copy, reproduce or alter any data, information or content of the site, in whole or in part (section 3), and forbid any copying, reproduction, publication, distribution or use, commercial or not, that CBF has not specifically authorised (section 6). Automated access is not mentioned.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:29:04Z",
+    "url": "https://www.cbf.com.br/futebol-brasileiro/tabelas/campeonato-brasileiro/serie-a/2026",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 901693,
+    "sample_fields": [
+      "Classificação",
+      "Pontos",
+      "Jogos",
+      "Vitórias",
+      "Aproveitamento",
+      "Flamengo",
+      "Palmeiras"
+    ]
+  },
+  "status": "verified",
+  "notes": "The Brazilian federation's own table pages, rendered on the server (access.basis public-page). The site has no robots.txt (HTTP 404) and answered the declared agent, so it is verified. On 2026-12-15 the recorded probe (Série A 2026: the final standings, Flamengo first on 82 points from 38 games) passed at 22:10Z and again at 22:28Z, and serie-a-standings for 2026 answered 200 at 22:29Z (901,693 bytes, the probe record); 2025 had answered 200 at 22:17Z (Flamengo first on 79 points). The page holds the table (points, games, wins, draws, losses, goals for and against, goal difference, yellow and red cards, percentage of points won, the last results as win, draw or loss letters and the next opponent) and the ten top scorers, in Portuguese, about 0.9 MB. It does not hold match results: the round-by-round games section is an empty placeholder in the page as served (checked at 22:29Z: each club's name appears only in the table and its data), filled in later by the browser, so an earlier claim that the page carries the results was wrong and covers.data no longer lists scores. The Série B 2026 page also answered (22:16Z) but opens on its last phase, the promotion playoff, with the league phase under a separate phase id, so only Série A is offered as a callable table. Other competitions were not requested."
+}

@@ -1,0 +1,84 @@
+{
+  "id": "neynar-farcaster-api",
+  "name": "Neynar Farcaster API",
+  "operator": "Neynar",
+  "homepage": "https://neynar.com",
+  "docs": "https://docs.neynar.com/reference/search-casts",
+  "kind": "poll",
+  "tier": "social",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "social",
+      "search"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "NEYNAR_API_KEY"
+    ],
+    "signup": "https://dev.neynar.com",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Free plan (rate-limit page, read today): 10M credits a month and 600 requests a minute per endpoint, 120 a minute for cast search; Scale is $249 a month for 60M credits at twice the rates. The key goes in an x-api-key header.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "cast-search",
+      "about": "Search Farcaster posts (casts) by words, newest first: text, author, time, likes and recasts; after:YYYY-MM-DD, before:YYYY-MM-DD and -word (to leave a word out) work in the query",
+      "url": "https://api.neynar.com/v2/farcaster/cast/search/?q={query}&limit={limit}",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "Super Bowl",
+          "about": "Words to search for; after:YYYY-MM-DD keeps only newer casts"
+        },
+        "limit": {
+          "type": "int",
+          "example": "25",
+          "default": "25",
+          "about": "How many casts, at most 100"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.neynar.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:32:09Z",
+    "url": "https://api.neynar.com/v2/farcaster/cast/search/?q=Super%20Bowl&limit=25",
+    "status": 402,
+    "content_type": "application/json",
+    "bytes": 476,
+    "sample_fields": [
+      "x402Version",
+      "error",
+      "accepts[].scheme",
+      "accepts[].network",
+      "accepts[].maxAmountRequired"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Neynar documents its Farcaster API for outside programs. The cast search reference (docs.neynar.com/reference/search-casts, read again on 2026-12-15 at 23:43Z) gives GET https://api.neynar.com/v2/farcaster/cast/search/ with the key in an x-api-key header, q required, limit 1 to 100 (25 by default) and newest first by default; the rate-limit page (read at 23:45Z) lists a Free plan for new customers, and keys come from dev.neynar.com. api.neynar.com/robots.txt disallows every path for every agent, so under the documented-API rule the endpoint is called by name, the way the documentation describes, and the robots verdict is kept as recorded. Without a key, cast search answered HTTP 402 at 23:32Z with JSON saying \"X-PAYMENT header or API key required\": an x402 offer to pay for the one request on the Base network, or a key in the x-api-key header. That is the API asking for payment or a key, not a refusal of this reader; the recorded probe answered 402 again at 23:45Z. Cast search is callable, params from documentation, not called. Of the documented query operators, quoted phrases (\"), OR (|) and grouping do not pass the text parameter type; after:, before: and - do. Low sports value: Farcaster is a small network with little sports posting."
+}

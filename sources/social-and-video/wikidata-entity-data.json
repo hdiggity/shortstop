@@ -1,0 +1,89 @@
+{
+  "id": "wikidata-entity-data",
+  "name": "Wikidata entity data (social-account properties)",
+  "operator": "Wikimedia Foundation",
+  "homepage": "https://www.wikidata.org",
+  "docs": "https://www.wikidata.org/wiki/Wikidata:Data_access",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "identity"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "No numeric limit read today. Wikimedia asks automated clients to identify themselves in the user agent, which ShortstopBot does.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "entity",
+      "about": "One Wikidata item with every statement: for an athlete or team its official accounts (P2002 X, P2003 Instagram, P2013 Facebook, P2397 YouTube channel id, P7085 TikTok, P12361 Bluesky, P5797 Twitch), teams played for (P54), date of birth (P569) and identifiers on other sports sites",
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/{qid}.json",
+      "format": "json",
+      "params": {
+        "qid": {
+          "type": "slug",
+          "example": "Q36159",
+          "about": "Item id, Q and digits, from the search endpoint (search[].id); Q36159 is LeBron James"
+        }
+      }
+    },
+    {
+      "name": "search",
+      "about": "Find the Wikidata item for an athlete, team, league or venue by name: item id, label and a short description that tells namesakes apart",
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search={query}&language=en&uselang=en&type=item&limit=10&format=json",
+      "format": "json",
+      "params": {
+        "query": {
+          "type": "text",
+          "example": "LeBron James",
+          "about": "A name, in English"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://www.wikidata.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: /wiki/Special:EntityData/*. (group *). The same file disallows /w/ (group *), the path of the search endpoint, which is called as a documented API."
+  },
+  "terms": {
+    "url": "https://www.wikidata.org/wiki/Wikidata:Licensing",
+    "summary": "The licensing page (read today) says: \"All structured data (i.e. the main, Property, Lexeme, and EntitySchema namespaces) is released into the public domain under Creative Commons Zero.\" Any use is allowed, public display included, with no attribution owed.",
+    "public_display": "yes",
+    "attribution": "None required (CC0). Naming Wikidata as the source is good practice.",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:25:14Z",
+    "url": "https://www.wikidata.org/wiki/Special:EntityData/Q36159.json",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 216498,
+    "sample_fields": [
+      "entities.Q36159.labels.en.value",
+      "entities.Q36159.modified",
+      "entities.Q36159.claims.P2002[].mainsnak.datavalue.value",
+      "entities.Q36159.claims.P2003[].mainsnak.datavalue.value",
+      "entities.Q36159.claims.P2013[].mainsnak.datavalue.value",
+      "entities.Q36159.claims.P54[].mainsnak.datavalue.value.id"
+    ]
+  },
+  "status": "verified",
+  "notes": "A free register of athletes' and teams' identifiers and accounts. Wikidata documents both interfaces for outside programs on Wikidata:Data_access (read again on 2026-12-15 at 23:43Z): the Linked Data Interface (Special:EntityData) for one known item, and the MediaWiki Action API at wikidata.org/w/api.php, with a wbsearchentities request as its example and \"We welcome well-behaved bots\", for finding an item by name. robots.txt allows /wiki/Special:EntityData/ and disallows /w/, the search path, so the search endpoint is called by name as a documented API, and the recorded robots verdict is the entity path's. Verified on 2026-12-15 with the declared agent and no login: the recorded probe (LeBron James, Q36159, last edited 2026-12-02) passed at 23:22Z and again at 23:45Z, and the search endpoint for \"LeBron James\" (10 matches, the first Q36159, \"American basketball player (born 1984)\") answered HTTP 200 with data at 23:25Z and again at 23:46Z. Both endpoints are callable. An item's statements hold its handles: on Q36159, P2002 (X) = KingJames, P2003 (Instagram) = kingjames, P2013 (Facebook) = LeBron, and five teams under P54. The entity endpoint showed on 2026-12-15 that P12361 is \"Bluesky handle\" and P5797 \"Twitch username\"; web searches the same day confirmed P2397 (YouTube channel id), P7085 (TikTok username), P4033 (Mastodon address) and P11892 (Threads username). Coverage varies by person and anyone can edit, so treat a handle as a lead and confirm it against the account itself (for Bluesky, bluesky-appview-public). Many items at once are the query service's job (wikidata-query-service)."
+}

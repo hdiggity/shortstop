@@ -1,0 +1,75 @@
+{
+  "id": "goalserve",
+  "name": "Goalserve",
+  "operator": "Goalserve",
+  "homepage": "https://www.goalserve.com",
+  "docs": "https://documentation.goalserve.com/v1/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "soccer",
+      "american-football",
+      "basketball",
+      "baseball",
+      "ice-hockey",
+      "tennis",
+      "cricket",
+      "motorsport",
+      "esports",
+      "horse-racing",
+      "golf",
+      "australian-football",
+      "rugby-union",
+      "handball",
+      "volleyball"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "history",
+      "injuries"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "GOALSERVE_API_KEY"
+    ],
+    "signup": "https://goalserve.com/en/account/register",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Price pages read 2026-12-15: Full Package (all sports) $800 a month, $3,550 for six months, $5,100 for twelve ($4,000 on sale); US Sports Package $400 a month; single US leagues $200 to $300 a month; WebSocket odds add-on $200 a month. A free trial period is given on request. The in-play API also needs the caller's IP address whitelisted."
+  },
+  "endpoints": [
+    {
+      "name": "soccer live scores",
+      "url": "https://www.goalserve.com/getfeed/{GOALSERVE_API_KEY}/soccernew/home?json=1",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://www.goalserve.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /getfeed/ (group *). The file allows every path for ChatGPT-User, Claude-Web and PerplexityBot; ShortstopBot is not named, so the * group applies."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt, checked 2026-12-15: it disallows /getfeed/, the path the feeds are served from, for every agent it does not name. The documented-API exception does not reach that path. Goalserve's API reference (documentation.goalserve.com/v1/, read at 22:43:50Z) documents only its in-play API: an address issued in the customer admin, settlements and dictionaries on inplay.goalserve.com and websockets on live.goalserve.com; it never names /getfeed/ or www.goalserve.com. The site's feed sample pages (read at 22:44Z) show example payloads, not addresses, and /en/api-documentation redirects to the home page. The /getfeed/ address listed here is from third-party API catalogues, not from Goalserve. Nothing was called. It is a paid feed for programs (prices read 2026-12-15 are in access.limits; the signup link is the one in the reference). It can return to needs-key, with access.basis documented-api, if Goalserve publishes the /getfeed/ addresses for programs. The sport list is from the site menu and price pages."
+}

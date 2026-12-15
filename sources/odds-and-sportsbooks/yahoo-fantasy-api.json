@@ -1,0 +1,151 @@
+{
+  "id": "yahoo-fantasy-api",
+  "name": "Yahoo Fantasy Sports API",
+  "operator": "Yahoo",
+  "homepage": "https://sports.yahoo.com/developer/",
+  "docs": "https://sports.yahoo.com/developer/docs/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "american-football",
+      "baseball",
+      "basketball",
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NFL",
+      "MLB",
+      "NBA",
+      "NHL"
+    ],
+    "data": [
+      "identity",
+      "stats",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "oauth",
+    "env": [
+      "YAHOO_FANTASY_CLIENT_ID",
+      "YAHOO_FANTASY_CLIENT_SECRET"
+    ],
+    "signup": "https://sports.yahoo.com/developer/access/",
+    "cost": "unknown",
+    "documented": true,
+    "limits": "Access is by application and review, then OAuth 2.0. The developer page says heavy use over short periods may be throttled; it states no price and no numeric limit.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "game",
+      "about": "The current Yahoo fantasy season for the NFL, MLB, NBA or NHL: game key, season, and whether it is in progress",
+      "url": "https://fantasysports.yahooapis.com/fantasy/v2/game/{game}",
+      "format": "xml",
+      "params": {
+        "game": {
+          "type": "enum",
+          "values": [
+            "nfl",
+            "mlb",
+            "nba",
+            "nhl"
+          ],
+          "default": "nfl",
+          "example": "nfl",
+          "about": "Game code: the current season of that sport's fantasy game"
+        }
+      }
+    },
+    {
+      "name": "league-standings",
+      "about": "Standings of one Yahoo fantasy league: each team's rank, wins, losses, ties and points for and against",
+      "url": "https://fantasysports.yahooapis.com/fantasy/v2/league/{leagueKey}/standings",
+      "format": "xml",
+      "params": {
+        "leagueKey": {
+          "type": "slug",
+          "example": "461.l.1000",
+          "about": "Yahoo league key: the season's game id, .l., then the league id (461.l.1000 is the documentation's 2025 NFL example)"
+        }
+      }
+    },
+    {
+      "name": "league-scoreboard",
+      "about": "One week's head-to-head matchups in one Yahoo fantasy league with each team's points and projected points",
+      "url": "https://fantasysports.yahooapis.com/fantasy/v2/league/{leagueKey}/scoreboard;week={week}",
+      "format": "xml",
+      "params": {
+        "leagueKey": {
+          "type": "slug",
+          "example": "461.l.1000",
+          "about": "Yahoo league key: the season's game id, .l., then the league id (461.l.1000 is the documentation's 2025 NFL example)"
+        },
+        "week": {
+          "type": "int",
+          "example": "2",
+          "about": "Week of the season"
+        }
+      }
+    },
+    {
+      "name": "league-transactions",
+      "about": "Recent adds, drops, trades and waiver moves in one Yahoo fantasy league",
+      "url": "https://fantasysports.yahooapis.com/fantasy/v2/league/{leagueKey}/transactions",
+      "format": "xml",
+      "params": {
+        "leagueKey": {
+          "type": "slug",
+          "example": "461.l.1000",
+          "about": "Yahoo league key: the season's game id, .l., then the league id (461.l.1000 is the documentation's 2025 NFL example)"
+        }
+      }
+    },
+    {
+      "name": "player-stats",
+      "about": "One player's fantasy statistics in the context of one Yahoo league",
+      "url": "https://fantasysports.yahooapis.com/fantasy/v2/league/{leagueKey}/players;player_keys={playerKey}/stats",
+      "format": "xml",
+      "params": {
+        "leagueKey": {
+          "type": "slug",
+          "example": "461.l.1000",
+          "about": "Yahoo league key: the season's game id, .l., then the league id (461.l.1000 is the documentation's 2025 NFL example)"
+        },
+        "playerKey": {
+          "type": "slug",
+          "example": "461.p.30121",
+          "about": "Yahoo player key: game id, .p., player id (the documentation's example)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://fantasysports.yahooapis.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://sports.yahoo.com/developer/",
+    "summary": "The developer page says access needs an approved application and agreement to an API Access and Use Agreement, which was not read (the address a web search gave for it answered 404). It requires the attribution \"Fantasy data provided by Yahoo Fantasy\" with a link back and the official logo wherever the data is used.",
+    "public_display": "unclear",
+    "attribution": "Fantasy data provided by Yahoo Fantasy (with a link and the official logo)",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T20:08:17Z",
+    "url": "https://fantasysports.yahooapis.com/fantasy/v2/game/nfl",
+    "status": 401,
+    "content_type": "application/xml",
+    "bytes": 285,
+    "sample_fields": []
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Yahoo documents the API (sports.yahoo.com/developer/docs, read 2026-12-15) but grants access only to approved applications, then through OAuth 2.0 with a user's permission. Without credentials the game resource answered 401 again on 2026-12-15, as recorded (an OAuth error in XML); fantasysports.yahooapis.com serves no robots.txt (404). Params from documentation, not called: the resource paths and the example keys (game 461, league 461.l.1000, player 461.p.30121) are the documentation's own. An OAuth 2.0 access token stands for a user and is not a fixed key a URL can carry, so these URLs have no key placeholder; a deployment needs an approved application and a token from a user who can see the league. The documented answers are XML."
+}

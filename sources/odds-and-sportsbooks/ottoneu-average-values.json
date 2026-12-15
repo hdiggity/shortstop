@@ -1,0 +1,78 @@
+{
+  "id": "ottoneu-average-values",
+  "name": "Ottoneu average auction values (FanGraphs)",
+  "operator": "FanGraphs",
+  "homepage": "https://ottoneu.fangraphs.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "MLB"
+    ],
+    "data": [
+      "markets",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "average-values",
+      "about": "Ottoneu fantasy baseball auction salaries for every rostered MLB player across all Ottoneu leagues: average, median, minimum, maximum, last 10 and roster percentage",
+      "url": "https://ottoneu.fangraphs.com/averageValues",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "average-values-csv",
+      "about": "The same Ottoneu fantasy baseball average salaries and roster percentages for every MLB player, as CSV, with each player's Ottoneu and FanGraphs ids and MLB organization",
+      "url": "https://ottoneu.fangraphs.com/averageValues?export=csv",
+      "format": "csv",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://ottoneu.fangraphs.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:27:07Z",
+    "url": "https://ottoneu.fangraphs.com/averageValues",
+    "status": 200,
+    "content_type": "text/html; charset=UTF-8",
+    "bytes": 579038,
+    "sample_fields": [
+      "Average Values - Ottoneu Fantasy Baseball",
+      "Roster%",
+      "Shohei Ohtani",
+      "Median"
+    ]
+  },
+  "status": "verified",
+  "notes": "Ottoneu is FanGraphs's salary-cap fantasy platform; this page pools the salaries players carry in every Ottoneu league. It answered the declared agent with no login, and its table read, for example, Shohei Ohtani (LAD, Util/SP): average $81.35, median $81.00, minimum $53, maximum $113, last 10 $75.70, rostered in 95.362% of leagues. The page links CSV and XML exports (averageValues?export=csv). It also filters by game type (Classic 4x4, Old School 5x5, FanGraphs Points, SABR Points and their head-to-head forms) through a form; only the default all-types view is listed. Re-checked 2026-12-15 around 21:39Z: the page answered 200 again and averageValues?export=csv answered 200 (text/csv, 104812 bytes) with Name, OttoneuID, FG MajorLeagueID, FG MinorLeagueID, MLB Org, Position(s), Avg Salary, Median Salary, Min Salary, Max Salary, Last 10 and Roster%, Shohei Ohtani first with the figures above."
+}

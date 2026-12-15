@@ -1,0 +1,64 @@
+{
+  "id": "espncricinfo-hs-api",
+  "name": "ESPNcricinfo",
+  "operator": "ESPN (Disney)",
+  "homepage": "https://www.espncricinfo.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "cricket"
+    ],
+    "competitions": [],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "current matches (consumer API)",
+      "url": "https://hs-consumer-api.espncricinfo.com/v1/pages/matches/current?lang=en&latest=true",
+      "format": "json"
+    },
+    {
+      "name": "live scores page",
+      "url": "https://www.espncricinfo.com/live-cricket-score",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://hs-consumer-api.espncricinfo.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for robots.txt itself; www.espncricinfo.com/robots.txt also 403"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The edge refused the declared agent, so the terms were not needed to decide.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15 both hosts answered 403 \"Access Denied\" to the declared agent: robots.txt and the current-matches route on hs-consumer-api.espncricinfo.com, and robots.txt and the live scores page on www.espncricinfo.com. The deepest cricket archive on the web, Statsguru included, is refused. Not used."
+}

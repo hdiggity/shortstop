@@ -1,0 +1,196 @@
+{
+  "id": "worldsbk",
+  "name": "WorldSBK results",
+  "operator": "Dorna WSBK Organization",
+  "homepage": "https://www.worldsbk.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorcycle-racing"
+    ],
+    "competitions": [
+      "WorldSBK",
+      "WorldSSP",
+      "WorldSPB",
+      "WorldWCR"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "calendar",
+      "about": "WorldSBK season calendar: every round with circuit, country, dates, status and the classes racing there (WorldSBK, WorldSSP, WorldSPB, WorldWCR)",
+      "url": "https://api.wsbk.pulselive.com/wsbk-events/v1/seasons/{year}/rounds",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Championship season"
+        }
+      }
+    },
+    {
+      "name": "sessions",
+      "about": "Every session of one WorldSBK round for every class (practice, Superpole, Superpole Race, Race 1, Race 2) with code, times and status",
+      "url": "https://api.wsbk.pulselive.com/wsbk-events/v1/seasons/{year}/rounds/{round}/sessions",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Championship season"
+        },
+        "round": {
+          "type": "slug",
+          "example": "JER",
+          "about": "Round code from the calendar (data[].attributes.source_id), such as AUS for Phillip Island or JER for Jerez"
+        }
+      }
+    },
+    {
+      "name": "results",
+      "about": "Classification of one WorldSBK, WorldSSP, WorldSPB or WorldWCR session: position, rider, team, laps, total time and fastest lap in milliseconds, top speed and status, with the session's weather and air and track temperatures",
+      "url": "https://api.wsbk.pulselive.com/wsbk-results/v1/seasons/{year}/categories/{category}/rounds/{round}/sessions/{session}/results",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Championship season"
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "SBK",
+            "SSP",
+            "SPB",
+            "WCR",
+            "YR3EC"
+          ],
+          "example": "SBK",
+          "default": "SBK",
+          "about": "Class: SBK WorldSBK, SSP WorldSSP, SPB WorldSPB (Sportbike), WCR WorldWCR (women's championship), YR3EC the Yamaha R3 support cup. A round's classes are in the calendar (data[].relationships.categories)"
+        },
+        "round": {
+          "type": "slug",
+          "example": "JER",
+          "about": "Round code from the calendar (data[].attributes.source_id), such as AUS for Phillip Island or JER for Jerez"
+        },
+        "session": {
+          "type": "slug",
+          "example": "001",
+          "about": "Session code from the sessions endpoint (data[].attributes.source_id): 001 Race 1, 002 Superpole Race, 003 Race 2, Q1A Superpole, L1A first free practice; the WorldSSP, WorldSPB and WorldWCR races are 001 and 002"
+        }
+      }
+    },
+    {
+      "name": "standings",
+      "about": "WorldSBK, WorldSSP, WorldSPB or WorldWCR championship standings for a season: each rider's or manufacturer's position and points",
+      "url": "https://api.wsbk.pulselive.com/wsbk-results/v1/seasons/{year}/categories/{category}/{type}/standings",
+      "format": "json",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026",
+          "about": "Championship season"
+        },
+        "category": {
+          "type": "enum",
+          "values": [
+            "SBK",
+            "SSP",
+            "SPB",
+            "WCR",
+            "YR3EC"
+          ],
+          "example": "SBK",
+          "default": "SBK",
+          "about": "Class: SBK WorldSBK, SSP WorldSSP, SPB WorldSPB (Sportbike), WCR WorldWCR (women's championship), YR3EC the Yamaha R3 support cup. A round's classes are in the calendar (data[].relationships.categories)"
+        },
+        "type": {
+          "type": "enum",
+          "values": [
+            "riders",
+            "manufacturers"
+          ],
+          "example": "riders",
+          "default": "riders",
+          "about": "Riders' or manufacturers' championship"
+        }
+      }
+    },
+    {
+      "name": "latest-session",
+      "about": "The most recent WorldSBK session with its results",
+      "url": "https://api.wsbk.pulselive.com/wsbk-results/v1/sessions/latest",
+      "format": "json"
+    },
+    {
+      "name": "rider-stats",
+      "about": "One WorldSBK rider's career statistics by season: class, championship position, races, wins, podiums, poles",
+      "url": "https://api.wsbk.pulselive.com/wsbk-results/v1/riders/{riderId}/stats",
+      "format": "json"
+    },
+    {
+      "name": "seasons",
+      "about": "Every WorldSBK season the results service holds",
+      "url": "https://api.wsbk.pulselive.com/wsbk-events/v1/seasons",
+      "format": "json"
+    },
+    {
+      "name": "results-page",
+      "about": "The results page on worldsbk.com, an HTML shell filled by script from the API above",
+      "url": "https://www.worldsbk.com/en/results",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://api.wsbk.pulselive.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 on the API host, which is no objection; www.worldsbk.com/robots.txt matches no rule for /en/results (group *)"
+  },
+  "terms": {
+    "url": "https://www.motogp.com/en/legal-notice",
+    "summary": "Covered by the MotoGP group legal notice, which names WorldSBK: personal use only, and no providing, copying or transmitting content for any purpose. Nothing names automated reading.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:09:22Z",
+    "url": "https://api.wsbk.pulselive.com/wsbk-events/v1/seasons/2026/rounds",
+    "status": 200,
+    "content_type": "application/vnd.api+json",
+    "bytes": 9752,
+    "sample_fields": [
+      "data[].id",
+      "data[].attributes.name",
+      "data[].attributes.start_date",
+      "data[].attributes.status",
+      "data[].relationships.categories.data[].id"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON API behind worldsbk.com (api.wsbk.pulselive.com), served without documentation for outside programs, so it is read as a public endpoint; its paths come from the site's own script (resources/v0.8.1/scripts/bundle-es.min.js and standings.js). The API host has no robots.txt (HTTP 404) and www.worldsbk.com's matches no rule, so nothing refuses this reader. Re-checked on 2026-12-15 between 23:34Z and 23:38Z with the declared agent and no login, five requests to the API, all HTTP 200 with data: the recorded probe of the 2026 calendar passed; the results endpoint with its examples gave the WorldSBK Race 1 classification at Jerez (22 riders, Nicolo Bulega first for Aruba.it Racing - Ducati, then Sam Lowes and Iker Lecuona, with the session's weather); the call tool read the 2026 WorldSBK riders' standings (27 riders) and the Jerez round's sessions (26 across the classes); and the 2026 WorldSSP manufacturers' standings answered too (8, Yamaha first on 481 points). Calendar, sessions, results and standings are callable. A result names the bike only by a model id, not by name. The latest-session, rider-stats and seasons paths were not requested today, so they take no parameters yet. The site's script also sends x-client and Referer headers; the API answered without them. Responses carry cache-control max-age of 30 to 150 s. No session was live, so latency was not measured."
+}

@@ -1,0 +1,142 @@
+{
+  "id": "npb-official-site",
+  "name": "NPB official site (English stats pages)",
+  "operator": "Nippon Professional Baseball Organization",
+  "homepage": "https://npb.jp",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "baseball"
+    ],
+    "competitions": [
+      "NPB Central League",
+      "NPB Pacific League"
+    ],
+    "data": [
+      "rankings",
+      "stats",
+      "scores",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "standings",
+      "about": "NPB standings of one season and league, in English: wins, losses, ties, percentage, games behind, and the head-to-head record against each club",
+      "url": "https://npb.jp/bis/eng/{year}/stats/std_{league}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "c",
+            "p"
+          ],
+          "example": "p",
+          "about": "c is the Central League, p the Pacific League"
+        }
+      }
+    },
+    {
+      "name": "batting-leaders",
+      "about": "NPB batting leaders of one season and league, in English: qualified hitters ranked by average, with games, plate appearances, hits, doubles, triples, home runs, RBI, steals, walks, strikeouts, slugging and on-base percentage",
+      "url": "https://npb.jp/bis/eng/{year}/stats/bat_{league}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "c",
+            "p"
+          ],
+          "example": "c",
+          "about": "c is the Central League, p the Pacific League"
+        }
+      }
+    },
+    {
+      "name": "pitching-leaders",
+      "about": "NPB pitching leaders of one season and league, in English: qualified pitchers ranked by ERA, with games, wins, losses, saves, holds, complete games, shutouts, innings, hits, home runs, walks, strikeouts and runs",
+      "url": "https://npb.jp/bis/eng/{year}/stats/pit_{league}.html",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        },
+        "league": {
+          "type": "enum",
+          "values": [
+            "c",
+            "p"
+          ],
+          "example": "p",
+          "about": "c is the Central League, p the Pacific League"
+        }
+      }
+    },
+    {
+      "name": "games",
+      "about": "Scores of the latest NPB game day of one season, in English (regular season, Climax Series or Nippon Series), with a link to the game day before",
+      "url": "https://npb.jp/bis/eng/{year}/games/",
+      "format": "html",
+      "params": {
+        "year": {
+          "type": "year",
+          "example": "2026"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://npb.jp/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": "https://npb.jp/policy/",
+    "summary": "Not read. The site's 404 page links a site policy at /policy/, but the host's three requests were spent on robots.txt, a wrong path that answered 404 and the probe.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:14:38Z",
+    "url": "https://npb.jp/bis/eng/2026/stats/std_c.html",
+    "status": 200,
+    "content_type": "text/html",
+    "bytes": 34953,
+    "sample_fields": [
+      "Central League",
+      "Hanshin Tigers",
+      "Yomiuri Giants",
+      "Standings"
+    ]
+  },
+  "status": "verified",
+  "notes": "Plain HTML tables on the NPB's English pages. robots.txt answers 404, so no rule applies. Verified on 2026-12-15: the 2026 Central League standings answered 200 at the probe re-run; the 2026 Pacific League standings, Central League batting leaders and Pacific League pitching leaders answered 200; the 2026 games page answered 200 with the last game day, Nippon Series game 4 on 2026-10-28 (SoftBank 4, DeNA 2), and a link to the day before. The site's menu also links /bis/eng/2026/standings/, which an earlier check today recorded as 404; it is not listed. A second check at 21:50-21:56Z repeated games, Central League batting and Pacific League pitching (all 200). The season is over, so nothing was live and latency was not measured. Japanese-language game pages were not looked at."
+}

@@ -1,0 +1,73 @@
+{
+  "id": "bal-site",
+  "name": "Basketball Africa League site",
+  "operator": "Basketball Africa League (NBA and FIBA)",
+  "homepage": "https://bal.nba.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "Basketball Africa League"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "venues"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "None published. The page is cached for 300 seconds (max-age=300).",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "about": "Basketball Africa League games of the latest season: both clubs with score, status, tip-off time (UTC) and arena, as JSON in the page data",
+      "url": "https://bal.nba.com/schedule",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://bal.nba.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); no usage preference stated. The whole file is that rule and a sitemap line."
+  },
+  "terms": {
+    "url": "https://www.nba.com/termsofuse",
+    "summary": "NBA terms of use (last updated 2026-07-13), linked from the BAL pages: no content may be \"reproduced, republished, uploaded, posted, modified, reused, transmitted ... publicly displayed\" without the operator's written permission, and materials may not be used \"for public or commercial purposes on any other Website\". A keyword search of the page found no clause about robots or scraping.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:27:59Z",
+    "url": "https://bal.nba.com/schedule",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 314537,
+    "sample_fields": [
+      "__NEXT_DATA__",
+      "gameId",
+      "gameStatusText",
+      "gameDateTimeUTC",
+      "arenaName"
+    ]
+  },
+  "status": "verified",
+  "notes": "The league's site on the NBA's platform. robots.txt allows every path and states no usage preference, and the schedule answered the declared agent with no login on 2026-12-15, so it is verified. The page carries its games as JSON in a __NEXT_DATA__ block in the NBA's own game format (gameId, homeTeam and awayTeam with score, gameStatusText, gameDateTimeUTC, arenaName); when called it held the 2026 season, 42 games from 27 March to 31 May 2026, all final. The BAL plays in the spring, so nothing was live and latency was not measured. A standings page was not looked for."
+}

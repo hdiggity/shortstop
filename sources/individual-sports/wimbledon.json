@@ -1,0 +1,146 @@
+{
+  "id": "wimbledon",
+  "name": "Wimbledon official site and draws archive",
+  "operator": "All England Lawn Tennis & Croquet Club",
+  "homepage": "https://www.wimbledon.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "Wimbledon"
+    ],
+    "data": [
+      "scores",
+      "history",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://www.wimbledon.com",
+      "format": "html"
+    },
+    {
+      "name": "draws-archive-years",
+      "about": "Index of the Wimbledon draws archive: every Championships year it holds (1877 onward, newest 2025) with the events played that year and their codes",
+      "url": "https://da.wimbledon.com/v1/draws_archive/years",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "draw",
+      "about": "The full Wimbledon draw for one event in one year, from the club's draws archive: every round, every match, players, seeds and set scores, and the champion",
+      "url": "https://da.wimbledon.com/v1/draws_archive/draw/{event}/{year}",
+      "format": "json",
+      "params": {
+        "event": {
+          "type": "enum",
+          "values": [
+            "MS",
+            "LS",
+            "MD",
+            "LD",
+            "MX",
+            "BS",
+            "GS",
+            "BD",
+            "GD",
+            "QS",
+            "RS",
+            "BQ",
+            "GQ",
+            "SM",
+            "SW",
+            "DM",
+            "DW",
+            "SQ",
+            "QD",
+            "RD",
+            "MP",
+            "LP",
+            "NM",
+            "NL",
+            "ND",
+            "NE",
+            "NX",
+            "XS",
+            "XD"
+          ],
+          "default": "MS",
+          "example": "MS",
+          "about": "MS gentlemen's singles, LS ladies' singles, MD/LD gentlemen's/ladies' doubles, MX mixed, BS/GS/BD/GD juniors, QS/RS/BQ/GQ qualifying singles, SM/SW/DM/DW/SQ wheelchair; earlier years only: QD/RD qualifying doubles (to 2018), MP/LP gentlemen's/ladies' plate (to 1981 and 1989), NM/NL/ND/NE/NX northern qualifying (1927 to 1966), XS/XD the 1967 professional event. Not every event exists in every year (see draws-archive-years)"
+        },
+        "year": {
+          "type": "year",
+          "example": "2025",
+          "about": "Championships year, 1877 to 2025"
+        }
+      }
+    },
+    {
+      "name": "player-search",
+      "about": "Find a player in the Wimbledon draws archive by name: matching players with their archive id",
+      "url": "https://da.wimbledon.com/v1/draws_archive/playersearch/{query}",
+      "format": "json"
+    },
+    {
+      "name": "player",
+      "about": "One player's Wimbledon record from the draws archive: every year and event played, rounds reached and results",
+      "url": "https://da.wimbledon.com/v1/draws_archive/player/{playerId}",
+      "format": "json",
+      "params": {
+        "playerId": {
+          "type": "slug",
+          "example": "0d64ac28-fa0d-4295-8469-edd975ea3122",
+          "about": "The player's archive id (a UUID), as in a draw (team1.playerA_id); the example is Jannik Sinner"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://da.wimbledon.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served on da.wimbledon.com. www.wimbledon.com has no rule that matches this reader (group *), but between Championships it redirects its JSON feeds to 2025.wimbledon.com, whose robots.txt disallows every path (Disallow: / for group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:44:04Z",
+    "url": "https://da.wimbledon.com/v1/draws_archive/draw/MS/2025",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 108848,
+    "sample_fields": [
+      "[].round_name",
+      "[].team1.playerA_last_name",
+      "[].team1.s1",
+      "[].team1.won"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today through the club's draws archive service, an undocumented JSON service the website loads (public-endpoint). robots.txt on da.wimbledon.com has no rules. On 2026-12-15 draws-archive-years answered 200 (138 Championships years, 1877 to 2025; 18 events in 2025 and 29 event codes across all years), draw answered 200 for the 2025 gentlemen's singles (127 matches: round, players with archive ids, nationality, seeds, set and tiebreak scores, winner) and player answered 200 for Jannik Sinner (Championships played, matches won and lost by event). player-search, the path the site's config names (/playersearch/<term>), answered 404 for Federer, so it takes no params. The current-year scoring feeds (live scores, order of play, draws in progress) are not used: www.wimbledon.com redirects them to 2025.wimbledon.com, which disallows every path in robots.txt, and one such feed (config_web.json) was read through that redirect before its robots.txt was checked. The 2026 Championships are not in the archive yet. A second check at 22:01-22:04Z the same day passed the probe, read player (Sinner: highest round by year and every match by event) and draws-archive-years again, and read the 1950 gentlemen's qualifying doubles draw (QD, 28 matches, 200), so the eleven event codes the archive lists only for earlier years (QD, RD, MP, LP, NM, NL, ND, NE, NX, XS, XD) were added to draw; before, it took only the 18 events of 2025."
+}

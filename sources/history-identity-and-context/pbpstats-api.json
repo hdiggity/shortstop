@@ -1,0 +1,122 @@
+{
+  "id": "pbpstats-api",
+  "name": "PBP Stats API",
+  "operator": "PBP Stats",
+  "homepage": "https://www.pbpstats.com",
+  "docs": "https://api.pbpstats.com/docs",
+  "kind": "poll",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "NBA",
+      "WNBA",
+      "NBA G League"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "none published that were read today",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "live-games",
+      "about": "Today's NBA, WNBA or G League games from PBP Stats' live feed, with game ids for live-game",
+      "url": "https://api.pbpstats.com/live/games/{league}",
+      "format": "json"
+    },
+    {
+      "name": "live-game",
+      "about": "One game in progress or finished today, from play-by-play: team, player or lineup stats, possession starts, game flow or every possession",
+      "url": "https://api.pbpstats.com/live/game/{gameId}/{resultType}",
+      "format": "json"
+    },
+    {
+      "name": "season-totals",
+      "about": "Possession-based season totals for every team, player, lineup or opponent: possessions, points, shooting by zone (rim, mid-range, corner three), assists, rebounds, turnovers, plus-minus",
+      "url": "https://api.pbpstats.com/get-totals/{league}?Season={season}&SeasonType={seasonType}&Type={type}",
+      "format": "json"
+    },
+    {
+      "name": "games",
+      "about": "Every NBA, WNBA or G League game of a season so far: date, home and away teams, points, possessions and game ids",
+      "url": "https://api.pbpstats.com/get-games/{league}?Season={season}&SeasonType={seasonType}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "enum",
+          "values": [
+            "nba",
+            "wnba",
+            "gleague"
+          ],
+          "default": "nba",
+          "example": "nba"
+        },
+        "season": {
+          "type": "slug",
+          "example": "2026-27",
+          "about": "NBA and G League seasons as 2026-27; WNBA seasons as a year, 2026"
+        },
+        "seasonType": {
+          "type": "enum",
+          "values": [
+            "Regular Season",
+            "Playoffs",
+            "PlayIn",
+            "All"
+          ],
+          "default": "Regular Season",
+          "example": "Regular Season"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.pbpstats.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read on 2026-12-15: in this registry the wording of terms does not decide a status.",
+    "public_display": "unclear",
+    "attribution": "PBP Stats",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:47:54Z",
+    "url": "https://api.pbpstats.com/get-games/nba?Season=2026-27&SeasonType=Regular%20Season",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 87623,
+    "sample_fields": [
+      "results[].GameId",
+      "results[].Date",
+      "results[].HomeTeamAbbreviation",
+      "results[].AwayTeamAbbreviation",
+      "results[].HomePoints",
+      "results[].AwayPoints",
+      "results[].HomePossessions"
+    ]
+  },
+  "status": "verified",
+  "notes": "A documented API (a Swagger UI reference, \"PBP Stats API\", at api.pbpstats.com/docs, read 2026-12-15) of possession-level NBA, WNBA and G League statistics built from play-by-play, with a live feed. No robots.txt (HTTP 404). On 2026-12-15 at 21:47Z the games call (NBA 2026-27 regular season) answered 200 in about 3.5 s with 380 games, and the probe now repeats that request. The earlier probe, of get-totals (season totals for teams), answered 200 at 21:21Z but timed out at 25 s when re-run at 21:47Z; earlier that day live-games and season-totals answered 502 Bad Gateway (nginx) and a second season-totals try timed out, so neither is callable; live-game was not called. A 502 or a timeout is a server failure, not a refusal. Treat the host as best effort."
+}

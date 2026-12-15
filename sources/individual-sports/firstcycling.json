@@ -1,0 +1,60 @@
+{
+  "id": "firstcycling",
+  "name": "FirstCycling",
+  "operator": "FirstCycling",
+  "homepage": "https://firstcycling.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "editorial",
+  "covers": {
+    "sports": [
+      "cycling"
+    ],
+    "competitions": [
+      "UCI WorldTour",
+      "Grand Tours",
+      "Continental races"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "rankings",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": ""
+  },
+  "endpoints": [
+    {
+      "name": "site",
+      "url": "https://firstcycling.com",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://firstcycling.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *); the file also disallows GPTBot, ChatGPT-User, ClaudeBot, CCBot and Google-Extended by name. www.firstcycling.com/robots.txt redirects to the firstcycling.com home page, so it holds no rules of its own."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked by robots.txt: on 2026-12-15 firstcycling.com/robots.txt disallowed every path for every agent (User-agent: *, Disallow: /). FirstCycling publishes no API of its own, so the documented-API exception does not apply. www.firstcycling.com redirects to firstcycling.com, and its robots.txt request landed on that home page; nothing else was requested."
+}

@@ -1,0 +1,141 @@
+{
+  "id": "eliteprospects",
+  "name": "Elite Prospects",
+  "operator": "Elite Prospects",
+  "homepage": "https://www.eliteprospects.com",
+  "docs": "https://docs.api.eliteprospects.com/",
+  "kind": "poll",
+  "tier": "aggregator",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "SHL",
+      "Liiga",
+      "KHL",
+      "National League",
+      "DEL",
+      "Czech Extraliga",
+      "OHL",
+      "WHL",
+      "QMJHL",
+      "European and junior leagues worldwide"
+    ],
+    "data": [
+      "stats",
+      "history",
+      "identity",
+      "transactions",
+      "rankings",
+      "scores",
+      "schedule"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ELITEPROSPECTS_API_KEY"
+    ],
+    "signup": "https://developer.eliteprospects.com/",
+    "cost": "free-tier",
+    "documented": true,
+    "limits": "Per developer.eliteprospects.com (2026-12-15): Explorer is free, 1,000 calls a month at 10 a minute, current season only; Personal (non-commercial) 5,000 calls a month at 60 a minute; Commercial 50,000 a month at 120 a minute for $990 a year; Enterprise 250,000 a month for $5,000 a year. History (5 or 20 years, or all time) is a one-time purchase.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "leagues",
+      "about": "Every hockey league Elite Prospects covers (900+), with its slug, level, country, team class and schedule type; the slug is what the other endpoints take",
+      "url": "https://api.eliteprospects.com/v1/leagues?limit=1000&apiKey={ELITEPROSPECTS_API_KEY}",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "players",
+      "url": "https://api.eliteprospects.com/v1/players?apiKey={ELITEPROSPECTS_API_KEY}",
+      "format": "json"
+    },
+    {
+      "name": "standings",
+      "about": "One hockey league's table for a season from Elite Prospects (SHL, Liiga, KHL, DEL, Czech Extraliga, CHL leagues and hundreds more): position, record and points for each team",
+      "url": "https://api.eliteprospects.com/v1/leagues/{league}/standings?season={season}&apiKey={ELITEPROSPECTS_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "shl",
+          "about": "League slug, as the leagues endpoint lists it (nhl, shl, liiga, khl, ohl and so on)"
+        },
+        "season": {
+          "type": "slug",
+          "example": "2026-2027",
+          "about": "Season slug, written YYYY-YYYY (2026-2027 is the current season; the free plan covers only the current one)"
+        }
+      }
+    },
+    {
+      "name": "games",
+      "about": "Games in one hockey league on one date from Elite Prospects: the two teams, the score and whether each game is finished",
+      "url": "https://api.eliteprospects.com/v1/games?league={league}&date:from={date}&date:to={date}&apiKey={ELITEPROSPECTS_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "shl",
+          "about": "League slug, as the leagues endpoint lists it (nhl, shl, liiga, khl, ohl and so on)"
+        },
+        "date": {
+          "type": "date",
+          "example": "2026-12-13"
+        }
+      }
+    },
+    {
+      "name": "player",
+      "about": "One hockey player's Elite Prospects profile: position, nationality, birth date, height, weight and current status",
+      "url": "https://api.eliteprospects.com/v1/players/{playerId}?apiKey={ELITEPROSPECTS_API_KEY}",
+      "format": "json",
+      "params": {
+        "playerId": {
+          "type": "int",
+          "example": "8724",
+          "about": "Elite Prospects player id, as in eliteprospects.com/player/<id>/<name>"
+        }
+      }
+    },
+    {
+      "name": "league-teams",
+      "about": "The teams that play in one hockey league, from Elite Prospects, with their ids",
+      "url": "https://api.eliteprospects.com/v1/leagues/{league}/teams?apiKey={ELITEPROSPECTS_API_KEY}",
+      "format": "json",
+      "params": {
+        "league": {
+          "type": "slug",
+          "example": "shl",
+          "about": "League slug, as the leagues endpoint lists it (nhl, shl, liiga, khl, ohl and so on)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.eliteprospects.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: / (group *) on the API host. The documentation host, docs.api.eliteprospects.com, has no rule against reading and states ai-train=yes, search=yes, ai-input=yes."
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. The website's terms page answered HTTP 403 with a browser challenge, and the two documentation pages read (the index and Authentication) say how a key is obtained and sent but carry no licence terms.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "needs-key",
+  "notes": "Needs a key: a documented API (docs.api.eliteprospects.com), base URL https://api.eliteprospects.com/v1, with the key in the apiKey query parameter or an X-Api-Key header. The free Explorer plan covers the current season; plans and limits are in access.limits, from the developer page read on 2026-12-15. Params from documentation, not called: the games filters (league, date:from, date:to), the standings path (/leagues/{slug}/standings with season) and pagination (limit, up to 1,000) come from the operator's reference pages read that day. Re-checked that evening against the documentation itself: the index (21:39Z) gives the base URL and sends readers to the developer portal for a key, its llms.txt index lists the Games, Standings, League teams and Player pages, and the reference pages read at about 21:40Z give GET /games with league (league slug), date:from and date:to (ISO-8601 dates), GET /leagues/{slug}/teams and GET /players/{id} (an integer), with the key as the apiKey query parameter or the X-Api-Key header. The developer page read at about 21:41Z confirms the plans in access.limits, that the current season is free, and shows player 8724 as Wayne Gretzky in its sample. Season slugs are written 2026-2027, as on eliteprospects.com; the example is the current season because the free plan covers no other. robots.txt on the API host disallows every path for every agent; the registry's rules let a documented API be called by name with a key all the same (access.basis). The API itself was not requested: there is no key. The website is a separate matter: www.eliteprospects.com/terms answered HTTP 403 with a \"Just a moment\" browser challenge to the declared user agent, so its pages are not read."
+}

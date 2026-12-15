@@ -1,0 +1,104 @@
+{
+  "id": "indycar",
+  "name": "INDYCAR timing and scoring",
+  "operator": "INDYCAR",
+  "homepage": "https://www.indycar.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "NTT INDYCAR SERIES",
+      "INDY NXT"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "live-timing",
+      "about": "INDYCAR live timing and scoring for the session on track now or the last one (NTT INDYCAR SERIES or INDY NXT): every car's position, number, driver, team, laps, last and best lap and speed, gap, laps led, pit stops, tyre and push-to-pass left, with the flag and time to go",
+      "url": "https://indycar.blob.core.windows.net/racecontrol/timingscoring-ris.json",
+      "format": "json",
+      "cadence_s": 1,
+      "params": {}
+    },
+    {
+      "name": "schedule",
+      "about": "The NTT INDYCAR SERIES schedule for the current or coming season: every race with track, city, green-flag time, laps, TV and tickets",
+      "url": "https://indycar.blob.core.windows.net/racecontrol/schedulefeed.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "sessions",
+      "about": "The on-track sessions INDYCAR has published for each NTT INDYCAR SERIES event of the current or coming season, with start and end times, estimated green flag, status and TV and radio networks",
+      "url": "https://indycar.blob.core.windows.net/racecontrol/trackactivityleaderboardfeed.json",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "schedule-indy-nxt",
+      "about": "The INDY NXT season schedule: every race with track, city and green-flag time",
+      "url": "https://indycar.blob.core.windows.net/racecontrol/schedulefeed_nxt.json",
+      "format": "json"
+    },
+    {
+      "name": "drivers",
+      "about": "The NTT INDYCAR SERIES driver list behind the live leaderboard, wrapped as JSONP (driverCallback(...))",
+      "url": "https://indycar.blob.core.windows.net/racecontrol/driversfeed.json",
+      "format": "jsonp"
+    }
+  ],
+  "robots": {
+    "url": "https://indycar.blob.core.windows.net/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 400"
+  },
+  "terms": {
+    "url": "https://www.indycar.com/terms-of-use",
+    "summary": "Terms of Use: the services are \"for your personal, non-commercial use only\", and users may not \"use an automatic device (such as a robot or spider) or manual process to copy or 'scrape' the Services (or any portion thereof) or Service Content for any purpose without our express written permission\". Publicly displaying service content needs prior written consent.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T22:32:12Z",
+    "url": "https://indycar.blob.core.windows.net/racecontrol/timingscoring-ris.json",
+    "status": 200,
+    "content_type": "application/octet-stream",
+    "bytes": 28609,
+    "sample_fields": [
+      "timing_results.heartbeat.eventName",
+      "timing_results.heartbeat.SessionName",
+      "timing_results.heartbeat.currentFlag",
+      "timing_results.Item[].rank",
+      "timing_results.Item[].lastName",
+      "timing_results.Item[].laps",
+      "timing_results.Item[].bestLapTime"
+    ]
+  },
+  "status": "verified",
+  "notes": "INDYCAR's own feeds behind its live leaderboard (leaderboard.indycar.com, framed on indycar.com/leaderboard), served from INDYCAR's Azure storage without documentation for outside programs, so they are read as public endpoints; the old racecontrol.indycar.com/xml/timingscoring.json now redirects to that leaderboard page. The storage host has no robots.txt (HTTP 400), which is no objection, and neither has www.indycar.com (HTTP 404). Status judged on 2026-12-15 by robots.txt and the servers' answers: with the declared agent and no login, live-timing answered HTTP 200 at 22:32Z with the last session on track (Test Session 2 of the Chris Griffis Memorial Test on the Indianapolis road course, 2026-10-16, 22 cars), schedule answered with the 2027 calendar (18 races, from St. Petersburg on 7 March) and sessions with each event's sessions and broadcasters. Rechecked at 22:51Z: all three answered HTTP 200 again, and sessions listed only the race of each of the 18 events of 2027, so its about line no longer promises practice and qualifying. Bodies are JSON sent as application/octet-stream; the call tool reads them, but as of 2026-12-15 the Worker's reader code (worker/src/reader/reader.ts, its BINARY rule) treats application/octet-stream as not text and refuses it, so reads through the server would fail until it accepts a body that parses as JSON (seen in the code, not run). The feed names come from the leaderboard's script, which polls the timing feed every second; it also reads the INDY NXT schedule and a JSONP driver list, which were not requested today and are not callable. Live latency was not measured: no session was on track."
+}

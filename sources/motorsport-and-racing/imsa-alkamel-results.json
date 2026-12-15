@@ -1,0 +1,97 @@
+{
+  "id": "imsa-alkamel-results",
+  "name": "IMSA timing results",
+  "operator": "International Motor Sports Association (IMSA), published by its timing provider Al Kamel Systems",
+  "homepage": "https://imsa.results.alkamelcloud.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "motorsport"
+    ],
+    "competitions": [
+      "IMSA WeatherTech SportsCar Championship"
+    ],
+    "data": [
+      "scores",
+      "stats",
+      "history",
+      "play-by-play",
+      "weather"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "index",
+      "about": "IMSA's official results archive (WeatherTech SportsCar Championship and support series): the seasons from 2016 on and the latest event's sessions, with links to each session's results, results by class, sector times, time cards and weather files",
+      "url": "https://imsa.results.alkamelcloud.com/",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "session-results",
+      "about": "Classification of one IMSA session as JSON: position, car number, class, team, drivers, laps, time, gap and fastest lap. The folder names come from the index",
+      "url": "https://imsa.results.alkamelcloud.com/Results/{seasonFolder}/{eventFolder}/{seriesFolder}/{sessionFolder}/03_Results_{sessionName}.JSON",
+      "format": "json"
+    },
+    {
+      "name": "time-cards",
+      "about": "Every lap of every car in one IMSA session (time cards) as JSON. The folder names come from the index",
+      "url": "https://imsa.results.alkamelcloud.com/Results/{seasonFolder}/{eventFolder}/{seriesFolder}/{sessionFolder}/23_Time%20Cards_{sessionName}.JSON",
+      "format": "json"
+    },
+    {
+      "name": "weather",
+      "about": "Weather through one IMSA session as JSON. The folder names come from the index",
+      "url": "https://imsa.results.alkamelcloud.com/Results/{seasonFolder}/{eventFolder}/{seriesFolder}/{sessionFolder}/26_Weather_{sessionName}.JSON",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://imsa.results.alkamelcloud.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "no rules in the file served"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not found. The results site links no terms page, and IMSA's own site (www.imsa.com) answered HTTP 403 with a challenge page to the declared agent for both robots.txt and its terms of use, so nothing governing reuse could be read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 250,
+    "basis": "estimated"
+  },
+  "probe": {
+    "at": "2026-12-15T22:33:54Z",
+    "url": "https://imsa.results.alkamelcloud.com/Results/27_2027/00_Daytona%20International%20Speedway/01_IMSA%20WeatherTech%20SportsCar%20Championship/202612100900_Session%201/03_Results_Session%201.JSON",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 101774,
+    "sample_fields": [
+      "session.championship_name",
+      "session.session_name",
+      "session.session_date",
+      "session.circuit.name",
+      "classification[].position",
+      "classification[].number",
+      "classification[].team",
+      "classification[].class",
+      "fastest_lap.time"
+    ]
+  },
+  "status": "verified",
+  "notes": "IMSA's official results archive, seasons 2016 to 2027, published by its timing contractor as a public page whose session files (PDF, and for most reports CSV and JSON) are linked for download. robots.txt serves no rules, and the host answered the declared agent with no login. Checked on 2026-12-15, three requests: the recorded probe (session 1 results of the December 2026 Daytona test, 42 classified cars) passed again at 22:33:54Z; the index answered 200 (105,523 bytes), and a plain read of it showed the season list 16_2016 to 27_2027 and the five sessions of the 10 and 11 December Daytona test with 35 JSON file links. Older events open through the page's script menu, so an agent reads the index for the latest event and needs the exact folder names for anything else; the per-session files are listed without params because those folder names hold spaces and dated prefixes that no typed parameter here can carry. The probe's results file was created at 12:34:07 for a session that started at 09:00 with a 3.5-hour limit, about four minutes after it ended: the latency recorded is that estimate, read from the payload, not timed against the clock. Files begin with a byte-order mark. Live timing is a separate app (see wec-alkamel-livetiming); the index links livetiming.alkamelsystems.com/imsa. A second check found the same: the probe passed again at 22:43Z, and at 22:44Z the index answered 200 (105,523 bytes) with the seasons 16_2016 to 27_2027 and 35 JSON links for the five sessions of the December Daytona test."
+}

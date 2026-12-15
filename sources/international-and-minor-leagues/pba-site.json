@@ -1,0 +1,59 @@
+{
+  "id": "pba-site",
+  "name": "PBA site",
+  "operator": "Philippine Basketball Association",
+  "homepage": "https://www.pba.ph",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "basketball"
+    ],
+    "competitions": [
+      "PBA"
+    ],
+    "data": [
+      "schedule",
+      "scores",
+      "stats",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "schedule",
+      "url": "https://www.pba.ph/schedule",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.pba.ph/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403 for the declared user agent"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read: the site challenges the declared user agent.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked at its edge. On 2026-12-15 both robots.txt and /schedule answered HTTP 403 to the declared user agent; the page body was a \"Just a moment...\" browser challenge. Shortstop does not disguise itself, so this source is not used."
+}

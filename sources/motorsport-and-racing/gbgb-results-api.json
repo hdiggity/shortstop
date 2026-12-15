@@ -1,0 +1,104 @@
+{
+  "id": "gbgb-results-api",
+  "name": "GBGB greyhound results API",
+  "operator": "Greyhound Board of Great Britain",
+  "homepage": "https://www.gbgb.org.uk",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "greyhound-racing"
+    ],
+    "competitions": [
+      "GBGB licensed greyhound racing (Great Britain)"
+    ],
+    "data": [
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "results",
+      "about": "Latest British greyhound race results, newest first, one row per race with its winner: track, date, race time and number, grade, distance, winning trap, the winning dog with sire and dam, trainer and owner, and race and meeting ids (meeting gives every runner)",
+      "url": "https://api.gbgb.org.uk/api/results?page={page}&itemsPerPage={limit}",
+      "format": "json",
+      "params": {
+        "page": {
+          "type": "int",
+          "example": "1",
+          "default": "1",
+          "about": "Page, counting from 1"
+        },
+        "limit": {
+          "type": "int",
+          "example": "5",
+          "default": "50",
+          "about": "Rows per page (one row per race)"
+        }
+      }
+    },
+    {
+      "name": "meeting",
+      "about": "One British greyhound meeting: every race with title, grade, distance, prizes and trap draw and, once run, each dog's position, starting price, run and sectional times, weight and race comment, with forecast and tricast dividends",
+      "url": "https://api.gbgb.org.uk/api/results/meeting/{meetingId}",
+      "format": "json",
+      "params": {
+        "meetingId": {
+          "type": "int",
+          "example": "456421",
+          "about": "meetingId from results (items[].meetingId)"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://api.gbgb.org.uk/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404: no robots.txt"
+  },
+  "terms": {
+    "url": "https://www.gbgb.org.uk/terms-conditions/",
+    "summary": "Website terms: content \"is provided for your personal, non-commercial use only\", and beyond a single backup copy \"you may not copy, modify, re-distribute, transmit, rent, lease or re-license any content contained on this site\". Nothing addresses automated reading, and the API is not mentioned.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": 1680,
+    "basis": "measured"
+  },
+  "probe": {
+    "at": "2026-12-15T22:32:02Z",
+    "url": "https://api.gbgb.org.uk/api/results?page=1&itemsPerPage=5",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 1833,
+    "sample_fields": [
+      "items[].raceId",
+      "items[].raceDate",
+      "items[].raceTime",
+      "items[].trackName",
+      "items[].dogName",
+      "items[].resultPosition",
+      "items[].trapNumber",
+      "meta.count"
+    ]
+  },
+  "status": "verified",
+  "notes": "The JSON behind the regulator's results pages, covering every licensed track in Great Britain. It is served without documentation, so it is read as a public endpoint; the host has no robots.txt (404) and answered the declared agent with no login. Checked on 2026-12-15: at 22:32Z results (the recorded probe's URL) returned that evening's Sunderland race 12 (21:46, A7, 450 m, won by Midsummer Boy from trap 1) at the top of 6,359 rows, and meeting 456421 returned all 12 Sunderland races. A second check made four requests between 22:43Z and 22:51Z: the probe passed again; the five rows of results were the winners of five different races, so results lists one row per race with its winner, not every runner; meeting 456421 gave each race's title, grade, distance, prizes, going, forecast and tricast, and for every dog its trap, starting price, position, run and sectional times, weight and comment, with sire, dam, trainer and owner. Races not yet run appear in a meeting with their trap draws, which gives the rest of its card. Measured delay on an earlier check the same day: the 19:16 race was in the results 28 minutes after its off and the 19:33 race was still missing at 19:49, so results arrive 16 to 28 minutes behind; the upper figure is recorded."
+}

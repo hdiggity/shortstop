@@ -1,0 +1,205 @@
+{
+  "id": "nhl-api-web",
+  "name": "NHL web API",
+  "operator": "National Hockey League",
+  "homepage": "https://www.nhl.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "ice-hockey"
+    ],
+    "competitions": [
+      "NHL"
+    ],
+    "data": [
+      "live",
+      "play-by-play",
+      "scores",
+      "schedule",
+      "stats",
+      "history",
+      "rankings",
+      "odds"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "scoreboard-now",
+      "about": "Every NHL game on the current game day: state, score, period and clock, start time, venue, broadcasts",
+      "url": "https://api-web.nhle.com/v1/score/now",
+      "format": "json",
+      "cadence_s": 10,
+      "params": {}
+    },
+    {
+      "name": "scoreboard",
+      "about": "Every NHL game on one date with final or live score, period, clock and goal scorers",
+      "url": "https://api-web.nhle.com/v1/score/{date}",
+      "format": "json",
+      "params": {
+        "date": {
+          "type": "date",
+          "example": "2026-12-14",
+          "about": "The league's game day: a late game belongs to the day it started in North America"
+        }
+      }
+    },
+    {
+      "name": "play-by-play",
+      "about": "Every play of one NHL game in order (goals, shots, hits, penalties, faceoffs) with rink coordinates, period and clock",
+      "url": "https://api-web.nhle.com/v1/gamecenter/{gameId}/play-by-play",
+      "format": "json",
+      "cadence_s": 4,
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "2026020532",
+          "about": "Game id from the scoreboard (games[].id)"
+        }
+      }
+    },
+    {
+      "name": "boxscore",
+      "about": "Player and team statistics for one NHL game: goals, assists, shots, hits, time on ice, goalie saves",
+      "url": "https://api-web.nhle.com/v1/gamecenter/{gameId}/boxscore",
+      "format": "json",
+      "cadence_s": 15,
+      "params": {
+        "gameId": {
+          "type": "int",
+          "example": "2026020532",
+          "about": "Game id from the scoreboard (games[].id)"
+        }
+      }
+    },
+    {
+      "name": "game-summary",
+      "about": "One NHL game summarised: scoring by period, penalties, three stars, shots by period, team leaders",
+      "url": "https://api-web.nhle.com/v1/gamecenter/{gameId}/landing",
+      "format": "json"
+    },
+    {
+      "name": "schedule-week",
+      "about": "The NHL schedule for the week containing a date: every game with start time, venue and broadcasters",
+      "url": "https://api-web.nhle.com/v1/schedule/{date}",
+      "format": "json"
+    },
+    {
+      "name": "standings",
+      "about": "Current NHL standings: points, wins, losses, overtime losses, goal difference, streak, by division and conference",
+      "url": "https://api-web.nhle.com/v1/standings/now",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "club-schedule",
+      "about": "One NHL team's full season schedule, preseason included, with the results of games already played",
+      "url": "https://api-web.nhle.com/v1/club-schedule-season/{team}/now",
+      "format": "json",
+      "params": {
+        "team": {
+          "type": "enum",
+          "values": [
+            "ANA",
+            "BOS",
+            "BUF",
+            "CGY",
+            "CAR",
+            "CHI",
+            "COL",
+            "CBJ",
+            "DAL",
+            "DET",
+            "EDM",
+            "FLA",
+            "LAK",
+            "MIN",
+            "MTL",
+            "NSH",
+            "NJD",
+            "NYI",
+            "NYR",
+            "OTT",
+            "PHI",
+            "PIT",
+            "SJS",
+            "SEA",
+            "STL",
+            "TBL",
+            "TOR",
+            "UTA",
+            "VAN",
+            "VGK",
+            "WSH",
+            "WPG"
+          ],
+          "example": "BOS",
+          "about": "Three-letter team code, as in standings (standings[].teamAbbrev.default)"
+        }
+      }
+    },
+    {
+      "name": "club-stats",
+      "about": "Season statistics for every skater and goalie on one NHL team",
+      "url": "https://api-web.nhle.com/v1/club-stats/{team}/now",
+      "format": "json"
+    },
+    {
+      "name": "roster",
+      "about": "One NHL team's current roster: forwards, defencemen and goalies with number, position, height, weight, birthplace",
+      "url": "https://api-web.nhle.com/v1/roster/{team}/current",
+      "format": "json"
+    },
+    {
+      "name": "player",
+      "about": "One NHL player: biography, current-season and career statistics, last five games, awards",
+      "url": "https://api-web.nhle.com/v1/player/{playerId}/landing",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://api-web.nhle.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no. The file also disallows named AI training crawlers; ShortstopBot is not named.",
+    "signals": "search=yes, ai-train=no"
+  },
+  "terms": {
+    "url": "https://www.nhl.com/info/terms-of-service",
+    "summary": "NHL terms of service (last updated 2025-10-29) allow access, use and display only for non-commercial, informational, personal use, bar distributing or retransmitting the content, and bar \"unauthorized spidering, scraping, or harvesting\" and \"unauthorized automated means to compile information\". This host's robots.txt adds Content-Signal: search=yes, ai-train=no, use=reference, so collecting for search results is granted, AI training is refused and AI input (grounding) is left unstated.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:45:54Z",
+    "url": "https://api-web.nhle.com/v1/score/now",
+    "status": 200,
+    "content_type": "application/json",
+    "bytes": 39474,
+    "sample_fields": [
+      "currentDate",
+      "games[].id",
+      "games[].gameState",
+      "games[].startTimeUTC",
+      "games[].homeTeam.abbrev"
+    ]
+  },
+  "status": "verified",
+  "notes": "The feed behind nhl.com, served without documentation for outside programs, so it is read as a public endpoint. robots.txt allows every path; its Content-Signal says search=yes, ai-train=no, which does not refuse this reader. Verified on 2026-12-15 with the declared agent and no login: the recorded probe (/score/now, which redirects to the dated path) passed again at 22:15Z and 22:41Z; the boxscore of game 2026020532 (Panthers 3, Flyers 4 after a shootout on 2026-12-14) and /standings/now (32 teams) answered HTTP 200 with data at 22:16Z; and between 22:42Z and 22:43Z the scoreboard for 2026-12-14 (5 games with period, clock and goals), the play-by-play of game 2026020532 (336 plays, among them 9 goals, 56 shots on goal, 57 hits, 53 faceoffs and 12 penalties, 273 of them with rink coordinates) and Boston's club schedule (88 games, from the 2026-09-20 preseason game on, with results) answered HTTP 200 with data. Those six endpoints are callable. The game summary, schedule week, club stats, roster and player paths come from the community reference (github.com/Zmalski/NHL-API-Reference) and were not requested today, so they take no parameters yet. The score feed lists, where a betting partner is set for the caller's country, that partner's odds (oddsPartners[], games[].homeTeam.odds[]). Responses carry cache-control max-age of 10 to 20 s. No game was live during the check, so latency was not measured."
+}

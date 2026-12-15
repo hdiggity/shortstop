@@ -1,0 +1,56 @@
+{
+  "id": "circa-sports",
+  "name": "Circa Sports",
+  "operator": "Circa Sports LLC",
+  "homepage": "https://www.circasports.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "betting-menu",
+      "about": "Circa's page on where its lines are published: its state apps, its Las Vegas odds boards and paper betting sheets, PDF betting sheets in a Dropbox shared folder, and paid odds screens. It carries no lines itself",
+      "url": "https://www.circasports.com/betting-menu-odds",
+      "format": "html"
+    }
+  ],
+  "robots": {
+    "url": "https://www.dropbox.com/robots.txt",
+    "verdict": "disallowed",
+    "checked": "2026-12-15",
+    "note": "Disallow: /sh/ (group *), the path of the Dropbox shared folder that holds the betting sheets. www.circasports.com's own robots.txt has no rule for its pages, which carry no lines."
+  },
+  "terms": {
+    "url": "https://www.circasports.com/terms",
+    "summary": "Website Terms of Use (last modified 2024-05-01) permit \"personal, non-commercial use only\" and forbid users to \"Use any robot, spider, or other automatic device, process, or means to access the Website for any purpose, including monitoring or copying any of the material on the Website\", and even to \"Use any manual process to monitor or copy\" it. Public display and republication are forbidden.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "Blocked: every place Circa publishes its lines refuses this reader. On 2026-12-15 its home page and betting menu page answered the declared agent 200 and robots.txt allows them, but neither carries odds. The betting menu page (read again at 21:47Z) sends readers to its state apps, where browsing the menu needs a registration, and to PDF betting sheets kept in a Dropbox shared folder whose address is under /sh/, a path Dropbox's robots.txt disallows for every crawler. Circa's lines also appear in paid odds screens (SpotOdds, Don Best) and on aggregators it names (VSiN, WagerTalk)."
+}

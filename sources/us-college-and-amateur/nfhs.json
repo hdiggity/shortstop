@@ -1,0 +1,117 @@
+{
+  "id": "nfhs",
+  "name": "NFHS",
+  "operator": "National Federation of State High School Associations",
+  "homepage": "https://www.nfhs.org",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [
+      "US high school sports"
+    ],
+    "data": [
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "home",
+      "about": "NFHS (National Federation of State High School Associations) home page: US high-school sports rules news, stories and federation announcements",
+      "url": "https://www.nfhs.org/",
+      "format": "html"
+    },
+    {
+      "name": "news",
+      "about": "NFHS stories listing. Served to the declared agent on 2026-12-15 it held no stories: the list loads in the browser, so each sport's page (sport) is the readable news",
+      "url": "https://www.nfhs.org/stories",
+      "format": "html"
+    },
+    {
+      "name": "sport",
+      "about": "NFHS page for one US high-school sport: that sport's recent NFHS stories (rules changes, features, honor rolls) and a link to its national high-school playing rules, from the body that writes them",
+      "url": "https://www.nfhs.org/sports/{sport}",
+      "format": "html",
+      "params": {
+        "sport": {
+          "type": "enum",
+          "values": [
+            "adapted",
+            "baseball",
+            "basketball",
+            "bowling",
+            "cross-country",
+            "field-hockey",
+            "flag-football",
+            "football",
+            "golf",
+            "gymnastics",
+            "ice-hockey",
+            "lacrosse-boys",
+            "lacrosse-girls",
+            "soccer",
+            "softball",
+            "spirit",
+            "swimming-diving",
+            "tennis",
+            "track-field",
+            "unified",
+            "volleyball",
+            "water-polo",
+            "wrestling"
+          ],
+          "example": "basketball"
+        }
+      }
+    },
+    {
+      "name": "participation",
+      "about": "NFHS high-school sports participation survey: the US national total for the latest school year (more than 8.4 million participation entries in 2025-26), with links to the full report and archive where the numbers by sport, state, boys and girls are",
+      "url": "https://www.nfhs.org/data-and-statistics/high-school-sports-participation",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://www.nfhs.org/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *)"
+  },
+  "terms": {
+    "url": null,
+    "summary": "No terms page is linked from the page read, only a privacy policy; the footer says all rights reserved.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:46:56Z",
+    "url": "https://www.nfhs.org/",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 1096484,
+    "sample_fields": [
+      "NFHS",
+      "Rules Writing"
+    ]
+  },
+  "status": "verified",
+  "notes": "The National Federation of State High School Associations writes the playing rules for most US high-school sports. robots.txt has no rule against these paths and states no usage preference. On 2026-12-15 the recorded probe (home, re-run at 22:18Z and 22:29Z) and calls of sport (basketball and track-field at 22:31Z, each listing that sport's stories and rules link) and participation (22:33Z) answered the declared agent with no login, so it is verified. The stories page (/stories) also answered 200 at 22:31Z, but its HTML held no stories (the site fills the list in the browser), so news has no params. The participation page gives the national total and links the 2025-26 survey report (PDF) and an interactive dashboard; the numbers by sport are not in its HTML. The sport values are the site's own /sports/ menu (23 pages). It holds rules news, sport pages and the participation survey, not scores or schedules: game results live with the state associations, which are not in the registry yet. The home page answers (it is the probe) but its content was not read through, so it has no params."
+}

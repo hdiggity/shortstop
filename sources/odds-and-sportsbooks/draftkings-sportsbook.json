@@ -1,0 +1,55 @@
+{
+  "id": "draftkings-sportsbook",
+  "name": "DraftKings Sportsbook",
+  "operator": "DraftKings Inc.",
+  "homepage": "https://sportsbook.draftkings.com",
+  "docs": null,
+  "kind": "poll",
+  "tier": "market",
+  "covers": {
+    "sports": [
+      "all"
+    ],
+    "competitions": [],
+    "data": [
+      "odds",
+      "markets"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "",
+    "basis": "public-endpoint"
+  },
+  "endpoints": [
+    {
+      "name": "league content (events and markets)",
+      "url": "https://sportsbook-nash.draftkings.com/api/sportscontent/dkusnj/v1/leagues/{leagueId}",
+      "format": "json"
+    }
+  ],
+  "robots": {
+    "url": "https://sportsbook-nash.draftkings.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 403: the edge answered the robots.txt request with the same Access Denied page as the data path"
+  },
+  "terms": {
+    "url": "https://dknetwork.draftkings.com/terms-of-use/",
+    "summary": "The sportsbook's own terms were not read, because its edge refused the declared agent first. DraftKings' DK Network terms (last updated 2024-07-31), the one DraftKings terms page read, say: \"You may not intercept, mine, harvest, or otherwise collect any Content or information from the Website or Services, including, without limitation, through use of any software or automated means\".",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": null,
+  "status": "blocked",
+  "notes": "On 2026-12-15T20:08:11Z the sportsbook content API answered the declared agent 403 with an \"Access Denied\" page from the Akamai edge (447 bytes), and robots.txt on the same host answered 403 too. One request, not retried. ESPN named DraftKings its sportsbook and odds provider in November 2025, so its lines also surface through ESPN."
+}

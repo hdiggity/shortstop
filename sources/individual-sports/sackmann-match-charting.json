@@ -1,0 +1,97 @@
+{
+  "id": "sackmann-match-charting",
+  "name": "Tennis Match Charting Project",
+  "operator": "Jeff Sackmann (Tennis Abstract)",
+  "homepage": "https://github.com/JeffSackmann/tennis_MatchChartingProject",
+  "docs": "https://docs.github.com/en/rest/repos/contents",
+  "kind": "bulk",
+  "tier": "community",
+  "covers": {
+    "sports": [
+      "tennis"
+    ],
+    "competitions": [
+      "ATP",
+      "WTA",
+      "Grand Slams"
+    ],
+    "data": [
+      "play-by-play",
+      "history",
+      "stats"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": true,
+    "limits": "GitHub's REST API answers 60 requests an hour per IP address without a token (x-ratelimit-limit: 60 on 2026-12-15)",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "files",
+      "about": "Every file in the Tennis Match Charting Project (shot-by-shot charted tennis matches) with its size and download link: match lists, point-by-point files by decade and stat tables, for men (m) and women (w)",
+      "url": "https://api.github.com/repos/JeffSackmann/tennis_MatchChartingProject/contents",
+      "format": "json",
+      "params": {}
+    },
+    {
+      "name": "matches",
+      "about": "Every charted tennis match in the Match Charting Project, ATP (m) or WTA (w): match id, players, date, tournament, round, surface, court and who charted it; the match id keys the point-by-point and stat files",
+      "url": "https://raw.githubusercontent.com/JeffSackmann/tennis_MatchChartingProject/master/charting-{tour}-matches.csv",
+      "format": "csv",
+      "params": {
+        "tour": {
+          "type": "enum",
+          "values": [
+            "m",
+            "w"
+          ],
+          "default": "m",
+          "example": "m",
+          "about": "m for men's (ATP) matches, w for women's (WTA)"
+        }
+      }
+    },
+    {
+      "name": "points",
+      "about": "Shot-by-shot point sequences for every charted match in one decade (to-2009, 2010s, 2020s), men (m) or women (w); 6 to 62 MB per file, too large to read for one question",
+      "url": "https://raw.githubusercontent.com/JeffSackmann/tennis_MatchChartingProject/master/charting-{tour}-points-{period}.csv",
+      "format": "csv"
+    }
+  ],
+  "robots": {
+    "url": "https://api.github.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 404 on api.github.com, so no rule applies; raw.githubusercontent.com/robots.txt is also HTTP 404"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T21:41:56Z",
+    "url": "https://api.github.com/repos/JeffSackmann/tennis_MatchChartingProject/contents",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "bytes": 47000,
+    "sample_fields": [
+      "[].name",
+      "[].size",
+      "[].download_url"
+    ]
+  },
+  "status": "verified",
+  "notes": "Verified today as a documented API: GitHub's REST contents endpoint (docs.github.com) lists the project's files and raw.githubusercontent.com serves each one. robots.txt on both hosts answers HTTP 404, so nothing refuses this reader. On 2026-12-15 the file listing answered 200 (45 files) and charting-m-matches.csv answered 200 (1.2 MB of CSV, newest match the Davis Cup Finals final of 29 November 2026). The women's list (charting-w-matches.csv, 0.66 MB) is on the same path and was not requested. Point-by-point files (6 to 62 MB) and stat tables (2 to 35 MB) are too large to read for one question, so points is listed without params. Earlier the same day the tennis_atp and tennis_wta repositories answered 404 and the account listed only this repository, so Sackmann's results and rankings datasets are not available here. Licence understood to be CC BY-NC-SA 4.0, not re-read."
+}

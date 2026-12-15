@@ -1,0 +1,82 @@
+{
+  "id": "pfl-schedule",
+  "name": "PFL site",
+  "operator": "Professional Fighters League",
+  "homepage": "https://pflmma.com",
+  "docs": null,
+  "kind": "crawl",
+  "tier": "official",
+  "covers": {
+    "sports": [
+      "mma"
+    ],
+    "competitions": [
+      "PFL",
+      "PFL Champions Series",
+      "PFL Europe",
+      "PFL MENA",
+      "PFL Africa"
+    ],
+    "data": [
+      "schedule",
+      "rankings",
+      "news"
+    ]
+  },
+  "access": {
+    "auth": "none",
+    "env": [],
+    "signup": null,
+    "cost": "free",
+    "documented": false,
+    "limits": "none published",
+    "basis": "public-page"
+  },
+  "endpoints": [
+    {
+      "name": "events",
+      "about": "PFL events coming up and held (PFL, Champions Series, PFL Europe, PFL MENA and PFL Africa): date, early and main card start times with time zone, event name, venue and the link to each event; fight cards and results are not in this page",
+      "url": "https://pflmma.com/events",
+      "format": "html",
+      "params": {}
+    },
+    {
+      "name": "rankings",
+      "about": "PFL's champion in every weight class and the league's own rankings: men's pound-for-pound top 10 and the top 10 of each division",
+      "url": "https://pflmma.com/rankings",
+      "format": "html",
+      "params": {}
+    }
+  ],
+  "robots": {
+    "url": "https://pflmma.com/robots.txt",
+    "verdict": "allowed",
+    "checked": "2026-12-15",
+    "note": "no rule matches (group *); the file disallows /ajax/, /smt/, /tests/ and /docs/ for every agent"
+  },
+  "terms": {
+    "url": "https://pflmma.com/tos",
+    "summary": "Terms (read 2026-12-15): section 4.1(i) bars use that \"scrapes or aggregates Content from the site\", 4.2(i) bars \"spidering, screen scraping, database scraping or other such activity\", and 4.2(vi) bars robots or agents that collect information for any commercial purpose.",
+    "public_display": "no",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T23:16:26Z",
+    "url": "https://pflmma.com/events",
+    "status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "bytes": 788054,
+    "sample_fields": [
+      "event-card-info",
+      "nav-upcoming",
+      "/event/"
+    ]
+  },
+  "status": "verified",
+  "notes": "Pages people read on pflmma.com, the league's own site, so they are read as public pages. robots.txt allows these paths; it disallows /ajax/. Checked on 2026-12-15 with the declared agent and no login, between 23:15:27 and 23:16:26Z: events (one card coming up, PFL Lyon on Saturday 19 December at LDLC Arena, then every held card back to 2018 with date, start times and venue; the old /schedule address redirects here) and rankings (champions of eight divisions, Bantamweight vacant, and the top 10 of men's pound-for-pound and each division, Usman Nurmagomedov first) answered HTTP 200 with data, and the recorded probe passed again through the registry tool at 23:16:44Z. An event page (pfl-africa-kigali-2026, read at 23:15:42Z) holds only the date, the card start times and where to watch: its fight card and results load from /ajax/get_fight_card_component, a path robots.txt disallows, so they are not read and no event endpoint is listed. Pages carry cache-control no-cache. www.pflmma.com redirects to the bare host."
+}

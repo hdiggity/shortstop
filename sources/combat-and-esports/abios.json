@@ -1,0 +1,150 @@
+{
+  "id": "abios",
+  "name": "Abios Atlas API",
+  "operator": "Abios",
+  "homepage": "https://abiosgaming.com",
+  "docs": "https://abiosgaming.com/docs/en/api-reference/atlas",
+  "kind": "poll",
+  "tier": "licensed",
+  "covers": {
+    "sports": [
+      "esports"
+    ],
+    "competitions": [
+      "Pro tournaments across the major esports titles"
+    ],
+    "data": [
+      "live",
+      "scores",
+      "schedule",
+      "stats",
+      "odds",
+      "history"
+    ]
+  },
+  "access": {
+    "auth": "key",
+    "env": [
+      "ABIOS_API_SECRET"
+    ],
+    "signup": "https://abiosgaming.com/esports-data-api",
+    "cost": "paid",
+    "documented": true,
+    "limits": "Sold by plan: request limits and history depth vary by plan and the top tier is tailored; data rights and price differ by tournament (operator pages seen via search 2026-12-15). A secret comes from an Abios account manager or the Abios dashboard (dash.abiosgaming.com). It goes in the Abios-Secret header (preferred) or the secret query parameter. List endpoints return at most 50 results a page (take), with skip for the next page.",
+    "basis": "documented-api"
+  },
+  "endpoints": [
+    {
+      "name": "series",
+      "about": "Esports series (best-of matchups) live now or coming up, across every title Abios covers: teams, tournament, format, score and start time, soonest first",
+      "url": "https://atlas.abiosgaming.com/v3/series?filter=lifecycle={lifecycle}&order=start-asc&take=50",
+      "format": "json",
+      "params": {
+        "lifecycle": {
+          "type": "enum",
+          "values": [
+            "live",
+            "upcoming"
+          ],
+          "default": "live",
+          "example": "live",
+          "about": "live for series being played now, upcoming for those yet to start"
+        }
+      }
+    },
+    {
+      "name": "tournament-series",
+      "about": "Every series of one esports tournament on Abios: teams, score, state and start time",
+      "url": "https://atlas.abiosgaming.com/v3/series?filter=tournament.id={tournamentId}&order=start-asc&take=50",
+      "format": "json",
+      "params": {
+        "tournamentId": {
+          "type": "int",
+          "example": "1",
+          "about": "Tournament id, from a series (tournament.id)"
+        }
+      }
+    },
+    {
+      "name": "series-detail",
+      "about": "One esports series on Abios: teams, tournament, format, score, state and start time",
+      "url": "https://atlas.abiosgaming.com/v3/series/{seriesId}",
+      "format": "json",
+      "params": {
+        "seriesId": {
+          "type": "int",
+          "example": "1",
+          "about": "Series id, from series or tournament-series (id)"
+        }
+      }
+    },
+    {
+      "name": "series-matches",
+      "about": "Every match (map or game) of one esports series on Abios, with its state and result",
+      "url": "https://atlas.abiosgaming.com/v3/series/{seriesId}/matches",
+      "format": "json",
+      "params": {
+        "seriesId": {
+          "type": "int",
+          "example": "1",
+          "about": "Series id, from series or tournament-series (id)"
+        }
+      }
+    },
+    {
+      "name": "match",
+      "about": "One esports match on Abios (a single map or game within a series): teams, state and result",
+      "url": "https://atlas.abiosgaming.com/v3/matches/{matchId}",
+      "format": "json",
+      "params": {
+        "matchId": {
+          "type": "int",
+          "example": "1",
+          "about": "Match id, from series-matches (id)"
+        }
+      }
+    },
+    {
+      "name": "players",
+      "about": "Find esports players on Abios by nickname: player id, name, team and game",
+      "url": "https://atlas.abiosgaming.com/v3/players?filter=nick_name={nickname}",
+      "format": "json",
+      "params": {
+        "nickname": {
+          "type": "slug",
+          "example": "device",
+          "about": "The player's nickname, exactly as written"
+        }
+      }
+    }
+  ],
+  "robots": {
+    "url": "https://atlas.abiosgaming.com/robots.txt",
+    "verdict": "none",
+    "checked": "2026-12-15",
+    "note": "HTTP 405: the host serves no robots.txt, so no objection"
+  },
+  "terms": {
+    "url": null,
+    "summary": "Not read. Sold under a commercial licence through sales contact; no public price list was found on 2026-12-15.",
+    "public_display": "unclear",
+    "attribution": "",
+    "checked": "2026-12-15"
+  },
+  "freshness": {
+    "latency_s": null,
+    "basis": "unknown"
+  },
+  "probe": {
+    "at": "2026-12-15T19:48:01Z",
+    "url": "https://atlas.abiosgaming.com/v3/series",
+    "status": 401,
+    "content_type": "application/json",
+    "bytes": 31,
+    "sample_fields": [
+      "error_type"
+    ]
+  },
+  "status": "needs-key",
+  "notes": "Needs a key: Abios's Atlas API (v3) is documented for outside programs in its API reference (abiosgaming.com/docs/en/api-reference/atlas, read on 2026-12-15), and a secret comes from an Abios account manager or its dashboard; access is sold by plan. Without a secret the API answered 401 {\"error_type\":\"missing_secret\"} at the 19:48Z probe that day, so the host answers the declared agent and only the secret is missing; that request was not repeated. Params from documentation, not called: the filters (lifecycle=live and upcoming, tournament.id, nick_name), order=start-asc and the examples (id 1, nickname device) are the reference's own. The reference also covers live and post-game statistics for matches, players and teams, drafts, rosters, stages and tournaments, not listed here. Abios is reported as the esports data business of Kambi Group."
+}

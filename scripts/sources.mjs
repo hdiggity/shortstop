@@ -23,6 +23,8 @@ const AUTH = ['none', 'key', 'oauth', 'login', 'license'];
 const COST = ['free', 'free-tier', 'paid', 'unknown'];
 const STATUS = ['verified', 'needs-key', 'candidate', 'blocked', 'dead'];
 const ROBOTS = ['allowed', 'disallowed', 'none', 'unreachable'];
+// What may block a source, as its notes word it; the coverage matrix uses the same test (termsOnly).
+const BLOCK_REASON = /\b[45]\d\d\b|refus|challenge|reset|time[sd]? ?out|no bytes|interstitial|Pardon Our|by location|unavailable from your location|login wall|does not serve|Disallow:|disallows? (every|the|its|\/)|Content-Signal|Content-Usage|usage preference|could not be read|unreachable/i;
 const DISPLAY = ['yes', 'no', 'unclear'];
 const BASIS = ['measured', 'documented', 'estimated', 'unknown'];
 // What the operator's own rules rest on: an API it documents for outside programs, a page, or an endpoint it does not document.
@@ -140,7 +142,11 @@ export function validate(m, rel, cat, raw) {
     need(['allowed', 'none'].includes(r.verdict) || (r.verdict === 'disallowed' && a.basis === 'documented-api'), 'verified needs robots.txt to allow it (or no robots.txt), unless it is a documented API (access.basis)');
   }
   if (m.status === 'needs-key') need(a.auth !== 'none', 'needs-key means access.auth is not none');
-  if (m.status === 'blocked') need(str(m.notes), 'a blocked source says why in notes');
+  if (m.status === 'blocked') {
+    need(str(m.notes), 'a blocked source says why in notes');
+    // The wording of terms never blocks (2026-12-15 20:55Z): robots.txt, a usage preference or the servers' refusal must.
+    need(r.verdict === 'disallowed' || BLOCK_REASON.test(`${m.notes ?? ''} ${r.note ?? ''}`), 'blocked needs a reason other than the wording of terms: robots.txt, a usage preference (Content-Signal, Content-Usage), or a refusal by its servers (a 401 or 403, a reset, a challenge, a login wall)');
+  }
   if (r.verdict === 'disallowed') need(m.status === 'blocked' || m.status === 'dead' || a.basis === 'documented-api', 'robots.txt disallows it, so status must be blocked (a documented API is the exception: access.basis)');
 
   need(!URL_SECRET.test(raw), 'a credential is written into a URL: use a {VARIABLE_NAME} placeholder');
@@ -238,8 +244,10 @@ async function call(id, endpointName, pairs) {
   if (r.url.startsWith('wss:')) { console.error('a stream is not read with call'); return 2; }
   const robots = await robotsVerdict(r.url);
   const api = it.m.access.basis === 'documented-api';
-  console.log(`robots: ${robots.verdict} (${robots.note})${robots.verdict === 'disallowed' && api ? '; a documented API, so its own documentation decides' : ''}`);
-  if (robots.verdict === 'disallowed' && !api) { console.error('robots.txt disallows this path: not read'); return 1; }
+  // RFC 9309: a robots.txt that cannot be read (server or network error) means complete disallow, as in the Worker.
+  const robotsNo = robots.verdict === 'disallowed' || robots.verdict === 'unreachable';
+  console.log(`robots: ${robots.verdict} (${robots.note})${robotsNo && api ? '; a documented API, so its own documentation decides' : ''}`);
+  if (robotsNo && !api) { console.error(robots.verdict === 'unreachable' ? 'robots.txt could not be read, which RFC 9309 reads as disallow: not read' : 'robots.txt disallows this path: not read'); return 1; }
   if (robots.visit_now === false) { console.error(`outside the hours the host allows visits (${robots.visit_time} UTC): not read`); return 1; }
   let res, body;
   try {
@@ -433,7 +441,9 @@ async function probeOne({ m, rel }) {
   if (p.url.startsWith('wss:')) return { id: m.id, rel, ok: null, note: 'stream: not probed over HTTP' };
   const robots = await robotsVerdict(p.url);
   const wait = robots.crawl_delay_s ?? 0;
-  if (robots.verdict === 'disallowed' && m.access.basis !== 'documented-api') return { id: m.id, rel, ok: false, wait, note: `robots.txt disallows: ${robots.note}` };
+  if ((robots.verdict === 'disallowed' || robots.verdict === 'unreachable') && m.access.basis !== 'documented-api') {
+    return { id: m.id, rel, ok: false, wait, note: robots.verdict === 'unreachable' ? `robots.txt could not be read (${robots.note}), which RFC 9309 reads as disallow` : `robots.txt disallows: ${robots.note}` };
+  }
   if (robots.visit_now === false) return { id: m.id, rel, ok: null, wait, note: `outside the hours the host allows visits (${robots.visit_time} UTC)` };
   let res, body;
   try {
