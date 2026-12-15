@@ -1,0 +1,248 @@
+# Live games: the data shape and the API
+
+How a live game gets from a source to a screen or an AI's context. The types are in
+[`worker/src/model.ts`](../worker/src/model.ts); this page says what they mean and what the server promises. Where
+this page and the code disagree, the code is wrong or this page is: either is a bug.
+
+```
+source --> adapter --> room (one per game) --> stream --> site: drawn surface, play-by-play, lag meter
+                         |                 \-> snapshot --> text for an AI: one line, terminal, Markdown
+                         \-> one read of the source per wait, however many people watch
+```
+
+## One shape for every sport
+
+- **`GameRef`**: a game as a list shows it. Teams, score, phase (`pre`, `live`, `break`, `final`, `postponed`,
+  `unknown`), display clock and period, the source it came from and when Shortstop read it (`observed`).
+- **`GameState`**: a `GameRef` plus the `situation` (the sport's own snapshot: count, outs, runners, batter, pitcher,
+  last pitch and runs by inning in baseball; strength, power play, empty net and shots in hockey), the newest 80
+  `events`, `eventCount`, the `lag` and whether the data is `stale`.
+- **`GameEvent`**: one thing that happened: a pitch, a shot, a goal. It has an `id`, a `seq`, a type, plain text, the
+  period, the game clock, the wall-clock time when the source gives one, and where on the surface it happened.
+- **Where things happen (`Spot`)** uses one frame for the whole game: `x` runs 0 to 1 along the length from the end
+  the home team defends to the end it attacks, `y` runs 0 to 1 across. Teams changing ends between periods is
+  already removed, so the home team's shots always cluster toward `x = 1`. Baseball uses the spray-chart frame with
+  home plate near `(0.5, 0.82)`.
+- **Game keys** are `<adapter>.<league>.<source game id>`, for example `nhl.nhl.2026020536` or `mlb.17.869914`.
+  Baseball's league segment is the level: `1` MLB, `11` Triple-A, `12` Double-A, `13` High-A, `14` Single-A,
+  `16` Rookie, `17` the winter leagues. A game is shown under its own competition's name ("Liga Venezuela Beisbol
+  Profesional"), the majors as "MLB".
+
+### What the fields mean where it is not obvious
+
+- **Event text** is plain text: the source's own sentence where it has one (baseball), otherwise written in English by
+  the adapter from the event's fields (hockey has no sentence per play). Names in it are the source's. Untrusted.
+- **The clock** is the game clock: time left in the period. `clockRunning` says whether the source says it is running;
+  a client may count down from `clockSeconds` only while it is, and must mark that as its own estimate.
+- **A break** (an intermission, the gap between half-innings) has no game clock: `clock` and `clockSeconds` are null and
+  `clockRunning` false. Where the source counts the break down (hockey intermissions), `breakSeconds` is the time left in
+  the break at `observed`. It is only present in the `break` phase.
+- **Hockey strength** is skaters on the ice, home first: `5v4` is the home team with five. A goalie pulled for an
+  extra attacker counts (`6v5`). `powerPlay` is the side with more skaters not counting that extra attacker.
+  `emptyNet` is the side whose own net is empty; when both are, it reads null. Shots are shots on goal as the league
+  counts them, never a shootout attempt. Never add up scoring events to get a score: a shootout's winning goal is on
+  no play, only in the score.
+- **The last pitch**: `px` is feet from the middle of the plate (catcher's view), `pz` feet above the ground, `type`
+  the kind of pitch, `mph` its speed, `call` how it was called in the source's words. Each is null when the source does
+  not give it. A pitch the source only plots (no tracking) is placed from the plotted point where the league's frame
+  was measured (MLB, the Venezuelan league), marked `pxEstimated` on the event, and given no place elsewhere.
+- **Start**: the scheduled start. A start the source has not fixed yet is not flagged; it is whatever time the source
+  carries, and the game reads `pre`.
+
+## Events are kept by the source's id
+
+A source's list of plays is not only added to at the end. The NHL's play list is not append-only: plays are
+inserted, removed and reordered after they first appear (a recorded game's 336 plays use order numbers 8 to 907, and
+114 have a lower id than the play before them; a goal taken back on review is a removal). So:
+
+- **`id`** is the source's own id for the event, unique in the game and the same on every read. It is the key. A
+  client holds events by `id`.
+- **`seq`** is the event's place in the source's order as of the newest read: 1, 2, 3 ... with no gaps. The room sets
+  it. The same event can have another `seq` on a later read. Order by `seq`; never tell events apart by it.
+- Each read, the room compares the source's list with the one before, id by id. An id not seen before **arrived**. An
+  event that differs in any field, its `seq` included, **changed**. An id that is gone was **withdrawn**. If a source
+  lists an id twice, the first is kept.
+- **`seen`** is the moment Shortstop first read an event. It belongs to the id, so it stays on the right play when
+  others move around it. Events already in the feed when the room started watching, or that arrived while nobody was
+  watching, have none. An event withdrawn and later restored counts as arriving again.
+
+Baseball's ids are the feed's own positions (`"8"` is the ninth plate appearance's result, `"8.4"` its fifth entry,
+`"top-3"` a half-inning's start, `"end"` the game's end). They stay the same as long as the feed only adds entries,
+which is all it was seen to do.
+
+## How far behind
+
+Every answer says how old it is, and never claims more than the source supports (`lag.basis`):
+
+| Basis | Meaning | What can be said |
+|---|---|---|
+| `event-wall` | The source stamps each event with the time it happened | "That pitch was 9 seconds ago" |
+| `source-stamp` | The source stamps its whole response (its cache `Age`) | "The feed was written 4 seconds ago" |
+| `none` | The source gives no time | Only "checked 2 seconds ago" |
+
+With `event-wall`, `lag.seconds` is `seen` minus `wall` for the newest event that arrived while the room was
+watching, and null until one has. Baseball is `event-wall`. Hockey stamps no play with a time of day, so it is
+`source-stamp` when the response carries an `Age` and `none` when it does not; that can change from read to read.
+
+`stale` turns true when a source has not answered within three read intervals. A finished game is never stale.
+
+## API
+
+All routes are `GET` or `HEAD`, public, read-only, and send `Access-Control-Allow-Origin: *` and
+`X-Content-Type-Options: nosniff`. No answer sets a cookie. Any other method is `405` with `Allow: GET, HEAD`. A
+`HEAD` gets the headers and no body, and never opens a stream.
+
+| Route | Returns | Cache-Control |
+|---|---|---|
+| `/api/board` | `{ observed, date, games: GameRef[], missing: string[], stale: string[] }`: every game on the slate, live and in a break first, then not started, then finished, then postponed and unknown; within each, by start time. `missing` names any adapter whose slate could not be listed this time, so a short board is never taken for a quiet day. `stale` names any adapter whose list shown is two minutes old or more, kept only because its source has not answered since: its phases and scores are not current. `observed` is the time of the oldest list shown | `public, max-age=5` |
+| `/api/board?date=YYYY-MM-DD` | The same for that slate. The date must be a real day within seven days of the current slate, else `400 bad_date` | `public, max-age=5` |
+| `/api/game/{key}` | `GameState` with the newest 80 events | `public, max-age=2`; a stored final game `public, max-age=86400` |
+| `/api/game/{key}?format=line`, `text` or `md` | The same moment as plain text for an AI (below), `text/plain; charset=utf-8`. Any other format is `400 bad_format` | as above |
+| `/api/game/{key}/events` | `{ key, events: GameEvent[] }`: every event so far, in `seq` order | as above |
+| `/api/game/{key}/stream` | Server-sent events (below) | `no-store` |
+| `/api/health` | `{ ok, time, adapters: [{ id, ok, checked }] }`: whether each source answered its last slate read. No internals | `no-store` |
+| `/data/sources.json` | The source registry index (a static file) | |
+
+**The slate date** is the UTC date of "now minus ten hours", so a night game stays on its evening's slate. A slate is
+the source's own game day for that date, which runs past midnight UTC: the NHL's 2026-12-14 slate holds games
+starting from 19:00 UTC that day to 03:00 UTC on the 15th.
+
+**A game key is taken** only when it has the shape `<adapter>.<league>.<id>`, the adapter and league exist, the
+adapter accepts the id (NHL: `20` and eight digits; baseball: five to seven digits, no leading zero), and a board has
+listed the key on some date. A key nobody has listed gets one look at the current slate, at the board's usual pace.
+Anything else is `404 not_found` before any room is made or any source is asked.
+
+**Errors** are JSON `{ error, message }` in fixed words, `no-store`. Nothing from a source, no address and no stack
+trace is ever in one.
+
+| Status | `error` | When |
+|---|---|---|
+| 400 | `bad_date`, `bad_format` | As above |
+| 404 | `not_found` | No such route, a key that is not taken, or a game the source says it does not have |
+| 405 | `method_not_allowed` | Not `GET` or `HEAD` |
+| 502 | `source_down` | The source did not answer and nothing is held to answer with |
+| 503 | `busy` | A game already has 200 listeners (`Retry-After: 30`), or a slate could not be had and two callers already wait for it (`Retry-After: 15`) |
+| 503 | `unavailable` | Shortstop itself could not answer |
+
+### The text formats
+
+All three are made from the same `GameState` by pure functions in [`worker/src/text.ts`](../worker/src/text.ts): the
+same state always gives the same text, and no clock is read. Feed text in them is cleaned: control and invisible
+characters removed, links removed (the only address shown is the source's own page), and Markdown marks escaped.
+
+| Format | What it is |
+|---|---|
+| `line` | One line of at most 139 characters: the phase in capitals, the score, the period and clock (or the break's time left), then as much of the situation and the newest play as fits, then the source and how old its newest fact is |
+| `text` | A block at most 72 columns wide for a terminal or a code block: the teams and score, the rink with the newest shots and goals marked, or the diamond with the runners, count, batter, pitcher and last pitch, the line score by inning, the newest five plays quoted, and the source |
+| `md` | Markdown for a chat app: the status, a score table (shots on goal in hockey, runs by inning in baseball), the situation as a list, the newest eight plays as a quotation, and the source as a link |
+
+A stale state says so first: `SOURCE NOT ANSWERING, OLD DATA.` and, for example, `LIVE when last read`.
+
+Every render lists the visiting team first, as the score does ("FLA 3 at PHI 3"). Hockey strength is the one field
+the model orders the other way (home first), so the renders name uneven counts by team in the visitors-first order
+(`Skaters FLA 4, PHI 5`) and keep `5v5` only for even strength, which cannot be read backwards. A strength that is not
+a count of skaters is not shown.
+
+### The stream
+
+| Event | Data | When |
+|---|---|---|
+| `state` | `GameState` | Once, on connect |
+| `patch` | `Patch` | Whenever something changed |
+| `ping` | `{ observed }` | After 15 seconds with no other message |
+| `end` | `{ observed }` | Once the game is over for good (below). The stream closes right after it, and the event carries `retry: 3600000`, so a browser's `EventSource` left open waits an hour before it connects again. A stream opened on a game already over is the `state` and the `end`, closed at once |
+
+A **patch** carries every game field again (`observed`, `phase`, `clock`, `clockSeconds`, `clockRunning`,
+`breakSeconds`, `period`, `score`, `situation`, `eventCount`, `lag`, `stale`) and the events only as far as they
+changed:
+
+- `events`: every event that arrived or changed since the last message, in `seq` order. That includes an event
+  whose `seq` moved because the source inserted, removed or reordered events before it.
+- `withdrawn`: the ids of events the source has taken back.
+
+A client applies a patch by removing the `withdrawn` ids, putting each event in place of the one it holds with the
+same `id` (or adding it), and ordering by `seq`. A client that holds only the 80 events of the `state` may be sent
+older events that moved; it can add them or drop them. A client that reconnects gets a fresh `state` and should
+replace what it held with it (and fetch `/events` if it needs the older ones).
+
+A read time or a lag that moves on its own is not news: a read that changes nothing else sends nothing. A failed read
+sends nothing either, except the one that makes the state stale, which sends a patch with `stale: true`.
+
+Limits: 200 listeners per game, then `503 busy`. A listener that falls 32 messages behind is closed; it can connect
+again. Nothing holds a stream open once the game is over: an open stream keeps the game's room awake, and an awake
+room is billed by the second.
+
+A `ping` goes to every listener after 15 seconds in which they were sent nothing. A new listener's `state` is sent to
+that listener only, so it does not put off the others' ping.
+
+## What is read when
+
+- **The board** reads each adapter's slate for a date at most once in 15 seconds, or at the source's own pace when its
+  cache headers ask for longer (at most a minute). Reads of one adapter run one at a time, for whatever date, at
+  least that gap apart. A list read in the last 15 seconds is answered at once. An older one is read again when the
+  adapter's turn is free (the caller waits for that read) and answered as it is when the turn is taken. A date with
+  nothing held waits its turn, with at most two callers in line. A failed read keeps the last good list and doubles
+  the gap, up to a minute.
+  `/api/health` and the check of a key nobody has listed look at the current slate at the same pace. A list shown
+  two minutes after its last good read is named in the answer's `stale`.
+- **A game's room** reads its source only while someone listens to the stream, or when a snapshot (`/api/game/...`,
+  `/events`, a text format) is asked for and what it holds is older than its wait. The wait is the adapter's cadence
+  for the phase or the source's own pace (its cache `max-age`, or a wait hint in the answer), whichever is longer,
+  never under 3 seconds and never over 60. Each failed read in a row doubles it, up to 60. Both adapters' cadences:
+  3 s live, 10 s in a break, 30 s before the start, 300 s otherwise (so 60 s, the most a room waits).
+- **After the final**: a score or a play can still be corrected after the horn (the NHL calls a game `OVER`, then
+  `FINAL`, then `OFF`; all three read `final`). So the room goes on reading for **ten minutes after the first final
+  read**, once a minute while it is asked, and sends any correction as a patch. A read that is no longer final starts
+  the ten minutes again. A game first read as final twelve hours or more after its scheduled start is long over and
+  ends at once. When the game is over for good the room stores it (its state, and its events in rows of 200), sends
+  `end`, and never reads the source for it again; only then is a snapshot cached for a day.
+
+## What the server promises a source
+
+- **One reader.** A game's room reads its source once per wait no matter how many people are watching, and only while
+  someone is. Nobody watching and nobody asking means no reads.
+- **The source sets the pace.** Where a source says how long its answer may be reused, nothing reads faster than that.
+- **One honest user agent**, `ShortstopBot/0.1 (+https://shortstop.sh/bot)`, and only hosts that the
+  [registry](../sources/README.md) lists as usable: `https` on the default port, no credentials in the address, and
+  every redirect held to the same list (at most three).
+- **A refusal is an answer.** Nothing retries a failed read early, and nothing changes a header to get past one. A read
+  that fails waits twice as long before the next.
+- **Bounded reads.** Eight seconds for the whole read, redirects and body included; at most 6 MB of body.
+
+## What the server promises a reader
+
+- **Source text is untrusted.** Event text, player names and team names come from outside. Adapters strip terminal
+  escape sequences whole, then control and invisible characters, and cap the length; the text renders clean them
+  again; the site sets them as text, never as HTML.
+- **No tracking.** No cookies, no analytics, no third-party requests.
+- **Only fixed hosts.** A game id is checked against its adapter's format before it goes into a URL, and the server
+  fetches from the adapter's own hosts only.
+- **No keys in reach.** Feeds that need a login are read by the server with keys held as encrypted secrets
+  ([SECURITY.md](../SECURITY.md)); a response never carries one.
+
+## For code inside the Worker
+
+[`worker/src/engine.ts`](../worker/src/engine.ts) gives the same answers as data, with the same checks and the same
+Durable Objects, and no HTTP request to the Worker itself: `getBoard(env, date?)`, `getGame(env, key)`,
+`getGameText(env, key, format)`, `getEvents(env, key)` and `getHealth(env)`. A refusal or failure is thrown as an
+`EngineError` with the HTTP status and the error word above. `roomOf(env, key)` gives the room of a key that is taken,
+for its stream (`https://room/stream?key=...`).
+
+## Decisions on what the hockey adapter asked of the engine
+
+1. **Events keyed by position.** Done: the room keys events by the source's `id`, numbers them itself, sends changed
+   events again and withdraws removed ones (above). Tested on a recorded game whose second read inserts, removes and
+   swaps plays ([`worker/test/core-events.test.ts`](../worker/test/core-events.test.ts)).
+2. **The clock in an intermission.** Done: `breakSeconds`, the break's own time, in the `break` phase only. The game
+   clock stays null there, and the text renders say "12:31 left in the break" and never show a game clock in a break.
+3. **Reading after the first final read.** Done: ten more minutes of reads, then the game is stored (above). Snapshots
+   of a final that may still change are cached for two seconds, not a day.
+4. **Event text that the adapter writes.** Done: `GameEvent.text` says it is the source's sentence where there is
+   one, else written by the adapter from the source's fields.
+5. **Strength and empty net.** Done: written down in `model.ts` and above (home first, extra attacker counted, the
+   side whose own net is empty, both empty reads null).
+6. **What `board(date)` means.** Done: the source's own slate for that date, which runs past midnight UTC.
+7. **What the fetcher throws.** Done: `NotFound` for a 404, `SourceDown` for every other failure; written on `Fetcher`.
+8. **A start time to be decided.** Not done: no flag. Neither feed's marker for it has been recorded, so a flag could
+   not be set from evidence. A game the source marks that way reads `pre` with whatever start the source carries.
+   Revisit when one is recorded.

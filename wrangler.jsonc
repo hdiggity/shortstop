@@ -1,0 +1,28 @@
+// One Worker serves the site from site/ and the API under /api/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "shortstop",
+  "main": "worker/src/index.ts",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "shortstop.sh", "custom_domain": true },
+    { "pattern": "www.shortstop.sh", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "site",
+    "binding": "ASSETS",
+    // Only the API runs the Worker first. Every other path is a static file, served without it.
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "404-page"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "BOARD", "class_name": "Board" },
+      { "name": "ROOM", "class_name": "Room" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board", "Room"] }],
+  "observability": { "logs": { "enabled": true } }
+}
