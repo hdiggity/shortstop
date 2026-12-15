@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortstop</title>
+<meta name="description" content="Open-source sports search for AI agents: live games, odds, stats and news, each answer naming its source.">
+<link rel="stylesheet" href="/css/doc.css?v=2">
+</head>
+<body>
+<main>
+<h1>Shortstop</h1>
+<p class="lead">Open-source sports search for AI agents. Live games, odds, stats and news, read from the source while you ask, with the source named in every answer.</p>
+<p>The full site is on its way. What already answers:</p>
+<ul>
+<li><a href="/api/board"><code>/api/board</code></a>: today's games, as JSON.</li>
+<li><code>/api/game/&lt;key&gt;</code>: one game, live. Add <code>?format=text</code>, <code>line</code> or <code>md</code> for text an AI can read, <code>/events</code> for every play, <code>/stream</code> to follow it as it happens.</li>
+<li><a href="/data/sources.json"><code>/data/sources.json</code></a>: the sources it reads.</li>
+<li><a href="/bot">ShortstopBot</a>: what reads those sources, and how a site keeps it out.</li>
+</ul>
+<footer>Apache 2.0, on <a href="https://github.com/hdiggity/shortstop">GitHub</a>.</footer>
+</main>
+</body>
+</html>

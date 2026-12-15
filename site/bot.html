@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShortstopBot</title>
+<meta name="description" content="What ShortstopBot is, what it reads, and how to keep it out.">
+<link rel="stylesheet" href="/css/doc.css?v=2">
+<link rel="alternate" type="text/markdown" href="/bot.md">
+</head>
+<body>
+<main>
+<header><a class="home" href="/">Shortstop</a></header>
+
+<h1>ShortstopBot</h1>
+<p class="lead">ShortstopBot is the reader behind Shortstop, open-source sports search for AI agents. When someone asks their AI assistant about a game, Shortstop looks the answer up at a sports source, live, and names that source in its answer.</p>
+
+<h2>How to recognise it</h2>
+<pre><code>User-Agent: ShortstopBot/0.1 (+https://shortstop.sh/bot)</code></pre>
+<p>One name, never a browser's. It never signs in, and never changes its name to get past a refusal. It runs on Cloudflare Workers, which add <code>CF-Worker: shortstop.sh</code> to every request it makes. There is no list of addresses: Workers share theirs with other services. Signed requests are planned and will be described here when they start.</p>
+
+<h2>What it reads</h2>
+<p>Only the pages and API addresses written down in its <a href="/data/sources.json">public source list</a> (also <a href="https://github.com/hdiggity/shortstop/tree/main/sources">on GitHub</a>), and only when a question needs one. It does not crawl, follow links or keep copies of pages. Nothing it reads is used to train a model, and nothing is resold.</p>
+<p>A game is read by one reader however many people follow it, and only while someone is asking: every few seconds, never faster than every 3 seconds, and waiting at least as long between reads as your cache headers or your robots.txt ask. A day's schedule is read at most once every 15 seconds.</p>
+
+<h2>What stops it</h2>
+<ul>
+<li><strong>robots.txt.</strong> A path disallowed for <code>*</code> or for <code>ShortstopBot</code> is not read. Shortstop reads a site's robots.txt before reading the site, and keeps it for up to a day.</li>
+<li><strong>A usage preference.</strong> A <code>Content-Signal</code> or <code>Content-Usage</code> line, in robots.txt or in a response header, that says no to AI input, to search or to bots. A no to AI training alone does not stop it, because nothing it reads is used for training.</li>
+<li><strong>Your servers.</strong> A 403, a 429, a challenge page or a login wall ends that read. It is not retried around, and each refusal in a row doubles the wait before the next read, up to a minute.</li>
+</ul>
+<p>To keep it out of your whole site:</p>
+<pre><code>User-agent: ShortstopBot
+Disallow: /</code></pre>
+
+<h2>Where requests come from</h2>
+<p>Live reads come from Cloudflare Workers. The source list is checked now and then from a maintainer's computer, a few requests per source.</p>
+
+<h2>Questions or a mistake</h2>
+<p>Open an issue at <a href="https://github.com/hdiggity/shortstop/issues">github.com/hdiggity/shortstop</a>.</p>
+
+<footer>Shortstop is open source under the Apache 2.0 licence.</footer>
+</main>
+</body>
+</html>
