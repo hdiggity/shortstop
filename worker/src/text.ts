@@ -44,10 +44,14 @@ function clean(value: unknown, max: number): string {
   return fit(text, max);
 }
 
-/** For Markdown: cleaned text that cannot start a link, an image, a tag, a table cell or emphasis. */
+/**
+ * For Markdown: cleaned text that cannot start a link, an image, a tag, a table cell, emphasis or math (chat
+ * apps that render `$...$` as TeX turn two dollar amounts in one play into a formula). clean() already made
+ * every backtick a quote.
+ */
 function md(text: string): string {
   return text
-    .replace(/[\\*_~[\]|]/g, '\\$&')
+    .replace(/[\\*_~[\]|$]/g, '\\$&')
     .replace(/&(?=#?\w+;)/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');

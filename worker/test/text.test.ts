@@ -709,6 +709,13 @@ test('hostile: a Markdown link or image cannot form, and its address is dropped'
   }
 });
 
+test('Markdown: dollar amounts are escaped, so a chat app that renders TeX draws no formula', () => {
+  const { text, markdown } = sound(told('Signed for $5 million, up from $2 million'));
+  assert.equal(markdown.split('\n')[12], '> - 3rd 06:50 - Signed for \\$5 million, up from \\$2 million');
+  // Plain text shows them as they came.
+  assert.equal(text.split('\n')[19], '│ 3rd 06:50  Signed for $5 million, up from $2 million');
+});
+
 test('hostile: an HTML tag reaches Markdown as text', () => {
   const { text, markdown } = sound(told(HOSTILE.html));
   assert.equal(markdown.split('\n')[12], '> - 3rd 06:50 - &lt;img src=x onerror=alert(1)&gt;&lt;script&gt;alert(2)&lt;/script&gt;');
