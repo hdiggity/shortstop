@@ -5,6 +5,7 @@
 //   node scripts/sources.mjs probe [id|category] re-fetch each manifest's probe and compare
 //   node scripts/sources.mjs index               write sources/index.json and site/data/sources.json
 //   node scripts/sources.mjs env                 write .env.example: the name of every key a manifest asks for
+//   node scripts/sources.mjs call <id> <endpoint> [name=value ...]   read one callable endpoint, politely
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +25,13 @@ const STATUS = ['verified', 'needs-key', 'candidate', 'blocked', 'dead'];
 const ROBOTS = ['allowed', 'disallowed', 'none', 'unreachable'];
 const DISPLAY = ['yes', 'no', 'unclear'];
 const BASIS = ['measured', 'documented', 'estimated', 'unknown'];
+// What the operator's own rules rest on: an API it documents for outside programs, a page, or an endpoint it does not document.
+const ACCESS_BASIS = ['documented-api', 'public-page', 'public-endpoint'];
+// What the terms say about automated reading. Recorded, and a deployment chooses what to use.
+const AUTOMATION = ['permitted', 'silent', 'restricted', 'barred'];
+const PARAM_TYPES = ['int', 'year', 'date', 'slug', 'enum', 'text'];
+const DATE_FORMATS = ['YYYY-MM-DD', 'YYYYMMDD', 'YYYY/MM/DD', 'YYYYMM', 'YYYY-MM', 'DDMMYYYY', 'DD-MM-YYYY', 'DD/MM/YYYY', 'MM/DD/YYYY', 'MMDDYYYY'];
+const PARAM_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 const TOP = ['id', 'name', 'operator', 'homepage', 'docs', 'kind', 'tier', 'covers', 'access', 'endpoints', 'robots',
   'terms', 'freshness', 'probe', 'status', 'notes'];
 
@@ -83,6 +91,8 @@ export function validate(m, rel, cat, raw) {
   need(COST.includes(a.cost), `access.cost must be one of ${COST.join(', ')}`);
   need(typeof a.documented === 'boolean', 'access.documented must be true or false');
   need(typeof a.limits === 'string', 'access.limits must be a string (may be empty)');
+  need(a.basis === undefined || ACCESS_BASIS.includes(a.basis), `access.basis must be one of ${ACCESS_BASIS.join(', ')}`);
+  need(a.basis !== 'documented-api' || m.docs !== null, 'a documented API names its documentation in docs');
 
   need(Array.isArray(m.endpoints), 'endpoints must be a list');
   for (const [i, ep] of (m.endpoints ?? []).entries()) {
@@ -90,7 +100,11 @@ export function validate(m, rel, cat, raw) {
     need(isUrl(ep?.url, ['https:', 'wss:']), `endpoints[${i}].url must be https or wss`);
     need(str(ep?.format), `endpoints[${i}].format is empty`);
     need(ep?.cadence_s === undefined || ep.cadence_s === null || (typeof ep.cadence_s === 'number' && ep.cadence_s >= 0), `endpoints[${i}].cadence_s must be a number of seconds`);
+    need(ep?.about === undefined || typeof ep.about === 'string', `endpoints[${i}].about must be a string`);
+    if (ep?.params !== undefined) for (const msg of paramProblems(ep, a.env ?? [])) need(false, `endpoints[${i}] ${msg}`);
   }
+  const names = (m.endpoints ?? []).filter((ep) => ep?.params !== undefined).map((ep) => ep.name);
+  need(new Set(names).size === names.length, 'callable endpoints need distinct names');
   need(['blocked', 'dead', 'candidate'].includes(m.status) || (m.endpoints ?? []).length > 0, 'a usable source needs at least one endpoint');
 
   const r = m.robots ?? {};
@@ -105,6 +119,7 @@ export function validate(m, rel, cat, raw) {
   need(DISPLAY.includes(t.public_display), `terms.public_display must be one of ${DISPLAY.join(', ')}`);
   need(typeof t.attribution === 'string', 'terms.attribution must be a string (may be empty)');
   need(DATE.test(t.checked ?? ''), 'terms.checked must be YYYY-MM-DD');
+  need(t.automation === undefined || AUTOMATION.includes(t.automation), `terms.automation must be one of ${AUTOMATION.join(', ')}`);
 
   const f = m.freshness ?? {};
   need(f.latency_s === null || (typeof f.latency_s === 'number' && f.latency_s >= 0), 'freshness.latency_s must be null or seconds');
@@ -125,16 +140,124 @@ export function validate(m, rel, cat, raw) {
   if (m.status === 'verified') {
     need(a.auth === 'none', 'verified means answered today with no login; a keyed source is needs-key');
     need(p !== null && p.status >= 200 && p.status < 300, 'verified needs a probe that returned 2xx');
-    need(['allowed', 'none'].includes(r.verdict), 'verified needs robots.txt to allow it (or no robots.txt)');
+    need(['allowed', 'none'].includes(r.verdict) || (r.verdict === 'disallowed' && a.basis === 'documented-api'), 'verified needs robots.txt to allow it (or no robots.txt), unless it is a documented API (access.basis)');
   }
   if (m.status === 'needs-key') need(a.auth !== 'none', 'needs-key means access.auth is not none');
   if (m.status === 'blocked') need(str(m.notes), 'a blocked source says why in notes');
-  if (r.verdict === 'disallowed') need(m.status === 'blocked', 'robots.txt disallows it, so status must be blocked');
+  if (r.verdict === 'disallowed') need(m.status === 'blocked' || m.status === 'dead' || a.basis === 'documented-api', 'robots.txt disallows it, so status must be blocked (a documented API is the exception: access.basis)');
 
   need(!URL_SECRET.test(raw), 'a credential is written into a URL: use a {VARIABLE_NAME} placeholder');
   need(!BEARER.test(raw), 'a bearer token is written into the file');
   need(!/[a-z0-9._%+-]+:[^@\s/"]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(raw.replace(/"[^"]*mailto:[^"]*"/g, '')), 'a user:password@host URL is written into the file');
   return e;
+}
+
+// ---- callable endpoints ----
+// An endpoint with `params` can be read through Shortstop. Every {placeholder} in its URL is either a
+// declared, typed parameter or the name of a key in access.env. Nothing else reaches a URL.
+const placeholders = (url) => [...url.matchAll(/\{([^{}]+)\}/g)].map((x) => x[1]);
+function paramProblems(ep, env) {
+  const out = [];
+  const params = ep.params;
+  if (!params || typeof params !== 'object' || Array.isArray(params)) return ['params must be an object (empty when the URL takes none)'];
+  for (const [name, p] of Object.entries(params)) {
+    if (!PARAM_NAME.test(name)) out.push(`param "${name}" has a bad name`);
+    if (!p || typeof p !== 'object') { out.push(`param "${name}" must be an object`); continue; }
+    if (!PARAM_TYPES.includes(p.type)) out.push(`param "${name}" type must be one of ${PARAM_TYPES.join(', ')}`);
+    if (p.type === 'enum' && !(Array.isArray(p.values) && p.values.length > 0 && p.values.length <= 200 && p.values.every((v) => typeof v === 'string' && v.length <= 80))) out.push(`param "${name}" needs values`);
+    if (p.type === 'date' && p.format !== undefined && !DATE_FORMATS.includes(p.format)) out.push(`param "${name}" format must be one of ${DATE_FORMATS.join(', ')}`);
+    if (p.about !== undefined && typeof p.about !== 'string') out.push(`param "${name}" about must be a string`);
+    if (p.example === undefined) out.push(`param "${name}" needs an example`);
+    else if (PARAM_TYPES.includes(p.type) && paramValue(p, p.example) === null) out.push(`param "${name}" example does not pass its own type`);
+    if (p.default !== undefined && PARAM_TYPES.includes(p.type) && paramValue(p, p.default) === null) out.push(`param "${name}" default does not pass its own type`);
+  }
+  for (const name of placeholders(ep.url ?? '')) {
+    if (!(name in params) && !env.includes(name)) out.push(`URL placeholder {${name}} is neither a declared param nor a key in access.env`);
+  }
+  for (const name of Object.keys(params)) {
+    if (!placeholders(ep.url ?? '').includes(name)) out.push(`param "${name}" is not in the URL`);
+  }
+  return out;
+}
+/** A caller's value as it goes into the URL, or null when it does not pass the parameter's type. */
+export function paramValue(p, raw) {
+  const v = String(raw ?? '').trim();
+  if (v.length === 0 || v.length > 120) return null;
+  if (p.type === 'int') return /^\d{1,15}$/.test(v) ? v : null;
+  if (p.type === 'year') return /^(18|19|20)\d{2}$/.test(v) ? v : null;
+  if (p.type === 'slug') return /^[A-Za-z0-9][A-Za-z0-9._~-]{0,79}$/.test(v) ? v : null;
+  if (p.type === 'enum') return Array.isArray(p.values) && p.values.includes(v) ? encodeURIComponent(v) : null;
+  if (p.type === 'text') return /^[\p{L}\p{N} .,'&+:_-]{1,100}$/u.test(v) ? encodeURIComponent(v) : null;
+  if (p.type === 'date') {
+    const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    if (!d || Number.isNaN(Date.parse(`${v}T00:00:00Z`)) || new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) !== v) return null;
+    const [, Y, M, D] = d;
+    return (p.format ?? 'YYYY-MM-DD').replace('YYYY', Y).replace('MM', M).replace('DD', D);
+  }
+  return null;
+}
+/** The URL for one call, or the reason it cannot be made. Keys come from `secrets`, never from the caller. */
+export function callUrl(m, endpointName, given = {}, secrets = {}) {
+  const ep = (m.endpoints ?? []).find((e) => e.name === endpointName && e.params !== undefined);
+  if (!ep) return { error: `no callable endpoint "${endpointName}": ${(m.endpoints ?? []).filter((e) => e.params !== undefined).map((e) => e.name).join(', ') || 'this source has none'}` };
+  for (const name of Object.keys(given)) if (!(name in ep.params)) return { error: `unknown parameter "${name}": ${Object.keys(ep.params).join(', ') || 'this endpoint takes none'}` };
+  let url = ep.url;
+  for (const name of placeholders(ep.url)) {
+    let value;
+    if (name in ep.params) {
+      const p = ep.params[name];
+      const raw = given[name] ?? p.default;
+      if (raw === undefined) return { error: `missing parameter "${name}" (${p.type}${p.type === 'enum' ? `: ${p.values.join(', ')}` : ''}), for example ${p.example}` };
+      value = paramValue(p, raw);
+      if (value === null) return { error: `parameter "${name}" must be ${p.type === 'enum' ? `one of ${p.values.join(', ')}` : p.type === 'date' ? 'a date as YYYY-MM-DD' : `a ${p.type}`}, for example ${p.example}` };
+    } else {
+      value = secrets[name];
+      if (!value) return { error: `this source needs the key ${name}, which this deployment does not have` };
+      value = encodeURIComponent(value);
+    }
+    url = url.split(`{${name}}`).join(value);
+  }
+  return { url, endpoint: ep };
+}
+/** The outline of a JSON value: keys, types and array lengths, to a depth. What an agent needs to ask for a part. */
+export function shape(v, depth = 3) {
+  if (v === null) return 'null';
+  if (Array.isArray(v)) return v.length === 0 ? '[]' : depth <= 0 ? `[${v.length} items]` : [`${v.length} items, each like`, shape(v[0], depth - 1)];
+  if (typeof v === 'object') {
+    if (depth <= 0) return `{${Object.keys(v).length} keys}`;
+    const out = {};
+    for (const [k, x] of Object.entries(v).slice(0, 40)) out[k] = shape(x, depth - 1);
+    if (Object.keys(v).length > 40) out['...'] = `${Object.keys(v).length - 40} more keys`;
+    return out;
+  }
+  return typeof v === 'string' ? (v.length > 40 ? `string(${v.length})` : JSON.stringify(v)) : String(v);
+}
+async function call(id, endpointName, pairs) {
+  const it = (await load()).find((x) => x.m?.id === id);
+  if (!it) { console.error(`no source "${id}"`); return 2; }
+  const given = Object.fromEntries(pairs.map((p) => { const i = p.indexOf('='); return [p.slice(0, i), p.slice(i + 1)]; }));
+  const r = callUrl(it.m, endpointName, given);
+  if (r.error) { console.error(r.error); return 2; }
+  if (r.url.startsWith('wss:')) { console.error('a stream is not read with call'); return 2; }
+  const robots = await robotsVerdict(r.url);
+  const api = it.m.access.basis === 'documented-api';
+  console.log(`robots: ${robots.verdict} (${robots.note})${robots.verdict === 'disallowed' && api ? '; a documented API, so its own documentation decides' : ''}`);
+  if (robots.verdict === 'disallowed' && !api) { console.error('robots.txt disallows this path: not read'); return 1; }
+  if (robots.visit_now === false) { console.error(`outside the hours the host allows visits (${robots.visit_time} UTC): not read`); return 1; }
+  let res, body;
+  try {
+    res = await fetch(r.url, { headers: { 'user-agent': UA, accept: '*/*' }, redirect: 'follow', signal: AbortSignal.timeout(25000) });
+    body = await res.text();
+  } catch (err) { console.error(`fetch failed: ${err.cause?.code ?? err.name}`); return 1; }
+  const type = (res.headers.get('content-type') ?? '').split(';')[0];
+  console.log(`${res.status} ${type} ${body.length} bytes  cache-control: ${res.headers.get('cache-control') ?? '-'}  age: ${res.headers.get('age') ?? '-'}`);
+  const refused = headerRefuses(res);
+  if (refused) { console.error(`the response refuses this use: ${refused}`); return 1; }
+  console.log(`url: ${r.url.replace(/([?&](?:api_?key|key|token|access_token|secret)=)[^&]+/gi, '$1...')}`);
+  if (type.includes('json')) {
+    try { console.log(JSON.stringify(shape(JSON.parse(body)), null, 1).slice(0, 6000)); } catch { console.log('body is not JSON'); }
+  } else console.log(body.slice(0, 1500));
+  return res.status >= 200 && res.status < 300 ? 0 : 1;
 }
 
 // ---- robots.txt (RFC 9309) ----
@@ -147,7 +270,7 @@ function parseRobots(text) {
     if (!line || i < 0) continue;
     const k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
     if (k === 'user-agent') {
-      if (!lastWasAgent) { cur = { agents: [], rules: [], pace: {} }; groups.push(cur); }
+      if (!lastWasAgent) { cur = { agents: [], rules: [], pace: {}, signals: [] }; groups.push(cur); }
       cur.agents.push(v.toLowerCase());
       lastWasAgent = true;
     } else if ((k === 'allow' || k === 'disallow') && cur) {
@@ -157,9 +280,55 @@ function parseRobots(text) {
       // Not in RFC 9309, but a site that writes them means them.
       cur.pace[k] = v;
       lastWasAgent = false;
+    } else if (k === 'content-signal' || k === 'content-usage') {
+      // What the content may be used for (Content Signals; the IETF AI-preferences draft). Written above
+      // every group, it is taken to speak to every reader.
+      if (!cur) { cur = { agents: ['*'], rules: [], pace: {}, signals: [] }; groups.push(cur); }
+      const path = /^([/*]\S*)\s+(.*)$/.exec(v);
+      cur.signals.push({ pattern: path ? path[1] : '', prefs: parsePrefs(path ? path[2] : v) });
+      lastWasAgent = false;
     } else lastWasAgent = false;
   }
   return groups;
+}
+/** "search=yes, ai-train=no" or "train-ai=n" as { search: true, 'ai-train': false }. Unknown values are left out. */
+export function parsePrefs(text) {
+  const prefs = {};
+  for (const part of String(text ?? '').split(',')) {
+    const m = /^\s*([a-z0-9_.*-]+)\s*=\s*([^;\s]+)/i.exec(part);
+    if (!m) continue;
+    const v = m[2].toLowerCase();
+    if (['y', 'yes', 'true', '?1'].includes(v)) prefs[m[1].toLowerCase()] ??= true;
+    else if (['n', 'no', 'false', '?0'].includes(v)) prefs[m[1].toLowerCase()] = false;
+  }
+  return prefs;
+}
+/**
+ * Does a stated preference refuse this reader? It reads one response to answer one question: content as
+ * input to an AI answer. It does not train on anything, so a line about training says nothing about it.
+ * A source that says yes to AI input has answered. One that says no to it, or says no to search or to
+ * bots and is silent on AI input, has refused.
+ */
+export function prefsRefuse(prefs) {
+  const input = prefs['ai-input'] ?? prefs['ai-use'] ?? prefs['ai-output'];
+  if (input !== undefined) return input ? null : 'AI input';
+  const no = Object.keys(prefs).find((k) => prefs[k] === false && !k.includes('train'));
+  return no ?? null;
+}
+const prefsText = (prefs) => Object.entries(prefs).map(([k, v]) => `${k}=${v ? 'yes' : 'no'}`).join(', ');
+/** The usage preferences robots.txt states for a path: the longest matching rule, a "no" winning a tie. */
+export function robotsSignals(text, path, agent = AGENT) {
+  const groups = parseRobots(text), a = agent.toLowerCase();
+  const own = groups.filter((g) => g.agents.includes(a));
+  const rules = (own.length ? own : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.signals)
+    .filter((r) => r.pattern === '' || patternRegex(r.pattern).test(path));
+  if (!rules.length) return { prefs: {}, text: '', refuses: null };
+  const longest = Math.max(...rules.map((r) => r.pattern.length));
+  const prefs = {};
+  for (const r of rules.filter((x) => x.pattern.length === longest)) {
+    for (const [k, v] of Object.entries(r.prefs)) prefs[k] = prefs[k] === false ? false : v;
+  }
+  return { prefs, text: prefsText(prefs), refuses: prefsRefuse(prefs) };
 }
 function patternRegex(p) {
   const anchored = p.endsWith('$');
@@ -225,11 +394,23 @@ export async function robotsVerdict(target) {
   if (file.status >= 400) return { url, verdict: 'none', note: `HTTP ${file.status}` };
   if (!/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(file.text)) return { url, verdict: 'none', note: 'no rules in the file served' };
   const r = robotsAllows(file.text, u.pathname + u.search);
+  // Usage preferences speak only for paths that may be read at all.
+  const s = r.allowed ? robotsSignals(file.text, u.pathname + u.search) : { text: '', refuses: null };
   const asks = [r.delay ? `asks ${r.delay} s between requests` : '', r.visit ? `visits only ${r.visit.text} UTC` : ''].filter(Boolean).join(', ');
+  const says = s.text ? `; usage: ${s.text}${s.refuses ? ` (no to ${s.refuses}, so not read)` : ''}` : '';
   return {
-    url, verdict: r.allowed ? 'allowed' : 'disallowed', note: `${r.rule} (group ${r.group})${asks ? `; ${asks}` : ''}`,
+    url, verdict: r.allowed && !s.refuses ? 'allowed' : 'disallowed', note: `${r.rule} (group ${r.group})${asks ? `; ${asks}` : ''}${says}`,
     ...(r.delay ? { crawl_delay_s: r.delay } : {}), ...(r.visit ? { visit_time: r.visit.text, visit_now: inVisitTime(r.visit) } : {}),
+    ...(s.text ? { signals: s.text } : {}),
   };
+}
+/** The same preferences sent as a response header (Content-Usage, Content-Signal): what refuses this reader, or null. */
+function headerRefuses(res) {
+  for (const name of ['content-usage', 'content-signal']) {
+    const no = prefsRefuse(parsePrefs(res.headers.get(name)));
+    if (no) return `${name}: ${res.headers.get(name)} (no to ${no})`;
+  }
+  return null;
 }
 
 // ---- probe ----
@@ -255,7 +436,7 @@ async function probeOne({ m, rel }) {
   if (p.url.startsWith('wss:')) return { id: m.id, rel, ok: null, note: 'stream: not probed over HTTP' };
   const robots = await robotsVerdict(p.url);
   const wait = robots.crawl_delay_s ?? 0;
-  if (robots.verdict === 'disallowed') return { id: m.id, rel, ok: false, wait, note: `robots.txt disallows: ${robots.note}` };
+  if (robots.verdict === 'disallowed' && m.access.basis !== 'documented-api') return { id: m.id, rel, ok: false, wait, note: `robots.txt disallows: ${robots.note}` };
   if (robots.visit_now === false) return { id: m.id, rel, ok: null, wait, note: `outside the hours the host allows visits (${robots.visit_time} UTC)` };
   let res, body;
   try {
@@ -265,6 +446,8 @@ async function probeOne({ m, rel }) {
     return { id: m.id, rel, ok: false, wait, note: `fetch failed: ${err.cause?.code ?? err.name}` };
   }
   const type = (res.headers.get('content-type') ?? '').split(';')[0];
+  const refused = headerRefuses(res);
+  if (refused) return { id: m.id, rel, ok: false, status: res.status, wait, note: `the response refuses this use: ${refused}` };
   if (m.access.auth !== 'none') {
     return { id: m.id, rel, ok: res.status === p.status, status: res.status, wait, note: res.status === p.status ? `needs a login, answered ${res.status} as recorded` : `recorded ${p.status}, got ${res.status}` };
   }
@@ -323,12 +506,27 @@ async function buildIndex() {
       status: m.status, sports: m.covers.sports, competitions: m.covers.competitions, data: m.covers.data,
       auth: m.access.auth, cost: m.access.cost, latency_s: m.freshness.latency_s, robots: m.robots.verdict,
       public_display: m.terms.public_display, checked: m.probe?.at?.slice(0, 10) ?? m.terms.checked,
+      basis: m.access.basis ?? null, automation: m.terms.automation ?? null,
+      callable: m.endpoints.filter((ep) => ep.params !== undefined).length,
     })),
   };
   const text = `${JSON.stringify(index, null, 1)}\n`;
   await writeFile(join(DIR, 'index.json'), text);
   await mkdir(join(ROOT, 'site', 'data'), { recursive: true });
   await writeFile(join(ROOT, 'site', 'data', 'sources.json'), text);
+  // What the server reads: usable sources only, with the endpoints it may call and what each asks of a reader.
+  const registry = {
+    built: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
+    sources: items.filter(({ m }) => ['verified', 'needs-key'].includes(m.status)).map(({ m, cat }) => ({
+      id: m.id, category: cat, name: m.name, operator: m.operator, homepage: m.homepage, docs: m.docs, tier: m.tier, kind: m.kind,
+      status: m.status, sports: m.covers.sports, competitions: m.covers.competitions, data: m.covers.data,
+      auth: m.access.auth, env: m.access.env, basis: m.access.basis ?? null, limits: m.access.limits,
+      latency_s: m.freshness.latency_s, crawl_delay_s: m.robots.crawl_delay_s ?? null,
+      automation: m.terms.automation ?? null, public_display: m.terms.public_display, attribution: m.terms.attribution,
+      endpoints: m.endpoints.filter((ep) => ep.params !== undefined).map((ep) => ({ name: ep.name, url: ep.url, format: ep.format, about: ep.about ?? '', cadence_s: ep.cadence_s ?? null, params: ep.params })),
+    })),
+  };
+  await writeFile(join(ROOT, 'site', 'data', 'registry.json'), `${JSON.stringify(registry)}\n`);
   console.log(`${items.length} sources: ${Object.entries(index.counts.byStatus).map(([k, v]) => `${v} ${k}`).join(', ')}`);
 }
 
@@ -395,8 +593,10 @@ async function main() {
     await buildIndex();
   } else if (cmd === 'env') {
     await buildEnv();
+  } else if (cmd === 'call' && arg && process.argv[4]) {
+    process.exit(await call(arg, process.argv[4], process.argv.slice(5)));
   } else {
-    console.error('usage: node scripts/sources.mjs validate [category|id] | robots <url> | probe [category|id] | index | env');
+    console.error('usage: node scripts/sources.mjs validate [category|id] | robots <url> | probe [category|id] | index | env | call <id> <endpoint> [name=value ...]');
     process.exit(2);
   }
 }

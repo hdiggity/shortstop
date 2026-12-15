@@ -23,6 +23,7 @@ const RULES = [
   ['GitHub token', /\b(gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})\b/],
   ['Slack token', /\bxox[abprs]-[A-Za-z0-9-]{10,}/],
   ['Stripe key', /\b[sr]k_live_[A-Za-z0-9]{16,}/],
+  ['Cloudflare token', /\bcf(ut|at|k)_[A-Za-z0-9]{30,}\b/],
   ['Google API key', /\bAIza[0-9A-Za-z_-]{35}\b/],
   ['API key', /\bsk-[A-Za-z0-9_-]{24,}/],
   ['JSON web token', /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}/],
