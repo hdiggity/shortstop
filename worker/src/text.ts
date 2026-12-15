@@ -422,7 +422,8 @@ function rink(state: GameState, sit: HockeySituation): string[] {
     `h/H  ${home} (home) shot/goal`,
   ];
   const edge = (left: string, join: string, right: string) => `${left}${'─'.repeat(centre)}${join}${'─'.repeat(centre)}${right}`;
-  const rows = [edge('╭', '┬', '╮'), ...ice.map((row) => `│${row.join('')}│`), edge('╰', '┴', '╯')];
+  // Square corners: the rounded ones are missing from several common monospace fonts.
+  const rows = [edge('┌', '┬', '┐'), ...ice.map((row) => `│${row.join('')}│`), edge('└', '┴', '┘')];
   const marked = shown.length
     ? `Marked: newest shots on goal and goals (${shown.length})${hidden ? `, ${hidden} hidden under another mark` : ''}.`
     : 'No shot with a place on the ice yet.';

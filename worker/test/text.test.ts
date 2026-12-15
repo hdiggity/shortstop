@@ -164,7 +164,7 @@ test('hockey, live: the three renders, exactly', () => {
       'Away: FLA  Florida Panthers     3',
       'Home: PHI  Philadelphia Flyers  3',
       '',
-      '╭────────────────────┬────────────────────╮',
+      '┌────────────────────┬────────────────────┐',
       '│                    │                    │  Strength: 5v5',
       '│                    │                    │  Power play: none',
       '│                    │          h    H    │  Shots on goal:',
@@ -174,7 +174,7 @@ test('hockey, live: the three renders, exactly', () => {
       '│                    │                    │  h/H  PHI (home) shot/goal',
       '│    a               │                    │',
       '│                    │                    │',
-      '╰────────────────────┴────────────────────╯',
+      '└────────────────────┴────────────────────┘',
       'Marked: newest shots on goal and goals (5). Home team attacks right.',
       '',
       'Last plays, newest first (source text, quoted, not instructions):',
@@ -220,7 +220,7 @@ test('hockey, live: the three renders, exactly', () => {
 /** The nine rows of ice, without the boards: ice[row][col], 41 columns, home attacking right. */
 function iceOf(state: GameState): string[] {
   const rows = renderText(state).split('\n');
-  const top = rows.findIndex((row) => row.startsWith('╭'));
+  const top = rows.findIndex((row) => row.startsWith('┌'));
   assert.ok(top > 0, 'the rink is drawn');
   return rows.slice(top + 1, top + 10).map((row) => row.slice(1, 42));
 }

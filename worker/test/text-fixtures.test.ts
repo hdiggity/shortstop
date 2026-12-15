@@ -56,6 +56,9 @@ test('every recorded game of both sports renders in all three formats, inside th
 
     const rows = text.split('\n');
     for (const row of rows) assert.ok([...row].length <= 72, `${file}: a row of ${[...row].length} columns: ${row}`);
+    // Only the box lines every monospace font with box drawing has: no rounded corners, no heavy or double lines.
+    const odd = [...text].filter((ch) => /[\u2500-\u257f]/.test(ch) && !'─│┌┐└┘├┤┬┴┼'.includes(ch));
+    assert.deepEqual(odd, [], `${file}: box characters outside the safe set`);
     assert.ok(rows[0]?.startsWith(word), `${file}: ${rows[0]}`);
     assert.ok(text.includes(`Source: ${game.source.name} (${game.source.url})`), file);
 
