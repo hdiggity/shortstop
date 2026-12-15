@@ -7,7 +7,8 @@ data, not code, so adding one is cheap and the list can grow very large.
 
 - **One honest user agent.** Shortstop asks as `ShortstopBot/0.1 (+https://shortstop.sh/bot)` and never disguises
   itself as a browser. A source that refuses that agent is `blocked`.
-- **robots.txt decides.** A path robots.txt disallows is `blocked`. No robots.txt means no objection.
+- **robots.txt decides.** A path robots.txt disallows is `blocked`. No robots.txt means no objection. Where the
+  file asks for a pace (`Crawl-delay`, `Request-rate`) or for visiting hours (`Visit-time`), the tools keep to it.
 - **Logins and keys never appear here.** A manifest names the environment variable a key goes in
   (`access.env`), and a URL shows it as a placeholder such as `{THE_ODDS_API_KEY}`. Values live only in the
   deployer's `.env` (see [SECURITY.md](../SECURITY.md)).
@@ -51,4 +52,5 @@ node scripts/sources.mjs validate            # schema, ids, no credentials in an
 node scripts/sources.mjs robots <url>        # what robots.txt says about one URL
 node scripts/sources.mjs probe [id|category] # re-run the recorded checks
 node scripts/sources.mjs index               # rebuild sources/index.json
+node scripts/sources.mjs env                 # rewrite .env.example: the name of every key a manifest asks for
 ```

@@ -4,6 +4,7 @@
 //   node scripts/sources.mjs robots <url>        what robots.txt says about one URL
 //   node scripts/sources.mjs probe [id|category] re-fetch each manifest's probe and compare
 //   node scripts/sources.mjs index               write sources/index.json and site/data/sources.json
+//   node scripts/sources.mjs env                 write .env.example: the name of every key a manifest asks for
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -146,11 +147,15 @@ function parseRobots(text) {
     if (!line || i < 0) continue;
     const k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
     if (k === 'user-agent') {
-      if (!lastWasAgent) { cur = { agents: [], rules: [] }; groups.push(cur); }
+      if (!lastWasAgent) { cur = { agents: [], rules: [], pace: {} }; groups.push(cur); }
       cur.agents.push(v.toLowerCase());
       lastWasAgent = true;
     } else if ((k === 'allow' || k === 'disallow') && cur) {
       cur.rules.push({ allow: k === 'allow', pattern: v });
+      lastWasAgent = false;
+    } else if (['crawl-delay', 'request-rate', 'visit-time'].includes(k) && cur) {
+      // Not in RFC 9309, but a site that writes them means them.
+      cur.pace[k] = v;
       lastWasAgent = false;
     } else lastWasAgent = false;
   }
@@ -170,23 +175,61 @@ export function robotsAllows(text, path, agent = AGENT) {
     if (!patternRegex(r.pattern).test(path)) continue;
     if (!best || r.pattern.length > best.pattern.length || (r.pattern.length === best.pattern.length && r.allow)) best = r;
   }
-  return { allowed: !best || best.allow, rule: best ? `${best.allow ? 'Allow' : 'Disallow'}: ${best.pattern}` : 'no rule matches', group: own.length ? agent : '*' };
+  return { allowed: !best || best.allow, rule: best ? `${best.allow ? 'Allow' : 'Disallow'}: ${best.pattern}` : 'no rule matches', group: own.length ? agent : '*', ...robotsPace(text, agent) };
+}
+/** What the file asks of a reader's pace: seconds between requests, and the UTC hours it may visit. */
+export function robotsPace(text, agent = AGENT) {
+  const groups = parseRobots(text), a = agent.toLowerCase();
+  const own = groups.filter((g) => g.agents.includes(a));
+  const pace = Object.assign({}, ...(own.length ? own : groups.filter((g) => g.agents.includes('*'))).map((g) => g.pace));
+  let delay = null;
+  const cd = Number.parseFloat(pace['crawl-delay']);
+  if (Number.isFinite(cd) && cd > 0) delay = cd;
+  // Request-rate: <requests>/<seconds>, optionally with a unit, e.g. 1/5 or 1/10s or 6/1m.
+  const rr = /^(\d+)\s*\/\s*(\d+)\s*([smh]?)/i.exec(pace['request-rate'] ?? '');
+  if (rr && Number(rr[1]) > 0) {
+    const per = Number(rr[2]) * ({ m: 60, h: 3600 }[rr[3].toLowerCase()] ?? 1) / Number(rr[1]);
+    if (per > (delay ?? 0)) delay = per;
+  }
+  const vt = /^(\d{2})(\d{2})\s*-\s*(\d{2})(\d{2})/.exec(pace['visit-time'] ?? '');
+  const visit = vt ? { from: Number(vt[1]) * 60 + Number(vt[2]), to: Number(vt[3]) * 60 + Number(vt[4]), text: pace['visit-time'] } : null;
+  return { delay, visit };
+}
+const inVisitTime = (visit, now = new Date()) => {
+  if (!visit) return true;
+  const m = now.getUTCHours() * 60 + now.getUTCMinutes();
+  return visit.from <= visit.to ? m >= visit.from && m <= visit.to : m >= visit.from || m <= visit.to;
+};
+const robotsFiles = new Map();
+/** One read of a host's robots.txt per run, however many of its URLs are checked. */
+function robotsFile(origin) {
+  if (!robotsFiles.has(origin)) {
+    robotsFiles.set(origin, (async () => {
+      try {
+        const res = await fetch(`${origin}/robots.txt`, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
+        // The body is read here too: a broken encoding is a failed read, not a crash.
+        return { status: res.status, text: await res.text() };
+      } catch (err) {
+        return { error: String(err.cause?.code ?? err.name ?? err.message) };
+      }
+    })());
+  }
+  return robotsFiles.get(origin);
 }
 export async function robotsVerdict(target) {
   const u = new URL(target.replace(/^wss:/, 'https:'));
   const url = `${u.origin}/robots.txt`;
-  let res;
-  try {
-    res = await fetch(url, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(15000) });
-  } catch (err) {
-    return { url, verdict: 'unreachable', note: String(err.cause?.code ?? err.name ?? err.message) };
-  }
-  if (res.status >= 500) return { url, verdict: 'unreachable', note: `HTTP ${res.status}` };
-  if (res.status >= 400) return { url, verdict: 'none', note: `HTTP ${res.status}` };
-  const text = await res.text();
-  if (!/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(text)) return { url, verdict: 'none', note: 'no rules in the file served' };
-  const r = robotsAllows(text, u.pathname + u.search);
-  return { url, verdict: r.allowed ? 'allowed' : 'disallowed', note: `${r.rule} (group ${r.group})` };
+  const file = await robotsFile(u.origin);
+  if (file.error) return { url, verdict: 'unreachable', note: file.error };
+  if (file.status >= 500) return { url, verdict: 'unreachable', note: `HTTP ${file.status}` };
+  if (file.status >= 400) return { url, verdict: 'none', note: `HTTP ${file.status}` };
+  if (!/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(file.text)) return { url, verdict: 'none', note: 'no rules in the file served' };
+  const r = robotsAllows(file.text, u.pathname + u.search);
+  const asks = [r.delay ? `asks ${r.delay} s between requests` : '', r.visit ? `visits only ${r.visit.text} UTC` : ''].filter(Boolean).join(', ');
+  return {
+    url, verdict: r.allowed ? 'allowed' : 'disallowed', note: `${r.rule} (group ${r.group})${asks ? `; ${asks}` : ''}`,
+    ...(r.delay ? { crawl_delay_s: r.delay } : {}), ...(r.visit ? { visit_time: r.visit.text, visit_now: inVisitTime(r.visit) } : {}),
+  };
 }
 
 // ---- probe ----
@@ -211,28 +254,30 @@ async function probeOne({ m, rel }) {
   if (!p) return { id: m.id, rel, ok: null, note: 'no probe recorded' };
   if (p.url.startsWith('wss:')) return { id: m.id, rel, ok: null, note: 'stream: not probed over HTTP' };
   const robots = await robotsVerdict(p.url);
-  if (robots.verdict === 'disallowed') return { id: m.id, rel, ok: false, note: `robots.txt disallows: ${robots.note}` };
+  const wait = robots.crawl_delay_s ?? 0;
+  if (robots.verdict === 'disallowed') return { id: m.id, rel, ok: false, wait, note: `robots.txt disallows: ${robots.note}` };
+  if (robots.visit_now === false) return { id: m.id, rel, ok: null, wait, note: `outside the hours the host allows visits (${robots.visit_time} UTC)` };
   let res, body;
   try {
     res = await fetch(p.url, { headers: { 'user-agent': UA, accept: '*/*' }, redirect: 'follow', signal: AbortSignal.timeout(25000) });
     body = await res.text();
   } catch (err) {
-    return { id: m.id, rel, ok: false, note: `fetch failed: ${err.cause?.code ?? err.name}` };
+    return { id: m.id, rel, ok: false, wait, note: `fetch failed: ${err.cause?.code ?? err.name}` };
   }
   const type = (res.headers.get('content-type') ?? '').split(';')[0];
   if (m.access.auth !== 'none') {
-    return { id: m.id, rel, ok: res.status === p.status, status: res.status, note: res.status === p.status ? `needs a login, answered ${res.status} as recorded` : `recorded ${p.status}, got ${res.status}` };
+    return { id: m.id, rel, ok: res.status === p.status, status: res.status, wait, note: res.status === p.status ? `needs a login, answered ${res.status} as recorded` : `recorded ${p.status}, got ${res.status}` };
   }
-  if (res.status < 200 || res.status >= 300) return { id: m.id, rel, ok: false, status: res.status, note: `HTTP ${res.status}` };
+  if (res.status < 200 || res.status >= 300) return { id: m.id, rel, ok: false, status: res.status, wait, note: `HTTP ${res.status}` };
   const missing = [];
   if (type.includes('json') && p.sample_fields.length) {
     let json;
-    try { json = JSON.parse(body); } catch { return { id: m.id, rel, ok: false, status: res.status, note: 'body is not JSON' }; }
+    try { json = JSON.parse(body); } catch { return { id: m.id, rel, ok: false, status: res.status, wait, note: 'body is not JSON' }; }
     for (const f of p.sample_fields) if (!hasPath(json, f)) missing.push(f);
   } else {
     for (const f of p.sample_fields) if (!body.includes(f.split('.').pop().replace('[]', ''))) missing.push(f);
   }
-  return { id: m.id, rel, ok: missing.length === 0, status: res.status, bytes: body.length, type, note: missing.length ? `fields missing: ${missing.join(', ')}` : 'ok' };
+  return { id: m.id, rel, ok: missing.length === 0, status: res.status, bytes: body.length, type, wait, note: missing.length ? `fields missing: ${missing.join(', ')}` : 'ok' };
 }
 async function probeAll(filter) {
   const items = (await load()).filter((x) => x.m && (!filter || x.m.id === filter || x.cat === filter));
@@ -243,12 +288,14 @@ async function probeAll(filter) {
   }
   const results = [];
   const queues = [...byHost.values()];
-  // One host at a time per queue, a short pause between its requests, eight hosts at once.
+  // One host at a time per queue, eight hosts at once. Between two requests to one host: a second,
+  // or longer when its robots.txt asks for longer.
   await Promise.all(Array.from({ length: Math.min(8, queues.length) }, async () => {
     for (let q; (q = queues.pop());) {
-      for (const it of q) {
-        results.push(await probeOne(it));
-        await new Promise((r) => setTimeout(r, 400));
+      for (const [i, it] of q.entries()) {
+        const r = await probeOne(it);
+        results.push(r);
+        if (i < q.length - 1) await new Promise((done) => setTimeout(done, Math.max(1, r.wait ?? 0) * 1000));
       }
     }
   }));
@@ -285,6 +332,45 @@ async function buildIndex() {
   console.log(`${items.length} sources: ${Object.entries(index.counts.byStatus).map(([k, v]) => `${v} ${k}`).join(', ')}`);
 }
 
+// ---- env ----
+// .env.example holds names only. Every name comes from a manifest's access.env.
+async function buildEnv() {
+  // A source that refuses the bot, or is gone, asks for no key.
+  const items = (await load()).filter((x) => x.m && x.m.access.env.length > 0 && !['blocked', 'dead'].includes(x.m.status));
+  const order = ['free', 'free-tier', 'paid', 'unknown'];
+  const title = { free: 'Free with an account', 'free-tier': 'Free up to a limit', paid: 'Paid', unknown: 'Cost not known' };
+  const vars = new Map();
+  for (const { m } of items) {
+    for (const name of m.access.env) {
+      const v = vars.get(name) ?? { name, cost: m.access.cost, sources: [] };
+      if (order.indexOf(m.access.cost) < order.indexOf(v.cost)) v.cost = m.access.cost;
+      v.sources.push(`${m.name} (${m.status}) ${m.access.signup ?? m.docs ?? m.homepage}`);
+      vars.set(name, v);
+    }
+  }
+  const lines = [
+    '# Names only. Copy nothing from here: set each value with `scripts/secret.sh set NAME`,',
+    '# which asks for it without echoing and writes .env (mode 600, never committed).',
+    '# Written by `node scripts/sources.mjs env` from the manifests under sources/.',
+    '',
+    '# Deploy only. Never sent to the Worker.',
+    'CLOUDFLARE_API_TOKEN=',
+    'CLOUDFLARE_ACCOUNT_ID=',
+  ];
+  for (const cost of order) {
+    const group = [...vars.values()].filter((v) => v.cost === cost).sort((a, b) => a.name.localeCompare(b.name));
+    if (!group.length) continue;
+    lines.push('', `# ---- ${title[cost]} ----`);
+    for (const v of group) {
+      lines.push('');
+      for (const s of v.sources.sort()) lines.push(`# ${s}`);
+      lines.push(`${v.name}=`);
+    }
+  }
+  await writeFile(join(ROOT, '.env.example'), `${lines.join('\n')}\n`);
+  console.log(`${vars.size} names from ${items.length} sources`);
+}
+
 async function main() {
   const [cmd, arg] = process.argv.slice(2);
   if (cmd === 'validate') {
@@ -307,8 +393,10 @@ async function main() {
     process.exit((await probeAll(arg)) ? 1 : 0);
   } else if (cmd === 'index') {
     await buildIndex();
+  } else if (cmd === 'env') {
+    await buildEnv();
   } else {
-    console.error('usage: node scripts/sources.mjs validate [category|id] | robots <url> | probe [category|id] | index');
+    console.error('usage: node scripts/sources.mjs validate [category|id] | robots <url> | probe [category|id] | index | env');
     process.exit(2);
   }
 }
