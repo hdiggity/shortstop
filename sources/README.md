@@ -57,7 +57,7 @@ from that.
 | `name`, `operator`, `homepage`, `docs` | What it is, who runs it, where it lives. `docs` may be `null` |
 | `kind` | How data arrives: `stream` (push), `poll`, `crawl` (pages), `bulk` (downloads), `search` |
 | `tier` | `official` (the league or body itself), `licensed`, `market` (books, exchanges, prediction markets), `aggregator`, `editorial`, `community`, `social`, `search` |
-| `covers.sports` | kebab-case sports, or `["all"]` |
+| `covers.sports` | sports from the vocabulary (`SPORTS` in `scripts/sources.mjs`: one name per sport, `soccer` never `football` beside it), or `["all"]` |
 | `covers.competitions` | Leagues and tournaments by name |
 | `covers.data` | Any of: `live`, `play-by-play`, `scores`, `schedule`, `stats`, `history`, `odds`, `markets`, `news`, `injuries`, `transactions`, `social`, `video`, `identity`, `venues`, `weather`, `officials`, `tickets`, `rankings`, `search` |
 | `access` | `auth` (`none`, `key`, `oauth`, `login`, `license`), `env` (variable names), `signup` (URL or `null`), `cost` (`free`, `free-tier`, `paid`, `unknown`), `documented` (does the operator document it?), `limits`, and optionally `basis`: `documented-api`, `public-page` or `public-endpoint` (one the operator serves but does not document) |

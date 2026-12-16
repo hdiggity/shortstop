@@ -35,6 +35,24 @@ const PARAM_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 const TOP = ['id', 'name', 'operator', 'homepage', 'docs', 'kind', 'tier', 'covers', 'access', 'endpoints', 'robots',
   'terms', 'freshness', 'probe', 'status', 'notes'];
 
+// The sport vocabulary: every name covers.sports may use. One name per sport (`soccer`, never `football` beside it;
+// `ice-hockey`, never `hockey`): a new sport is added here on purpose, never a second name for one already here.
+// "all" is a source that covers every sport. Plain words a person types are mapped to these names by the tools.
+export const SPORTS = Object.freeze([
+  '3x3-basketball', 'all', 'alpine-skiing', 'american-football', 'archery', 'artistic-swimming', 'athletics',
+  'australian-football', 'badminton', 'baseball', 'baseball5', 'basketball', 'beach-handball', 'beach-volleyball',
+  'biathlon', 'bobsleigh', 'boxing', 'brazilian-jiu-jitsu', 'call-of-duty', 'canadian-football', 'chess', 'climbing',
+  'counter-strike', 'cricket', 'cross-country', 'cross-country-skiing', 'curling', 'cycling', 'darts', 'diving',
+  'dota-2', 'drag-racing', 'equestrian', 'esports', 'fencing', 'field-hockey', 'fighting-games', 'figure-skating',
+  'floorball', 'freestyle-skiing', 'futsal', 'gaelic-football', 'golf', 'greyhound-racing', 'gymnastics', 'handball',
+  'harness-racing', 'high-diving', 'horse-racing', 'hurling', 'ice-hockey', 'judo', 'kabaddi', 'kickboxing',
+  'lacrosse', 'league-of-legends', 'mma', 'motorcycle-racing', 'motorsport', 'muay-thai', 'netball',
+  'nordic-combined', 'open-water-swimming', 'overwatch', 'rallying', 'rocket-league', 'rowing', 'rugby-league',
+  'rugby-union', 'sailing', 'ski-jumping', 'snooker', 'snowboard', 'soccer', 'softball', 'speed-skating', 'squash',
+  'submission-grappling', 'sumo', 'surfing', 'swimming', 'table-tennis', 'teamfight-tactics', 'tennis', 'triathlon',
+  'ultimate', 'valorant', 'volleyball', 'water-polo', 'weightlifting', 'winter-sports', 'wrestling',
+]);
+
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const ENV = /^[A-Z][A-Z0-9_]*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -80,6 +98,8 @@ export function validate(m, rel, cat, raw) {
 
   const c = m.covers ?? {};
   need(Array.isArray(c.sports) && c.sports.length > 0 && c.sports.every((s) => SLUG.test(s)), 'covers.sports must be a non-empty list of kebab-case sports ("all" for every sport)');
+  const unknownSports = Array.isArray(c.sports) ? c.sports.filter((s) => SLUG.test(s) && !SPORTS.includes(s)) : [];
+  need(!unknownSports.length, `covers.sports: ${unknownSports.join(', ')} not in the sport vocabulary (SPORTS in scripts/sources.mjs); add a new sport there, never a second name for one already listed`);
   need(Array.isArray(c.competitions) && c.competitions.every(str), 'covers.competitions must be a list of names (may be empty)');
   need(Array.isArray(c.data) && c.data.length > 0 && c.data.every((d) => DATA.includes(d)), `covers.data must be a non-empty subset of ${DATA.join(', ')}`);
 
