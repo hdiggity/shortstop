@@ -679,8 +679,10 @@ test('an error inside the reader is source-down, and the log names only its kind
   const logged: unknown[][] = [];
   t.mock.method(console, 'error', (...args: unknown[]) => void logged.push(args));
   const store = kv();
-  store.put = () => {
-    throw new Error('words from a source');
+  const put = store.put;
+  store.put = (key, value) => {
+    if (key.startsWith('robots:')) throw new Error('words from a source');
+    put(key, value);
   };
   const w = world(t, { store });
   assert.deepEqual(no(await w.read(), 'source-down'), { ok: false, code: 'source-down', reason: 'the reader failed on this read' });
@@ -874,15 +876,15 @@ test('the cache never holds more than 200 copies or 24 MiB of weight, the least 
 
 // ---- storage ----
 
-test('storage is written only for refusals and robots.txt outcomes, never for a read', async (t) => {
+test('storage holds only the global day count, refusals and robots outcomes, never source copies or caller tags', async (t) => {
   const w = world(t, { page: (url) => (url.pathname === '/no' ? empty(403) : json(STANDINGS)) });
   ok(await w.read());
   ok(await w.read());
   ok(await w.read({ url: `https://${WWW}/x` }));
-  assert.deepEqual(w.store.puts, [`robots:https://${API}`, `robots:https://${WWW}`]);
+  assert.deepEqual(w.store.puts, ['budget:day', `robots:https://${API}`, 'budget:day', 'budget:day', `robots:https://${WWW}`, 'budget:day']);
   no(await w.read({ url: `https://${API}/no` }), 'refused');
-  assert.ok(w.store.puts.every((key) => /^(refused:(host|source|url):|robots:https:\/\/)/.test(key)), w.store.puts.join(', '));
-  assert.equal(w.store.puts.length, 3);
+  assert.ok(w.store.puts.every((key) => /^(budget:day$|refused:(host|source|url):|robots:https:\/\/)/.test(key)), w.store.puts.join(', '));
+  assert.equal(w.store.puts.length, 8);
 });
 
 // ---- Fixes after the 2026-12-16 review ----

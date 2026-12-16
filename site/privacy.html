@@ -18,6 +18,8 @@
 <h2>Without a profile</h2>
 <p>Your app sends Shortstop a question or a tool call, and Shortstop answers it. It stores nothing from it: not the question, not your network address. So that one program in a loop cannot crowd out everyone else, recent calls are counted by address, or by a hash of it, in memory only, never written to storage or logged. Nothing is ever learned from what you ask, with a profile or without one.</p>
 
+<p>The source reader also keeps an overall count for the current UTC day and at most 20 recent read times to enforce its shared budget after a restart. These aggregate records have no caller address, tag, question or source address.</p>
+
 <h2>A profile</h2>
 <p>You get one when an app you use connects to Shortstop: the first time you ask it to remember something, the app asks you to connect, with one click and no account, password or email. A program can also ask for one over Shortstop's HTTP API. A profile holds only what you gave or chose.</p>
 

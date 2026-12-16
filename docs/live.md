@@ -282,12 +282,14 @@ that listener only, so it does not put off the others' ping.
     Public source copies may also survive an idle Reader's eviction in the Cache API at that Cloudflare data center;
     addresses built from caller values stay in memory only. This is best-effort caching: eviction or a different
     data center can still miss. Restoring a copy never extends its lifetime, and rechecks refusals and robots rules
-    at every redirect hop. Read copies never enter Durable Object storage; robots and refusals do.
+    at every redirect hop. Read copies never enter Durable Object storage; robots, refusals, host pauses and aggregate admission counts do.
   - **One read at a time to a host**, at least a second apart, or longer when the site's robots.txt asks
     (`Crawl-delay`, `Request-rate`) or the registry lists a crawl delay for the source. A wait of up to five seconds is
     waited out; a longer one is answered `busy` with how long, or with the held copy.
   - **A budget for every host together:** at most 20 reads a minute and 10,000 a day, counted from 00:00 UTC, its
-    robots.txt reads included. When it is spent the answer is the held copy with its age, else `busy`.
+    robots.txt reads included. The aggregate day count and bounded rolling-minute timestamps survive Reader eviction;
+    they contain no caller identifier. A storage failure stops new upstream reads. When the budget is spent the
+    answer is a permitted held copy with its age, else `busy`.
   - **Visiting hours.** Outside a robots.txt `Visit-time` window nothing is read: `busy` until the window opens.
   - **Refusals are kept a day, as wide as they were meant.** A challenge page, or a usage preference in a response
     header, holds the whole host and source for 24 hours. A `401`, `403` or `451`, or a sign-in page or redirect, holds
@@ -301,8 +303,10 @@ that listener only, so it does not put off the others' ping.
     themselves (`POST https://reader/robots`, inside the Worker only), so one origin's file is read about once a day
     however many objects wake. When the reader cannot answer (its budget spent), an object reads the file itself and
     keeps it for the day.
-Of it, one caller (an address, or an IPv6 /64) spends at most 6 reads a minute and 1,500 a day, and one IPv6 /48
-10 and 3,000; Anthropic's shared addresses count only in the whole.
+Within one Reader instance, one caller (an address, or an IPv6 /64) gets 6 reads a minute and 1,500 a day, and one
+IPv6 /48 gets 10 and 3,000. These caller shares stay in memory and restart on eviction; they are best-effort daily
+shares, while the global budget survives eviction. Anthropic's shared addresses count only in the whole. No caller
+address or address-derived tag is written to the Reader's store.
 
 ## What the server promises a source
 

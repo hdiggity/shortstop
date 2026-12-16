@@ -28,7 +28,8 @@
 //    the host paused until its Retry-After (at least a minute). 5xx or a timeout: source-down. A reason is in
 //    Shortstop's words: nothing a source wrote (a rule, a name, a time, a host) is repeated.
 // 8. The body converted here (convert.ts), not in the Worker, then cleaned (mcp/answer.ts cleanBody), picked and
-//    cut. Durable Object storage keeps only refusals, host pauses and robots outcomes; successful copies use Cache API.
+//    cut. Durable Object storage keeps refusals, host pauses, robots outcomes and the global day's read count/window;
+//    successful copies use Cache API. Caller shares stay in memory only.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { USER_AGENT, allowHosts } from '../fetcher.ts';
@@ -213,7 +214,13 @@ export class CopyCache {
 /** What a copy counts against the cache: its text, and for JSON about twice that again for the parsed value. */
 const weight = (copy: Copy): number => copy.text.length * (copy.json ? 3 : 1);
 
-/** Reads upstream: a minute's worth in a sliding window, and a day's from 00:00 UTC (the day Cloudflare counts). */
+interface DailyReads {
+  day: number;
+  reads: number;
+  recent: number[];
+}
+
+/** Reads upstream: a sliding minute and UTC day; only the global budget receives storage, never caller shares. */
 export class Budget {
   private readonly perMinute: number;
   private readonly perDay: number;
@@ -221,16 +228,26 @@ export class Budget {
   private recent: number[] = [];
   private day = -1;
   private today = 0;
+  private restored: boolean;
+  private readonly store: Pick<SyncKvStorage, 'get' | 'put'> | undefined;
 
-  constructor(perMinute: number = LIMITS.perMinute, perDay: number = LIMITS.perDay, whose = "the reader's") {
+  constructor(perMinute: number = LIMITS.perMinute, perDay: number = LIMITS.perDay, whose = "the reader's",
+    store?: Pick<SyncKvStorage, 'get' | 'put'>) {
     this.perMinute = perMinute;
     this.perDay = perDay;
     this.whose = whose;
+    this.store = store;
+    this.restored = this.restore();
   }
 
   /** Whether a read may go now, without counting it. */
   check(now: number): { ok: true } | Failure {
+    if (!this.restored) this.restored = this.restore();
+    if (!this.restored) return this.unavailable();
     const day = Math.floor(now / DAY_MS);
+    if (this.store && (!Number.isSafeInteger(now) || now < 0 || day < this.day || this.recent.some((at) => at > now))) {
+      return this.unavailable(); // a backward clock never renews a persisted day or sliding minute
+    }
     if (day !== this.day) {
       this.day = day;
       this.today = 0;
@@ -249,10 +266,41 @@ export class Budget {
   take(now: number): { ok: true } | Failure {
     const may = this.check(now);
     if (may.ok) {
+      try {
+        // Synchronous SQLite KV and the runtime's output gate commit this admission before any outbound fetch.
+        this.store?.put('budget:day', { day: this.day, reads: this.today + 1, recent: [...this.recent, now] } satisfies DailyReads);
+      } catch {
+        this.restored = false; // a failed put may have committed: re-read before any later admission
+        return this.unavailable(); // no upstream read or caller-share charge when the durable admission failed
+      }
       this.recent.push(now);
       this.today += 1;
     }
     return may;
+  }
+
+  private restore(): boolean {
+    if (!this.store) return true;
+    try {
+      const saved = this.store.get<Partial<DailyReads>>('budget:day');
+      if (saved === undefined) return true;
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved) || Object.keys(saved).length !== 3 ||
+          typeof saved.day !== 'number' || !Number.isSafeInteger(saved.day) || saved.day < 0 ||
+          typeof saved.reads !== 'number' || !Number.isSafeInteger(saved.reads) || saved.reads < 0 ||
+          !Array.isArray(saved.recent) || saved.recent.length > this.perMinute || saved.recent.some((at, i, all) =>
+            typeof at !== 'number' || !Number.isSafeInteger(at) || at < 0 || (i > 0 && at < all[i - 1]!) ||
+            Math.floor(at / DAY_MS) > saved.day!)) return false;
+      this.day = saved.day;
+      this.today = saved.reads;
+      this.recent = [...saved.recent];
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private unavailable(): Failure {
+    return { ok: false, code: 'busy', reason: `${this.whose} daily read count is unavailable`, retryAfterS: 60 };
   }
 }
 
@@ -337,7 +385,7 @@ export class Reader {
   private readonly sourceHosts: readonly string[];
   private readonly cache = new CopyCache();
   private readonly sharedCopies: SourceCopies;
-  private readonly budget = new Budget();
+  private readonly budget: Budget;
   private readonly shares = new Shares();
   private readonly robots = new Map<string, RobotsEntry>();
   private readonly robotsPending = new Map<string, Promise<RobotsEntry | Failure>>();
@@ -351,6 +399,7 @@ export class Reader {
     deps: ReaderDeps = {},
   ) {
     this.store = ctx.storage.kv;
+    this.budget = new Budget(LIMITS.perMinute, LIMITS.perDay, "the reader's", this.store);
     this.fetchFn = deps.fetch ?? ((input, init) => fetch(input, init));
     this.now = deps.now ?? Date.now;
     this.sleep = deps.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms)));

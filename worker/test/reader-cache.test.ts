@@ -91,7 +91,8 @@ test('a public source copy survives Reader eviction, with original age, fields a
   assert.equal(w.pages().length, 1);
   assert.equal(w.calls.length, 2, 'the saved robots outcome also survives eviction');
   assert.equal(w.stored.puts.length, 1, 'a hit does not renew the source lifetime');
-  assert.deepEqual(w.writes, ['robots:https://scores.example'], 'source copies never go to Durable Object storage');
+  assert.deepEqual(w.writes, ['budget:day', 'robots:https://scores.example', 'budget:day'],
+    'only robots metadata and the global count are durable here; a source-copy cache hit writes neither');
 });
 
 test('even an over-retaining platform cache cannot serve a copy past the original expiry', async (t) => {

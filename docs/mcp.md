@@ -877,8 +877,10 @@ that a day across every game. Viewers of one game share one room, so the cost is
   existing connections keep working. Every sign-in and profile request asks the per-minute limit first.
 - **Per source:** a game's feed is read once per wait however many ask ([live.md](live.md#what-is-read-when)); a
   registry source's host at most once at a time and at least a second apart, and every registry source together at
-  most 20 times a minute and 10,000 times a day. Of that, one caller can spend at most 6 reads a minute and 1,500 a day,
-  and one IPv6 /48 at most 10 a minute and 3,000 a day; shared Anthropic addresses spend only the whole budget.
+  most 20 times a minute and 10,000 times a day; aggregate counts survive Reader eviction without caller identifiers.
+  In one Reader instance, one caller gets 6 reads a minute and 1,500 a day, and one IPv6 /48 gets 10 and 3,000. Caller
+  shares stay in memory and restart on eviction, so their daily amounts are best-effort shares. Shared Anthropic
+  addresses spend only the durable global budget.
 
 A call refused for the limit never reaches the tool. One call to `ask_sports` is one call, whatever it asks the other
 tools inside.

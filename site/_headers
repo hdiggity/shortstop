@@ -1,7 +1,9 @@
 # Headers for every static file. API answers get theirs in worker/src/http.ts.
 # Nothing inline and nothing from another origin may run. Same-origin clipboard writing supports
 # the explicit copy buttons; device, sensor and cross-origin browser capabilities stay off.
+# no-transform prevents the edge from injecting an optional analytics script.
 /*
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   Referrer-Policy: no-referrer
   X-Content-Type-Options: nosniff

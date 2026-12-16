@@ -288,7 +288,7 @@ test('an unknown https redirect gets the one-click page, with its CSP and framin
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('location'), null);
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
-  assert.equal(res.headers.get('cache-control'), 'no-store');
+  assert.equal(res.headers.get('cache-control'), 'no-store, no-transform');
   assert.equal(res.headers.get('set-cookie'), null);
   const csp = res.headers.get('content-security-policy') ?? '';
   assert.match(csp, /default-src 'none'/);
