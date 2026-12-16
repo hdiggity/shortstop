@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "sh.shortstop/shortstop",
+  "title": "Shortstop",
+  "version": "0.1.0",
+  "description": "Live sports for AI agents: scores, play by play, schedules and sources. Read-only.",
+  "websiteUrl": "https://shortstop.sh",
+  "repository": { "url": "https://github.com/hdiggity/shortstop", "source": "github" },
+  "remotes": [
+    { "type": "streamable-http", "url": "https://shortstop.sh/mcp" }
+  ]
+}

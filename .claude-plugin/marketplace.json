@@ -1,0 +1,12 @@
+{
+  "name": "shortstop",
+  "description": "Live sports data for AI agents",
+  "owner": { "name": "Shortstop", "url": "https://shortstop.sh" },
+  "plugins": [
+    {
+      "name": "shortstop",
+      "source": "./plugins/shortstop",
+      "description": "Live scores, schedules and play by play from named sources, with an in-game scoreboard and field."
+    }
+  ]
+}

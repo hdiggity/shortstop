@@ -1,0 +1,263 @@
+# Install Shortstop
+
+Shortstop is one MCP server at `https://shortstop.sh/mcp`. It needs no sign-in, no key and no token, and every app
+below connects to that same address. Write it exactly so, with no `www` and no trailing slash: apps that draw MCP App
+views tie them to the exact address, and another spelling of it is another origin.
+
+It has seven read-only tools: `ask_sports`, `list_games`, `get_game`, `get_plays`, `show_game`,
+`find_sports_sources` and `read_sports_source`. What each one answers is in [plugins/shortstop/README.md](../plugins/shortstop/README.md).
+Apps move their settings pages from time to time; if a step below has moved, the address is all any of them needs.
+
+- [Claude](#claude): claude.ai, Desktop, iOS, Android and Cowork
+- [ChatGPT](#chatgpt) and OpenAI's APIs
+- [Claude Code](#claude-code) and its plugin
+- [VS Code and GitHub Copilot](#vs-code-and-github-copilot)
+- [Grok Build](#grok-build-formerly-cursor), formerly Cursor
+- [Codex](#codex) and ChatGPT plugins
+- [Gemini CLI](#gemini-cli)
+- [The MCP Registry](#the-mcp-registry)
+- [Other editors and agents](#other-editors-and-agents)
+- [APIs and SDKs](#apis-and-sdks)
+- [Antigravity](#antigravity)
+- [Skills on their own](#skills-on-their-own)
+- [Not packaged](#not-packaged)
+
+## Claude
+
+claude.ai, Claude Desktop, the iOS and Android apps and Cowork take Shortstop as a custom connector with no sign-in,
+on any plan (a Free plan holds one custom connector).
+
+[Add Shortstop to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Shortstop&connectorUrl=https%3A%2F%2Fshortstop.sh%2Fmcp):
+the link fills in the form, and you confirm it. Organization owners add it for everyone with the same link on the
+admin page:
+[https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=Shortstop&connectorUrl=https%3A%2F%2Fshortstop.sh%2Fmcp](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=Shortstop&connectorUrl=https%3A%2F%2Fshortstop.sh%2Fmcp).
+
+By hand: Customize, Connectors, Add, Add custom connector, paste `https://shortstop.sh/mcp`, Continue, keep
+**No sign-in** (shown as Detected), Add. The address cannot be edited later: remove the connector and add it again.
+
+`show_game` draws a live scoreboard and field in the web app, Desktop, the phone apps and Cowork. Until Shortstop is
+listed in Claude's directory, Claude marks that view Unverified.
+
+## ChatGPT
+
+ChatGPT takes Shortstop as a custom MCP server with no authentication: ChatGPT Plugins (`chatgpt.com/plugins`), the
+plus button, **Add custom MCP server**, the address `https://shortstop.sh/mcp`, **No authentication**, accept the risk
+warning, then **Create as a plugin**. On Business and Enterprise plans, only admins and the members they allow can
+create one.
+
+OpenAI's Responses API takes it as a tool:
+
+```json
+{ "type": "mcp", "server_label": "shortstop", "server_url": "https://shortstop.sh/mcp", "require_approval": "never" }
+```
+
+The OpenAI Agents SDK:
+
+```ts
+import { Agent, hostedMcpTool } from '@openai/agents';
+const agent = new Agent({ name: 'Sports', tools: [hostedMcpTool({ serverLabel: 'shortstop', serverUrl: 'https://shortstop.sh/mcp' })] });
+```
+
+## Claude Code
+
+The CLI, the IDE extensions and the desktop app:
+
+```sh
+claude mcp add --transport http shortstop https://shortstop.sh/mcp
+```
+
+Add `--scope user` to have it in every project. A project shares it with a `.mcp.json` at its root:
+
+```json
+{ "mcpServers": { "shortstop": { "type": "http", "url": "https://shortstop.sh/mcp" } } }
+```
+
+The plugin adds the server and two skills, `live-game` and `sports-lookup`:
+
+```sh
+claude plugin marketplace add hdiggity/shortstop && claude plugin install shortstop@shortstop
+```
+
+In a session: `/plugin marketplace add hdiggity/shortstop`, then `/plugin install shortstop@shortstop`. A marketplace
+like this one does not update itself: `claude plugin update shortstop@shortstop` moves to a new version. claude.ai and
+Cowork take the same plugin from Customize, Plugins, Add, with this repository's address as a marketplace.
+
+## VS Code and GitHub Copilot
+
+Open the first link (the second is for VS Code Insiders). VS Code shows the server's details for review before it
+installs:
+
+```text
+vscode:mcp/install?%7B%22name%22%3A%22shortstop%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fshortstop.sh%2Fmcp%22%7D
+vscode-insiders:mcp/install?%7B%22name%22%3A%22shortstop%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fshortstop.sh%2Fmcp%22%7D
+```
+
+Or a `.mcp.json` at the workspace root. The Copilot cloud agent takes the same block in the repository's Settings,
+Copilot, MCP servers, where `tools` is required:
+
+```json
+{ "mcpServers": { "shortstop": { "type": "http", "url": "https://shortstop.sh/mcp", "tools": ["*"] } } }
+```
+
+The Copilot CLI:
+
+```sh
+copilot mcp add --transport http shortstop https://shortstop.sh/mcp
+```
+
+The folder `plugins/shortstop` is also an agent plugin for VS Code and Copilot (its `plugin.json` and `mcp.json`).
+VS Code draws the live view inline only.
+
+## Grok Build (formerly Cursor)
+
+Open this link; Grok Build asks before it installs:
+
+```text
+cursor://anysphere.cursor-deeplink/mcp/install?name=shortstop&config=eyJ1cmwiOiJodHRwczovL3Nob3J0c3RvcC5zaC9tY3AifQ%3D%3D
+```
+
+Or `.cursor/mcp.json` in a project:
+
+```json
+{ "mcpServers": { "shortstop": { "url": "https://shortstop.sh/mcp" } } }
+```
+
+The plugin folder carries `.cursor-plugin/plugin.json` for its marketplace.
+
+## Codex
+
+The Codex CLI, IDE extension and desktop app share `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.shortstop]
+url = "https://shortstop.sh/mcp"
+```
+
+`codex mcp list` shows it. The plugin, with both skills:
+
+```sh
+codex plugin marketplace add hdiggity/shortstop
+```
+
+then `/plugins` in the CLI to install it.
+
+## Gemini CLI
+
+The extension adds the server and a `GEMINI.md` that tells the model to answer scores and schedules from the tools:
+
+```sh
+gemini extensions install https://github.com/hdiggity/shortstop
+```
+
+Or the server alone:
+
+```sh
+gemini mcp add --transport http shortstop https://shortstop.sh/mcp
+```
+
+## The MCP Registry
+
+Shortstop's entry in the official MCP Registry is [packages/mcp-registry/server.json](../packages/mcp-registry/server.json),
+named `sh.shortstop/shortstop`. Apps whose galleries read the registry list it once it is published there.
+
+## Other editors and agents
+
+| App | Setup |
+|---|---|
+| Windsurf (Devin Desktop), Devin CLI | `.devin/mcp_config.json`: `{ "mcpServers": { "shortstop": { "url": "https://shortstop.sh/mcp", "transport": "http" } } }`, or `devin mcp add` |
+| Zed | settings: `{ "context_servers": { "shortstop": { "url": "https://shortstop.sh/mcp" } } }` |
+| Goose | the link below (Goose Desktop draws MCP App views, as an experiment) |
+| LM Studio | the link below, or `mcp.json`: `{ "mcpServers": { "shortstop": { "url": "https://shortstop.sh/mcp" } } }` |
+| Cline | `cline_mcp_settings.json`, under `mcpServers`: `"shortstop": { "type": "streamableHttp", "url": "https://shortstop.sh/mcp" }` |
+| Kilo Code | `kilo.jsonc`: `"mcp": { "shortstop": { "type": "remote", "url": "https://shortstop.sh/mcp" } }` |
+| opencode | `opencode.json`: an entry with `"type": "remote"` and `"url": "https://shortstop.sh/mcp"`, or `opencode mcp add` |
+| Amp | `amp mcp add shortstop https://shortstop.sh/mcp`; the skills with `amp skill add` |
+| Warp | `.warp/.mcp.json`: `{ "shortstop": { "url": "https://shortstop.sh/mcp" } }` |
+| Continue | `.continue/mcpServers/shortstop.yaml`: `type: streamable-http` and `url: https://shortstop.sh/mcp` |
+| Factory (Droid) | `.factory/mcp.json`: `"type": "http"` and `"url": "https://shortstop.sh/mcp"`, or `droid mcp add` |
+| JetBrains AI Assistant, Junie | `.junie/mcp/mcp.json`: `{ "mcpServers": { "shortstop": { "url": "https://shortstop.sh/mcp" } } }`, no `type` |
+| Kiro | `.kiro/settings/mcp.json`, under `mcpServers`: `"shortstop": { "url": "https://shortstop.sh/mcp" }` |
+| Replit Agent | the link below |
+| Raycast, AnythingLLM, LibreChat, Msty, v0, Lovable, Bolt | the address `https://shortstop.sh/mcp` in the app's MCP form, with no authentication |
+
+Goose:
+
+```text
+goose://extension?url=https%3A%2F%2Fshortstop.sh%2Fmcp&type=streamable_http&id=shortstop&name=Shortstop&description=Live%20sports%20data%20for%20AI%20agents
+```
+
+LM Studio:
+
+```text
+lmstudio://add_mcp?name=shortstop&config=eyJ1cmwiOiJodHRwczovL3Nob3J0c3RvcC5zaC9tY3AifQ%3D%3D
+```
+
+Replit Agent:
+
+```text
+https://replit.com/integrations?mcp=eyJkaXNwbGF5TmFtZSI6IlNob3J0c3RvcCIsImJhc2VVcmwiOiJodHRwczovL3Nob3J0c3RvcC5zaC9tY3AifQ%3D%3D
+```
+
+## APIs and SDKs
+
+These call tools only; no API draws the live view.
+
+The Claude Messages API, with the header `anthropic-beta: mcp-client-2025-11-20`, takes these two fields beside the
+usual `model`, `max_tokens` and `messages`:
+
+```json
+{
+  "mcp_servers": [{ "type": "url", "url": "https://shortstop.sh/mcp", "name": "shortstop" }],
+  "tools": [{ "type": "mcp_toolset", "mcp_server_name": "shortstop" }]
+}
+```
+
+The Claude Agent SDK, which refuses MCP tools until `allowedTools` names them:
+
+```ts
+import { query } from '@anthropic-ai/claude-agent-sdk';
+for await (const message of query({
+  prompt: "Who won last night's Rangers game?",
+  options: {
+    mcpServers: { shortstop: { type: 'http', url: 'https://shortstop.sh/mcp' } },
+    allowedTools: ['mcp__shortstop__*'],
+  },
+})) {
+  if (message.type === 'result' && message.subtype === 'success') console.log(message.result);
+}
+```
+
+OpenAI's Responses API and Agents SDK are under [ChatGPT](#chatgpt).
+
+## Antigravity
+
+```sh
+agy mcp add --type http shortstop https://shortstop.sh/mcp
+```
+
+Or this block in `~/.gemini/config/mcp_config.json` (every project) or `.agents/mcp_config.json` (one workspace);
+Antigravity takes `serverUrl`, not `httpUrl`:
+
+```json
+{ "mcpServers": { "shortstop": { "serverUrl": "https://shortstop.sh/mcp" } } }
+```
+
+The plugin folder carries `.antigravity-plugin/plugin.json` and `mcp_config.json`: from a checkout of this repository,
+`agy plugin install ./plugins/shortstop`.
+
+## Skills on their own
+
+claude.ai takes each skill as a zip, on paid plans with code execution on: Customize, Skills, Add, Upload skill.
+From a checkout of this repository, this writes the two zips at its top, outside the plugin folder:
+
+```sh
+cd plugins/shortstop/skills && zip -r ../../../live-game.zip live-game/ && zip -r ../../../sports-lookup.zip sports-lookup/
+```
+
+A skill uploaded alone still needs the connector ([Claude](#claude)) for the tools it names.
+
+## Not packaged
+
+- A desktop extension (`.mcpb`): it packs a local server only, and Claude's directory no longer takes them. Claude
+  Desktop takes the connector instead.
+- Roo Code is shut down, and Aider has no MCP.

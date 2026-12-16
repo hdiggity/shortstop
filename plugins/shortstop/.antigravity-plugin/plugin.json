@@ -1,0 +1,14 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "shortstop",
+  "displayName": "Shortstop",
+  "version": "0.1.0",
+  "description": "Live sports data for AI agents: scores, schedules, play by play and an in-game scoreboard, every answer with its source and time.",
+  "author": { "name": "Shortstop", "url": "https://shortstop.sh" },
+  "license": "Apache-2.0",
+  "homepage": "https://shortstop.sh",
+  "repository": "https://github.com/hdiggity/shortstop",
+  "keywords": ["sports", "scores", "live", "mcp"],
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": ["What's the score right now?", "Show tonight's Bruins game", "Who plays tomorrow?"]
+}

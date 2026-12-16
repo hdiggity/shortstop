@@ -1,0 +1,11 @@
+{
+  "name": "shortstop",
+  "displayName": "Shortstop",
+  "version": "0.1.0",
+  "description": "Live sports data for AI agents: scores, schedules, play by play and an in-game scoreboard, every answer with its source and time.",
+  "author": { "name": "Shortstop", "url": "https://shortstop.sh" },
+  "license": "Apache-2.0",
+  "homepage": "https://shortstop.sh",
+  "repository": "https://github.com/hdiggity/shortstop",
+  "keywords": ["sports", "scores", "live", "mcp"]
+}

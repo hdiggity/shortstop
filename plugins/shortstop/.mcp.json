@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "shortstop": { "type": "http", "url": "https://shortstop.sh/mcp" }
+  }
+}
