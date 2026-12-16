@@ -1,0 +1,31 @@
+{
+ "source": "espn-web-pages",
+ "endpoint": "standings",
+ "params": {
+  "league": "nba"
+ },
+ "pick": null,
+ "url": "https://www.espn.com/nba/standings",
+ "read_at": "2026-12-16T01:39:59Z",
+ "http": 200,
+ "robots": {
+  "verdict": "allowed",
+  "note": "no rule matches (group *)"
+ },
+ "recipe": {
+  "type": "standings",
+  "competition": "NBA",
+  "rows": null,
+  "columns": null,
+  "html": "team lines and stat lines are separate tables: a team line is \"<CODE> <CODE> <name>\", which a seed number (\"1 \") and a clinch mark (\"e -- \", \"x -- \", \"* -- \") may lead; each division or conference lists its teams, then one \"W | L | ...\" header per block and its stat lines in the same order; zip them by order",
+  "team_line": "^(?:\\d+ )?(?:[a-z*]+ -- )?([A-Z]{2,5}) \\1 (.+)$"
+ },
+ "remark": "As for the NFL: team lines and stat lines are separate tables, joined by order.",
+ "format": "html",
+ "fields": [],
+ "total": 7140,
+ "returned": 7140,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

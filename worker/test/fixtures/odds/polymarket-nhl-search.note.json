@@ -1,0 +1,30 @@
+{
+ "source": "polymarket-gamma-api",
+ "endpoint": "search",
+ "params": {
+  "query": "Rangers Devils"
+ },
+ "pick": "events.slug,events.title,events.startTime,events.markets.slug,events.markets.sportsMarketType,events.markets.outcomes,events.markets.outcomePrices",
+ "url": "https://gamma-api.polymarket.com/public-search?q=Rangers%20Devils&events_status=active",
+ "read_at": "2026-12-16T01:42:04Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "nhl",
+ "cell": "polymarket",
+ "form": "search, the fallback when the slug misses",
+ "remark": "The fallback form is over 12,000 characters for this query (futures events with many markets match too), but it shows the NHL slug form nhl-nyr-nj-2026-12-15.",
+ "format": "json",
+ "fields": [
+  "events[] (5)",
+  "pagination{} (2 keys)"
+ ],
+ "total": 21186,
+ "returned": 12000,
+ "truncated": true,
+ "partial": false,
+ "status": "failed",
+ "why": "the picked reply is 21186 characters, over the Reader's 12,000"
+}

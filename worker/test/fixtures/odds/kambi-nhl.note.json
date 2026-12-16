@@ -1,0 +1,37 @@
+{
+ "source": "kambi-offering-api",
+ "endpoint": "league-odds",
+ "params": {
+  "sport": "ice_hockey",
+  "league": "nhl"
+ },
+ "pick": "events.event.id,events.event.homeName,events.event.awayName,events.event.start,events.betOffers.criterion.label,events.betOffers.outcomes.label,events.betOffers.outcomes.type,events.betOffers.outcomes.odds,events.betOffers.outcomes.line",
+ "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/ice_hockey/nhl.json?lang=en_GB&market=GB",
+ "read_at": "2026-12-16T01:39:57Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 429"
+ },
+ "league": "nhl",
+ "cell": "kambi",
+ "form": "league-odds ice_hockey/nhl",
+ "remark": "The list carries one bet offer per event, its default category. For the NHL that is \"Match Odds - Regular Time\": three-way (1, X, 2), not a moneyline that includes overtime. Odds are decimal times 1000. Teams are named in full (homeName, awayName); OT_ONE is the home side, OT_TWO the away side, OT_CROSS the draw. Spread and total need event-odds by event id.",
+ "format": "json",
+ "fields": [
+  "events[] (15)",
+  "terms[] (2)",
+  "activeTermIds[] (1)",
+  "soonMode",
+  "categoryGroups[] (2)",
+  "activeCategories[] (1)",
+  "activeEventTypes[] (1)",
+  "eventTypes[] (2)",
+  "defaultEventType"
+ ],
+ "total": 4711,
+ "returned": 4711,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

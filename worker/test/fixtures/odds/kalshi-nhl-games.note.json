@@ -1,0 +1,31 @@
+{
+ "source": "kalshi-trade-api",
+ "endpoint": "games",
+ "params": {
+  "series": "KXNHLGAME",
+  "limit": "3"
+ },
+ "pick": "events.event_ticker,events.sub_title,events.markets.ticker,events.markets.yes_sub_title,events.markets.yes_bid_dollars,events.markets.yes_ask_dollars,events.markets.last_price_dollars",
+ "url": "https://external-api.kalshi.com/trade-api/v2/events?series_ticker=KXNHLGAME&status=open&limit=3&with_nested_markets=true&with_milestones=true",
+ "read_at": "2026-12-16T01:39:58Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "nhl",
+ "cell": "kalshi",
+ "form": "games by series, the fallback when no ticker can be built",
+ "remark": "Event tickers are <SERIES>-<YY><MON><DD><AWAY><HOME>, the date the US local game day; sub_title is \"<AWAY> vs <HOME> (Mon D)\"; each side is a market <event ticker>-<CODE>, priced in dollar strings (yes_bid_dollars, yes_ask_dollars, last_price_dollars). CAR, CBJ, CGY, BUF, FLA and BOS are the league codes.",
+ "format": "json",
+ "fields": [
+  "cursor",
+  "events[] (3)",
+  "milestones[] (3)"
+ ],
+ "total": 1186,
+ "returned": 1186,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

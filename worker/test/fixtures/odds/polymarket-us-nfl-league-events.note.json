@@ -1,0 +1,35 @@
+{
+ "source": "polymarket-us-gateway",
+ "endpoint": "league-events",
+ "params": {
+  "league": "nfl",
+  "limit": "3",
+  "type": "sport"
+ },
+ "pick": "events.slug,events.title,events.startTime,events.markets.slug,events.markets.marketType",
+ "url": "https://gateway.polymarket.us/v2/leagues/nfl/events?limit=3&type=sport",
+ "read_at": "2026-12-16T01:41:11Z",
+ "http": 200,
+ "robots": {
+  "verdict": "allowed",
+  "note": "Allow: / (group *); usage: search=yes, ai-train=no"
+ },
+ "league": "nfl",
+ "cell": "history",
+ "form": "league-events, to learn the market slug price-history takes",
+ "remark": "The US gateway names the game nfl-sf-lac-2026-12-17 (the same away-home form) and its moneyline market aec-nfl-sf-lac-2026-12-17, which price-history takes.",
+ "format": "json",
+ "fields": [
+  "type",
+  "typeTitle",
+  "section",
+  "sectionTitle",
+  "events[] (3)",
+  "league{} (12 keys)"
+ ],
+ "total": 549,
+ "returned": 549,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

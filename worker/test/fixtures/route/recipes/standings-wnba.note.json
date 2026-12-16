@@ -1,0 +1,31 @@
+{
+ "source": "espn-web-pages",
+ "endpoint": "standings",
+ "params": {
+  "league": "wnba"
+ },
+ "pick": null,
+ "url": "https://www.espn.com/wnba/standings",
+ "read_at": "2026-12-16T01:39:59Z",
+ "http": 200,
+ "robots": {
+  "verdict": "allowed",
+  "note": "no rule matches (group *)"
+ },
+ "recipe": {
+  "type": "standings",
+  "competition": "WNBA",
+  "rows": null,
+  "columns": null,
+  "html": "team lines and stat lines are separate tables: a team line is \"<CODE> <CODE> <name>\", which a seed number (\"1 \") and a clinch mark (\"e -- \", \"x -- \", \"* -- \") may lead; each division or conference lists its teams, then one \"W | L | ...\" header per block and its stat lines in the same order; zip them by order",
+  "team_line": "^(?:\\d+ )?(?:[a-z*]+ -- )?([A-Z]{2,5}) \\1 (.+)$"
+ },
+ "remark": "The finished 2026 season: 15 teams, team lines and stat lines in separate tables.",
+ "format": "html",
+ "fields": [],
+ "total": 4332,
+ "returned": 4332,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

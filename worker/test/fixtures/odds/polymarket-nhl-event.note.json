@@ -1,0 +1,21 @@
+{
+ "source": "polymarket-gamma-api",
+ "endpoint": "event",
+ "params": {
+  "slug": "nhl-nyr-njd-2026-12-15"
+ },
+ "pick": "slug,title,startTime,closed,markets.slug,markets.sportsMarketType,markets.line,markets.outcomes,markets.outcomePrices,markets.bestBid,markets.bestAsk,markets.lastTradePrice,markets.clobTokenIds",
+ "url": "https://gamma-api.polymarket.com/events/slug/nhl-nyr-njd-2026-12-15",
+ "read_at": "2026-12-16T01:41:10Z",
+ "http": 404,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "nhl",
+ "cell": "polymarket",
+ "form": "event by built slug <tag>-<away>-<home>-<YYYY-MM-DD>",
+ "remark": "The slug misses because Polymarket writes NJ for New Jersey: search found nhl-nyr-nj-2026-12-15.",
+ "status": "failed",
+ "why": "HTTP 404"
+}

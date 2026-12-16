@@ -1,0 +1,21 @@
+{
+ "source": "kambi-offering-api",
+ "endpoint": "event-odds",
+ "params": {
+  "eventId": "1028825119"
+ },
+ "pick": null,
+ "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/betoffer/event/1028825119.json?lang=en_GB&market=GB",
+ "read_at": "2026-12-16T01:41:11Z",
+ "http": null,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 429"
+ },
+ "league": "nfl",
+ "cell": "kambi",
+ "form": "event-odds by Kambi event id (spread and total)",
+ "remark": "Not read: the request budget this recording kept for the Kambi host (10) was spent. Spread and total shapes from event-odds are still unrecorded.",
+ "status": "failed",
+ "why": "host budget spent"
+}

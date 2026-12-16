@@ -1,0 +1,16 @@
+{
+ "source": "kalshi-trade-api",
+ "endpoint": null,
+ "params": {},
+ "pick": null,
+ "url": null,
+ "read_at": "2026-12-16T02:10:00Z",
+ "http": null,
+ "robots": null,
+ "league": null,
+ "cell": "history",
+ "form": "a Kalshi price history",
+ "remark": "The registry lists no Kalshi history endpoint (kalshi-trade-api has games, event, market and live-game), so there is nothing verified and keyless to read.",
+ "status": "failed",
+ "why": "no such endpoint in the registry"
+}

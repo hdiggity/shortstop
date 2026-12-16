@@ -1,0 +1,37 @@
+{
+ "source": "kambi-offering-api",
+ "endpoint": "league-odds",
+ "params": {
+  "sport": "baseball",
+  "league": "mlb"
+ },
+ "pick": "events.event.id,events.event.homeName,events.event.awayName,events.event.start,events.betOffers.criterion.label,events.betOffers.outcomes.label,events.betOffers.outcomes.type,events.betOffers.outcomes.odds,events.betOffers.outcomes.line",
+ "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/baseball/mlb.json?lang=en_GB&market=GB",
+ "read_at": "2026-12-16T01:39:57Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 429"
+ },
+ "league": "mlb",
+ "cell": "kambi",
+ "form": "league-odds baseball/mlb",
+ "remark": "Offseason: the list holds one futures event (World Series 2027, criterion Winner) and no games.",
+ "format": "json",
+ "fields": [
+  "events[] (1)",
+  "terms[] (2)",
+  "activeTermIds[] (1)",
+  "soonMode",
+  "categoryGroups[] (0)",
+  "activeCategories[] (0)",
+  "activeEventTypes[] (1)",
+  "eventTypes[] (1)",
+  "defaultEventType"
+ ],
+ "total": 2031,
+ "returned": 2031,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

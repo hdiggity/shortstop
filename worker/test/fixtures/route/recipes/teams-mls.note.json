@@ -1,0 +1,27 @@
+{
+ "source": "mls-stats-api",
+ "endpoint": "matches",
+ "params": {
+  "from": "2026-10-10",
+  "to": "2026-10-18"
+ },
+ "pick": "schedule.match_type,schedule.home_team_three_letter_code,schedule.home_team_name,schedule.away_team_three_letter_code,schedule.away_team_name",
+ "url": "https://stats-api.mlssoccer.com/matches/seasons/MLS-SEA-0001KA?match_date%5Bgte%5D=2026-10-10&match_date%5Blte%5D=2026-10-18&per_page=100&sort=planned_kickoff_time:asc",
+ "read_at": "2026-12-16T01:40:00Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "teams": "MLS clubs and three-letter codes, Matchweeks 29 to 30 of 2026",
+ "remark": "Recorded to check the MLS clubs and codes in teams.ts, not as a recipe.",
+ "format": "json",
+ "fields": [
+  "schedule[] (54)"
+ ],
+ "total": 9393,
+ "returned": 9393,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

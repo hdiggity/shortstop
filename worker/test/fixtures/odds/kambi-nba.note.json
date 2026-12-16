@@ -1,0 +1,37 @@
+{
+ "source": "kambi-offering-api",
+ "endpoint": "league-odds",
+ "params": {
+  "sport": "basketball",
+  "league": "nba"
+ },
+ "pick": "events.event.id,events.event.homeName,events.event.awayName,events.event.start,events.betOffers.criterion.label,events.betOffers.outcomes.label,events.betOffers.outcomes.type,events.betOffers.outcomes.odds,events.betOffers.outcomes.line",
+ "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/basketball/nba.json?lang=en_GB&market=GB",
+ "read_at": "2026-12-16T01:39:58Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 429"
+ },
+ "league": "nba",
+ "cell": "kambi",
+ "form": "league-odds basketball/nba",
+ "remark": "Two-way \"Moneyline - Including Overtime\"; outcome labels are the team names.",
+ "format": "json",
+ "fields": [
+  "events[] (8)",
+  "terms[] (2)",
+  "activeTermIds[] (1)",
+  "soonMode",
+  "categoryGroups[] (2)",
+  "activeCategories[] (1)",
+  "activeEventTypes[] (1)",
+  "eventTypes[] (2)",
+  "defaultEventType"
+ ],
+ "total": 2548,
+ "returned": 2548,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

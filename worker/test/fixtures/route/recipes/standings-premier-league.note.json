@@ -1,0 +1,61 @@
+{
+ "source": "premier-league-pulselive",
+ "endpoint": "standings",
+ "params": {},
+ "pick": "tables.entries.team.name,tables.entries.team.club.abbr,tables.entries.overall.played,tables.entries.overall.won,tables.entries.overall.drawn,tables.entries.overall.lost,tables.entries.overall.goalsDifference,tables.entries.overall.points",
+ "url": "https://footballapi.pulselive.com/football/standings?compSeasons=841&altIds=true&detail=2",
+ "read_at": "2026-12-16T01:39:59Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "recipe": {
+  "type": "standings",
+  "competition": "Premier League",
+  "rows": "tables[].entries",
+  "columns": [
+   {
+    "label": "TEAM",
+    "path": "team.club.abbr"
+   },
+   {
+    "label": "P",
+    "path": "overall.played"
+   },
+   {
+    "label": "W",
+    "path": "overall.won"
+   },
+   {
+    "label": "D",
+    "path": "overall.drawn"
+   },
+   {
+    "label": "L",
+    "path": "overall.lost"
+   },
+   {
+    "label": "GD",
+    "path": "overall.goalsDifference"
+   },
+   {
+    "label": "PTS",
+    "path": "overall.points"
+   }
+  ]
+ },
+ "remark": "The 2026/27 table (compSeason 841), 20 clubs in position order.",
+ "format": "json",
+ "fields": [
+  "compSeason{} (3 keys)",
+  "live",
+  "dynamicallyGenerated",
+  "tables[] (1)"
+ ],
+ "total": 2807,
+ "returned": 2807,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

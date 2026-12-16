@@ -1,0 +1,31 @@
+{
+ "source": "polymarket-data-api",
+ "endpoint": "price-history",
+ "params": {
+  "tokenId": "1810903288471405249553822791442706410656782072627126402645764645527645190532",
+  "interval": "1w"
+ },
+ "pick": "data.timestamp,data.price",
+ "url": "https://data-api.polymarket.com/v2/prices-history?token_id=1810903288471405249553822791442706410656782072627126402645764645527645190532&interval=1w",
+ "read_at": "2026-12-16T01:43:03Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 410"
+ },
+ "league": "nba",
+ "cell": "history",
+ "form": "price-history by the moneyline token id from the event or market read",
+ "remark": "interval 1w gives 2,015 points at 300 s: far over 12,000 characters.",
+ "format": "json",
+ "fields": [
+  "data[] (2015)",
+  "pagination{} (4 keys)"
+ ],
+ "total": 77497,
+ "returned": 12000,
+ "truncated": true,
+ "partial": false,
+ "status": "failed",
+ "why": "the picked reply is 77497 characters, over the Reader's 12,000"
+}

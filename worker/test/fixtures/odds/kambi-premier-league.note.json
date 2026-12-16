@@ -1,0 +1,38 @@
+{
+ "source": "kambi-offering-api",
+ "endpoint": "competition-odds",
+ "params": {
+  "sport": "football",
+  "region": "england",
+  "competition": "premier_league"
+ },
+ "pick": "events.event.id,events.event.homeName,events.event.awayName,events.event.start,events.betOffers.criterion.label,events.betOffers.outcomes.label,events.betOffers.outcomes.type,events.betOffers.outcomes.odds,events.betOffers.outcomes.line",
+ "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/football/england/premier_league.json?lang=en_GB&market=GB",
+ "read_at": "2026-12-16T01:39:58Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 429"
+ },
+ "league": "premier-league",
+ "cell": "kambi",
+ "form": "competition-odds football/england/premier_league",
+ "remark": "Three-way \"Full Time\" (1, X, 2) for two matchweeks.",
+ "format": "json",
+ "fields": [
+  "events[] (20)",
+  "terms[] (3)",
+  "activeTermIds[] (1)",
+  "soonMode",
+  "categoryGroups[] (2)",
+  "activeCategories[] (1)",
+  "activeEventTypes[] (1)",
+  "eventTypes[] (2)",
+  "defaultEventType"
+ ],
+ "total": 6011,
+ "returned": 6011,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

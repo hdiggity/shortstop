@@ -1,0 +1,29 @@
+{
+ "source": "kalshi-trade-api",
+ "endpoint": "event",
+ "params": {
+  "eventTicker": "KXNFLGAME-26DEC20CLENYG"
+ },
+ "pick": "event.event_ticker,event.title,event.sub_title,markets.ticker,markets.yes_sub_title,markets.yes_bid_dollars,markets.yes_ask_dollars,markets.last_price_dollars,markets.occurrence_datetime,markets.status",
+ "url": "https://external-api.kalshi.com/trade-api/v2/events/KXNFLGAME-26DEC20CLENYG",
+ "read_at": "2026-12-16T01:41:10Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "nfl",
+ "cell": "kalshi",
+ "form": "event by built ticker <SERIES>-<YY><MON><DD><AWAY><HOME>",
+ "remark": "The built ticker form answers: the event and its two markets, one a side.",
+ "format": "json",
+ "fields": [
+  "event{} (11 keys)",
+  "markets[] (2)"
+ ],
+ "total": 565,
+ "returned": 565,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

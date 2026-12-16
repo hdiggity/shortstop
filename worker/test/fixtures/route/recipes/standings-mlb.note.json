@@ -1,0 +1,53 @@
+{
+ "source": "mlb-stats-api",
+ "endpoint": "standings",
+ "params": {
+  "season": "2026"
+ },
+ "pick": "records.division.id,records.teamRecords.team.id,records.teamRecords.team.name,records.teamRecords.wins,records.teamRecords.losses,records.teamRecords.winningPercentage,records.teamRecords.gamesBack,records.teamRecords.divisionRank",
+ "url": "https://statsapi.mlb.com/api/v1/standings?leagueId=103,104&season=2026",
+ "read_at": "2026-12-16T01:39:59Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "recipe": {
+  "type": "standings",
+  "competition": "MLB",
+  "rows": "records[].teamRecords",
+  "columns": [
+   {
+    "label": "TEAM",
+    "path": "team.name"
+   },
+   {
+    "label": "W",
+    "path": "wins"
+   },
+   {
+    "label": "L",
+    "path": "losses"
+   },
+   {
+    "label": "PCT",
+    "path": "winningPercentage"
+   },
+   {
+    "label": "GB",
+    "path": "gamesBack"
+   }
+  ]
+ },
+ "remark": "The finished 2026 season, six divisions of five; team.name is the club nickname only (Rays, Red Sox) and there is no code, so match by team.id or nickname.",
+ "format": "json",
+ "fields": [
+  "copyright",
+  "records[] (6)"
+ ],
+ "total": 3944,
+ "returned": 3944,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

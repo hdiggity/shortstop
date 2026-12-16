@@ -1,0 +1,21 @@
+{
+ "source": "kalshi-trade-api",
+ "endpoint": "event",
+ "params": {
+  "eventTicker": "KXMLBGAME-26JUL10BOSNYM"
+ },
+ "pick": "event.event_ticker,event.title,event.sub_title,markets.ticker,markets.yes_sub_title,markets.yes_bid_dollars,markets.yes_ask_dollars,markets.last_price_dollars,markets.occurrence_datetime,markets.status",
+ "url": "https://external-api.kalshi.com/trade-api/v2/events/KXMLBGAME-26JUL10BOSNYM",
+ "read_at": "2026-12-16T01:41:10Z",
+ "http": 404,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "mlb",
+ "cell": "kalshi",
+ "form": "event by built ticker <SERIES>-<YY><MON><DD><AWAY><HOME>",
+ "remark": "Built for a finished July 2026 game from the fixture codes (BOS at NYM). Either Kalshi does not serve a settled MLB event by this ticker or its MLB tickers carry more; not checked further (request budget). No MLB game is open in the offseason, so games by series is empty until spring.",
+ "status": "failed",
+ "why": "HTTP 404"
+}

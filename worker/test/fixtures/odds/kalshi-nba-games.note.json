@@ -1,0 +1,31 @@
+{
+ "source": "kalshi-trade-api",
+ "endpoint": "games",
+ "params": {
+  "series": "KXNBAGAME",
+  "limit": "3"
+ },
+ "pick": "events.event_ticker,events.sub_title,events.markets.ticker,events.markets.yes_sub_title,events.markets.yes_bid_dollars,events.markets.yes_ask_dollars,events.markets.last_price_dollars",
+ "url": "https://external-api.kalshi.com/trade-api/v2/events?series_ticker=KXNBAGAME&status=open&limit=3&with_nested_markets=true&with_milestones=true",
+ "read_at": "2026-12-16T01:39:58Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "nba",
+ "cell": "kalshi",
+ "form": "games by series, the fallback when no ticker can be built",
+ "remark": "Same form as the NHL: KXNBAGAME-26DEC15SASCLE is San Antonio at Cleveland, in the league codes.",
+ "format": "json",
+ "fields": [
+  "cursor",
+  "events[] (3)",
+  "milestones[] (3)"
+ ],
+ "total": 1193,
+ "returned": 1193,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

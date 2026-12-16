@@ -1,0 +1,1 @@
+{"events":[{"event":{"id":1030199413,"homeName":"Vancouver Whitecaps","awayName":"New England Revolution","start":"2026-12-19T02:00:00Z"},"betOffers":[{"criterion":{"label":"Full Time"},"outcomes":[{"label":"1","type":"OT_ONE","odds":1550},{"label":"X","type":"OT_CROSS","odds":4200},{"label":"2","type":"OT_TWO","odds":5400}]}]}]}

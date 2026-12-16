@@ -1,0 +1,31 @@
+{
+ "source": "kalshi-trade-api",
+ "endpoint": "games",
+ "params": {
+  "series": "KXNFLGAME",
+  "limit": "3"
+ },
+ "pick": "events.event_ticker,events.sub_title,events.markets.ticker,events.markets.yes_sub_title,events.markets.yes_bid_dollars,events.markets.yes_ask_dollars,events.markets.last_price_dollars",
+ "url": "https://external-api.kalshi.com/trade-api/v2/events?series_ticker=KXNFLGAME&status=open&limit=3&with_nested_markets=true&with_milestones=true",
+ "read_at": "2026-12-16T01:39:59Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "nfl",
+ "cell": "kalshi",
+ "form": "games by series, the fallback when no ticker can be built",
+ "remark": "Same form: KXNFLGAME-26DEC17SFLAC is San Francisco at the Chargers (LAC); a Thursday game carries its US local date.",
+ "format": "json",
+ "fields": [
+  "cursor",
+  "events[] (3)",
+  "milestones[] (3)"
+ ],
+ "total": 1197,
+ "returned": 1197,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

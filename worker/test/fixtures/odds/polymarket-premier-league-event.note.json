@@ -1,0 +1,21 @@
+{
+ "source": "polymarket-gamma-api",
+ "endpoint": "event",
+ "params": {
+  "slug": "epl-new-bre-2026-12-19"
+ },
+ "pick": "slug,title,startTime,closed,markets.slug,markets.sportsMarketType,markets.line,markets.outcomes,markets.outcomePrices,markets.bestBid,markets.bestAsk,markets.lastTradePrice,markets.clobTokenIds",
+ "url": "https://gamma-api.polymarket.com/events/slug/epl-new-bre-2026-12-19",
+ "read_at": "2026-12-16T01:41:11Z",
+ "http": 404,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "premier-league",
+ "cell": "polymarket",
+ "form": "event by built slug <tag>-<away>-<home>-<YYYY-MM-DD>",
+ "remark": "Built away-home as for the US leagues; the soccer form is unknown, since the search fallback was not read (request budget for this host spent).",
+ "status": "failed",
+ "why": "HTTP 404"
+}

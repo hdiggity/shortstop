@@ -1,0 +1,21 @@
+{
+ "source": "polymarket-gamma-api",
+ "endpoint": "event",
+ "params": {
+  "slug": "mls-ne-van-2026-12-18"
+ },
+ "pick": "slug,title,startTime,closed,markets.slug,markets.sportsMarketType,markets.line,markets.outcomes,markets.outcomePrices,markets.bestBid,markets.bestAsk,markets.lastTradePrice,markets.clobTokenIds",
+ "url": "https://gamma-api.polymarket.com/events/slug/mls-ne-van-2026-12-18",
+ "read_at": "2026-12-16T01:41:11Z",
+ "http": 404,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 404"
+ },
+ "league": "mls",
+ "cell": "polymarket",
+ "form": "event by built slug <tag>-<away>-<home>-<YYYY-MM-DD>",
+ "remark": "The MLS Cup final, built away-home with the codes NE and VAN; not found, and not checked further (request budget).",
+ "status": "failed",
+ "why": "HTTP 404"
+}

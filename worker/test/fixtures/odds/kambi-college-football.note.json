@@ -1,0 +1,37 @@
+{
+ "source": "kambi-offering-api",
+ "endpoint": "league-odds",
+ "params": {
+  "sport": "american_football",
+  "league": "ncaaf"
+ },
+ "pick": "events.event.id,events.event.homeName,events.event.awayName,events.event.start,events.betOffers.outcomes.type,events.betOffers.outcomes.odds,events.betOffers.outcomes.line",
+ "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/american_football/ncaaf.json?lang=en_GB&market=GB",
+ "read_at": "2026-12-16T01:39:58Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 429"
+ },
+ "league": "college-football",
+ "cell": "kambi",
+ "form": "league-odds american_football/ncaaf",
+ "remark": "Recorded with a tighter pick (no criterion or outcome labels): the pick the other Kambi cells use gave 13,412 characters here, over the 12,000 ceiling.",
+ "format": "json",
+ "fields": [
+  "events[] (40)",
+  "terms[] (2)",
+  "activeTermIds[] (1)",
+  "soonMode",
+  "categoryGroups[] (1)",
+  "activeCategories[] (1)",
+  "activeEventTypes[] (1)",
+  "eventTypes[] (2)",
+  "defaultEventType"
+ ],
+ "total": 8692,
+ "returned": 8692,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

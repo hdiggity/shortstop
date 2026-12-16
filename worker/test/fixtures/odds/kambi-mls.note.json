@@ -1,0 +1,38 @@
+{
+ "source": "kambi-offering-api",
+ "endpoint": "competition-odds",
+ "params": {
+  "sport": "football",
+  "region": "usa",
+  "competition": "mls"
+ },
+ "pick": "events.event.id,events.event.homeName,events.event.awayName,events.event.start,events.betOffers.criterion.label,events.betOffers.outcomes.label,events.betOffers.outcomes.type,events.betOffers.outcomes.odds,events.betOffers.outcomes.line",
+ "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/football/usa/mls.json?lang=en_GB&market=GB",
+ "read_at": "2026-12-16T01:39:58Z",
+ "http": 200,
+ "robots": {
+  "verdict": "none",
+  "note": "HTTP 429"
+ },
+ "league": "mls",
+ "cell": "kambi",
+ "form": "competition-odds football/usa/mls",
+ "remark": "One event: the MLS Cup final on 2026-12-19, three-way \"Full Time\". No other games until the next season.",
+ "format": "json",
+ "fields": [
+  "events[] (1)",
+  "terms[] (3)",
+  "activeTermIds[] (1)",
+  "soonMode",
+  "categoryGroups[] (2)",
+  "activeCategories[] (1)",
+  "activeEventTypes[] (1)",
+  "eventTypes[] (2)",
+  "defaultEventType"
+ ],
+ "total": 331,
+ "returned": 331,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

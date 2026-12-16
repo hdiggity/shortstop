@@ -1,0 +1,56 @@
+{
+ "source": "nhl-api-web",
+ "endpoint": "standings",
+ "params": {},
+ "pick": "standings.teamAbbrev.default,standings.placeName.default,standings.teamCommonName.default,standings.gamesPlayed,standings.wins,standings.losses,standings.otLosses,standings.points,standings.conferenceAbbrev,standings.divisionAbbrev",
+ "url": "https://api-web.nhle.com/v1/standings/now",
+ "read_at": "2026-12-16T01:39:59Z",
+ "http": 200,
+ "robots": {
+  "verdict": "allowed",
+  "note": "Allow: / (group *); usage: search=yes, ai-train=no"
+ },
+ "recipe": {
+  "type": "standings",
+  "competition": "NHL",
+  "rows": "standings",
+  "columns": [
+   {
+    "label": "TEAM",
+    "path": "teamAbbrev.default"
+   },
+   {
+    "label": "GP",
+    "path": "gamesPlayed"
+   },
+   {
+    "label": "W",
+    "path": "wins"
+   },
+   {
+    "label": "L",
+    "path": "losses"
+   },
+   {
+    "label": "OTL",
+    "path": "otLosses"
+   },
+   {
+    "label": "PTS",
+    "path": "points"
+   }
+  ]
+ },
+ "remark": "32 teams, one row each, in league order.",
+ "format": "json",
+ "fields": [
+  "wildCardIndicator",
+  "standingsDateTimeUtc",
+  "standings[] (32)"
+ ],
+ "total": 6904,
+ "returned": 6904,
+ "truncated": false,
+ "partial": false,
+ "status": "ok"
+}

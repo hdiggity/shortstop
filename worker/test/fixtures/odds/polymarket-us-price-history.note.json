@@ -1,0 +1,29 @@
+{
+ "source": "polymarket-us-gateway",
+ "endpoint": "price-history",
+ "params": {
+  "slug": "aec-nfl-sf-lac-2026-12-17"
+ },
+ "pick": "history.timestamp,history.longPrice",
+ "url": "https://gateway.polymarket.us/v1/price-history?symbol=aec-nfl-sf-lac-2026-12-17&fixedInterval=INTERVAL_1D&fidelity=5",
+ "read_at": "2026-12-16T01:42:05Z",
+ "http": 200,
+ "robots": {
+  "verdict": "allowed",
+  "note": "Allow: / (group *); usage: search=yes, ai-train=no"
+ },
+ "league": "nfl",
+ "cell": "history",
+ "form": "price-history by market slug",
+ "remark": "288 points at 5-minute fidelity over one day: 12,451 characters picked, just over the ceiling.",
+ "format": "json",
+ "fields": [
+  "history[] (289)"
+ ],
+ "total": 12451,
+ "returned": 12000,
+ "truncated": true,
+ "partial": false,
+ "status": "failed",
+ "why": "the picked reply is 12451 characters, over the Reader's 12,000"
+}
