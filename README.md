@@ -1,8 +1,67 @@
 # Shortstop
 
-Sports web search.
+Live sports data for AI agents. Shortstop answers sports questions from the sources themselves while you ask: scores,
+game state, schedules and play by play for the leagues it follows live, and a registry of hundreds of sports data
+sources for everything else, such as standings, stats, odds, injuries and news. Every answer says when it was true, how
+far behind the play it is, and the source's name and address. It states facts only: no picks or predictions.
 
-Early. [What it is meant to cover](docs/product.md), [how it is built](docs/architecture.md), [what already exists](docs/landscape.md), and [the sources it reads](sources/README.md).
+It is one MCP server, `https://shortstop.sh/mcp`, with no sign-in, no key and no token, and the same tools over plain
+HTTP.
+
+## Connect
+
+Any app that takes a remote MCP server needs only the address. In Claude Code:
+
+```sh
+claude mcp add --transport http shortstop https://shortstop.sh/mcp
+```
+
+Claude, ChatGPT, VS Code and Copilot, Codex, Gemini CLI, the MCP Registry, other editors and agents, and the model
+APIs: [docs/install.md](docs/install.md). The plugin in [plugins/shortstop](plugins/shortstop) also adds two skills
+that tell the model when to use it.
+
+## Tools
+
+Seven, all read-only:
+
+- `ask_sports`: a plain sports question, answered in one to three lines with its source and time.
+- `list_games`: one day's games for the leagues followed live, with the game key the other game tools take.
+- `get_game`: one game as it stands now: score, period, clock, the sport's situation and the newest plays.
+- `get_plays`: the plays of one game in order, or only the plays since the last answer.
+- `show_game`: the scoreboard and the field as a 72-column text picture, and a live scoreboard in apps that display
+  MCP App views.
+- `find_sports_sources`: which sources in the registry cover a sport, competition or kind of data.
+- `read_sports_source`: reads one endpoint a registry source lists, with typed parameters only.
+
+Followed live today: the NHL, and baseball on MLB's feed. Everything else comes through the registry.
+
+## HTTP
+
+```sh
+curl 'https://shortstop.sh/api/ask?q=Bruins%20score&tz=America/New_York'
+curl https://shortstop.sh/api/board
+```
+
+`/api/board` lists today's games. `/api/game/<key>`, with a key from the board, is one game: add `?format=text` for
+text a model can read, `/events` for every play, or `/stream` to follow it as it happens. `/api/ask`, `/api/sources`
+and `/api/source/<id>/<endpoint>` are three of the tools. Every route is in [docs/live.md](docs/live.md#api) and
+[openapi.json](https://shortstop.sh/openapi.json).
+
+## How it reads sources
+
+As `ShortstopBot` ([shortstop.sh/bot](https://shortstop.sh/bot)), with every request signed (Web Bot Auth), and only
+what a question or a followed game needs: never a crawl. robots.txt and a source's stated usage preferences decide
+what is read, and a refusal is kept, never retried around. A source that needs a key is read only by the server, and
+the key never leaves it. How each source was judged is in [sources/](sources/README.md).
+
+## More
+
+- [The MCP server](docs/mcp.md): the protocol, each tool, sizes, limits and what is logged.
+- [Live games](docs/live.md): the data shape, the HTTP API and the stream.
+- [What it is meant to cover](docs/product.md), [how it is built](docs/architecture.md) and
+  [what already exists](docs/landscape.md).
+- [Contributing](CONTRIBUTING.md): issues and pull requests are welcome; the maintainer puts every change live.
+- [Security](SECURITY.md): report a vulnerability privately.
 
 ## License
 
