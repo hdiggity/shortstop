@@ -1,0 +1,34 @@
+{
+ "source": "polymarket-data-api",
+ "endpoint": "price-history",
+ "params": {
+  "tokenId": "1810903288471405249553822791442706410656782072627126402645764645527645190532",
+  "interval": "1h"
+ },
+ "pick": "data.timestamp,data.price",
+ "url": "https://data-api.polymarket.com/v2/prices-history?token_id=1810903288471405249553822791442706410656782072627126402645764645527645190532&interval=1h",
+ "read_at": "2026-12-16T04:26:49Z",
+ "checked_at": "2026-12-16T04:26:48Z",
+ "api_http": 200,
+ "source_http": null,
+ "format": "json",
+ "league": "nba",
+ "cell": "history",
+ "form": "price-history by the moneyline token id from the recorded market, interval 1h",
+ "transport": "one live Shortstop public API request through the real Reader; upstream robots/header details are not exposed by that API",
+ "tls": "TLS1.3, X25519MLKEM768 only",
+ "status": "ok",
+ "total": 2311,
+ "returned": 2311,
+ "truncated": false,
+ "cache_age_s": 0,
+ "stale": false,
+ "fields": [
+  "data[] (59)",
+  "pagination{} (4 keys)",
+  "data[] (59): timestamp, price, resolution_seconds"
+ ],
+ "points": 59,
+ "body_sha256": "8d672ecc8e716c8517b237b4505369fb4878435ef5b9ef77318f2473871cb675",
+ "remark": "Authentic cleaned/picked source body extracted unchanged from the live API nonce frame. The body is the observed one-hour response, not synthesized from the earlier cut one-day recording. API status is observed; upstream HTTP status is not exposed."
+}

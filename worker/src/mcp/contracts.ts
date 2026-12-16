@@ -312,7 +312,7 @@ export interface OddsBoard {
 export const quoteKey = (q: Pick<OddsQuote, 'source' | 'market' | 'selection' | 'line'>): string =>
   `${q.source}|${q.market}|${q.selection}|${q.line ?? ''}`;
 export type OddsOp = { op: 'record'; game: string; quotes: OddsQuote[]; at: number };
-export type OddsReply = { ok: true; series: Record<string, Array<{ at: number; decimal: number }>> } | { ok: false; why: string };
+export type OddsReply = { ok: true; series: Record<string, Array<{ at: number; decimal: number }>>; recorded?: boolean } | { ok: false; why: string };
 
 // ---- every sports question ----
 export const QUESTION_TYPES = frozen(['live', 'schedule', 'standings', 'box', 'stats', 'compare', 'history', 'odds', 'markets',

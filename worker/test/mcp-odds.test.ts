@@ -1,8 +1,8 @@
 // get_odds end to end on WP23's recordings. A fake READER answers each address with the reply the Reader returned
 // when it was recorded (worker/test/fixtures/odds/), and holds every request to the real readRequest, the 12,000
-// ceiling, the 240-character pick and its endpoint's template; every other address answers as a 404 does. Two
-// replies are made here from recordings and say so: Kalshi's FLA at BOS event (from the NHL games list, the same
-// object), and an hour of Polymarket price history (the last 60 whole points of the cut 1d recording). The real
+// ceiling, the 240-character pick and its endpoint's template; every other address answers as a 404 does. One
+// reply is reshaped here from a recording: Kalshi's FLA at BOS event (from the NHL games list, the same object).
+// Polymarket's hour of history is an unmodified live Reader recording, not a slice of the failed 1d response. The real
 // OddsBook keeps prices over WP13's storage stand-in; the real chooseForm and draw decide pictures. Nothing here
 // touches the network.
 
@@ -56,13 +56,7 @@ const KALSHI_EVENT = 'https://external-api.kalshi.com/trade-api/v2/events/';
   REPLIES.set(nba.url.replace('limit=3', 'limit=20'), { ...REPLIES.get(nba.url)! });
 }
 const PHX_TOKEN = '1810903288471405249553822791442706410656782072627126402645764645527645190532';
-// Made here: an hour of the PHX token's price, the last 60 whole points of the 1d recording (cut at 12,000).
-const HOUR = [...file('polymarket-price-history.reply.txt').matchAll(/\{"timestamp":(\d+),"price":([\d.]+)\}/g)]
-  .map((m) => ({ timestamp: Number(m[1]), price: Number(m[2]) })).slice(-60);
-{
-  const text = JSON.stringify({ data: HOUR });
-  REPLIES.set(`https://data-api.polymarket.com/v2/prices-history?token_id=${PHX_TOKEN}&interval=1h`, { text, total: text.length, readAt: '2026-12-16T01:42:05Z', pick: PICKS.history });
-}
+const HOUR = JSON.parse(file('polymarket-price-history-1h.reply.txt')).data as Array<{ timestamp: number; price: number }>;
 
 const okReply = (r: { text: string; total: number; readAt: string }, url: string) => ({
   ok: true, text: r.text, total: r.total, offset: 0, returned: r.text.length, truncated: false, nextOffset: null, fields: [], partial: false,
@@ -292,7 +286,7 @@ test('a source not verified in the registry is never read; the market after it i
 });
 
 test('with movement and a market matched, a fourth read of its price history and a sparkline labelled as a market', async () => {
-  const w = world({ answer: READ_404(/kalshi/) });
+  const w = world({ now: Date.parse(recorded('polymarket-price-history-1h').read_at), answer: READ_404(/kalshi/) });
   const { text, asked } = await call({ game: 'Suns', movement: true }, w);
   assert.equal(asked.length, 4);
   assert.deepEqual(hosts(asked).slice(0, 3), ['kambi-offering-api /offering/v2018/ub/listView/basketball/nba.json', 'kalshi-trade-api /trade-api/v2/events/KXNBAGAME-26DEC16PHXDET', 'polymarket-gamma-api /markets/slug/nba-phx-det-2026-12-16']);
@@ -300,7 +294,7 @@ test('with movement and a market matched, a fourth read of its price history and
   assert.equal(asked[3].url, `https://data-api.polymarket.com/v2/prices-history?token_id=${PHX_TOKEN}&interval=1h`);
   const title = lines(text).find((l) => l.startsWith('Polymarket, market price, PHX: '));
   assert.ok(title, text);
-  assert.match(title, /: \d+(\.\d)?% at \d\d:\d\d:\d\dZ to \d+(\.\d)?% at \d\d:\d\d:\d\dZ, 60 points\.$/);
+  assert.match(title, new RegExp(`: \\d+(\\.\\d)?% at \\d\\d:\\d\\d:\\d\\dZ to \\d+(\\.\\d)?% at \\d\\d:\\d\\d:\\d\\dZ, ${HOUR.length} points\\.$`));
   const fence = lines(text).indexOf('```text');
   assert.ok(fence > 0, 'the sparkline is drawn');
   const end = lines(text).indexOf('```', fence + 1);
