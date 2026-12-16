@@ -27,16 +27,9 @@
   "endpoints": [
     {
       "name": "publication-feed",
-      "about": "The newest posts of one Substack publication, such as a sports writer's newsletter (The Stein Line on the NBA is marcstein): title, link, date, author and the post text",
+      "about": "The newest posts of one Substack publication, such as a sports writer's newsletter (The Stein Line on the NBA is marcstein): title, link, date, author and the post text. Listed, not callable: each publication is its own host ({publication}.substack.com), and the reader reads only hosts fixed in the manifest.",
       "url": "https://{publication}.substack.com/feed",
-      "format": "rss",
-      "params": {
-        "publication": {
-          "type": "slug",
-          "example": "marcstein",
-          "about": "The publication's Substack subdomain, the part before .substack.com; publications on their own domains are not reachable here"
-        }
-      }
+      "format": "rss"
     }
   ],
   "robots": {
@@ -74,5 +67,5 @@
     ]
   },
   "status": "verified",
-  "notes": "One RSS feed per publication, at /feed on its own subdomain; Substack serves it for feed readers but documents no API, so it is read as a public endpoint. Which sports writers publish on Substack is a list this source does not provide. robots.txt allows /feed and its Content-Signal says ai-input=yes, which grants this reader's use outright. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:16Z the feed of The Stein Line (Marc Stein, NBA reporting) answered HTTP 200 with 20 items, rebuilt at 22:38 GMT. The one endpoint is callable. Each item has title, link, date, author, an image and the post body as HTML (content:encoded). Publications on their own domains also serve /feed but are outside this endpoint, whose parameter is a substack.com subdomain."
+  "notes": "One RSS feed per publication, at /feed on its own subdomain; Substack serves it for feed readers but documents no API, so it is read as a public endpoint. Which sports writers publish on Substack is a list this source does not provide. robots.txt allows /feed and its Content-Signal says ai-input=yes, which grants this reader's use outright. Verified on 2026-12-15 with the declared agent and no login: the recorded probe passed again at 23:06Z, and at 23:16Z the feed of The Stein Line (Marc Stein, NBA reporting) answered HTTP 200 with 20 items, rebuilt at 22:38 GMT. The one endpoint is callable. Each item has title, link, date, author, an image and the post body as HTML (content:encoded). Publications on their own domains also serve /feed but are outside this endpoint, whose parameter is a substack.com subdomain. publication-feed is not callable through the reader, because its host comes from a value (2026-12-16)."
 }

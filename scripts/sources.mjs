@@ -180,6 +180,11 @@ function paramProblems(ep, env) {
   for (const name of Object.keys(params)) {
     if (!placeholders(ep.url ?? '').includes(name)) out.push(`param "${name}" is not in the URL`);
   }
+  // The reader reads only hosts fixed in the manifest: a host may take a value only from a fixed list (an enum).
+  const host = (ep.url ?? '').replace(/^[a-z]+:\/\//i, '').split(/[/?#]/)[0];
+  for (const name of placeholders(host)) {
+    if (!(name in params) || params[name]?.type !== 'enum') out.push(`the host takes {${name}}, which is not an enum: the reader reads only fixed hosts`);
+  }
   return out;
 }
 /** A caller's value as it goes into the URL, or null when it does not pass the parameter's type. */

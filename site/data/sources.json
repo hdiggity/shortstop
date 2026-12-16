@@ -21802,7 +21802,7 @@
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-endpoint",
-   "callable": 1
+   "callable": 0
   },
   {
    "id": "telegram-channel-previews",
