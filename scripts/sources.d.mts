@@ -60,6 +60,15 @@ export function robotsAllows(
   agent?: string,
 ): { allowed: boolean; rule: string; group: string; delay: number | null; visit: Visit | null };
 
+/** The makers whose agents that fetch for a person's AI question a robots.txt refuses by name on a path. */
+export function fetcherMakersRefusing(text: string, path: string): string[];
+
+/** Whether a robots refusal is aimed at this reader rather than at every crawler. */
+export function refusalAimed(robots: { aimed?: boolean; note?: string } | null | undefined): boolean;
+
+/** A documented API refused only by the group for every crawler: its own documentation decides. */
+export function apiExcepted(m: { access?: { basis?: string } }, robots: { verdict?: string; aimed?: boolean; note?: string } | null | undefined): boolean;
+
 /** Reads a URL's robots.txt over the network and says what it allows. */
 export function robotsVerdict(target: string): Promise<{
   url: string;

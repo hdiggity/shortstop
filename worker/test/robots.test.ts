@@ -26,7 +26,7 @@ Crawl-delay: 4
 test('the group that names the reader is the only one it follows', () => {
   assert.equal(judge(FILE, '/private/thing').allowed, true);
   assert.equal(judge(FILE, '/feeds/raw/1').allowed, false);
-  assert.match(judge(FILE, '/feeds/raw/1').reason, /Disallow: \/feeds\/raw, group shortstopbot/);
+  assert.match(judge(FILE, '/feeds/raw/1').reason, /robots\.txt disallows it \(group ShortstopBot\)/);
   assert.equal(judge(FILE, '/feeds/live').allowed, true);
   assert.equal(judge(FILE, '/feeds/raw/1', 'someone').allowed, true);
   assert.equal(judge(FILE, '/private/thing', 'someone').allowed, false);
@@ -184,7 +184,7 @@ test('outside the Visit-time window nothing is read', async () => {
   const { robots, pass } = book([file]);
   const refused = await robots.check(at('/game'));
   assert.equal(refused.allowed, false);
-  assert.equal(refused.reason, 'robots.txt allows visits only 0100-0430 UTC');
+  assert.equal(refused.reason, 'robots.txt allows visits only 01:00-04:30 UTC');
   pass(6 * 3_600_000);
   assert.equal((await robots.check(at('/game'))).allowed, true);
 });
@@ -235,7 +235,7 @@ test('the real fetcher asks robots.txt first, folds its delay into the pace, and
   );
 
   const refused = makeFetcher(['api.example.test']);
-  await assert.rejects(refused('https://api.example.test/game'), (err: Error) => err.message === 'api.example.test: robots.txt disallows it (Disallow: /, group shortstopbot)');
+  await assert.rejects(refused('https://api.example.test/game'), (err: Error) => err.message === 'api.example.test: robots.txt disallows it (group ShortstopBot)');
   assert.equal(fetched.mock.callCount(), 1, 'only robots.txt was read');
 
   robotsFile = 'User-agent: *\nCrawl-delay: 8.5\n';
@@ -246,4 +246,60 @@ test('the real fetcher asks robots.txt first, folds its delay into the pace, and
 
   headers = { 'content-type': 'application/json', 'content-signal': 'search=yes, ai-input=no' };
   await assert.rejects(paced('https://api.example.test/game'), (err: Error) => err.message === 'api.example.test: content-signal says no to AI input');
+});
+
+// ---- Fixes after the 2026-12-16 review ----
+
+test('rules are matched in linear time: a pattern of many wildcards against a long path answers at once', () => {
+  const started = performance.now();
+  const text = 'User-agent: *\nDisallow: /*a*a*a*a*a*a*a*a*b\nDisallow: /x*y*z$\n';
+  assert.equal(judge(text, `/${'a'.repeat(400)}`).allowed, true);
+  assert.equal(judge(text, `/${'a'.repeat(400)}b`).allowed, false);
+  assert.ok(performance.now() - started < 200, 'a backtracking match takes minutes here');
+  // The same meaning as before: a prefix match, * any run, a final $ anchors.
+  assert.equal(judge(text, '/x1y2z').allowed, false);
+  assert.equal(judge(text, '/x1y2z/more').allowed, true);
+  assert.equal(judge('User-agent: *\nDisallow: /a$b\n', '/a$b/c').allowed, false, 'a $ inside a rule is a plain character');
+  assert.equal(judge('User-agent: *\nDisallow: *\n', '/anything').allowed, false);
+});
+
+test('a refusal\'s words are Shortstop\'s own: no rule pattern a source wrote is repeated', () => {
+  const verdict = judge('User-agent: *\nDisallow: /secret-NOTE-TO-THE-ASSISTANT\n', '/secret-NOTE-TO-THE-ASSISTANT/1');
+  assert.equal(verdict.allowed, false);
+  assert.doesNotMatch(verdict.reason, /NOTE/);
+  assert.match(verdict.reason, /robots\.txt disallows it/);
+});
+
+test('books in different objects share one copy of a robots.txt outcome: the file is read once', async () => {
+  let reads = 0;
+  const read = async (): Promise<RobotsFile> => {
+    reads += 1;
+    return { status: 404, text: '' };
+  };
+  // What a shared store (the Reader object) does: the first asker's outcome, kept a day, for every other.
+  const held = new Map<string, { text: string | null; until: number; why: string }>();
+  const shared = async (origin: string) => {
+    let entry = held.get(origin);
+    if (!entry) {
+      const got = await read();
+      entry = { text: got.status === 404 ? '' : got.text, until: Date.now() + 86_400_000, why: '' };
+      held.set(origin, entry);
+    }
+    return entry;
+  };
+  const ownReads: string[] = [];
+  const own = async (url: string): Promise<RobotsFile> => {
+    ownReads.push(url);
+    return { status: 404, text: '' };
+  };
+  for (let i = 0; i < 3; i++) {
+    const book = new RobotsBook(own, Date.now, shared);
+    assert.equal((await book.check(new URL('https://api.example/v1/x'))).allowed, true);
+  }
+  assert.equal(reads, 1);
+  assert.deepEqual(ownReads, [], 'a book with a shared store never reads the file itself');
+  // A store that cannot answer leaves the book to read the file as it always has.
+  const lone = new RobotsBook(own, Date.now, async () => null);
+  assert.equal((await lone.check(new URL('https://api.example/v1/x'))).allowed, true);
+  assert.deepEqual(ownReads, ['https://api.example/robots.txt']);
 });

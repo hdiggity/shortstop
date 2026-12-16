@@ -32,7 +32,9 @@ const LINK = /(?<![a-z0-9+.-])[a-z0-9+.-]*:\/\/\S*|\bwww\.\S+/gi;
 const SAFE_VALUE = /^[\p{L}\p{N} .,'&+:_~/-]{1,100}$/u;
 // A top field from convert.ts outline() as it may be printed outside the nonce block: a key of plain characters,
 // no spaces, with its list length or key count. Any other key (a sentence, markup) stays inside the body only.
-const FIELD = /^(?:\[\] \(\d{1,9}\)|\.\.\. \(\d{1,9} more keys\)|(?:\[\]\.)?[\p{L}\p{N}_$@:.-]{1,64}(?:\[\] \(\d{1,9}\)|\{\} \(\d{1,9} keys\))?)$/u;
+// A field name a source chose is its own text, printed outside the source block: only a short, plain key passes,
+// with no colon or dot that could make it read as an address or a sentence.
+const FIELD = /^(?:\[\] \(\d{1,9}\)|\.\.\. \(\d{1,9} more keys\)|(?:\[\]\.)?[\p{L}\p{N}_$@-]{1,32}(?:\[\] \(\d{1,9}\)|\{\} \(\d{1,9} keys\))?)$/u;
 const FIELDS_KEPT = 30; // top fields in structuredContent
 const FIELDS_LINE = 300; // characters of top fields in the cut line
 const HIDDEN = /[\p{C}\p{Default_Ignorable_Code_Point}]/gu;
@@ -412,6 +414,8 @@ async function run(args: Record<string, unknown>, ctx: ToolContext): Promise<Too
     ...(pick ? { pick } : {}),
     offset: a.offset ?? 0,
     maxChars: a.max_chars ?? DEFAULT_CHARS,
+    // A value the caller wrote is in the address: a refusal of it says nothing about the source's own fixed calls.
+    callerValues: Object.keys(given.value).length > 0,
   };
 
   let reply: ReadReply | null;

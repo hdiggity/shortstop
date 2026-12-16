@@ -11,7 +11,7 @@ import * as script from '../../scripts/sources.mjs';
 import { USER_AGENT, allowHosts } from '../src/fetcher.ts';
 import type { RegistryParam, RegistrySource } from '../src/mcp/types.ts';
 import { builtUrlOk, callUrl, hostsOf, paramValue, shape, signalsRefuse } from '../src/reader/rules.ts';
-import { AGENT, judge } from '../src/robots.ts';
+import { AGENT, fetcherMakersRefusing, judge } from '../src/robots.ts';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'reader');
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -174,7 +174,9 @@ test('robots.ts and the script agree on every robots fixture and path', () => {
         const where = `${file} ${agent} ${path}`;
         const signals = script.robotsSignals(text, path, agent);
         const verdict = judge(text, path, agent);
-        assert.equal(verdict.allowed, script.robotsAllows(text, path, agent).allowed && !signals.refuses, where);
+        const makers = script.fetcherMakersRefusing(text, path);
+        assert.deepEqual(fetcherMakersRefusing(text, path), makers, where);
+        assert.equal(verdict.allowed, script.robotsAllows(text, path, agent).allowed && !signals.refuses && !(agent === AGENT && makers.length >= 3), where);
         assert.equal(verdict.delay, pace.delay, where);
         assert.deepEqual(verdict.visit, pace.visit, where);
         if (agent === AGENT) {
@@ -274,4 +276,33 @@ test('builtUrlOk refuses a climb, a dot segment, another host or scheme, credent
   assert.equal(ok('https://host.example/a/.\n./b'), false);
   assert.equal(ok('not a url'), false);
   assert.equal(builtUrlOk('https://host.example/a', 'not a template'), false);
+});
+
+// ---- Fixes after the 2026-12-16 review ----
+
+test('the three-makers rule: three makers\' fetchers refused by name refuse ShortstopBot too; two do not', () => {
+  const text = read(join('robots', 'makers.txt'));
+  assert.deepEqual(fetcherMakersRefusing(text, '/scores/live'), ['OpenAI', 'Anthropic', 'Perplexity']);
+  const scores = judge(text, '/scores/live');
+  assert.equal(scores.allowed, false);
+  assert.equal(scores.aimed, true);
+  assert.match(scores.reason, /refuses by name the agents that fetch for a person's AI question from 3 makers/);
+  assert.equal(judge(text, '/news/1').allowed, true, 'two makers named is about those makers');
+  assert.equal(judge(text, '/').allowed, true);
+  // Whom a refusal is aimed at decides whether a documented API's own documentation still counts.
+  const t = (file: string): string => read(join('robots', file));
+  assert.equal(judge(t('api-disallow.txt'), '/v1/x').aimed, false, 'the group for every crawler');
+  assert.equal(judge(t('api-disallow-signal.txt'), '/v1/x').aimed, true, 'a usage preference with the disallow');
+  assert.equal(judge('User-agent: ShortstopBot\nDisallow: /\n', '/x').aimed, true, 'a group that names this reader');
+  // The script's own rule for documented APIs agrees.
+  assert.equal(script.apiExcepted({ access: { basis: 'documented-api' } }, { verdict: 'disallowed', aimed: false }), true);
+  assert.equal(script.apiExcepted({ access: { basis: 'documented-api' } }, { verdict: 'disallowed', aimed: true }), false);
+});
+
+test('signalsRefuse matches robots patterns in linear time, however many wildcards a source writes', () => {
+  const text = `User-agent: *\nContent-Signal: /*a*a*a*a*a*a*a*a*b ai-input=no\n`;
+  const started = performance.now();
+  assert.equal(signalsRefuse(text, `/${'a'.repeat(300)}`), null);
+  assert.equal(signalsRefuse(text, `/${'a'.repeat(300)}b`), 'AI input');
+  assert.ok(performance.now() - started < 200, 'a backtracking match takes minutes here');
 });

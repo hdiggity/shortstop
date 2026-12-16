@@ -5,6 +5,8 @@
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { adapters } from './adapters/index.ts';
 import { makeFetcher } from './fetcher.ts';
+import { readerRobots } from './robots.ts';
+import type { RobotsKeeper } from './robots.ts';
 import { CACHE, badDate, busy, findGame, json, notFound, slateDate, slateDateOk, sourceDown } from './http.ts';
 import type { Adapter, Fetcher, GameRef, Phase } from './model.ts';
 import { requestSigner } from './sign.ts';
@@ -50,10 +52,10 @@ export class Board {
   private readonly keys = new Set<string>();
 
   // The platform hands a Durable Object the Worker's env as its second argument. Without one nothing is signed.
-  constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string }) {
+  constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string; READER?: RobotsKeeper }) {
     this.store = ctx.storage.kv;
     const sign = requestSigner(env?.BOT_SIGNING_JWK);
-    this.sources = Object.values(adapters).map((adapter) => source(adapter, sign));
+    this.sources = Object.values(adapters).map((adapter) => source(adapter, sign, env?.READER));
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -171,8 +173,8 @@ export class Board {
   }
 }
 
-function source(adapter: Adapter, sign: Sign | undefined): Source {
-  const inner = makeFetcher(adapter.hosts, { sign });
+function source(adapter: Adapter, sign: Sign | undefined, keeper: RobotsKeeper | undefined): Source {
+  const inner = makeFetcher(adapter.hosts, { sign, sharedRobots: readerRobots(keeper, adapter.hosts) });
   const from: Source = {
     adapter,
     // The adapter gets the plain fetcher. The board only notes how long the source says an answer is good for.

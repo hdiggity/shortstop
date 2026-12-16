@@ -258,8 +258,15 @@ that listener only, so it does not put off the others' ping.
   - **A budget for every host together:** at most 20 reads a minute and 10,000 a day, counted from 00:00 UTC, its
     robots.txt reads included. When it is spent the answer is the held copy with its age, else `busy`.
   - **Visiting hours.** Outside a robots.txt `Visit-time` window nothing is read: `busy` until the window opens.
-  - **Refusals are kept a day.** A source that refused a read (below) is not asked again for 24 hours, and a host that
-    answered `429` is left alone for as long as its `Retry-After` asks, a minute at least.
+  - **Refusals are kept a day, as wide as they were meant.** A challenge page, or a usage preference in a response
+    header, holds the whole host and source for 24 hours. A `401`, `403` or `451`, or a sign-in page or redirect, holds
+    only the address that answered it: for 24 hours, or 10 minutes when the address was built from a caller's values.
+    A host that answered `429` is left alone for as long as its `Retry-After` asks, a minute at least.
+  - **robots.txt outcomes for the whole Worker.** The reader keeps each origin's outcome in storage for a day (a
+    file that could not be read for a minute), and every Room and the Board ask it before reading a robots.txt
+    themselves (`POST https://reader/robots`, inside the Worker only), so one origin's file is read about once a day
+    however many objects wake. When the reader cannot answer (its budget spent), an object reads the file itself and
+    keeps it for the day.
 
 ## What the server promises a source
 
@@ -274,14 +281,19 @@ that listener only, so it does not put off the others' ping.
   API is signed with Web Bot Auth, `Signature-Agent: "https://shortstop.sh"`, a new signature for each hop of a
   redirect, with the public keys at `https://shortstop.sh/.well-known/http-message-signatures-directory`. Requests
   for robots.txt are not signed. Without the key nothing is signed ([the bot page](https://shortstop.sh/bot)).
-- **robots.txt and usage preferences decide.** A path disallowed for `*` or `ShortstopBot` is not read. The one
+- **robots.txt and usage preferences decide.** A path disallowed for `*` or `ShortstopBot` is not read. Nor is a path
+  that robots.txt disallows by name to the agents that fetch for a person's AI question (`ChatGPT-User`,
+  `Claude-User`, `Perplexity-User` and the like) from three or more makers: reading under a name the site did not list
+  would get around a refusal aimed at this kind of reader. One or two makers named is about those makers. The one
   exception is a registry read of an API whose own documentation invites programs and is linked in the registry
-  (`basis: "documented-api"`), and only past a disallow in the `*` group: a group that names `ShortstopBot` is aimed
-  at this reader and refuses a documented API too. A `Content-Signal` or `Content-Usage` preference, in robots.txt or
-  a response header, that says no to AI input, to search or to bots stops every read, documented API or not.
+  (`basis: "documented-api"`), and only past a disallow in the `*` group. A group that names `ShortstopBot`, the
+  three-makers rule, a robots.txt that cannot be read, and a `Content-Signal` or `Content-Usage` preference (in
+  robots.txt or a response header) that says no to AI input, to search or to bots are aimed at this reader and stop a
+  documented API too. The Reader and the game feeds apply these rules at read time, as `scripts/sources.mjs` does
+  when it sets a source's status.
 - **A refusal is an answer.** Nothing retries a failed read early, and nothing changes a header to get past one. A read
   that fails waits twice as long before the next. A registry read that a source refuses (401, 403, 451, a challenge or
-  a sign-in page) is not asked again for a day.
+  a sign-in page) is not asked again for a day, at the width above.
 - **Bounded reads.** Eight seconds for the whole read, redirects and body included; at most 6 MB of body for a game's
   feed, 2 MiB for a registry endpoint, whose HTML, XML and feeds are converted from their first 512 KiB only.
 

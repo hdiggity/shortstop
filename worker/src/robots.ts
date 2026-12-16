@@ -49,14 +49,48 @@ export interface Visit {
 
 export interface Verdict {
   allowed: boolean;
-  /** Why a read is refused, in words for a log or an answer. Empty when it is allowed. */
+  /**
+   * Why a read is refused, in Shortstop's own words for a log or an answer: never a rule, a name or a time the
+   * file wrote, which the source controls. Empty when it is allowed.
+   */
   reason: string;
+  /**
+   * Whether a refusal is aimed at this reader: a group that names it, a usage preference that refuses AI input,
+   * search or bots, or the three-makers rule. False for a refusal written for every crawler (the * group), the only
+   * one a documented API's own documentation answers (AGENTS.md, 2026-12-16).
+   */
+  aimed?: boolean;
   /** Seconds the file asks between requests (Crawl-delay, Request-rate), or null. */
   delay: number | null;
   visit: Visit | null;
 }
 
 const OPEN: Verdict = { allowed: true, reason: '', delay: null, visit: null };
+
+// The agents that fetch a page for a person's question in an AI assistant, by maker (scripts/sources.mjs
+// FETCHER_MAKERS). A file that refuses them by name on a path across three or more makers refuses this kind of
+// reader, and so ShortstopBot, though it is not named: reading under an unlisted name would get around a refusal
+// aimed at it. One or two makers named is about those makers.
+const FETCHER_MAKERS: Readonly<Record<string, string>> = {
+  'chatgpt-user': 'OpenAI', 'claude-user': 'Anthropic', 'claude-web': 'Anthropic', 'perplexity-user': 'Perplexity',
+  'mistralai-user': 'Mistral', duckassistbot: 'DuckDuckGo', 'meta-externalfetcher': 'Meta', 'amzn-user': 'Amazon',
+  'gemini-deep-research': 'Google', 'googleagent-mariner': 'Google', 'google-notebooklm': 'Google',
+};
+/** How many makers' fetchers refused by name make a refusal of this reader. */
+export const MAKERS_REFUSING = 3;
+
+// The usage words a refusal may repeat. Any other name a source writes is its own text, so it is not repeated.
+const USAGE_WORDS: ReadonlySet<string> = new Set(['AI input', 'search', 'bots', 'bot', 'ai', 'ai-search', 'ai-crawl', 'automated', 'tdm', 'crawl', 'index']);
+/** What a usage refusal says no to, in words Shortstop may repeat: a known word, else "an AI use". */
+export function usageWords(no: string): string {
+  return USAGE_WORDS.has(no) ? no : 'an AI use';
+}
+
+/** A Visit-time window as the times it parsed to, HH:MM-HH:MM: never the rest of the line the file wrote. */
+export function visitWords(visit: Visit): string {
+  const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+  return `${hhmm(visit.from)}-${hhmm(visit.to)}`;
+}
 
 export function parseRobots(text: string): Group[] {
   const groups: Group[] = [];
@@ -126,15 +160,60 @@ export function headerRefuses(headers: Headers): string | null {
   for (const name of ['content-usage', 'content-signal']) {
     const value = headers.get(name);
     const no = value === null ? null : prefsRefuse(parsePrefs(value));
-    if (no) return `${name} says no to ${no}`;
+    if (no) return `${name} says no to ${usageWords(no)}`;
   }
   return null;
 }
 
-function patternRegex(pattern: string): RegExp {
+/**
+ * Whether a robots.txt path pattern matches a path: from the start, * any run of characters, a final $ for the end,
+ * any other character itself. Linear in the path: each piece between the stars is found once, leftmost first,
+ * which is never worse than any other placing. A regular expression would backtrack, and a source writes the
+ * pattern while a caller writes part of the path (seconds per read for five stars and a long path).
+ */
+export function patternMatches(pattern: string, path: string): boolean {
   const anchored = pattern.endsWith('$');
-  const body = (anchored ? pattern.slice(0, -1) : pattern).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '.*');
-  return new RegExp(`^${body}${anchored ? '$' : ''}`);
+  const pieces = (anchored ? pattern.slice(0, -1) : pattern).split('*');
+  const first = pieces[0] ?? '';
+  if (pieces.length === 1) return anchored ? path === first : path.startsWith(first);
+  if (!path.startsWith(first)) return false;
+  let at = first.length;
+  const lastIndex = pieces.length - 1;
+  for (let i = 1; i < lastIndex; i++) {
+    const piece = pieces[i] ?? '';
+    const found = path.indexOf(piece, at);
+    if (found < 0) return false;
+    at = found + piece.length;
+  }
+  const last = pieces[lastIndex] ?? '';
+  if (!anchored) return path.indexOf(last, at) >= 0;
+  return path.length - last.length >= at && path.endsWith(last);
+}
+
+/** The longest Allow or Disallow line of the chosen groups that matches a path; an Allow wins a tie. */
+function bestRule(chosen: Group[], path: string): Rule | null {
+  let best: Rule | null = null;
+  for (const rule of chosen.flatMap((g) => g.rules)) {
+    if (!rule.pattern || !patternMatches(rule.pattern, path)) continue;
+    if (!best || rule.pattern.length > best.pattern.length || (rule.pattern.length === best.pattern.length && rule.allow)) best = rule;
+  }
+  return best;
+}
+
+/**
+ * The makers whose agents that fetch for a person's AI question the file refuses by name on a path: a group naming
+ * the agent disallows it (a * refusal names nobody). The script's fetcherMakersRefusing.
+ */
+export function fetcherMakersRefusing(text: string, path: string): string[] {
+  const groups = parseRobots(text);
+  const makers = new Set<string>();
+  for (const [agent, maker] of Object.entries(FETCHER_MAKERS)) {
+    const own = groups.filter((g) => g.agents.includes(agent));
+    if (own.length === 0) continue;
+    const best = bestRule(own, path);
+    if (best && !best.allow) makers.add(maker);
+  }
+  return [...makers];
 }
 
 /** The groups that speak to this reader: the ones that name it, or else the ones for *. */
@@ -171,32 +250,44 @@ function paceOf(chosen: Group[]): { delay: number | null; visit: Visit | null } 
   return { delay, visit };
 }
 
-/** Whether the file lets this reader read a path (path and query), and at what pace. */
+/**
+ * Whether the file lets this reader read a path (path and query), and at what pace. A refusal says whether it is
+ * aimed at this reader (Verdict.aimed): a disallow in a group that names it, a usage preference, or, for
+ * ShortstopBot, the three-makers rule. A disallow in the * group is aimed at every crawler, unless one of the
+ * others holds for the path too.
+ */
 export function judge(text: string, path: string, agent: string = AGENT): Verdict {
-  const { chosen, name } = groupsFor(parseRobots(text), agent.toLowerCase());
+  const me = agent.toLowerCase();
+  const { chosen, name } = groupsFor(parseRobots(text), me);
   const { delay, visit } = paceOf(chosen);
 
-  // The longest matching rule decides; an Allow wins a tie.
-  let best: Rule | null = null;
-  for (const rule of chosen.flatMap((g) => g.rules)) {
-    if (!rule.pattern || !patternRegex(rule.pattern).test(path)) continue;
-    if (!best || rule.pattern.length > best.pattern.length || (rule.pattern.length === best.pattern.length && rule.allow)) best = rule;
-  }
-  if (best && !best.allow) {
-    return { allowed: false, reason: `robots.txt disallows it (Disallow: ${best.pattern}, group ${name})`, delay, visit };
-  }
-
   // Usage preferences for the path: the longest matching line, a no winning a tie.
-  const lines = chosen.flatMap((g) => g.signals).filter((s) => s.pattern === '' || patternRegex(s.pattern).test(path));
+  let no: string | null = null;
+  const lines = chosen.flatMap((g) => g.signals).filter((s) => s.pattern === '' || patternMatches(s.pattern, path));
   if (lines.length > 0) {
     const longest = Math.max(...lines.map((s) => s.pattern.length));
     const prefs: Prefs = {};
     for (const line of lines.filter((s) => s.pattern.length === longest)) {
       for (const [k, v] of Object.entries(line.prefs)) prefs[k] = prefs[k] === false ? false : v;
     }
-    const no = prefsRefuse(prefs);
-    if (no) return { allowed: false, reason: `robots.txt says no to ${no}`, delay, visit };
+    no = prefsRefuse(prefs);
   }
+  const makers = me === AGENT ? fetcherMakersRefusing(text, path) : [];
+  const makersRefuse = makers.length >= MAKERS_REFUSING;
+  const byMakers = `robots.txt refuses by name the agents that fetch for a person's AI question from ${makers.length} makers, so this reader too`;
+
+  // The longest matching rule decides; an Allow wins a tie.
+  const best = bestRule(chosen, path);
+  if (best && !best.allow) {
+    const aimed = name !== '*' || no !== null || makersRefuse;
+    // An aimed refusal is named for what aims it; the rule's own pattern is the source's text and is not repeated.
+    const reason = name !== '*' || (!no && !makersRefuse)
+      ? `robots.txt disallows it (group ${name === '*' ? '*' : 'ShortstopBot'})`
+      : no ? `robots.txt says no to ${usageWords(no)}` : byMakers;
+    return { allowed: false, reason, aimed, delay, visit };
+  }
+  if (no) return { allowed: false, reason: `robots.txt says no to ${usageWords(no)}`, aimed: true, delay, visit };
+  if (makersRefuse) return { allowed: false, reason: byMakers, aimed: true, delay, visit };
   return { allowed: true, reason: '', delay, visit };
 }
 
@@ -276,27 +367,61 @@ async function readText(res: Response): Promise<string> {
   return text + decoder.decode();
 }
 
-interface Entry {
+/** A robots.txt outcome for an origin, and until when it holds. */
+export interface RobotsOutcome {
   /** The file's text; '' when there is none; null when it could not be had and no earlier copy is held. */
   text: string | null;
   until: number;
   why: string;
 }
+type Entry = RobotsOutcome;
+
+/**
+ * Asks the one copy every object of the Worker shares (the Reader's, kept in its storage) for an origin's outcome.
+ * Null when it cannot answer: the book then reads the file itself.
+ */
+export type SharedRobots = (origin: string) => Promise<RobotsOutcome | null>;
+
+/** The Reader binding as the engine asks it: the one Durable Object of the Worker that keeps robots.txt outcomes. */
+export interface RobotsKeeper { getByName(name: string): { fetch(input: string, init?: RequestInit): Promise<Response> } }
+
+/**
+ * The shared store of a Worker that has a Reader: POST https://reader/robots { origin, hosts } (reader/reader.ts).
+ * An answer that is not an outcome is null, and the book reads the file itself. No Reader: undefined, so a book
+ * keeps its own copies as before.
+ */
+export function readerRobots(reader: RobotsKeeper | undefined, hosts: string[]): SharedRobots | undefined {
+  if (!reader) return undefined;
+  return async (origin) => {
+    const res = await reader.getByName('reader').fetch('https://reader/robots', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ origin, hosts }),
+    });
+    if (!res.ok) return null;
+    const got = (await res.json()) as Partial<RobotsOutcome> | null;
+    if (!got || typeof got !== 'object' || (typeof got.text !== 'string' && got.text !== null) || typeof got.until !== 'number') return null;
+    return { text: got.text, until: got.until, why: typeof got.why === 'string' ? got.why : '' };
+  };
+}
 
 /**
  * One reader's copies of the robots.txt files it has needed, by origin. A copy is kept for a day; one that
  * could not be read is asked for again after a minute, and an earlier copy, when held, stands in for it.
- * Reads that need the same file at once share one request.
+ * Reads that need the same file at once share one request. With a shared store, the outcome comes from it and is
+ * kept until the store's own time, so every Room and the Board read one origin's file about once a day between them.
  */
 export class RobotsBook {
   private readonly held = new Map<string, Entry>();
   private readonly pending = new Map<string, Promise<Entry>>();
   private readonly read: ReadRobots;
   private readonly now: () => number;
+  private readonly shared: SharedRobots | undefined;
 
-  constructor(read: ReadRobots, now: () => number = Date.now) {
+  constructor(read: ReadRobots, now: () => number = Date.now, shared?: SharedRobots) {
     this.read = read;
     this.now = now;
+    this.shared = shared;
   }
 
   async check(target: URL): Promise<Verdict> {
@@ -306,7 +431,7 @@ export class RobotsBook {
     if (entry.text === null) return { allowed: false, reason: entry.why, delay: null, visit: null };
     const verdict = judge(entry.text, target.pathname + target.search);
     if (verdict.allowed && verdict.visit && !inVisit(verdict.visit, this.now())) {
-      return { ...verdict, allowed: false, reason: `robots.txt allows visits only ${verdict.visit.text} UTC` };
+      return { ...verdict, allowed: false, reason: `robots.txt allows visits only ${visitWords(verdict.visit)} UTC` };
     }
     return verdict;
   }
@@ -323,6 +448,21 @@ export class RobotsBook {
   }
 
   private async refresh(origin: string, have: Entry | undefined): Promise<Entry> {
+    if (this.shared) {
+      let from: RobotsOutcome | null = null;
+      try {
+        from = await this.shared(origin);
+      } catch {
+        from = null;
+      }
+      const at = this.now();
+      if (from && (typeof from.text === 'string' || from.text === null) && Number.isFinite(from.until) && from.until > at) {
+        // Never kept past a day from now (RFC 9309, 2.4), and a failure no longer than its minute.
+        const entry: Entry = { text: from.text, until: Math.min(from.until, at + DAY_MS), why: typeof from.why === 'string' ? from.why : '' };
+        this.held.set(origin, entry);
+        return entry;
+      }
+    }
     let got: RobotsFile | null;
     try {
       got = await this.read(`${origin}/robots.txt`);

@@ -45,7 +45,7 @@ function kv() {
 }
 
 /** One deployment: a board, a room per game, and storage that outlives the objects. */
-function world() {
+function world(extra: Record<string, unknown> = {}) {
   const stores = new Map<string, Kv>();
   const awake = new Map<string, DurableObject>();
   const objects = (kind: string, make: (ctx: { storage: { kv: Kv } }) => DurableObject) => ({
@@ -65,8 +65,8 @@ function world() {
   });
   const env = {
     ASSETS: { fetch: async () => new Response('a static file') },
-    BOARD: objects('board', (ctx) => new Board(ctx)),
-    ROOM: objects('room', (ctx) => new Room(ctx)),
+    BOARD: objects('board', (ctx) => new Board(ctx, extra)),
+    ROOM: objects('room', (ctx) => new Room(ctx, extra)),
   };
   return {
     env,
@@ -121,17 +121,23 @@ async function tick(ms: number): Promise<void> {
 }
 
 let fetched: Array<{ url: string; at: number }> = [];
+/** robots.txt reads the engine made itself. */
+let robotsReads = 0;
 /** How long the fake source says its answers are good for, in seconds. */
 let sourceMaxAge = 2;
 
 beforeEach(() => {
   fake.reset();
   fetched = [];
+  robotsReads = 0;
   sourceMaxAge = 2;
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: START });
   mock.method(globalThis, 'fetch', async (input: URL) => {
     // robots.txt is read before a source. This fake source has none, and that read is not counted.
-    if (String(input).endsWith('/robots.txt')) return new Response('', { status: 404 });
+    if (String(input).endsWith('/robots.txt')) {
+      robotsReads += 1;
+      return new Response('', { status: 404 });
+    }
     fetched.push({ url: String(input), at: (Date.now() - START) / 1000 });
     return new Response('{}', { headers: { 'content-type': 'application/json', 'cache-control': `max-age=${sourceMaxAge}` } });
   });
@@ -667,4 +673,55 @@ test('every API answer says what it is, allows any origin, fits its cache to the
 
   // Anything outside /api/ is a static file's business.
   assert.equal(await (await get('/missing-page')).text(), 'a static file');
+});
+
+test('every Room and the Board take an origin\'s robots.txt outcome from the Reader: no object reads the file itself', async () => {
+  const asked: Array<{ url: string; origin: string; hosts: string[] }> = [];
+  const READER = {
+    getByName: (name: string) => ({
+      async fetch(url: string, init?: RequestInit): Promise<Response> {
+        assert.equal(name, 'reader');
+        assert.equal(init?.method, 'POST');
+        const body = JSON.parse(String(init?.body)) as { origin: string; hosts: string[] };
+        asked.push({ url, ...body });
+        return Response.json({ text: '', until: Date.now() + 86_400_000, why: '' });
+      },
+    }),
+  };
+  const w = world({ READER });
+  const one = game('300101');
+  const two = game('300102');
+  fake.slates.set(TODAY, [one, two]);
+  fake.reads.set('300101', [read(one, HOCKEY_EVENTS.slice(0, 3))]);
+  fake.reads.set('300102', [read(two, HOCKEY_EVENTS.slice(0, 3))]);
+
+  assert.equal((await w.get('/api/board')).status, 200);
+  assert.equal((await w.get(`/api/game/${one.key}`)).status, 200);
+  assert.equal((await w.get(`/api/game/${two.key}`)).status, 200);
+  // The objects lose their memory, as the platform does to idle ones, and are asked again a minute on.
+  w.evict();
+  await tick(60_000);
+  assert.equal((await w.get(`/api/game/${one.key}`)).status, 200);
+  assert.equal((await w.get('/api/board')).status, 200);
+
+  assert.equal(robotsReads, 0);
+  assert.ok(asked.length > 0);
+  for (const entry of asked) {
+    assert.equal(entry.url, 'https://reader/robots');
+    assert.equal(entry.origin, 'https://feed.example.test');
+    assert.deepEqual(entry.hosts, fake.adapter.hosts);
+  }
+  assert.ok(fetched.length > 0);
+});
+
+test('a Reader that cannot answer leaves an object to read robots.txt itself, once a day', async () => {
+  const READER = { getByName: () => ({ fetch: async () => new Response('{"ok":false}', { status: 503 }) }) };
+  const w = world({ READER });
+  const one = game('300103');
+  fake.slates.set(TODAY, [one]);
+  fake.reads.set('300103', [read(one, HOCKEY_EVENTS.slice(0, 3))]);
+  assert.equal((await w.get(`/api/game/${one.key}`)).status, 200);
+  await tick(5_000);
+  assert.equal((await w.get(`/api/game/${one.key}`)).status, 200);
+  assert.equal(robotsReads, 2); // the room's book and the board's: one each, kept for the day
 });

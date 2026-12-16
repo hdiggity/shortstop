@@ -4,6 +4,7 @@
 
 import { NotFound, SourceDown } from './model.ts';
 import { RobotsBook, headerRefuses, makeRobotsReader } from './robots.ts';
+import type { SharedRobots } from './robots.ts';
 import type { Fetched, Fetcher } from './model.ts';
 import type { Sign } from './sign.ts';
 
@@ -35,6 +36,11 @@ export interface FetcherOptions {
    */
   robots?: RobotsBook | null;
   /**
+   * Where the book takes an origin's outcome first: the Reader's copy, which every Room and the Board share, so the
+   * Worker reads one origin's robots.txt about once a day (robots.ts, readerRobots). None: the book reads alone.
+   */
+  sharedRobots?: SharedRobots;
+  /**
    * Signs a request (Web Bot Auth, sign.ts): the headers for one address, asked for again on every hop, so a
    * redirect to another host is signed for that host. A signer that fails stops the read. robots.txt reads
    * are not signed. None: nothing is signed.
@@ -47,7 +53,11 @@ export function makeFetcher(hosts: string[], options: FetcherOptions = {}): Fetc
   const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
   const sign = options.sign;
   const robots =
-    options.robots !== undefined ? options.robots : options.allow ? null : new RobotsBook(makeRobotsReader(allow, USER_AGENT, timeoutMs));
+    options.robots !== undefined
+      ? options.robots
+      : options.allow
+        ? null
+        : new RobotsBook(makeRobotsReader(allow, USER_AGENT, timeoutMs), Date.now, options.sharedRobots);
 
   return async (target) => {
     const first = parse(target);

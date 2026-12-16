@@ -7,6 +7,8 @@
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { adapters } from './adapters/index.ts';
 import { makeFetcher } from './fetcher.ts';
+import { readerRobots } from './robots.ts';
+import type { RobotsKeeper } from './robots.ts';
 import { CACHE, SSE_HEADERS, busy, findGame, json, notFound, sourceDown, sse, text } from './http.ts';
 import { NotFound } from './model.ts';
 import type { AdapterGame, GameEvent, GameState, Patch } from './model.ts';
@@ -61,12 +63,15 @@ export class Room {
   private pingTimer: Timer | null = null;
   /** Signs each read of the source when the Worker has a signing key (sign.ts). */
   private readonly sign: Sign | undefined;
+  /** The Reader, which keeps every origin's robots.txt outcome for the whole Worker. None: the room reads its own. */
+  private readonly keeper: RobotsKeeper | undefined;
 
   // The platform hands a Durable Object the Worker's env as its second argument. Without one nothing is signed.
-  constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string }) {
+  constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string; READER?: RobotsKeeper }) {
     this.store = ctx.storage.kv;
     this.final = this.store.get<Final>('final') ?? null;
     this.sign = requestSigner(env?.BOT_SIGNING_JWK);
+    this.keeper = env?.READER;
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -94,7 +99,7 @@ export class Room {
     const found = findGame(key, adapters);
     if (!found) return null;
     const { adapter, league, id } = found;
-    const fetcher = makeFetcher(adapter.hosts, { sign: this.sign });
+    const fetcher = makeFetcher(adapter.hosts, { sign: this.sign, sharedRobots: readerRobots(this.keeper, adapter.hosts) });
     this.game = { core: new RoomCore((phase) => adapter.cadence(phase)), pull: () => adapter.game(league, id, fetcher) };
     return this.game;
   }

@@ -1,0 +1,12 @@
+# The agents that fetch a page for a person's AI question, refused by name. Under /scores/ three makers are
+# refused (OpenAI, Anthropic, Perplexity), so ShortstopBot is too; under /news only two are, which is about them.
+User-agent: ChatGPT-User
+User-agent: Claude-User
+Disallow: /scores/
+Disallow: /news
+
+User-agent: Perplexity-User
+Disallow: /scores/
+
+User-agent: *
+Allow: /

@@ -7,7 +7,7 @@
 // judge() stops at the disallow and never reads the signals. worker/test/reader-rules.test.ts holds every
 // function here to the script's results.
 
-import { AGENT, parseRobots, prefsRefuse } from '../robots.ts';
+import { AGENT, parseRobots, patternMatches, prefsRefuse } from '../robots.ts';
 import type { Prefs } from '../robots.ts';
 import type { RegistryEndpoint, RegistryParam, RegistrySource } from '../mcp/types.ts';
 
@@ -170,7 +170,7 @@ export function signalsRefuse(robotsText: string, path: string): string | null {
   const named = groups.filter((g) => g.agents.includes(AGENT));
   const lines = (named.length > 0 ? named : groups.filter((g) => g.agents.includes('*')))
     .flatMap((g) => g.signals)
-    .filter((s) => s.pattern === '' || patternRegex(s.pattern).test(path));
+    .filter((s) => s.pattern === '' || patternMatches(s.pattern, path));
   if (lines.length === 0) return null;
   const longest = Math.max(...lines.map((s) => s.pattern.length));
   const prefs: Prefs = {};
@@ -178,11 +178,4 @@ export function signalsRefuse(robotsText: string, path: string): string | null {
     for (const [key, said] of Object.entries(line.prefs)) prefs[key] = prefs[key] === false ? false : said;
   }
   return prefsRefuse(prefs);
-}
-
-/** A robots.txt path pattern as a regular expression: * is any run, a final $ anchors. As robots.ts reads one. */
-function patternRegex(pattern: string): RegExp {
-  const anchored = pattern.endsWith('$');
-  const body = (anchored ? pattern.slice(0, -1) : pattern).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '.*');
-  return new RegExp(`^${body}${anchored ? '$' : ''}`);
 }

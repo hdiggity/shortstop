@@ -2,33 +2,36 @@
 // reader polite are kept in one place. The Worker has already checked the call against the registry and built
 // the address (rules.ts callUrl and builtUrlOk); this object reads it, or says why not:
 //
-// 1. A host or source that refused a read in the last day is not asked again.
+// 1. A refusal is not asked again while it is held: a bot block (a challenge) or a usage refusal holds the host and
+//    the source a day; any other refusal (401, 403, 451, a sign-in page) holds only the address that answered it, a
+//    day, or ten minutes when a caller's value is in it, since anyone can write a value a firewall refuses.
 // 2. A copy younger than its time to live is served, with its age. Copies live in memory only, never in storage.
 // 3. robots.txt for the address's origin, kept as worker/src/robots.ts's RobotsBook keeps it: a day for a file
 //    (or for a 4xx, which means there is none), a minute after a 429 (no file for now), and after a 5xx, no answer
 //    or a redirect off the source's hosts nothing is read for a minute unless an earlier copy is held. A disallowed
 //    path is refused unless the source is a documented API that names its documentation; a usage signal that
-//    refuses AI input, search or bots refuses whatever the basis; outside a Visit-time window the read waits.
+//    refuses AI input, search or bots refuses whatever the basis, and so does the three-makers rule; outside a
+//    Visit-time window the read waits. Every object of the Worker shares these outcomes through POST /robots.
 // 4. One read in flight a host, at least a second apart, longer when robots.txt or the registry asks. A wait of
 //    up to five seconds is waited out; a longer one is answered busy, or with the copy held.
 // 5. At most 20 reads a minute and 10,000 a day (from 00:00 UTC) of every host together, robots.txt included.
 // 6. GET with the one honest user agent, an Accept for the format, and a signature on every hop once
 //    BOT_SIGNING_JWK is set (worker/src/sign.ts); no header from the caller; 8 seconds; at most 3 redirects, each
 //    to a host of the source and each checked against its own origin's robots.txt; the body stopped at 2 MiB.
-// 7. 401, 403, 451, a challenge or a sign-in page, or a header that refuses AI use: refused, held a day, never
-//    retried around. 429: the host paused until its Retry-After (at least a minute). 5xx or a timeout: source-down.
+// 7. 401, 403, 451, a challenge or a sign-in page, or a header that refuses AI use: refused, held as step 1 says,
+//    never retried around. 429: the host paused until its Retry-After (at least a minute). 5xx or a timeout:
+//    source-down. A reason is in Shortstop's words: nothing a source wrote (a rule, a name, a time, a host) is repeated.
 // 8. The body converted here (convert.ts), not in the Worker, then cleaned (mcp/answer.ts cleanBody), picked and
 //    cut. Storage is written only for refusals and robots.txt outcomes, never for a read.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { USER_AGENT, allowHosts } from '../fetcher.ts';
 import { cleanBody } from '../mcp/answer.ts';
-import { headerRefuses, inVisit, judge, makeRobotsReader, namesAgent } from '../robots.ts';
-import type { ReadRobots, Visit } from '../robots.ts';
+import { headerRefuses, inVisit, judge, makeRobotsReader, visitWords } from '../robots.ts';
+import type { ReadRobots, RobotsOutcome, Visit } from '../robots.ts';
 import { requestSigner } from '../sign.ts';
 import { CONVERT_MAX, FORMATS, convert, outline, pickJson, slice } from './convert.ts';
 import type { BodyFormat } from './convert.ts';
-import { signalsRefuse } from './rules.ts';
 
 export const LIMITS = {
   perMinute: 20,
@@ -40,6 +43,7 @@ export const LIMITS = {
   minGapS: 1,
   waitMaxS: 5,
   refusalHoldS: 86_400,
+  valueRefusalHoldS: 600,
   robotsTtlS: 86_400,
   robotsRetryS: 60,
   ttlMinS: 30,
@@ -60,6 +64,8 @@ export interface ReadRequest {
   pick?: string;
   offset: number;
   maxChars: number;
+  /** Whether the address holds a value the caller chose (a parameter given, not a default). */
+  callerValues?: boolean;
 }
 
 export type ReadReply =
@@ -105,11 +111,7 @@ const BINARY = /^(image|audio|video|font)\/|^application\/(pdf|zip|gzip|x-gzip|o
 const SIGN_IN = /^(login|log-in|logon|signin|sign-in|sign_in|sso|oauth2?|authorize|auth)(\.\w{1,5})?$/i;
 
 /** A robots.txt outcome, as RobotsBook keeps it: the file's text, '' for none, null when it could not be had. */
-interface RobotsEntry {
-  text: string | null;
-  until: number;
-  why: string;
-}
+type RobotsEntry = RobotsOutcome;
 
 interface Refusal {
   until: number;
@@ -247,14 +249,16 @@ export class Reader {
   }
 
   async fetch(request: Request): Promise<Response> {
-    if (new URL(request.url).pathname !== '/read') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read only' }, 404);
-    if (request.method !== 'POST') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read only' }, 405);
+    const route = new URL(request.url).pathname;
+    if (route !== '/read' && route !== '/robots') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read and POST /robots only' }, 404);
+    if (request.method !== 'POST') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read and POST /robots only' }, 405);
     let body: unknown;
     try {
       body = await request.json();
     } catch {
       return answer({ ok: false, code: 'refused', reason: 'the read was not asked for as JSON' }, 400);
     }
+    if (route === '/robots') return this.sharedRobots(body);
     const asked = readRequest(body);
     if (typeof asked === 'string') return answer({ ok: false, code: 'refused', reason: `the read was asked for wrongly: ${asked}` }, 400);
     try {
@@ -277,7 +281,7 @@ export class Reader {
     if (!allowHosts(asked.hosts)(target)) return refused(`${target.hostname || 'that address'} is not one of this source's hosts`);
 
     // 1. Refusal memory.
-    const held = this.refusal(`host:${target.hostname}`) ?? this.refusal(`source:${asked.sourceId}`);
+    const held = this.refusal(`host:${target.hostname}`) ?? this.refusal(`source:${asked.sourceId}`) ?? this.refusal(`url:${target.href}`);
     if (held) return refused(held.reason);
 
     // 2. A copy young enough.
@@ -303,8 +307,8 @@ export class Reader {
     let url = first;
     let signal: AbortSignal | null = null;
     for (let hop = 0; ; hop++) {
-      // A redirect never leads back to a host that refused a read in the last day.
-      const held = hop > 0 ? this.refusal(`host:${url.hostname}`) : null;
+      // A redirect never leads back to a host, or an address, that refused a read while it is held.
+      const held = hop > 0 ? (this.refusal(`host:${url.hostname}`) ?? this.refusal(`url:${url.href}`)) : null;
       if (held) return refused(held.reason);
       const rules = await this.robotsCheck(url, asked);
       if ('code' in rules) return rules;
@@ -336,12 +340,15 @@ export class Reader {
         const usage = headerRefuses(res.headers);
         if (usage) {
           await discard(res);
-          return this.refuse(url, asked, `${host}: ${usage}`);
+          return this.refuse(url, asked, `${host}: ${usage}`, 'host');
         }
-        if (res.status === 401 || res.status === 403 || res.status === 451 || res.headers.has('cf-mitigated')) {
+        if (res.headers.has('cf-mitigated')) {
           await discard(res);
-          const why = res.headers.has('cf-mitigated') ? 'answered with a challenge' : `refused the read (it answered ${res.status})`;
-          return this.refuse(url, asked, `${host} ${why}`);
+          return this.refuse(url, asked, `${host} answered with a challenge`, 'host');
+        }
+        if (res.status === 401 || res.status === 403 || res.status === 451) {
+          await discard(res);
+          return this.refuse(url, asked, `${host} refused the read (it answered ${res.status})`, 'address');
         }
         if (res.status === 429) {
           await discard(res);
@@ -362,8 +369,8 @@ export class Reader {
           }
           if (!next) return { ok: false, code: 'source-down', reason: `${host} redirected to no address` };
           const last = next.pathname.split('/').filter(Boolean).pop() ?? '';
-          if (SIGN_IN.test(last)) return this.refuse(url, asked, `${host} sent the read to a sign-in page`);
-          if (!allowHosts(asked.hosts)(next)) return refused(`${host} redirected to ${next.hostname}, which is not one of this source's hosts`);
+          if (SIGN_IN.test(last)) return this.refuse(url, asked, `${host} sent the read to a sign-in page`, 'address');
+          if (!allowHosts(asked.hosts)(next)) return refused(`${host} redirected off this source's hosts`);
           if (hop >= LIMITS.maxHops) return refused(`${host} redirected more than ${LIMITS.maxHops} times`);
           url = next;
           continue;
@@ -381,7 +388,7 @@ export class Reader {
         const body = await readBody(res, LIMITS.maxBody);
         if (body === 'too-big') return { ok: false, code: 'source-down', reason: `${host}'s answer is over 2 MiB` };
         if (body === 'binary') return { ok: false, code: 'source-down', reason: `${host} answered with something that is not text` };
-        if (signInPage(body, asked.format)) return this.refuse(url, asked, `${host} answered with a sign-in page`);
+        if (signInPage(body, asked.format)) return this.refuse(url, asked, `${host} answered with a sign-in page`, 'address');
 
         const converted = convert(body, asked.format);
         if (asked.format === 'json' && converted.json === undefined) {
@@ -445,15 +452,12 @@ export class Reader {
     }
     const path = url.pathname + url.search;
     const verdict = judge(entry.text, path);
-    if (!verdict.allowed) {
-      const no = signalsRefuse(entry.text, path);
-      if (no) return refused(`${host}: robots.txt says no to ${no}`);
-      // A documented API's own documentation invites programs; a robots.txt written for every crawler does not speak
-      // to it. A group that names this reader does, documented API or not.
-      if (!(asked.basis === 'documented-api' && asked.hasDocs && !namesAgent(entry.text))) return refused(`${host}: ${verdict.reason}`);
-    }
+    // A documented API's own documentation invites programs; a robots.txt refusal written for every crawler (the *
+    // group) does not speak to it. One aimed at this reader does, documented API or not: a group that names it, a
+    // usage preference that refuses AI input, search or bots, or the three-makers rule.
+    if (!verdict.allowed && !(asked.basis === 'documented-api' && asked.hasDocs && verdict.aimed === false)) return refused(`${host}: ${verdict.reason}`);
     if (verdict.visit && !inVisit(verdict.visit, this.now())) {
-      return { ok: false, code: 'busy', reason: `${host}: robots.txt allows visits only ${verdict.visit.text} UTC`, retryAfterS: untilVisit(verdict.visit, this.now()) };
+      return { ok: false, code: 'busy', reason: `${host}: robots.txt allows visits only ${visitWords(verdict.visit)} UTC`, retryAfterS: untilVisit(verdict.visit, this.now()) };
     }
     return { delay: verdict.delay };
   }
@@ -502,21 +506,60 @@ export class Reader {
     return entry;
   }
 
+  /**
+   * POST /robots { origin, hosts }: the robots.txt outcome for an https origin of the hosts given, as this object
+   * keeps it (in memory and storage, the rules of step 3), so every Room and the Board share one read of a file a day
+   * instead of one each time an object wakes. 503 when the budget is spent: the asker then reads the file itself.
+   */
+  private async sharedRobots(body: unknown): Promise<Response> {
+    const b = (body && typeof body === 'object' && !Array.isArray(body) ? body : {}) as Record<string, unknown>;
+    const hosts = Array.isArray(b.hosts) && b.hosts.length <= 64 && b.hosts.every((h) => typeof h === 'string') ? (b.hosts as string[]) : null;
+    let origin: URL | null = null;
+    try {
+      origin = typeof b.origin === 'string' ? new URL(b.origin) : null;
+    } catch {
+      origin = null;
+    }
+    if (!hosts || !origin || origin.origin !== b.origin || !allowHosts(hosts)(origin)) {
+      return answer({ ok: false, code: 'refused', reason: 'robots outcomes are asked for by an https origin of the hosts given' }, 400);
+    }
+    try {
+      const entry = await this.robotsFile(origin.origin, hosts);
+      if ('code' in entry) return answer(entry, 503);
+      return new Response(JSON.stringify(entry), { headers: { 'content-type': 'application/json' } });
+    } catch (err) {
+      console.error(`reader: ${err instanceof Error ? err.name : 'error'} on a robots outcome`);
+      return answer({ ok: false, code: 'source-down', reason: 'the reader failed on this robots outcome' }, 503);
+    }
+  }
+
   // ---- steps 1 and 7: refusals ----
 
+  /** A refusal still held, or null. One whose hold has passed is deleted, from memory and storage, when looked up. */
   private refusal(key: string): Refusal | null {
     let held = this.refusals.get(key);
     if (!held) {
       held = this.store.get<Refusal>(`refused:${key}`);
       if (held) this.refusals.set(key, held);
     }
-    return held && this.now() < held.until ? held : null;
+    if (!held) return null;
+    if (this.now() < held.until) return held;
+    this.refusals.delete(key);
+    this.store.delete(`refused:${key}`);
+    return null;
   }
 
-  /** A refusal by the source itself: held a day for its host and for the source, and never retried around. */
-  private refuse(url: URL, asked: ReadRequest, reason: string): Failure {
-    const held: Refusal = { until: this.now() + LIMITS.refusalHoldS * 1000, reason: `${reason}; not asked again for a day` };
-    for (const key of [`host:${url.hostname}`, `source:${asked.sourceId}`]) {
+  /**
+   * A refusal by the source itself, never retried around while held. A bot block or a usage refusal ('host') holds
+   * the host and the source a day. Any other ('address') holds the address that answered: a day for a fixed call,
+   * ten minutes when the address carries a caller's value, so one caller cannot shut a source for everyone.
+   */
+  private refuse(url: URL, asked: ReadRequest, reason: string, scope: 'host' | 'address'): Failure {
+    const brief = scope === 'address' && asked.callerValues === true;
+    const holdS = brief ? LIMITS.valueRefusalHoldS : LIMITS.refusalHoldS;
+    const held: Refusal = { until: this.now() + holdS * 1000, reason: `${reason}; not asked again for ${brief ? `${Math.round(holdS / 60)} minutes` : 'a day'}` };
+    const keys = scope === 'host' ? [`host:${url.hostname}`, `source:${asked.sourceId}`] : [`url:${url.href}`];
+    for (const key of keys) {
       this.refusals.set(key, held);
       this.store.put(`refused:${key}`, held);
     }
@@ -600,6 +643,7 @@ function readRequest(body: unknown): ReadRequest | string {
     ...(typeof b.pick === 'string' && b.pick.trim() ? { pick: b.pick } : {}),
     offset: b.offset as number,
     maxChars: b.maxChars as number,
+    ...(b.callerValues === true ? { callerValues: true } : {}),
   };
 }
 
