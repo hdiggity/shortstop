@@ -10,7 +10,7 @@
 // source wrote is printed outside the nonce block but the Reader's short reasons and the JSON's top field names,
 // each cleaned first.
 
-import { addressLine, annotations, cleanBody, fail, ok, outputSchema, readArgs, sourceText, stamp } from './answer.ts';
+import { addressLine, annotations, cleanBody, cleanOutside, fail, ok, outputSchema, readArgs, sourceText, stamp } from './answer.ts';
 import type { ErrorCode, Next, Registry, RegistryEndpoint, RegistryParam, RegistrySource, Tool, ToolContext, ToolDef, ToolResult } from './types.ts';
 import { DATA, RegistryUnavailable, TIERS, endpointReadable, hostTakesValue, nearest, searchSources, usability } from '../registry.ts';
 import type { SourceQuery } from '../registry.ts';
@@ -149,7 +149,8 @@ const shownBack = (text: string) => text.replace(HIDDEN, '').slice(0, 240);
 /**
  * Registry prose and the Reader's reasons as one line: nothing hidden or able to move the text (cleanBody), no
  * link, backticks made quotes, at most `max` characters. Dotted names (hosts, field paths) are kept whole, which
- * cleanOutside would split.
+ * cleanOutside would split. A source's name and attribution go through cleanOutside, as find_sports_sources prints
+ * them, so a host in a name is never a link in either tool.
  */
 function oneLine(text: unknown, max: number): string {
   if (typeof text !== 'string') return '';
@@ -170,7 +171,7 @@ function ago(s: number): string {
 }
 
 const tierOf = (tier: unknown) => (typeof tier === 'string' && TIERS.includes(tier) ? tier : oneLine(tier, 20) || 'unknown');
-const nameOf = (src: RegistrySource) => oneLine(src.name, 80) || src.id;
+const nameOf = (src: RegistrySource) => cleanOutside(src.name, 80) || src.id;
 const valueOf = (v: unknown) => ((typeof v === 'string' || typeof v === 'number') && SAFE_VALUE.test(String(v)) ? String(v) : null);
 const count = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
 
@@ -591,7 +592,7 @@ function cutLine(start: number, shown: number, total: number, nextOffset: number
 function answer(src: RegistrySource, ep: RegistryEndpoint, a: ReadArgs, request: ReadRequest, reply: Reply): ToolResult {
   const name = nameOf(src);
   const tier = tierOf(src.tier);
-  const attribution = typeof src.attribution === 'string' ? oneLine(src.attribution, 200) : '';
+  const attribution = typeof src.attribution === 'string' ? cleanOutside(src.attribution, 200) : '';
   const age = reply.ageS;
   const stale = age > LIMITS.ttlMaxS; // older than any copy is kept fresh: served only because no new read could be made
   const json = request.format === 'json';

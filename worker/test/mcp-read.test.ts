@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import type { TestContext } from 'node:test';
-import { DATA_LINE, cleanBody } from '../src/mcp/answer.ts';
+import { cleanBody, cleanOutside, DATA_LINE } from '../src/mcp/answer.ts';
 import { parseParams, readSportsSource } from '../src/mcp/read.ts';
 import type { McpEnv, ToolContext, ToolResult } from '../src/mcp/types.ts';
 import { slice } from '../src/reader/convert.ts';
@@ -41,6 +41,10 @@ const EXTRA = [
   { ...extra, id: 'keyed-but-verified', name: 'Keyed Feed', homepage: 'https://keyed.example.net', tier: 'official', status: 'verified',
     sports: ['ice-hockey'], data: ['scores'], auth: 'none', env: ['KEYED_FEED_KEY'], basis: 'documented-api',
     endpoints: [{ name: 'scores', url: 'https://keyed.example.net/v1/scores', format: 'json', about: '', cadence_s: 30, params: {} }] },
+  { ...extra, id: 'dotted-feed', name: 'Dotted Feed (api.dotted.example.org)', homepage: 'https://api.dotted.example.org', tier: 'official',
+    status: 'verified', sports: ['rugby-league'], data: ['scores'], auth: 'none', env: [], basis: 'public-endpoint',
+    attribution: 'Data from Dotted.example.org',
+    endpoints: [{ name: 'scores', url: 'https://api.dotted.example.org/v1/scores', format: 'json', about: '', cadence_s: 60, params: {} }] },
   { ...extra, id: 'unchecked-feed', name: 'Unchecked Feed', homepage: 'https://unchecked.example.net', tier: 'community', status: 'candidate',
     sports: ['cricket'], data: ['scores'], auth: 'none', env: [], basis: null,
     endpoints: [{ name: 'scores', url: 'https://unchecked.example.net/scores', format: 'json', about: '', cadence_s: null, params: {} }] },
@@ -253,6 +257,16 @@ test('attribution is named and cleaned; registry text never carries a hidden cha
   assert.ok(head.endsWith('Attribution: Data from Cricket Live, terms at (link removed).'), head);
   assert.ok(!cricket.text.includes('‮'));
   assert.equal(cricket.sc.source.attribution, 'Data from Cricket Live, terms at (link removed)');
+});
+
+test('a host inside a source\'s name or attribution is spaced as find_sports_sources spaces it, so neither tool links it', async () => {
+  const { text, sc } = await call({ source: 'dotted-feed', endpoint: 'scores' });
+  const head = text.split('\n')[0];
+  assert.ok(head.startsWith(`Source: ${cleanOutside('Dotted Feed (api.dotted.example.org)', 80)} (official), scores, read `), head);
+  assert.ok(head.startsWith('Source: Dotted Feed (api. dotted. example. org) (official)'), head);
+  assert.ok(head.endsWith(`Attribution: ${cleanOutside('Data from Dotted.example.org', 200)}.`), head);
+  assert.equal(sc.source.attribution, 'Data from Dotted. example. org');
+  assert.equal(sc.sources[0].name, 'Dotted Feed (api. dotted. example. org)');
 });
 
 // ---- the nonce block ----
