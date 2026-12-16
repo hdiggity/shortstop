@@ -11,7 +11,7 @@ import * as script from '../../scripts/sources.mjs';
 import { USER_AGENT, allowHosts } from '../src/fetcher.ts';
 import type { RegistryParam, RegistrySource } from '../src/mcp/types.ts';
 import { builtUrlOk, callUrl, hostsOf, paramValue, shape, signalsRefuse } from '../src/reader/rules.ts';
-import { AGENT, fetcherMakersRefusing, judge } from '../src/robots.ts';
+import { AGENT, RobotsBook, fetcherMakersRefusing, judge } from '../src/robots.ts';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures', 'reader');
 const ROOT = join(import.meta.dirname, '..', '..');
@@ -217,6 +217,27 @@ test('the robots fixtures say what they are for', () => {
   assert.equal(signalsRefuse(t('api-disallow-signal.txt'), '/v1/x'), 'AI input', 'judge stops at the disallow; signalsRefuse still sees this');
   assert.equal(judge(t('wildcards.txt'), '/tie').allowed, true, 'an Allow wins a tie');
   assert.equal(judge(t('not-robots.html'), '/anything').allowed, true);
+});
+
+test('a whole robots.txt answer reads the same in the Worker and the script, a file of usage lines alone included', async (t) => {
+  const bodies: Record<string, string> = {
+    'signals-only.example': 'Content-Signal: ai-input=no\n',
+    'usage-only.example': 'Content-Usage: search=n\n',
+    'page.example': '<!doctype html><title>Home</title><p>Welcome</p>\n',
+    'plain.example': 'User-agent: *\nDisallow: /private\n',
+  };
+  t.mock.method(globalThis, 'fetch', async (input: string | URL) => new Response(bodies[new URL(String(input)).hostname] ?? '', { status: 200 }));
+  for (const [host, text] of Object.entries(bodies)) {
+    for (const path of ['/', '/private/x']) {
+      const worker = await new RobotsBook(async () => ({ status: 200, text })).check(new URL(`https://${host}${path}`));
+      const scripted = await script.robotsVerdict(`https://${host}${path}`);
+      assert.equal(worker.allowed, scripted.verdict !== 'disallowed', `${host}${path}: the script said ${scripted.verdict} (${scripted.note})`);
+    }
+  }
+  // The cases mean something: usage lines alone refuse, and a page with no directive is no file at all.
+  assert.equal((await script.robotsVerdict('https://signals-only.example/')).verdict, 'disallowed');
+  assert.equal((await script.robotsVerdict('https://usage-only.example/')).verdict, 'disallowed');
+  assert.equal((await script.robotsVerdict('https://page.example/')).verdict, 'none');
 });
 
 // ---- the Worker's own checks ----

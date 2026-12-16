@@ -449,7 +449,9 @@ export async function robotsVerdict(target) {
   if (file.error) return { url, verdict: 'unreachable', note: file.error };
   if (file.status >= 500) return { url, verdict: 'unreachable', note: `HTTP ${file.status}` };
   if (file.status >= 400) return { url, verdict: 'none', note: `HTTP ${file.status}` };
-  if (!/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(file.text)) return { url, verdict: 'none', note: 'no rules in the file served' };
+  // A file of usage-preference lines alone still speaks (as in the Worker's reader): only a body with no directive at all,
+  // such as a page served for every address, is no file.
+  if (!/^\s*(user-agent|allow|disallow|sitemap|content-signal|content-usage)\s*:/im.test(file.text)) return { url, verdict: 'none', note: 'no rules in the file served' };
   const r = robotsAllows(file.text, u.pathname + u.search);
   // Read on a disallowed path too: a documented API is excepted only from a refusal aimed at every crawler.
   const s = robotsSignals(file.text, u.pathname + u.search);
