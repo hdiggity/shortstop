@@ -2,19 +2,40 @@
 
 Open-source sports search for AI agents. Live games, odds, stats and news, read from the source while you ask, with the source named in every answer.
 
-The full site is on its way. What already answers:
+Give your AI this MCP server address:
+
+```text
+https://shortstop.sh/mcp
+```
+
+[Installation for your app](https://github.com/hdiggity/shortstop/blob/main/docs/install.md).
+Eight sports tools need no sign-in. Four optional profile tools remember your teams and settings across apps.
+
+The [front page](https://shortstop.sh/) follows one real game at a time. It names the source and read time, and labels old facts, unavailable feeds and finished games. The [recorded hockey](https://shortstop.sh/?replay=hockey) and [recorded baseball](https://shortstop.sh/?replay=baseball) examples are dated playback, separate from the live feeds. A copied replay link opens that recorded position; a live game's API link reads its current state.
+
+What answers over HTTP:
 
 - [`/api/board`](https://shortstop.sh/api/board): today's games, as JSON.
-- `/api/game/<key>`: one game, live. Add `?format=text`, `line` or `md` for text an AI can read, `/events` for every play, `/stream` to follow it as it happens.
+- `/api/game/<key>`: a game's current state. Add `?format=text`, `line` or `md` for text an AI can read, `/events` for every play, `/stream` to follow it as it happens.
 - [`/data/sources.json`](https://shortstop.sh/data/sources.json): the sources it reads.
 - [ShortstopBot](https://shortstop.sh/bot.md): what reads those sources, and how a site keeps it out.
 
-## For AI agents
+## Tools
 
-- MCP server: `https://shortstop.sh/mcp` (Streamable HTTP). Twelve tools: eight sports tools, including `get_odds`, need no sign-in; four optional profile tools keep your favourites and settings across apps.
+- `ask_sports`: a sports question in your own words.
+- `list_games`: a day's games and their keys.
+- `get_game`, `get_plays`, `show_game`: the score, plays and an inline view.
+- `get_odds`: current prices, with sources and times; no picks.
+- `find_sports_sources`, `read_sports_source`: find a source and read its listed endpoint.
+- `get_profile`, `set_profile`, `link_profile`, `delete_profile`: remember preferences, share them between apps, or delete them.
+
+## Connection
+
+- MCP server: `https://shortstop.sh/mcp` (Streamable HTTP; eight sports tools need no sign-in, four optional profile tools remember favourites and settings).
 - HTTP API: [`/openapi.json`](https://shortstop.sh/openapi.json).
 - An index of all of it: [`/llms.txt`](https://shortstop.sh/llms.txt).
 
-[What a profile keeps](https://shortstop.sh/privacy) · [Profile and sign-in guide](https://github.com/hdiggity/shortstop/blob/main/docs/profiles.md).
+Sports answers are inline, with text drawings when they help. Profiles work across apps and plain HTTP.
+[What a profile keeps](https://shortstop.sh/privacy.md).
 
 Apache 2.0, on [GitHub](https://github.com/hdiggity/shortstop).

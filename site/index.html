@@ -1,33 +1,178 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-sport="hockey" data-mode="loading" data-has-game="false">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shortstop</title>
-<meta name="description" content="Open-source sports search for AI agents: live games, odds, stats and news, each answer naming its source.">
-<link rel="stylesheet" href="/css/doc.css?v=2">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<title>Shortstop — sports data for AI agents</title>
+<meta name="description" content="Open-source sports search for AI agents. Live games, current odds and sports answers from named sources, over MCP and HTTP. Optional profiles remember your teams across apps.">
+<link rel="preload" href="/fonts/arena/doto-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/arena.css?v=1">
 <link rel="alternate" type="text/markdown" href="/index.md">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"Shortstop","url":"https://shortstop.sh/","description":"Open-source sports search for AI agents: live games, odds, stats and news, each answer naming its source.","documentation":"https://shortstop.sh/openapi.json","license":"https://www.apache.org/licenses/LICENSE-2.0"}</script>
+<link rel="describedby" href="/llms.txt">
+<link rel="canonical" href="https://shortstop.sh/">
+<script type="module" src="/js/arena/main.js?v=1"></script>
 </head>
 <body>
-<main>
-<h1>Shortstop</h1>
-<p class="lead">Open-source sports search for AI agents. Live games, odds, stats and news, read from the source while you ask, with the source named in every answer.</p>
-<p>The full site is on its way. What already answers:</p>
-<ul>
-<li><a href="/api/board"><code>/api/board</code></a>: today's games, as JSON.</li>
-<li><code>/api/game/&lt;key&gt;</code>: one game, live. Add <code>?format=text</code>, <code>line</code> or <code>md</code> for text an AI can read, <code>/events</code> for every play, <code>/stream</code> to follow it as it happens.</li>
-<li><a href="/data/sources.json"><code>/data/sources.json</code></a>: the sources it reads.</li>
-<li><a href="/bot">ShortstopBot</a>: what reads those sources, and how a site keeps it out.</li>
-</ul>
-<h2>For AI agents</h2>
-<ul>
-<li>MCP server: <code>https://shortstop.sh/mcp</code> (Streamable HTTP). Twelve tools: eight sports tools, including <code>get_odds</code>, need no sign-in; four optional profile tools keep your favourites and settings across apps.</li>
-<li>HTTP API: <a href="/openapi.json"><code>/openapi.json</code></a>.</li>
-<li>An index of all of it: <a href="/llms.txt"><code>/llms.txt</code></a>.</li>
-</ul>
-<p><a href="/privacy">What a profile keeps</a> · <a href="https://github.com/hdiggity/shortstop/blob/main/docs/profiles.md">Profile and sign-in guide</a>.</p>
-<footer>Apache 2.0, on <a href="https://github.com/hdiggity/shortstop">GitHub</a>.</footer>
+<a class="skip" href="#game">Skip to the game</a>
+
+<header class="top">
+  <div class="identity"><h1><a href="/">shortstop</a></h1><p class="tagline">Sports data for AI agents.</p></div>
+  <nav class="links" aria-label="Site">
+    <a href="#connect">Connect</a><a href="/openapi.json">API</a><button id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+  </nav>
+</header>
+
+<section class="agent-entry" aria-labelledby="entry-h">
+  <div class="entry-copy"><h2 id="entry-h">Every play, in your AI.</h2><p>Scores, odds and sports answers. From the source.</p></div>
+  <label class="sr" for="mcp-address">MCP server address</label>
+  <input id="mcp-address" class="mcp-address" value="https://shortstop.sh/mcp" readonly spellcheck="false">
+  <div class="entry-actions"><button type="button" class="btn-main" id="copy-mcp">Copy MCP address</button><a href="#connect" class="btn">Install</a></div>
+  <p id="mcp-say" class="said" role="status" aria-live="polite"></p>
+</section>
+
+<main id="game" tabindex="-1">
+  <section class="programme" aria-label="Choose a game">
+    <div><h2 id="board-day">On the field</h2><p id="board-status" role="status">Reading today’s games…</p></div>
+    <label class="sr" for="game-select">Game</label><select id="game-select" disabled><option>Reading games…</option></select>
+    <button id="retry-board" type="button" hidden>Read games again</button>
+    <a href="?replay=hockey" class="replay-link" id="recording-link">Watch a recorded goal</a>
+  </section>
+
+
+  <section class="board" aria-labelledby="board-h">
+    <h2 id="board-h" class="sr">Score</h2>
+    <p class="sr" id="board-say" role="status"></p>
+    <div class="face" id="face" aria-hidden="true">
+      <div class="team away">
+        <p class="code"><svg class="mk" viewBox="0 0 12 12" focusable="false"><path d="M6 0 12 6 6 12 0 6Z"/></svg><span id="away-code">—</span></p>
+        <p class="digits" id="away-score">—</p>
+        <p class="name" id="away-name"></p>
+        <p class="sub only-hockey">Shots <b id="away-shots"></b></p>
+      </div>
+      <div class="mid">
+        <p class="period" id="period"></p>
+        <p class="clock" id="clock"></p>
+        <p class="strength only-hockey" id="strength"></p>
+        <div class="count only-ball" id="count">
+          <p><span>Balls</span><span class="bulbs" id="bulbs-b"></span><b id="n-b"></b></p>
+          <p><span>Strikes</span><span class="bulbs" id="bulbs-s"></span><b id="n-s"></b></p>
+          <p><span>Outs</span><span class="bulbs" id="bulbs-o"></span><b id="n-o"></b></p>
+        </div>
+      </div>
+      <div class="team home">
+        <p class="code"><svg class="mk" viewBox="0 0 12 12" focusable="false"><circle cx="6" cy="6" r="5.4"/></svg><span id="home-code">—</span></p>
+        <p class="digits" id="home-score">—</p>
+        <p class="name" id="home-name"></p>
+        <p class="sub only-hockey">Shots <b id="home-shots"></b></p>
+      </div>
+    </div>
+    <div class="line-wrap only-ball">
+      <table class="line" id="line"></table>
+    </div>
+  </section>
+
+  <section class="ribbon" aria-labelledby="ribbon-h">
+    <h2 id="ribbon-h" class="sr">Latest play</h2>
+    <div class="ribbon-in">
+      <p class="rb-kind" id="rb-kind">Reading</p>
+      <p class="rb-state"><span class="rb-tag" id="rb-tag">Not live yet</span><span id="rb-when"></span></p>
+      <p class="rb-call" id="rb-call">The score and playing surface appear when the source answers.</p>
+      <p class="rb-meta" id="rb-meta"></p>
+      <button class="rb-retry" id="rb-retry" type="button" hidden>Try again</button>
+    </div>
+  </section>
+
+  <p class="source-line" id="source-line"><span id="source-read">No game has been read yet.</span> <a id="source-link" hidden rel="noreferrer">Open source</a></p>
+  <div class="floor" id="live-floor" hidden>
+
+    <section class="stage" aria-labelledby="stage-h">
+      <h2 id="stage-h" class="sr">The playing surface</h2>
+      <p class="sr" id="stage-say"></p>
+      <div class="sheet">
+        <div class="zone only-ball" aria-hidden="true">
+          <p class="zone-h">Strike zone</p>
+          <div id="zone-svg"></div>
+          <p class="zone-say" id="zone-say"></p>
+          <p class="zone-who" id="zone-who"></p>
+        </div>
+        <div class="field" id="field">
+          <div class="bowl only-hockey"></div>
+          <div id="surface" aria-hidden="true"></div>
+          <div class="glow" aria-hidden="true"><i class="wash left"></i><i class="wash right"></i><i class="wash plate"></i></div>
+          <div class="fx" aria-hidden="true">
+            <i class="ping" id="ping" hidden></i>
+            <span class="spot" id="spot" hidden></span>
+            <p class="stamp" id="stamp" hidden></p>
+            <p class="quiet" id="quiet" hidden></p>
+          </div>
+        </div>
+      </div>
+      <div class="ends" id="ends" aria-hidden="true"></div>
+    </section>
+
+    <section class="wire" aria-labelledby="wire-h">
+      <div class="wire-head">
+        <div>
+          <h2 id="wire-h">What an AI reads</h2>
+          <p class="wire-sub">The same feed, as text.</p>
+        </div>
+        <button type="button" class="btn-main" id="copy">Copy game link</button>
+      </div>
+      <fieldset class="seg">
+        <legend class="sr">Text format</legend>
+        <label><input type="radio" name="fmt" value="text"><span>Terminal</span></label>
+        <label><input type="radio" name="fmt" value="md"><span>Markdown</span></label>
+        <label><input type="radio" name="fmt" value="line" checked><span>One line</span></label>
+      </fieldset>
+      <pre id="wire-text" tabindex="0" role="region" aria-label="The game as text"></pre>
+      <label for="wire-url" class="link-row" id="wire-label">Current game API</label><input id="wire-url" class="wire-url" readonly spellcheck="false">
+      <p class="said" id="copy-say" role="status"></p>
+    </section>
+
+    <div class="controls">
+      <p class="key" id="key" aria-hidden="true"></p>
+      <div class="transport" id="transport">
+        <button type="button" id="pause-live" hidden>Pause live view</button>
+        <button type="button" id="play" hidden>Pause</button>
+        <button type="button" id="pace" hidden>Pace: fast</button>
+        <button type="button" id="restart" hidden>Restart</button>
+        <a class="btn" id="back" hidden>Open the replay</a>
+        <span class="pos" id="pos"></span>
+      </div>
+    </div>
+
+    <section class="plays" aria-labelledby="plays-h">
+      <h2 id="plays-h">Play by play</h2>
+      <p class="plays-none" id="plays-none" hidden>No plays yet.</p>
+      <ol id="plays" aria-label="Recent plays, newest first"></ol>
+    </section>
+
+  </div>
+
+<section class="connect" id="connect" aria-labelledby="connect-h">
+  <div class="connect-copy"><h2 id="connect-h">Put Shortstop in your AI.</h2><p>One MCP address. Eight sports tools need no sign-in. Four optional profile tools remember your teams and settings across apps.</p><p><a href="https://github.com/hdiggity/shortstop/blob/main/docs/install.md">Installation for your app</a> · <a href="/privacy">What a profile keeps</a></p></div>
+  <div class="install"><p id="install-label" class="install-label">For an agent that accepts a remote MCP server</p><pre id="install-command" tabindex="0" role="region" aria-labelledby="install-label">https://shortstop.sh/mcp</pre><p>Or read game states and plays over plain HTTP. <a href="/openapi.json">Read the API</a>.</p></div>
+  <dl class="tool-list">
+    <div><dt><code>ask_sports</code></dt><dd>A sports question in your own words.</dd></div>
+    <div><dt><code>list_games</code></dt><dd>A day’s games and their keys.</dd></div>
+    <div><dt><code>get_game</code> <code>get_plays</code> <code>show_game</code></dt><dd>The score, each play, and an inline view.</dd></div>
+    <div><dt><code>get_odds</code></dt><dd>Current prices with sources and times. No picks.</dd></div>
+    <div><dt><code>find_sports_sources</code> <code>read_sports_source</code></dt><dd>Find a source, then read its listed endpoint.</dd></div>
+    <div><dt><code>get_profile</code> <code>set_profile</code> <code>link_profile</code> <code>delete_profile</code></dt><dd>Remember preferences, share them between apps, or delete them.</dd></div>
+  </dl>
+</section>
 </main>
+
+<footer class="foot">
+  <p>Sources name the facts. Shortstop says when they were read. Live game coverage: NHL and baseball on MLB’s feed; other sports through the source registry.</p>
+  <p class="foot-links"><a href="/data/sources.json">Source registry</a><a href="/bot">How ShortstopBot reads</a><a href="/privacy">Privacy</a><a href="https://github.com/hdiggity/shortstop">Open source, Apache 2.0</a></p>
+  <p><a href="/index.md">This page as Markdown</a> · <a href="/llms.txt">Index for AI agents</a></p>
+</footer>
+
+<noscript>
+  <p class="nojs">This page draws a game from a feed, and that needs JavaScript. <a href="/api/board">Read today’s games as JSON</a>, or give your AI <code>https://shortstop.sh/mcp</code>.</p>
+</noscript>
 </body>
 </html>
