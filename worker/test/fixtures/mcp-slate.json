@@ -1,0 +1,207 @@
+{
+  "observed": "2026-12-15T00:49:45Z",
+  "date": "2026-12-14",
+  "games": [
+    {
+      "key": "mlb.17.869914",
+      "sport": "baseball",
+      "league": "Liga Venezuela Beisbol Profesional",
+      "start": "2026-12-14T23:00:00Z",
+      "phase": "live",
+      "clock": null,
+      "period": "Top 4",
+      "home": {
+        "id": "698",
+        "code": "LAG",
+        "name": "Tiburones de La Guaira",
+        "score": 0
+      },
+      "away": {
+        "id": "696",
+        "code": "MAG",
+        "name": "Navegantes del Magallanes",
+        "score": 6
+      },
+      "source": {
+        "id": "mlb-stats-api",
+        "name": "MLB Stats API",
+        "url": "https://www.mlb.com/"
+      },
+      "observed": "2026-12-15T00:49:50Z"
+    },
+    {
+      "key": "mlb.17.872056",
+      "sport": "baseball",
+      "league": "Liga de Beisbol Profesional Roberto Clemente",
+      "start": "2026-12-14T23:21:00Z",
+      "phase": "live",
+      "clock": null,
+      "period": "Bot 3",
+      "home": {
+        "id": "686",
+        "code": "CAG",
+        "name": "Criollos de Caguas",
+        "score": 1
+      },
+      "away": {
+        "id": "689",
+        "code": "PON",
+        "name": "Leones de Ponce",
+        "score": 2
+      },
+      "source": {
+        "id": "mlb-stats-api",
+        "name": "MLB Stats API",
+        "url": "https://www.mlb.com/"
+      },
+      "observed": "2026-12-15T00:49:50Z"
+    },
+    {
+      "key": "nhl.nhl.2026020532",
+      "sport": "ice-hockey",
+      "league": "NHL",
+      "start": "2026-12-15T00:00:00Z",
+      "phase": "live",
+      "clock": "08:34",
+      "clockSeconds": 514,
+      "clockRunning": true,
+      "period": "2nd",
+      "home": {
+        "id": "4",
+        "code": "PHI",
+        "name": "Philadelphia Flyers",
+        "score": 3
+      },
+      "away": {
+        "id": "13",
+        "code": "FLA",
+        "name": "Florida Panthers",
+        "score": 1
+      },
+      "source": {
+        "id": "nhl-api-web",
+        "name": "NHL",
+        "url": "https://www.nhl.com/"
+      },
+      "observed": "2026-12-15T00:49:45Z"
+    },
+    {
+      "key": "nhl.nhl.2026020533",
+      "sport": "ice-hockey",
+      "league": "NHL",
+      "start": "2026-12-15T00:30:00Z",
+      "phase": "live",
+      "clock": "08:12",
+      "clockSeconds": 492,
+      "clockRunning": true,
+      "period": "1st",
+      "home": {
+        "id": "8",
+        "code": "MTL",
+        "name": "Canadiens",
+        "score": 0
+      },
+      "away": {
+        "id": "22",
+        "code": "EDM",
+        "name": "Oilers",
+        "score": 1
+      },
+      "source": {
+        "id": "nhl-api-web",
+        "name": "NHL",
+        "url": "https://www.nhl.com/"
+      },
+      "observed": "2026-12-15T00:49:45Z"
+    },
+    {
+      "key": "nhl.nhl.2026020534",
+      "sport": "ice-hockey",
+      "league": "NHL",
+      "start": "2026-12-15T02:00:00Z",
+      "phase": "pre",
+      "clock": null,
+      "clockSeconds": null,
+      "clockRunning": false,
+      "period": null,
+      "home": {
+        "id": "21",
+        "code": "COL",
+        "name": "Avalanche",
+        "score": null
+      },
+      "away": {
+        "id": "68",
+        "code": "UTA",
+        "name": "Mammoth",
+        "score": null
+      },
+      "source": {
+        "id": "nhl-api-web",
+        "name": "NHL",
+        "url": "https://www.nhl.com/"
+      },
+      "observed": "2026-12-15T00:49:45Z"
+    },
+    {
+      "key": "nhl.nhl.2026020535",
+      "sport": "ice-hockey",
+      "league": "NHL",
+      "start": "2026-12-15T03:00:00Z",
+      "phase": "pre",
+      "clock": null,
+      "clockSeconds": null,
+      "clockRunning": false,
+      "period": null,
+      "home": {
+        "id": "28",
+        "code": "SJS",
+        "name": "Sharks",
+        "score": null
+      },
+      "away": {
+        "id": "23",
+        "code": "VAN",
+        "name": "Canucks",
+        "score": null
+      },
+      "source": {
+        "id": "nhl-api-web",
+        "name": "NHL",
+        "url": "https://www.nhl.com/"
+      },
+      "observed": "2026-12-15T00:49:45Z"
+    },
+    {
+      "key": "nhl.nhl.2026020531",
+      "sport": "ice-hockey",
+      "league": "NHL",
+      "start": "2026-12-14T19:00:00Z",
+      "phase": "final",
+      "clock": "02:58",
+      "clockSeconds": 178,
+      "clockRunning": false,
+      "period": "OT",
+      "home": {
+        "id": "9",
+        "code": "OTT",
+        "name": "Senators",
+        "score": 3
+      },
+      "away": {
+        "id": "7",
+        "code": "BUF",
+        "name": "Sabres",
+        "score": 4
+      },
+      "source": {
+        "id": "nhl-api-web",
+        "name": "NHL",
+        "url": "https://www.nhl.com/"
+      },
+      "observed": "2026-12-15T00:49:45Z"
+    }
+  ],
+  "missing": [],
+  "stale": []
+}

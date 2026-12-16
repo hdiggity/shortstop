@@ -1,4 +1,4 @@
-// One Worker serves the site from site/ and the API under /api/.
+// One Worker serves the site from site/, the API under /api/ and the MCP server at /mcp.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "shortstop",
@@ -13,16 +13,30 @@
   "assets": {
     "directory": "site",
     "binding": "ASSETS",
-    // Only the API runs the Worker first. Every other path is a static file, served without it.
-    "run_worker_first": ["/api/*"],
+    // The API, the MCP endpoint and /.well-known/ run the Worker first. Every other path is a static file, served
+    // without it; the Worker hands a /.well-known/ path it does not answer itself to the static files. "/mcp/*"
+    // also covers "/mcp/", and wrangler refuses a rule another one makes redundant, so "/mcp/" is not listed.
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/.well-known/*"],
     "not_found_handling": "404-page"
   },
   "durable_objects": {
     "bindings": [
       { "name": "BOARD", "class_name": "Board" },
-      { "name": "ROOM", "class_name": "Room" }
+      { "name": "ROOM", "class_name": "Room" },
+      { "name": "READER", "class_name": "Reader" }
     ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board", "Room"] }],
-  "observability": { "logs": { "enabled": true } }
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Board", "Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Reader"] }
+  ],
+  // The per-client limit on tool calls (worker/src/mcp/limit.ts): 60 a minute per address. The namespace id is any
+  // positive integer unique in the account.
+  "ratelimits": [{ "name": "CALLS", "namespace_id": "6060", "simple": { "limit": 60, "period": 60 } }],
+  // Public by design: the MCP Registry's proof line for the domain, filled once it is made. Not a secret.
+  // BOT_SIGNING_JWK is a Worker secret (scripts/secret.sh push BOT_SIGNING_JWK), never a var.
+  "vars": { "MCP_REGISTRY_AUTH": "" },
+  // The Worker writes its own line per request (method, route, status, time) and never an address or a query.
+  // Cloudflare's invocation logs would keep every URL with its query and every caller's address for 7 days: off.
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } }
 }

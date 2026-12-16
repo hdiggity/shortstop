@@ -1,0 +1,120 @@
+<!doctype html>
+<!--
+  view-host.html: a stand-in MCP Apps host for the game view (worker/src/mcp/view.ts), for local renders only.
+
+  It frames the view the way a chat app does: a sandboxed iframe with no shared origin, a border, a height taken from the
+  view's ui/notifications/size-changed. It answers ui/initialize with the page's theme, sends the tool input and a
+  show_game-shaped result (the GameState under _meta["shortstop/view"]), answers get_game over the bridge and grants or
+  refuses full screen. A CSP of connect-src 'none' goes into the framed page, so the view never reaches the network: its
+  stream and its fetch fail, and it falls back to the bridge, which answers from the same fixture.
+
+  Serve one folder that holds this file, view.html (VIEW_HTML written out) and the four mcp-state-*.json fixtures:
+    mkdir -p out && cp worker/test/fixtures/view-host.html worker/test/fixtures/mcp-state-*.json out/
+    node -e "import('./worker/src/mcp/view.ts').then((m) => require('node:fs').writeFileSync('out/view.html', m.VIEW_HTML))"
+  then open view-host.html?case=hockey (or baseball, final, stale) from any static file server.
+  &modes=inline leaves full screen out of the host's display modes. &vars=1 passes a sample set of host style variables.
+-->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>View host</title>
+<style>
+:root{color-scheme:light dark;--page:#fbfaf7;--ink:#1d1d1b;--muted:#5c5b57;--line:#dedcd5}
+@media (prefers-color-scheme:dark){:root{--page:#191918;--ink:#e8e6e1;--muted:#a3a19b;--line:#3a3a37}}
+html,body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 ui-sans-serif,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 40px}
+.turn{margin:0 0 12px}
+.ask{margin:0 0 16px auto;width:fit-content;max-width:80%;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.after{color:var(--muted);margin:12px 0 0}
+iframe{display:block;width:100%;height:120px;border:1px solid var(--line);border-radius:12px;background:transparent}
+body.full main{padding:0;max-width:none}
+body.full iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;border-radius:0}
+body.full .turn,body.full .ask,body.full .after{display:none}
+</style>
+</head><body>
+<main>
+  <p class="ask" id="ask"></p>
+  <p class="turn" id="say"></p>
+  <iframe id="frame" title="Live game" sandbox="allow-scripts"></iframe>
+  <p class="after">The card keeps itself current while it is on screen.</p>
+</main>
+<script>
+(() => {
+'use strict';
+const CASES = {
+  hockey: ['mcp-state-nhl-live.json', 'What is the score in the hockey game?'],
+  baseball: ['mcp-state-mlb-live.json', 'How is the ball game going?'],
+  final: ['mcp-state-final.json', 'How did that game end?'],
+  stale: ['mcp-state-stale.json', 'Score of the ball game?'],
+};
+const VARS = {
+  '--color-text-primary': 'light-dark(#141413, #faf9f5)', '--color-text-secondary': 'light-dark(#5e5d59, #b5b3ab)',
+  '--color-border-primary': 'light-dark(#e3e1d9, #3d3d3a)', '--font-sans': 'system-ui, sans-serif', '--border-radius-md': '8px',
+};
+const q = new URLSearchParams(location.search);
+const name = CASES[q.get('case')] ? q.get('case') : 'hockey';
+const modes = (q.get('modes') || 'inline,fullscreen').split(',');
+const frame = document.getElementById('frame');
+const dark = matchMedia('(prefers-color-scheme: dark)');
+const CSP = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; ' +
+  'style-src \'unsafe-inline\'; img-src data:; connect-src \'none\'">';
+let state = null, mode = 'inline', seq = 0;
+
+function context() {
+  const c = { theme: dark.matches ? 'dark' : 'light', displayMode: mode, availableDisplayModes: modes,
+    containerDimensions: mode === 'fullscreen' ? { width: innerWidth, height: innerHeight } : { width: frame.clientWidth, maxHeight: 4000 },
+    locale: navigator.language || 'en-US', timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, platform: 'web' };
+  if (q.get('vars') === '1') c.styles = { variables: VARS };
+  return c;
+}
+function send(m) { frame.contentWindow.postMessage(Object.assign({ jsonrpc: '2.0' }, m), '*'); }
+function ref(s) {
+  const r = {};
+  for (const k of ['key', 'sport', 'league', 'start', 'phase', 'clock', 'clockSeconds', 'clockRunning', 'breakSeconds', 'period', 'home', 'away', 'source', 'observed']) if (k in s) r[k] = s[k];
+  return r;
+}
+function line(s) { return s.away.code + ' ' + s.away.score + ' at ' + s.home.code + ' ' + s.home.score + ', ' + [s.period, s.clock].filter(Boolean).join(' '); }
+function result() {
+  return { content: [{ type: 'text', text: line(state) }],
+    structuredContent: { key: state.key, seq: ++seq, createdAt: Date.now(), next: { after_s: 30 }, game: ref(state) },
+    _meta: { 'shortstop/view': state } };
+}
+function answer(m) {
+  const p = m.params || {};
+  if (m.method === 'ui/initialize') return { protocolVersion: '2026-01-26', hostInfo: { name: 'view-host', version: '0' }, hostCapabilities: { serverTools: {} }, hostContext: context() };
+  if (m.method === 'tools/call' && p.name === 'get_game') return { content: [{ type: 'text', text: line(state) }], structuredContent: { game: ref(state), situation: state.situation, stale: state.stale } };
+  if (m.method === 'ui/request-display-mode' && modes.indexOf(p.mode) >= 0) {
+    mode = p.mode;
+    document.body.classList.toggle('full', mode === 'fullscreen');
+    setTimeout(() => send({ method: 'ui/notifications/host-context-changed', params: context() }), 0);
+    return { mode };
+  }
+  return null;
+}
+addEventListener('message', (e) => {
+  const m = e.data;
+  if (e.source !== frame.contentWindow || !m || m.jsonrpc !== '2.0' || typeof m.method !== 'string') return;
+  console.log('view ->', m.method, JSON.stringify(m.params || {}).slice(0, 120));
+  if (m.id !== undefined) {
+    const r = answer(m);
+    return send(r ? { id: m.id, result: r } : { id: m.id, error: { code: -32601, message: 'Not in this host: ' + m.method } });
+  }
+  if (m.method === 'ui/notifications/initialized') {
+    send({ method: 'ui/notifications/tool-input', params: { arguments: { game: state.key } } });
+    send({ method: 'ui/notifications/tool-result', params: result() });
+  } else if (m.method === 'ui/notifications/size-changed' && mode === 'inline' && m.params && m.params.height > 0) {
+    frame.style.height = Math.ceil(m.params.height) + 'px';
+  }
+});
+dark.addEventListener('change', () => send({ method: 'ui/notifications/host-context-changed', params: context() }));
+addEventListener('resize', () => send({ method: 'ui/notifications/host-context-changed', params: context() }));
+
+document.getElementById('ask').textContent = CASES[name][1];
+document.getElementById('say').textContent = 'Here it is.';
+Promise.all([fetch(CASES[name][0]).then((r) => r.json()), fetch(q.get('view') || 'view.html').then((r) => r.text())]).then(([s, html]) => {
+  state = s;
+  frame.srcdoc = html.replace(/<head>/i, '<head>' + CSP);
+}, (err) => { document.getElementById('say').textContent = 'Could not load the fixture or view.html: ' + err; });
+})();
+</script>
+</body></html>

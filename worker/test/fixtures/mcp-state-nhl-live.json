@@ -1,0 +1,1563 @@
+{
+  "key": "nhl.nhl.2026020532",
+  "sport": "ice-hockey",
+  "league": "NHL",
+  "start": "2026-12-15T00:00:00Z",
+  "phase": "live",
+  "clock": "08:34",
+  "clockSeconds": 514,
+  "clockRunning": true,
+  "period": "2nd",
+  "home": {
+    "id": "4",
+    "code": "PHI",
+    "name": "Philadelphia Flyers",
+    "score": 3
+  },
+  "away": {
+    "id": "13",
+    "code": "FLA",
+    "name": "Florida Panthers",
+    "score": 1
+  },
+  "source": {
+    "id": "nhl-api-web",
+    "name": "NHL",
+    "url": "https://www.nhl.com/"
+  },
+  "observed": "2026-12-15T00:49:58Z",
+  "situation": {
+    "kind": "ice-hockey",
+    "strength": "5v5",
+    "powerPlay": null,
+    "shots": {
+      "home": 14,
+      "away": 13
+    },
+    "emptyNet": null
+  },
+  "events": [
+    {
+      "seq": 74,
+      "id": "359",
+      "type": "hit",
+      "text": "Hit by Bokondji Imama on Cam York",
+      "period": "1st",
+      "clock": "03:35",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Bokondji Imama",
+      "at": {
+        "x": 0.56,
+        "y": 0.959
+      }
+    },
+    {
+      "seq": 75,
+      "id": "270",
+      "type": "miss",
+      "text": "Missed wrist shot by Christian Dvorak, above crossbar",
+      "period": "1st",
+      "clock": "03:29",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Christian Dvorak",
+      "at": {
+        "x": 0.725,
+        "y": 0.935
+      },
+      "extra": {
+        "shotType": "wrist"
+      }
+    },
+    {
+      "seq": 76,
+      "id": "367",
+      "type": "hit",
+      "text": "Hit by Bokondji Imama on Trevor Zegras",
+      "period": "1st",
+      "clock": "03:13",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Bokondji Imama",
+      "at": {
+        "x": 0.27,
+        "y": 0.029
+      }
+    },
+    {
+      "seq": 77,
+      "id": "277",
+      "type": "block",
+      "text": "Shot by Sam Reinhart blocked by Cam York",
+      "period": "1st",
+      "clock": "02:56",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Sam Reinhart",
+      "at": {
+        "x": 0.185,
+        "y": 0.312
+      }
+    },
+    {
+      "seq": 78,
+      "id": "368",
+      "type": "hit",
+      "text": "Hit by Eetu Luostarinen on Rasmus Ristolainen",
+      "period": "1st",
+      "clock": "02:11",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Eetu Luostarinen",
+      "at": {
+        "x": 0.965,
+        "y": 0.312
+      }
+    },
+    {
+      "seq": 79,
+      "id": "288",
+      "type": "shot",
+      "text": "Wrist shot by Sean Couturier, saved by Akira Schmid",
+      "period": "1st",
+      "clock": "02:06",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Sean Couturier",
+      "at": {
+        "x": 0.925,
+        "y": 0.441
+      },
+      "extra": {
+        "shotType": "wrist"
+      }
+    },
+    {
+      "seq": 80,
+      "id": "352",
+      "type": "miss",
+      "text": "Missed backhand by Sam Bennett, high and wide left",
+      "period": "1st",
+      "clock": "01:12",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Sam Bennett",
+      "at": {
+        "x": 0.105,
+        "y": 0.759
+      },
+      "extra": {
+        "shotType": "backhand"
+      }
+    },
+    {
+      "seq": 81,
+      "id": "13",
+      "type": "stoppage",
+      "text": "Stoppage: offside",
+      "period": "1st",
+      "clock": "01:01",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 1,
+        "away": 0
+      }
+    },
+    {
+      "seq": 82,
+      "id": "356",
+      "type": "stoppage",
+      "text": "Stoppage: TV timeout",
+      "period": "1st",
+      "clock": "01:01",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 1,
+        "away": 0
+      }
+    },
+    {
+      "seq": 83,
+      "id": "354",
+      "type": "faceoff",
+      "text": "Faceoff won by Sean Couturier against Aleksander Barkov",
+      "period": "1st",
+      "clock": "01:01",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Sean Couturier",
+      "at": {
+        "x": 0.4,
+        "y": 0.759
+      }
+    },
+    {
+      "seq": 84,
+      "id": "380",
+      "type": "hit",
+      "text": "Hit by Brady Tkachuk on Rasmus Ristolainen",
+      "period": "1st",
+      "clock": "00:54",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Brady Tkachuk",
+      "at": {
+        "x": 0.3,
+        "y": 0.041
+      }
+    },
+    {
+      "seq": 85,
+      "id": "14",
+      "type": "stoppage",
+      "text": "Stoppage: high stick",
+      "period": "1st",
+      "clock": "00:49",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 1,
+        "away": 0
+      }
+    },
+    {
+      "seq": 86,
+      "id": "363",
+      "type": "penalty",
+      "text": "Penalty on Rasmus Ristolainen: roughing, 2 minutes, drawn by Brady Tkachuk",
+      "period": "1st",
+      "clock": "00:49",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Rasmus Ristolainen",
+      "at": {
+        "x": 0.39,
+        "y": 0.971
+      },
+      "extra": {
+        "minutes": 2
+      }
+    },
+    {
+      "seq": 87,
+      "id": "15",
+      "type": "penalty",
+      "text": "Penalty on Brady Tkachuk: roughing, 2 minutes, drawn by Rasmus Ristolainen",
+      "period": "1st",
+      "clock": "00:49",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Brady Tkachuk",
+      "at": {
+        "x": 0.38,
+        "y": 0.959
+      },
+      "extra": {
+        "minutes": 2
+      }
+    },
+    {
+      "seq": 88,
+      "id": "360",
+      "type": "faceoff",
+      "text": "Faceoff won by Aleksander Barkov against Christian Dvorak",
+      "period": "1st",
+      "clock": "00:49",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Aleksander Barkov",
+      "at": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "seq": 89,
+      "id": "369",
+      "type": "miss",
+      "text": "Missed snap shot by Sam Reinhart, high and wide right",
+      "period": "1st",
+      "clock": "00:36",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Sam Reinhart",
+      "at": {
+        "x": 0.21,
+        "y": 0.088
+      },
+      "extra": {
+        "shotType": "snap"
+      }
+    },
+    {
+      "seq": 90,
+      "id": "381",
+      "type": "hit",
+      "text": "Hit by Christian Dvorak on Sam Reinhart",
+      "period": "1st",
+      "clock": "00:22",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Christian Dvorak",
+      "at": {
+        "x": 0.905,
+        "y": 0.041
+      }
+    },
+    {
+      "seq": 91,
+      "id": "375",
+      "type": "miss",
+      "text": "Missed snap shot by Niko Mikkola, wide right",
+      "period": "1st",
+      "clock": "00:03",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Niko Mikkola",
+      "at": {
+        "x": 0.21,
+        "y": 0.088
+      },
+      "extra": {
+        "shotType": "snap"
+      }
+    },
+    {
+      "seq": 92,
+      "id": "377",
+      "type": "period-end",
+      "text": "End of the 1st period",
+      "period": "1st",
+      "clock": "00:00",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 1,
+        "away": 0
+      }
+    },
+    {
+      "seq": 93,
+      "id": "389",
+      "type": "period-start",
+      "text": "Start of the 2nd period",
+      "period": "2nd",
+      "clock": "20:00",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 1,
+        "away": 0
+      }
+    },
+    {
+      "seq": 94,
+      "id": "388",
+      "type": "faceoff",
+      "text": "Faceoff won by Christian Dvorak against Aleksander Barkov",
+      "period": "2nd",
+      "clock": "20:00",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Christian Dvorak",
+      "at": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "seq": 95,
+      "id": "391",
+      "type": "miss",
+      "text": "Missed wrist shot by Travis Sanheim, above crossbar",
+      "period": "2nd",
+      "clock": "19:29",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Travis Sanheim",
+      "at": {
+        "x": 0.705,
+        "y": 0.288
+      },
+      "extra": {
+        "shotType": "wrist"
+      }
+    },
+    {
+      "seq": 96,
+      "id": "415",
+      "type": "hit",
+      "text": "Hit by Sam Bennett on Jamie Drysdale",
+      "period": "2nd",
+      "clock": "19:05",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Sam Bennett",
+      "at": {
+        "x": 0.015,
+        "y": 0.629
+      }
+    },
+    {
+      "seq": 97,
+      "id": "451",
+      "type": "block",
+      "text": "Shot by Tyson Foerster blocked by Seth Jones",
+      "period": "2nd",
+      "clock": "18:54",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Tyson Foerster",
+      "at": {
+        "x": 0.89,
+        "y": 0.641
+      }
+    },
+    {
+      "seq": 98,
+      "id": "18",
+      "type": "stoppage",
+      "text": "Stoppage: puck in crowd",
+      "period": "2nd",
+      "clock": "18:35",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 1,
+        "away": 0
+      }
+    },
+    {
+      "seq": 99,
+      "id": "405",
+      "type": "faceoff",
+      "text": "Faceoff won by Noah Cates against Anton Lundell",
+      "period": "2nd",
+      "clock": "18:35",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Noah Cates",
+      "at": {
+        "x": 0.6,
+        "y": 0.241
+      }
+    },
+    {
+      "seq": 100,
+      "id": "38",
+      "type": "other",
+      "text": "Delayed penalty, FLA",
+      "period": "2nd",
+      "clock": "18:16",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      }
+    },
+    {
+      "seq": 101,
+      "id": "411",
+      "type": "penalty",
+      "text": "Penalty on Uvis Balinskis: slashing, 2 minutes, drawn by Matvei Michkov",
+      "period": "2nd",
+      "clock": "18:14",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Uvis Balinskis",
+      "at": {
+        "x": 0.36,
+        "y": 0.135
+      },
+      "extra": {
+        "minutes": 2
+      }
+    },
+    {
+      "seq": 102,
+      "id": "408",
+      "type": "faceoff",
+      "text": "Faceoff won by Lars Eller against Christian Dvorak",
+      "period": "2nd",
+      "clock": "18:14",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Lars Eller",
+      "at": {
+        "x": 0.845,
+        "y": 0.759
+      }
+    },
+    {
+      "seq": 103,
+      "id": "419",
+      "type": "giveaway",
+      "text": "Giveaway by Gustav Forsling",
+      "period": "2nd",
+      "clock": "17:51",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Gustav Forsling",
+      "at": {
+        "x": 0.99,
+        "y": 0.453
+      }
+    },
+    {
+      "seq": 104,
+      "id": "452",
+      "type": "miss",
+      "text": "Missed slap shot by Owen Tippett, short",
+      "period": "2nd",
+      "clock": "17:27",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Owen Tippett",
+      "at": {
+        "x": 0.665,
+        "y": 0.406
+      },
+      "extra": {
+        "shotType": "slap"
+      }
+    },
+    {
+      "seq": 105,
+      "id": "439",
+      "type": "hit",
+      "text": "Hit by Aaron Ekblad on Matvei Michkov",
+      "period": "2nd",
+      "clock": "17:01",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Aaron Ekblad",
+      "at": {
+        "x": 0.925,
+        "y": 0.935
+      }
+    },
+    {
+      "seq": 106,
+      "id": "421",
+      "type": "block",
+      "text": "Shot by Trevor Zegras blocked by Garnet Hathaway",
+      "period": "2nd",
+      "clock": "16:45",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 1,
+        "away": 0
+      },
+      "player": "Trevor Zegras",
+      "at": {
+        "x": 0.86,
+        "y": 0.347
+      }
+    },
+    {
+      "seq": 107,
+      "id": "422",
+      "type": "goal",
+      "text": "Trevor Zegras scores on a wrist shot, assisted by Matvei Michkov and Jamie Drysdale",
+      "period": "2nd",
+      "clock": "16:41",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Trevor Zegras",
+      "at": {
+        "x": 0.8,
+        "y": 0.347
+      },
+      "scoring": true,
+      "extra": {
+        "shotType": "wrist",
+        "strength": "5v4"
+      }
+    },
+    {
+      "seq": 108,
+      "id": "423",
+      "type": "faceoff",
+      "text": "Faceoff won by Sean Couturier against Aleksander Barkov",
+      "period": "2nd",
+      "clock": "16:41",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Sean Couturier",
+      "at": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "seq": 109,
+      "id": "512",
+      "type": "hit",
+      "text": "Hit by Brady Tkachuk on Noel Acciari",
+      "period": "2nd",
+      "clock": "15:57",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Brady Tkachuk",
+      "at": {
+        "x": 0.14,
+        "y": 0.971
+      }
+    },
+    {
+      "seq": 110,
+      "id": "433",
+      "type": "shot",
+      "text": "Tip-in by Anton Lundell, saved by Joseph Woll",
+      "period": "2nd",
+      "clock": "15:19",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Anton Lundell",
+      "at": {
+        "x": 0.16,
+        "y": 0.571
+      },
+      "extra": {
+        "shotType": "tip-in"
+      }
+    },
+    {
+      "seq": 111,
+      "id": "511",
+      "type": "takeaway",
+      "text": "Takeaway by Travis Sanheim",
+      "period": "2nd",
+      "clock": "15:12",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Travis Sanheim",
+      "at": {
+        "x": 0.16,
+        "y": 0.724
+      }
+    },
+    {
+      "seq": 112,
+      "id": "536",
+      "type": "hit",
+      "text": "Hit by Sam Bennett on Matvei Michkov",
+      "period": "2nd",
+      "clock": "14:46",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Sam Bennett",
+      "at": {
+        "x": 0.32,
+        "y": 0.041
+      }
+    },
+    {
+      "seq": 113,
+      "id": "537",
+      "type": "hit",
+      "text": "Hit by Simon Benoit on Sandis Vilmanis",
+      "period": "2nd",
+      "clock": "14:33",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Simon Benoit",
+      "at": {
+        "x": 0.295,
+        "y": 0.053
+      }
+    },
+    {
+      "seq": 114,
+      "id": "19",
+      "type": "stoppage",
+      "text": "Stoppage: offside",
+      "period": "2nd",
+      "clock": "14:18",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 2,
+        "away": 0
+      }
+    },
+    {
+      "seq": 115,
+      "id": "445",
+      "type": "faceoff",
+      "text": "Faceoff won by Aleksander Barkov against Christian Dvorak",
+      "period": "2nd",
+      "clock": "14:18",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Aleksander Barkov",
+      "at": {
+        "x": 0.6,
+        "y": 0.241
+      }
+    },
+    {
+      "seq": 116,
+      "id": "449",
+      "type": "miss",
+      "text": "Missed snap shot by Aleksander Barkov, wide left",
+      "period": "2nd",
+      "clock": "14:11",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Aleksander Barkov",
+      "at": {
+        "x": 0.275,
+        "y": 0.547
+      },
+      "extra": {
+        "shotType": "snap"
+      }
+    },
+    {
+      "seq": 117,
+      "id": "538",
+      "type": "giveaway",
+      "text": "Giveaway by Brady Tkachuk",
+      "period": "2nd",
+      "clock": "14:04",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Brady Tkachuk",
+      "at": {
+        "x": 0.03,
+        "y": 0.159
+      }
+    },
+    {
+      "seq": 118,
+      "id": "547",
+      "type": "hit",
+      "text": "Hit by Rasmus Ristolainen on Brady Tkachuk",
+      "period": "2nd",
+      "clock": "14:03",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Rasmus Ristolainen",
+      "at": {
+        "x": 0.05,
+        "y": 0.335
+      }
+    },
+    {
+      "seq": 119,
+      "id": "501",
+      "type": "shot",
+      "text": "Wrist shot by Christian Dvorak, saved by Akira Schmid",
+      "period": "2nd",
+      "clock": "13:55",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Christian Dvorak",
+      "at": {
+        "x": 0.855,
+        "y": 0.782
+      },
+      "extra": {
+        "shotType": "wrist"
+      }
+    },
+    {
+      "seq": 120,
+      "id": "539",
+      "type": "giveaway",
+      "text": "Giveaway by Seth Jones",
+      "period": "2nd",
+      "clock": "13:24",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Seth Jones",
+      "at": {
+        "x": 0.65,
+        "y": 0.524
+      }
+    },
+    {
+      "seq": 121,
+      "id": "560",
+      "type": "hit",
+      "text": "Hit by Cam York on Garnet Hathaway",
+      "period": "2nd",
+      "clock": "13:08",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Cam York",
+      "at": {
+        "x": 0.46,
+        "y": 0.959
+      }
+    },
+    {
+      "seq": 122,
+      "id": "574",
+      "type": "hit",
+      "text": "Hit by Gustav Forsling on Simon Benoit",
+      "period": "2nd",
+      "clock": "12:18",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Gustav Forsling",
+      "at": {
+        "x": 0.025,
+        "y": 0.241
+      }
+    },
+    {
+      "seq": 123,
+      "id": "577",
+      "type": "hit",
+      "text": "Hit by Anton Lundell on Travis Konecny",
+      "period": "2nd",
+      "clock": "12:17",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Anton Lundell",
+      "at": {
+        "x": 0.015,
+        "y": 0.359
+      }
+    },
+    {
+      "seq": 124,
+      "id": "20",
+      "type": "stoppage",
+      "text": "Stoppage: referee or linesman, player injury",
+      "period": "2nd",
+      "clock": "11:57",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 2,
+        "away": 0
+      }
+    },
+    {
+      "seq": 125,
+      "id": "533",
+      "type": "stoppage",
+      "text": "Stoppage: TV timeout",
+      "period": "2nd",
+      "clock": "11:57",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 2,
+        "away": 0
+      }
+    },
+    {
+      "seq": 126,
+      "id": "531",
+      "type": "faceoff",
+      "text": "Faceoff won by Sam Bennett against Sean Couturier",
+      "period": "2nd",
+      "clock": "11:57",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Sam Bennett",
+      "at": {
+        "x": 0.155,
+        "y": 0.241
+      }
+    },
+    {
+      "seq": 127,
+      "id": "540",
+      "type": "shot",
+      "text": "Snap shot by Niko Mikkola, saved by Joseph Woll",
+      "period": "2nd",
+      "clock": "11:55",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Niko Mikkola",
+      "at": {
+        "x": 0.27,
+        "y": 0.041
+      },
+      "extra": {
+        "shotType": "snap"
+      }
+    },
+    {
+      "seq": 128,
+      "id": "21",
+      "type": "stoppage",
+      "text": "Stoppage: goalie stopped after shot on goal",
+      "period": "2nd",
+      "clock": "11:53",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 2,
+        "away": 0
+      }
+    },
+    {
+      "seq": 129,
+      "id": "541",
+      "type": "faceoff",
+      "text": "Faceoff won by Sean Couturier against Sam Bennett",
+      "period": "2nd",
+      "clock": "11:53",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Sean Couturier",
+      "at": {
+        "x": 0.155,
+        "y": 0.241
+      }
+    },
+    {
+      "seq": 130,
+      "id": "558",
+      "type": "giveaway",
+      "text": "Giveaway by Seth Jones",
+      "period": "2nd",
+      "clock": "11:42",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Seth Jones",
+      "at": {
+        "x": 0.625,
+        "y": 0.865
+      }
+    },
+    {
+      "seq": 131,
+      "id": "587",
+      "type": "hit",
+      "text": "Hit by Niko Mikkola on Tyson Foerster",
+      "period": "2nd",
+      "clock": "11:28",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Niko Mikkola",
+      "at": {
+        "x": 0.69,
+        "y": 0.053
+      }
+    },
+    {
+      "seq": 132,
+      "id": "588",
+      "type": "hit",
+      "text": "Hit by Sam Bennett on Michael Bunting",
+      "period": "2nd",
+      "clock": "11:25",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Sam Bennett",
+      "at": {
+        "x": 0.98,
+        "y": 0.3
+      }
+    },
+    {
+      "seq": 133,
+      "id": "589",
+      "type": "hit",
+      "text": "Hit by Aleksander Barkov on Cam York",
+      "period": "2nd",
+      "clock": "10:53",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Aleksander Barkov",
+      "at": {
+        "x": 0.035,
+        "y": 0.606
+      }
+    },
+    {
+      "seq": 134,
+      "id": "302",
+      "type": "block",
+      "text": "Shot by Sam Reinhart blocked by Cam York",
+      "period": "2nd",
+      "clock": "10:44",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 2,
+        "away": 0
+      },
+      "player": "Sam Reinhart",
+      "at": {
+        "x": 0.23,
+        "y": 0.712
+      }
+    },
+    {
+      "seq": 135,
+      "id": "554",
+      "type": "goal",
+      "text": "Owen Tippett scores on a wrist shot",
+      "period": "2nd",
+      "clock": "10:32",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Owen Tippett",
+      "at": {
+        "x": 0.84,
+        "y": 0.488
+      },
+      "scoring": true,
+      "extra": {
+        "shotType": "wrist",
+        "strength": "5v5"
+      }
+    },
+    {
+      "seq": 136,
+      "id": "555",
+      "type": "faceoff",
+      "text": "Faceoff won by Anton Lundell against Noah Cates",
+      "period": "2nd",
+      "clock": "10:32",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Anton Lundell",
+      "at": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "seq": 137,
+      "id": "569",
+      "type": "giveaway",
+      "text": "Giveaway by Simon Benoit",
+      "period": "2nd",
+      "clock": "10:21",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Simon Benoit",
+      "at": {
+        "x": 0.02,
+        "y": 0.747
+      }
+    },
+    {
+      "seq": 138,
+      "id": "561",
+      "type": "block",
+      "text": "Shot by Uvis Balinskis blocked by Noah Cates",
+      "period": "2nd",
+      "clock": "10:21",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Uvis Balinskis",
+      "at": {
+        "x": 0.16,
+        "y": 0.276
+      }
+    },
+    {
+      "seq": 139,
+      "id": "597",
+      "type": "hit",
+      "text": "Hit by Anton Lundell on Simon Benoit",
+      "period": "2nd",
+      "clock": "10:21",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Anton Lundell",
+      "at": {
+        "x": 0.025,
+        "y": 0.676
+      }
+    },
+    {
+      "seq": 140,
+      "id": "562",
+      "type": "miss",
+      "text": "Missed tip-in by Brad Marchand, above crossbar",
+      "period": "2nd",
+      "clock": "10:15",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Brad Marchand",
+      "at": {
+        "x": 0.26,
+        "y": 0.041
+      },
+      "extra": {
+        "shotType": "tip-in"
+      }
+    },
+    {
+      "seq": 141,
+      "id": "563",
+      "type": "shot",
+      "text": "Wrist shot by Eetu Luostarinen, saved by Joseph Woll",
+      "period": "2nd",
+      "clock": "10:06",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Eetu Luostarinen",
+      "at": {
+        "x": 0.165,
+        "y": 0.912
+      },
+      "extra": {
+        "shotType": "wrist"
+      }
+    },
+    {
+      "seq": 142,
+      "id": "22",
+      "type": "stoppage",
+      "text": "Stoppage: goalie stopped after shot on goal",
+      "period": "2nd",
+      "clock": "10:04",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 3,
+        "away": 0
+      }
+    },
+    {
+      "seq": 143,
+      "id": "564",
+      "type": "faceoff",
+      "text": "Faceoff won by Lars Eller against Denver Barkey",
+      "period": "2nd",
+      "clock": "10:04",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Lars Eller",
+      "at": {
+        "x": 0.155,
+        "y": 0.759
+      }
+    },
+    {
+      "seq": 144,
+      "id": "568",
+      "type": "block",
+      "text": "Shot by Uvis Balinskis blocked by Tyson Foerster",
+      "period": "2nd",
+      "clock": "10:02",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Uvis Balinskis",
+      "at": {
+        "x": 0.205,
+        "y": 0.641
+      }
+    },
+    {
+      "seq": 145,
+      "id": "651",
+      "type": "hit",
+      "text": "Hit by Garnet Hathaway on Oliver Bonk",
+      "period": "2nd",
+      "clock": "09:49",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Garnet Hathaway",
+      "at": {
+        "x": 0.03,
+        "y": 0.229
+      }
+    },
+    {
+      "seq": 146,
+      "id": "570",
+      "type": "block",
+      "text": "Shot by Lars Eller blocked by Denver Barkey",
+      "period": "2nd",
+      "clock": "09:47",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 0
+      },
+      "player": "Lars Eller",
+      "at": {
+        "x": 0.25,
+        "y": 0.1
+      }
+    },
+    {
+      "seq": 147,
+      "id": "571",
+      "type": "goal",
+      "text": "Lars Eller scores on a snap shot, assisted by Uvis Balinskis",
+      "period": "2nd",
+      "clock": "09:39",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 1
+      },
+      "player": "Lars Eller",
+      "at": {
+        "x": 0.235,
+        "y": 0.429
+      },
+      "scoring": true,
+      "extra": {
+        "shotType": "snap",
+        "strength": "5v5"
+      }
+    },
+    {
+      "seq": 148,
+      "id": "572",
+      "type": "faceoff",
+      "text": "Faceoff won by Sam Bennett against Sean Couturier",
+      "period": "2nd",
+      "clock": "09:39",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 1
+      },
+      "player": "Sam Bennett",
+      "at": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    {
+      "seq": 149,
+      "id": "578",
+      "type": "shot",
+      "text": "Snap shot by Sam Bennett, saved by Joseph Woll",
+      "period": "2nd",
+      "clock": "09:23",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 1
+      },
+      "player": "Sam Bennett",
+      "at": {
+        "x": 0.195,
+        "y": 0.735
+      },
+      "extra": {
+        "shotType": "snap"
+      }
+    },
+    {
+      "seq": 150,
+      "id": "665",
+      "type": "hit",
+      "text": "Hit by Brady Tkachuk on Noel Acciari",
+      "period": "2nd",
+      "clock": "09:08",
+      "wall": null,
+      "team": "away",
+      "score": {
+        "home": 3,
+        "away": 1
+      },
+      "player": "Brady Tkachuk",
+      "at": {
+        "x": 0.98,
+        "y": 0.418
+      }
+    },
+    {
+      "seq": 151,
+      "id": "23",
+      "type": "stoppage",
+      "text": "Stoppage: offside",
+      "period": "2nd",
+      "clock": "08:53",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 3,
+        "away": 1
+      }
+    },
+    {
+      "seq": 152,
+      "id": "582",
+      "type": "stoppage",
+      "text": "Stoppage: TV timeout",
+      "period": "2nd",
+      "clock": "08:53",
+      "wall": null,
+      "team": null,
+      "score": {
+        "home": 3,
+        "away": 1
+      }
+    },
+    {
+      "seq": 153,
+      "id": "581",
+      "type": "faceoff",
+      "text": "Faceoff won by Noel Acciari against Aleksander Barkov",
+      "period": "2nd",
+      "clock": "08:53",
+      "wall": null,
+      "team": "home",
+      "score": {
+        "home": 3,
+        "away": 1
+      },
+      "player": "Noel Acciari",
+      "at": {
+        "x": 0.6,
+        "y": 0.241
+      }
+    }
+  ],
+  "eventCount": 153,
+  "lag": {
+    "basis": "source-stamp",
+    "seconds": 2
+  },
+  "stale": false
+}

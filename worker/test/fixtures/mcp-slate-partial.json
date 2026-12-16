@@ -1,0 +1,66 @@
+{
+  "observed": "2026-12-15T00:45:10Z",
+  "date": "2026-12-14",
+  "games": [
+    {
+      "key": "mlb.17.869914",
+      "sport": "baseball",
+      "league": "Liga Venezuela Beisbol Profesional",
+      "start": "2026-12-14T23:00:00Z",
+      "phase": "live",
+      "clock": null,
+      "period": "Top 4",
+      "home": {
+        "id": "698",
+        "code": "LAG",
+        "name": "Tiburones de La Guaira",
+        "score": 0
+      },
+      "away": {
+        "id": "696",
+        "code": "MAG",
+        "name": "Navegantes del Magallanes",
+        "score": 6
+      },
+      "source": {
+        "id": "mlb-stats-api",
+        "name": "MLB Stats API",
+        "url": "https://www.mlb.com/"
+      },
+      "observed": "2026-12-15T00:45:10Z"
+    },
+    {
+      "key": "mlb.17.872056",
+      "sport": "baseball",
+      "league": "Liga de Beisbol Profesional Roberto Clemente",
+      "start": "2026-12-14T23:21:00Z",
+      "phase": "live",
+      "clock": null,
+      "period": "Bot 3",
+      "home": {
+        "id": "686",
+        "code": "CAG",
+        "name": "Criollos de Caguas",
+        "score": 1
+      },
+      "away": {
+        "id": "689",
+        "code": "PON",
+        "name": "Leones de Ponce",
+        "score": 2
+      },
+      "source": {
+        "id": "mlb-stats-api",
+        "name": "MLB Stats API",
+        "url": "https://www.mlb.com/"
+      },
+      "observed": "2026-12-15T00:45:10Z"
+    }
+  ],
+  "missing": [
+    "nhl"
+  ],
+  "stale": [
+    "mlb"
+  ]
+}

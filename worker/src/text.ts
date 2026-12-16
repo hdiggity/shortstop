@@ -28,7 +28,7 @@ const LINK = /(?<![a-z0-9+.-])[a-z0-9+.-]*:\/\/\S*|\bwww\.\S+/gi;
 const HOST_DOT = /(?<=[\p{L}\p{N}])\.(?=\p{L}{2})/gu;
 
 /** Feed text as one plain line of at most `max` columns: nothing hidden, no escapes, no links. */
-function clean(value: unknown, max: number): string {
+export function clean(value: unknown, max: number): string {
   if (typeof value !== 'string') return '';
   const text = value
     .slice(0, 2048) // bounds the work on a hostile string; every cap is far shorter
