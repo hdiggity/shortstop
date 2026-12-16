@@ -139,7 +139,7 @@ export function validate(m, rel, cat, raw) {
   if (m.status === 'verified') {
     need(a.auth === 'none', 'verified means answered today with no login; a keyed source is needs-key');
     need(p !== null && p.status >= 200 && p.status < 300, 'verified needs a probe that returned 2xx');
-    need(['allowed', 'none'].includes(r.verdict) || (r.verdict === 'disallowed' && a.basis === 'documented-api'), 'verified needs robots.txt to allow it (or no robots.txt), unless it is a documented API (access.basis)');
+    need(['allowed', 'none'].includes(r.verdict) || apiExcepted(m, r), 'verified needs robots.txt to allow it (or no robots.txt), unless it is a documented API that only the group for every crawler (*) refuses');
   }
   if (m.status === 'needs-key') need(a.auth !== 'none', 'needs-key means access.auth is not none');
   if (m.status === 'blocked') {
@@ -147,7 +147,7 @@ export function validate(m, rel, cat, raw) {
     // The wording of terms never blocks (2026-12-15 20:55Z): robots.txt, a usage preference or the servers' refusal must.
     need(r.verdict === 'disallowed' || BLOCK_REASON.test(`${m.notes ?? ''} ${r.note ?? ''}`), 'blocked needs a reason other than the wording of terms: robots.txt, a usage preference (Content-Signal, Content-Usage), or a refusal by its servers (a 401 or 403, a reset, a challenge, a login wall)');
   }
-  if (r.verdict === 'disallowed') need(m.status === 'blocked' || m.status === 'dead' || a.basis === 'documented-api', 'robots.txt disallows it, so status must be blocked (a documented API is the exception: access.basis)');
+  if (r.verdict === 'disallowed') need(m.status === 'blocked' || m.status === 'dead' || apiExcepted(m, r), 'robots.txt disallows it, so status must be blocked (the exception: a documented API that only the group for every crawler (*) refuses; a group naming ShortstopBot, a usage preference or the three-makers rule refuses it too)');
 
   need(!URL_SECRET.test(raw), 'a credential is written into a URL: use a {VARIABLE_NAME} placeholder');
   need(!BEARER.test(raw), 'a bearer token is written into the file');
@@ -248,11 +248,11 @@ async function call(id, endpointName, pairs) {
   if (r.error) { console.error(r.error); return 2; }
   if (r.url.startsWith('wss:')) { console.error('a stream is not read with call'); return 2; }
   const robots = await robotsVerdict(r.url);
-  const api = it.m.access.basis === 'documented-api';
+  const excepted = apiExcepted(it.m, robots);
   // RFC 9309: a robots.txt that cannot be read (server or network error) means complete disallow, as in the Worker.
   const robotsNo = robots.verdict === 'disallowed' || robots.verdict === 'unreachable';
-  console.log(`robots: ${robots.verdict} (${robots.note})${robotsNo && api ? '; a documented API, so its own documentation decides' : ''}`);
-  if (robotsNo && !api) { console.error(robots.verdict === 'unreachable' ? 'robots.txt could not be read, which RFC 9309 reads as disallow: not read' : 'robots.txt disallows this path: not read'); return 1; }
+  console.log(`robots: ${robots.verdict} (${robots.note})${excepted ? '; a documented API refused only by the group for every crawler, so its own documentation decides' : ''}`);
+  if (robotsNo && !excepted) { console.error(robots.verdict === 'unreachable' ? 'robots.txt could not be read, which RFC 9309 reads as disallow: not read' : 'robots.txt disallows this path: not read'); return 1; }
   if (robots.visit_now === false) { console.error(`outside the hours the host allows visits (${robots.visit_time} UTC): not read`); return 1; }
   let res, body;
   try {
@@ -409,6 +409,19 @@ function robotsFile(origin) {
   }
   return robotsFiles.get(origin);
 }
+/**
+ * Whether a robots refusal is aimed at this reader (a group naming ShortstopBot, a usage preference that refuses
+ * AI input, search or bots, or the three-makers rule) rather than at every crawler. Only a refusal aimed at every
+ * crawler leaves a documented API readable. A stored record carries no flag, so its note decides: robotsVerdict
+ * writes "(group *)" for the group every crawler reads.
+ */
+export function refusalAimed(robots) {
+  if (typeof robots?.aimed === 'boolean') return robots.aimed;
+  const note = robots?.note ?? '';
+  return !/\(group \*\)/.test(note) || /refuses by name the agents|so not read/.test(note);
+}
+/** A documented API refused only by the group for every crawler: its own documentation decides. */
+export const apiExcepted = (m, robots) => m.access?.basis === 'documented-api' && robots?.verdict === 'disallowed' && !refusalAimed(robots);
 export async function robotsVerdict(target) {
   const u = new URL(target.replace(/^wss:/, 'https:'));
   const url = `${u.origin}/robots.txt`;
@@ -418,14 +431,15 @@ export async function robotsVerdict(target) {
   if (file.status >= 400) return { url, verdict: 'none', note: `HTTP ${file.status}` };
   if (!/^\s*(user-agent|allow|disallow|sitemap)\s*:/im.test(file.text)) return { url, verdict: 'none', note: 'no rules in the file served' };
   const r = robotsAllows(file.text, u.pathname + u.search);
-  // Usage preferences speak only for paths that may be read at all.
-  const s = r.allowed ? robotsSignals(file.text, u.pathname + u.search) : { text: '', refuses: null };
-  const makers = r.allowed ? fetcherMakersRefusing(file.text, u.pathname + u.search) : [];
+  // Read on a disallowed path too: a documented API is excepted only from a refusal aimed at every crawler.
+  const s = robotsSignals(file.text, u.pathname + u.search);
+  const makers = fetcherMakersRefusing(file.text, u.pathname + u.search);
   const aiNo = makers.length >= 3;
+  const aimed = (!r.allowed && r.group !== '*') || Boolean(s.refuses) || aiNo;
   const asks = [r.delay ? `asks ${r.delay} s between requests` : '', r.visit ? `visits only ${r.visit.text} UTC` : ''].filter(Boolean).join(', ');
   const says = s.text ? `; usage: ${s.text}${s.refuses ? ` (no to ${s.refuses}, so not read)` : ''}` : '';
   return {
-    url, verdict: r.allowed && !s.refuses && !aiNo ? 'allowed' : 'disallowed',
+    url, verdict: r.allowed && !s.refuses && !aiNo ? 'allowed' : 'disallowed', aimed,
     note: `${r.rule} (group ${r.group})${asks ? `; ${asks}` : ''}${says}${aiNo ? `; refuses by name the agents that fetch for a person's AI question from ${makers.length} makers (${makers.join(', ')}), so this reader too` : ''}`,
     ...(r.delay ? { crawl_delay_s: r.delay } : {}), ...(r.visit ? { visit_time: r.visit.text, visit_now: inVisitTime(r.visit) } : {}),
     ...(s.text ? { signals: s.text } : {}),
@@ -463,7 +477,7 @@ async function probeOne({ m, rel }) {
   if (p.url.startsWith('wss:')) return { id: m.id, rel, ok: null, note: 'stream: not probed over HTTP' };
   const robots = await robotsVerdict(p.url);
   const wait = robots.crawl_delay_s ?? 0;
-  if ((robots.verdict === 'disallowed' || robots.verdict === 'unreachable') && m.access.basis !== 'documented-api') {
+  if ((robots.verdict === 'disallowed' || robots.verdict === 'unreachable') && !apiExcepted(m, robots)) {
     return { id: m.id, rel, ok: false, wait, note: robots.verdict === 'unreachable' ? `robots.txt could not be read (${robots.note}), which RFC 9309 reads as disallow` : `robots.txt disallows: ${robots.note}` };
   }
   if (robots.visit_now === false) return { id: m.id, rel, ok: null, wait, note: `outside the hours the host allows visits (${robots.visit_time} UTC)` };
