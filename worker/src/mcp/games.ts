@@ -1,7 +1,7 @@
 // The four game tools: list_games, get_game, get_plays and show_game. Every read goes through engine.ts, so a
 // key is checked once (its shape, then the board's list) and the same Board and Room objects answer as for
 // /api/*. Nothing here fetches a source. Feed text is cleaned before it is printed, and every answer names its
-// source, the source's address and when it was read, with a SOURCE NOT ANSWERING line first when it is stale.
+// source, the source's address and when it was read. Expired or unvalidated current facts are never returned.
 
 import { adapters } from '../adapters/index.ts';
 import { EngineError, getBoard, getEvents, getGame as readGame } from '../engine.ts';
@@ -14,6 +14,7 @@ import { TEAMS, TEAM_LEAGUES, teamsNamed } from '../teams.ts';
 import type { Team } from '../teams.ts';
 import { GAME_VIEW_URI, VIEW_META_KEY } from './types.ts';
 import type { AnswerLag, Next, SourceCite, Tool, ToolContext, ToolDef, ToolResult } from './types.ts';
+import { isFresh } from '../freshness.ts';
 
 const SITE = 'https://shortstop.sh';
 /** The engine's key pattern (http.ts). A value of this shape is read as a key, anything else as a team. */
@@ -190,6 +191,8 @@ const started = (phase: Phase) => phase === 'live' || phase === 'break' || phase
 function gameOut(ref: GameRef) {
   return {
     key: ref.key,
+    observed: ref.observed,
+    freshUntil: ref.freshUntil,
     league: cleanOutside(ref.league, 60),
     sport: ref.sport,
     phase: ref.phase,
@@ -416,7 +419,7 @@ function nearestNames(query: string, games: GameRef[]): string[] {
 export async function resolveGame(game: string, date: string | undefined, ctx: ToolContext): Promise<{ key: string } | { matches: GameRef[] } | { none: string[] }> {
   const query = game.trim();
   if (KEY_SHAPE.test(query)) return findGame(query, adapters) ? { key: query } : { none: [] };
-  const slate = await getBoard(ctx.env, date);
+  const slate = currentSlate(await getBoard(ctx.env, date), ctx.now());
   const found = scored(query, slate.games);
   const top = found.filter((one) => one.score === found[0]?.score).map((one) => one.game);
   if (top.length === 1) return { key: top[0].key };
@@ -470,7 +473,7 @@ async function pick(game: string, date: string | undefined, tool: string, ctx: T
     return { result: fail('bad-argument', `${matches.length} games match "${query}".`, 'A game key, found with list_games and a league or team.', call('list_games', { team: query, ...day }), now) };
   }
   // Two or three: each with its key. Not an error: the caller picks one.
-  const readAt = matches.map((ref) => ref.observed).sort()[0] ?? new Date(now).toISOString();
+  const readAt = matches.map((ref) => ref.observed).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
   const sources = [...new Map(matches.map((ref) => [ref.source.id, cite(ref.source, readAt)])).values()];
   const text = [
     `${COUNT_WORDS[matches.length]} games match "${query}". Use a key.`,
@@ -478,7 +481,8 @@ async function pick(game: string, date: string | undefined, tool: string, ctx: T
     `Source: ${sources.map((one) => `${one.name} (${one.url})`).join(', ')}, read ${stamp(readAt)}.`,
   ].join('\n');
   const next: Next = { tool, arguments: { game: matches[0].key }, why: 'several games match; pick one key' };
-  return { result: ok({ type: 'slate', as_of: readAt, stale: false, sources, next }, text) };
+  const freshUntil = matches.map((ref) => ref.freshUntil!).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  return { result: ok({ type: 'slate', as_of: readAt, fresh_until: freshUntil, stale: false, sources, next }, text) };
 }
 
 /** When to ask again, in seconds: live 10, break 30, before the start until it (at most 300), never once final. */
@@ -504,7 +508,25 @@ function nextFor(state: GameState, now: number, seq = lastSeq(state), extra: Rec
 }
 
 function stateFields(state: GameState) {
-  return { as_of: state.observed, stale: state.stale === true, lag: lagOf(state.lag), sources: [cite(state.source, state.observed)] };
+  return { as_of: state.observed, fresh_until: state.freshUntil, stale: false, lag: lagOf(state.lag), sources: [cite(state.source, state.observed)] };
+}
+
+/** Mixed-version DO replies may contain old cells even under a recent slate header. Exclude their whole source. */
+export function currentSlate(slate: Slate, now: number): Slate {
+  if (!isFresh(slate, now) || !Array.isArray(slate.games) || !Array.isArray(slate.missing) || !Array.isArray(slate.stale)) {
+    throw new EngineError(502, 'source_down', 'No currently validated slate is available.');
+  }
+  const missing = new Set([...slate.missing, ...slate.stale]);
+  for (const game of slate.games) if (!isFresh(game, now)) missing.add(game.key.split('.')[0]);
+  const games = slate.games.filter((game) => !missing.has(game.key.split('.')[0]));
+  if (!Object.keys(adapters).some((id) => !missing.has(id))) throw new EngineError(502, 'source_down', 'No currently validated slate source is available.');
+  const freshUntil = [slate.freshUntil!, ...games.map((game) => game.freshUntil!)].sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  return { ...slate, freshUntil, games, missing: [...missing], stale: [] };
+}
+
+function currentState(state: GameState, now: number): GameState {
+  if (!isFresh(state, now)) throw new EngineError(502, 'source_down', 'No currently validated game state is available.');
+  return state;
 }
 
 /** The read time and, where the render lacks it, the source's address. */
@@ -536,7 +558,7 @@ async function listRun(args: Record<string, unknown>, ctx: ToolContext): Promise
 
   let slate: Slate;
   try {
-    slate = await getBoard(ctx.env, a.date);
+    slate = currentSlate(await getBoard(ctx.env, a.date), ctx.now());
   } catch (err) {
     return engineFail(err, call('list_games', { ...a }), now);
   }
@@ -567,15 +589,14 @@ async function listRun(args: Record<string, unknown>, ctx: ToolContext): Promise
   const phaseOk = (ref: GameRef) =>
     phase === 'all' || (phase === 'live' ? ref.phase === 'live' || ref.phase === 'break' : phase === 'upcoming' ? ref.phase === 'pre' : ref.phase === 'final');
   const matching = slate.games.filter((ref) => leagueOk(ref) && (a.sport === undefined || ref.sport === a.sport) && (teams === null || teams.has(ref)) && phaseOk(ref));
+  if (!matching.length && slate.missing.length && (a.league !== undefined || a.sport !== undefined || a.team !== undefined)) {
+    return fail('source-down', 'The requested games could not be validated from the available sources.', 'No expired game list is served. Try again when its source can be read.', call('list_games', { ...a }), now);
+  }
   const limit = a.limit ?? 25;
   const shown = matching.slice(0, limit);
 
   const lines: string[] = [];
   const named = (id: string) => cleanOutside(adapters[id]?.source.name ?? id, 40) || id;
-  for (const id of slate.stale) {
-    const times = slate.games.filter((ref) => ref.key.startsWith(`${id}.`)).map((ref) => ref.observed).sort();
-    lines.push(`SOURCE NOT ANSWERING: the ${named(id)} list is the last good one, read ${stamp(times[0] ?? slate.observed)}.`);
-  }
   const count = (test: (phase: Phase) => boolean) => slate.games.filter((ref) => test(ref.phase)).length;
   const live = count((p) => p === 'live' || p === 'break');
   const upcoming = count((p) => p === 'pre');
@@ -612,13 +633,13 @@ async function listRun(args: Record<string, unknown>, ctx: ToolContext): Promise
 
   const ids = Object.keys(adapters).filter((id) => !slate.missing.includes(id));
   const sources = ids.map((id) => {
-    const times = slate.games.filter((ref) => ref.key.startsWith(`${id}.`)).map((ref) => ref.observed).sort();
-    return cite(adapters[id].source, times[times.length - 1] ?? slate.observed);
+    const times = slate.games.filter((ref) => ref.key.startsWith(`${id}.`)).map((ref) => ref.observed).sort((a, b) => Date.parse(a) - Date.parse(b));
+    return cite(adapters[id].source, times[0] ?? slate.observed);
   });
   lines.push(`Source: ${sources.map((one) => `${one.name} (${one.url})`).join(', ')}, read ${stamp(slate.observed)}.`);
 
   return ok(
-    { type: 'slate', as_of: slate.observed, stale: slate.stale.length > 0, sources, date: slate.date, total: matching.length, shown: shown.length, games: shown.map(gameOut) },
+    { type: 'slate', as_of: slate.observed, fresh_until: slate.freshUntil, stale: false, sources, missing: slate.missing, date: slate.date, total: matching.length, shown: shown.length, games: shown.map(gameOut) },
     lines.join('\n'),
   );
 }
@@ -635,7 +656,7 @@ async function gameRun(args: Record<string, unknown>, ctx: ToolContext): Promise
 
   let state: GameState;
   try {
-    state = await readGame(ctx.env, found.key);
+    state = currentState(await readGame(ctx.env, found.key), ctx.now());
   } catch (err) {
     return engineFail(err, call('get_game', { game: found.key }), now);
   }
@@ -715,9 +736,19 @@ async function playsRun(args: Record<string, unknown>, ctx: ToolContext): Promis
   let state: GameState;
   let events: GameEvent[];
   try {
-    state = await readGame(ctx.env, found.key);
+    state = currentState(await readGame(ctx.env, found.key), ctx.now());
     // The state carries the newest 80 plays. Only a question that reaches past them reads the whole list.
-    events = stateHolds(state, a, last) ? state.events : (await getEvents(ctx.env, found.key)).events;
+    if (stateHolds(state, a, last)) events = state.events;
+    else {
+      const all = await getEvents(ctx.env, found.key);
+      if (!isFresh(all, ctx.now())) throw new EngineError(502, 'source_down', 'No currently validated event list is available.');
+      events = all.events;
+      state = { ...state,
+        observed: Date.parse(all.observed) < Date.parse(state.observed) ? all.observed : state.observed,
+        freshUntil: Date.parse(all.freshUntil) < Date.parse(state.freshUntil!) ? all.freshUntil : state.freshUntil,
+      };
+    }
+    currentState(state, ctx.now());
   } catch (err) {
     return engineFail(err, call('get_plays', { game: found.key }), now);
   }
@@ -731,7 +762,6 @@ async function playsRun(args: Record<string, unknown>, ctx: ToolContext): Promis
   const seq = more ? plays[plays.length - 1].seq : Math.max(lastSeq(state), a.after_seq ?? 0);
 
   const lines: string[] = [];
-  if (state.stale) lines.push(`SOURCE NOT ANSWERING: these plays are as of the last good read, ${stamp(state.observed)}.`);
   const away = codeOf(state, 'away');
   const home = codeOf(state, 'home');
   const teams = started(state.phase) ? `${away} ${num(state.away.score)} at ${home} ${num(state.home.score)}` : `${away} at ${home}`;
@@ -779,13 +809,12 @@ async function showRun(args: Record<string, unknown>, ctx: ToolContext): Promise
 
   let state: GameState;
   try {
-    state = await readGame(ctx.env, found.key);
+    state = currentState(await readGame(ctx.env, found.key), ctx.now());
   } catch (err) {
     return engineFail(err, call('show_game', { game: found.key }), now);
   }
   const drawing = renderText(state); // clean() turned every backtick in feed text into a quote: nothing can close the fence
   const lines: string[] = [];
-  if (state.stale) lines.push(`SOURCE NOT ANSWERING: this is the last good read, from ${stamp(state.observed)}.`);
   lines.push('```text', drawing, '```');
   if (!SURFACES.has(state.sport)) lines.push(`No drawing of the playing surface for ${state.sport} yet: the scoreboard only.`);
   lines.push(`Read ${stamp(state.observed)}.${addressLine(state.source.url)}`);

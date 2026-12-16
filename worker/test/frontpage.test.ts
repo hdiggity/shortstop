@@ -1,17 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { isFresh as serverFresh } from '../src/freshness.ts';
 
 // Exercise the shipped browser reducer directly; it has no DOM or Worker dependencies.
 const moduleUrl = new URL('../../site/js/arena/state.js', import.meta.url).href;
-const { patched, gameMode, heartbeat } = await import(moduleUrl);
+const { patched, gameMode, heartbeat, isFresh } = await import(moduleUrl);
+const { wireText } = await import(new URL('../../site/js/arena/wire.js', import.meta.url).href);
 const parkUrl = new URL('../../site/js/arena/park.js', import.meta.url).href;
 const { pitchLocation } = await import(parkUrl);
 const now = Date.parse('2026-12-16T03:00:00Z');
 const observed = new Date(now - 10_000).toISOString();
+const freshUntil = new Date(now + 10_000).toISOString();
 const event = (id: string, seq: number, text = id, scoring = false) => ({ id, seq, text, scoring, team: 'home' });
-const state = () => ({ observed, phase: 'live', stale: false, home: { score: 2 }, away: { score: 1 },
+const state = () => ({ observed, freshUntil, phase: 'live', stale: false, home: { score: 2 }, away: { score: 1 },
   events: [event('earlier', 1), event('revised', 2, 'wrong scorer', true), event('withdrawn', 3)] });
-const patch = (events: ReturnType<typeof event>[], extra = {}) => ({ observed, phase: 'live', score: { home: 3, away: 1 }, stale: false, events, ...extra });
+const patch = (events: ReturnType<typeof event>[], extra = {}) => ({ observed, freshUntil, phase: 'live', score: { home: 3, away: 1 }, stale: false, events, ...extra });
 
 test('frontpage atomically replaces corrected ids, removes withdrawals and orders the source positions', () => {
   const original = state();
@@ -55,11 +58,56 @@ test('frontpage live status requires a recent authoritative read and a connected
 
 test('frontpage heartbeat accepts only a genuine newer bounded server read and never clears stale', () => {
   const held = { ...state(), stale: true };
-  const updated = heartbeat(held, { observed: new Date(now).toISOString() }, now);
+  const updated = heartbeat(held, { observed: new Date(now).toISOString(), freshUntil }, now);
   assert.equal(updated.observed, new Date(now).toISOString());
   assert.equal(updated.stale, true);
+  assert.equal(updated.freshUntil, freshUntil);
   for (const ping of [{}, { observed: null }, { observed }, { observed: new Date(now - 11_000).toISOString() },
     { observed: new Date(now + 5_001).toISOString() }]) assert.equal(heartbeat(held, ping, now), held);
+});
+
+test('frontpage requires unexpired exact source deadlines for every current phase', () => {
+  for (const phase of ['live', 'break', 'pre', 'postponed', 'final']) {
+    for (const extra of [{ freshUntil: undefined }, { freshUntil: observed }, { freshUntil: new Date(now).toISOString() },
+      { freshUntil: new Date(now + 60_001).toISOString() }, { observed: new Date(now + 1).toISOString() },
+      { freshUntil: 'invalid' }, { freshUntil: '2026-02-31T00:00:00.000Z' }, { stale: true }]) {
+      assert.equal(gameMode({ ...state(), phase, ...extra }, { now }), 'stale', phase + ' ' + JSON.stringify(extra));
+    }
+  }
+  assert.equal(isFresh(state(), now), true);
+  assert.equal(isFresh(state(), now + 10_000), false, 'the exact deadline is expired');
+  assert.equal(isFresh(state(), now - 10_001), false, 'clock rollback cannot renew a copy');
+});
+
+test('frontpage and server enforce the same freshness contract on the wire', () => {
+  const variants = [null, {}, [], state(), ...[undefined, null, true, false, [], ['nhl'], 'false'].map((stale) => ({ ...state(), stale })),
+    ...[undefined, 'invalid', '2026-02-31T00:00:00.000Z', observed, new Date(now).toISOString(),
+      new Date(now + 10_000).toISOString(), new Date(now + 60_001).toISOString()].map((freshUntil) => ({ ...state(), freshUntil })),
+    ...[-10_001, -10_000, 0, 1, 10_000].map((offset) => ({ ...state(), observed: new Date(now + offset).toISOString() })),
+    { observed: '2026-12-16T02:59:50Z', freshUntil: '2026-12-16T03:00:10Z' }];
+  for (const value of variants) for (const at of [now - 10_001, now, now + 10_000, Number.NaN, now + .5]) {
+    assert.equal(isFresh(value, at), serverFresh(value, at), JSON.stringify(value) + ' at ' + at);
+  }
+});
+
+test('frontpage never renews from a transport ping or discards a shorter source deadline', () => {
+  const held = state();
+  for (const ping of [{ observed: new Date(now).toISOString() }, { observed: new Date(now).toISOString(), freshUntil: new Date(now).toISOString() },
+    { observed: new Date(now + 1).toISOString(), freshUntil }, { observed: new Date(now).toISOString(), freshUntil: new Date(now + 60_001).toISOString() }]) {
+    assert.equal(heartbeat(held, ping, now), held);
+  }
+  const shorter = new Date(now + 1_000).toISOString();
+  assert.equal(heartbeat(held, { observed: new Date(now).toISOString(), freshUntil: shorter }, now).freshUntil, shorter);
+  assert.equal(patched(held, patch([], { freshUntil: shorter })).state.freshUntil, shorter);
+  assert.equal(patched(held, patch([], { freshUntil: undefined })).state.freshUntil, undefined, 'a legacy patch cannot inherit unverified validity');
+});
+
+test('frontpage withholds expired game facts in every text format', () => {
+  for (const mode of ['stale', 'down']) for (const format of ['line', 'text', 'md']) {
+    const output = wireText(format, { state: state(), mode });
+    assert.match(output, /unavailable.*expired facts are withheld/);
+    assert.doesNotMatch(output, /2|1|earlier|revised|withdrawn/);
+  }
 });
 
 test('frontpage preserves replay, final and scheduled labels without calling them live', () => {

@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import type { Slate } from '../src/engine.ts';
-import { SPORTS, getGame, getPlays, listGames, matchTeam, nextAfter, resolveGame, showGame } from '../src/mcp/games.ts';
+import { SPORTS, currentSlate, getGame, getPlays, listGames, matchTeam, nextAfter, resolveGame, showGame } from '../src/mcp/games.ts';
 import { VIEW_META_KEY } from '../src/mcp/types.ts';
 import type { McpEnv, Tool, ToolContext, ToolResult } from '../src/mcp/types.ts';
 import type { GameRef, GameState } from '../src/model.ts';
@@ -16,7 +16,15 @@ import { renderLine, renderMarkdown, renderText } from '../src/text.ts';
 import { assertSchema, dialectErrors } from './schema-check.ts';
 
 const NOW = Date.parse('2026-12-15T00:50:00Z');
-const load = <T>(name: string): T => JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8')) as T;
+// The fake source revalidates recorded facts now; event/start dates remain the authentic recording dates.
+function validated<T>(value: T): T {
+  const raw = value as Json;
+  const at = Date.parse(raw.observed);
+  const observed = at < NOW - 59_000 ? new Date(NOW - 20_000).toISOString() : raw.observed;
+  return { ...raw, observed, freshUntil: new Date(Date.parse(observed) + 60_000).toISOString(),
+    ...(Array.isArray(raw.games) ? { games: raw.games.map(validated) } : {}) } as T;
+}
+const load = <T>(name: string): T => validated(JSON.parse(readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8')) as T);
 const SLATE = load<Slate>('mcp-slate.json');
 const PARTIAL = load<Slate>('mcp-slate-partial.json');
 const NHL_LIVE = load<GameState>('mcp-state-nhl-live.json');
@@ -68,7 +76,7 @@ function world(opts: { slate?: Slate; rooms?: Record<string, GameState | number>
           }
           const url = new URL(address);
           // The fixtures hold a room's newest 80 events; the whole list is those here.
-          if (url.pathname === '/events') return Response.json({ key, events: held.events });
+          if (url.pathname === '/events') return Response.json({ key, events: held.events, observed: held.observed, freshUntil: held.freshUntil, stale: held.stale });
           const format = url.searchParams.get('format');
           return format ? new Response(RENDER[format](held)) : Response.json(held);
         },
@@ -125,8 +133,8 @@ test('the four tools: names, titles, all four hints, the input dialect, the answ
   }
   assert.deepEqual(SPORTS, ['ice-hockey', 'baseball']);
   assert.deepEqual((listGames.def.inputSchema.properties as Json).sport.enum, ['ice-hockey', 'baseball']);
-  assert.deepEqual(showGame.def._meta?.ui, { resourceUri: 'ui://shortstop/game-v1.html' });
-  assert.equal(showGame.def._meta?.['ui/resourceUri'], 'ui://shortstop/game-v1.html');
+  assert.deepEqual(showGame.def._meta?.ui, { resourceUri: 'ui://shortstop/game-v2.html' });
+  assert.equal(showGame.def._meta?.['ui/resourceUri'], 'ui://shortstop/game-v2.html');
   for (const { def } of [getGame, getPlays, listGames]) assert.equal(def._meta, undefined);
 });
 
@@ -152,6 +160,7 @@ test('list_games {}: the slate, live first, one line a game with its key, the so
   assert.deepEqual([sc.total, sc.shown], [7, 7]);
   assert.deepEqual(sc.games.map((g: Json) => g.key), SLATE.games.map((ref) => ref.key));
   assert.deepEqual(sc.games[2], {
+    observed: SLATE.games[2].observed, freshUntil: SLATE.games[2].freshUntil,
     key: 'nhl.nhl.2026020532', league: 'NHL', sport: 'ice-hockey', phase: 'live', start: '2026-12-15T00:00:00Z', period: '2nd', clock: '08:34',
     home: { code: 'PHI', name: 'Philadelphia Flyers', score: 3 }, away: { code: 'FLA', name: 'Florida Panthers', score: 1 },
   });
@@ -215,16 +224,13 @@ test('list_games refuses a date that is not a day, one outside seven days, an un
   assert.deepEqual(league.sc.next.arguments, { competition: 'Premier League' });
 });
 
-test('list_games on a partial slate: SOURCE NOT ANSWERING first, the missing source named, stale set', async () => {
+test('list_games refuses a slate whose only available source is marked stale', async () => {
   const { ctx } = world({ slate: PARTIAL });
-  const { text, sc } = await run(listGames, {}, ctx);
-  const lines = text.split('\n');
-  assert.equal(lines[0], 'SOURCE NOT ANSWERING: the MLB Stats API list is the last good one, read 00:45:10Z.');
-  assert.ok(lines[0].startsWith('SOURCE NOT ANSWERING'));
-  assert.equal(lines[2], 'No list from NHL this time.');
-  assert.equal(sc.stale, true);
-  assert.deepEqual(sc.sources.map((one: Json) => one.id), ['mlb-stats-api']);
-  assert.equal(lines.at(-1), 'Source: MLB Stats API (https://www.mlb.com/), read 00:45:10Z.');
+  const { result, sc } = await run(listGames, {}, ctx);
+  assert.equal(result.isError, true);
+  assert.equal(sc.error.code, 'source-down');
+  assert.deepEqual(sc.sources, []);
+  assert.equal(sc.games, undefined);
 });
 
 test('get_game by team: the one-line render with the address, the live state, and when to ask again', async () => {
@@ -250,11 +256,11 @@ test('get_game by team: the one-line render with the address, the live state, an
 test('get_game by key in md and text: the engine renders plus the read time, and no slate lookup', async () => {
   const { calls, ctx } = world();
   const md = await run(getGame, { game: 'mlb.17.869914', format: 'md' }, ctx);
-  assert.equal(md.text, `${renderMarkdown(MLB_LIVE)}\n\nRead 00:48:40Z.`);
+  assert.equal(md.text, `${renderMarkdown(MLB_LIVE)}\n\nRead 00:49:40Z.`);
   cites(md.text, MLB_LIVE);
   assert.ok(md.text.length <= 3_500, `${md.text.length} characters`);
   const block = await run(getGame, { game: 'mlb.17.869914', format: 'text' }, ctx);
-  assert.equal(block.text, `${renderText(MLB_LIVE)}\nRead 00:48:40Z.`);
+  assert.equal(block.text, `${renderText(MLB_LIVE)}\nRead 00:49:40Z.`);
   cites(block.text, MLB_LIVE);
   assert.ok(block.text.length <= 3_000, `${block.text.length} characters`);
   assert.equal(block.sc.situation.batter, 'Gabriel Rincones Jr.');
@@ -273,19 +279,97 @@ test('get_game: a final has no next call; a game not started is asked again at i
   assert.deepEqual(before.sc.next, { after_s: 300, tool: 'get_game', arguments: { game: pre.key }, why: 'not started' });
 });
 
-test('a stale game says SOURCE NOT ANSWERING first, in every format and every tool', async () => {
+test('a stale game is unavailable in every format and every tool, with no old facts or view state', async () => {
   const { ctx } = world({ rooms: { [STALE.key]: STALE } });
   for (const format of ['line', 'text', 'md']) {
-    const { text, sc } = await run(getGame, { game: STALE.key, format }, ctx);
-    assert.ok(text.replace(/^\*\*/, '').startsWith('SOURCE NOT ANSWERING'), `${format}: ${text.split('\n')[0]}`);
-    assert.equal(sc.stale, true);
-    cites(text, STALE);
+    const { result, sc } = await run(getGame, { game: STALE.key, format }, ctx);
+    assert.equal(result.isError, true);
+    assert.equal(sc.error.code, 'source-down');
+    assert.equal(sc.game, undefined);
   }
   const plays = await run(getPlays, { game: STALE.key }, ctx);
-  assert.ok(plays.text.startsWith('SOURCE NOT ANSWERING'), plays.text.split('\n')[0]);
+  assert.equal(plays.result.isError, true);
+  assert.equal(plays.sc.plays, undefined);
   const drawing = await run(showGame, { game: STALE.key }, ctx);
-  assert.ok(drawing.text.startsWith('SOURCE NOT ANSWERING'), drawing.text.split('\n')[0]);
-  assert.equal(drawing.sc.stale, true);
+  assert.equal(drawing.result.isError, true);
+  assert.equal(drawing.result._meta, undefined);
+});
+
+test('every current game boundary rejects expired, future, malformed and missing validation deadlines', async () => {
+  const invalid: Array<Partial<GameState>> = [
+    { freshUntil: undefined }, { freshUntil: new Date(NOW).toISOString() },
+    { observed: new Date(NOW + 1).toISOString() }, { observed: '2026-02-30T00:49:58Z' },
+    { observed: 'not-a-time' }, { freshUntil: new Date(Date.parse(NHL_LIVE.observed) + 60_001).toISOString() },
+  ];
+  for (const over of invalid) for (const tool of [getGame, getPlays, showGame]) {
+    const { ctx } = world({ rooms: { [NHL_LIVE.key]: { ...NHL_LIVE, ...over } } });
+    const { result, text, sc } = await run(tool, { game: NHL_LIVE.key }, ctx);
+    assert.equal(result.isError, true, `${tool.def.name} ${JSON.stringify(over)}`);
+    assert.equal(sc.error.code, 'source-down');
+    assert.equal(sc.game, undefined);
+    assert.equal(sc.plays, undefined);
+    assert.equal(result._meta, undefined);
+    assert.ok(!text.includes('FLA 1 at PHI 3'));
+  }
+});
+
+test('a fresh partial slate serves only its available source and names the missing one', async () => {
+  const slate = { ...SLATE, games: SLATE.games.filter((game) => game.key.startsWith('nhl.')), missing: ['mlb'], stale: [] };
+  const { result, sc, text } = await run(listGames, {}, world({ slate }).ctx);
+  assert.equal(result.isError, undefined);
+  assert.equal(sc.stale, false);
+  assert.deepEqual(sc.missing, ['mlb']);
+  assert.ok(sc.games.every((game: Json) => game.key.startsWith('nhl.') && game.freshUntil));
+  assert.deepEqual(sc.sources.map((source: Json) => source.id), ['nhl-api-web']);
+  assert.match(text, /No list from MLB Stats API this time/);
+  const refused = await run(listGames, { sport: 'baseball' }, world({ slate }).ctx);
+  assert.equal(refused.sc.error.code, 'source-down', 'an unavailable filtered source is not a successful no-game assertion');
+});
+
+test('a fresh slate header cannot launder expired games or a legacy slate without its own deadline', async () => {
+  for (const slate of [
+    { ...SLATE, freshUntil: undefined },
+    { ...SLATE, observed: new Date(NOW + 1).toISOString() },
+    { ...SLATE, games: SLATE.games.map((game, i) => i ? game : { ...game, freshUntil: new Date(NOW).toISOString() }) },
+  ]) {
+    const { result, sc } = await run(listGames, {}, world({ slate }).ctx);
+    assert.equal(result.isError, true);
+    assert.equal(sc.games, undefined);
+  }
+});
+
+test('mixed seconds/milliseconds deadlines choose the actual earliest expiry, not ISO lexical order', () => {
+  const earlier = new Date(NOW + 1000).toISOString().replace('.000Z', 'Z');
+  const later = new Date(NOW + 1123).toISOString();
+  const slate = currentSlate({ ...SLATE, freshUntil: later,
+    games: SLATE.games.map((game, i) => ({ ...game, freshUntil: i === 0 ? earlier : later })) }, NOW);
+  assert.equal(slate.freshUntil, earlier);
+});
+
+test('get_plays refuses a stale whole-event read even when the separately fetched state is fresh', async () => {
+  const { ctx } = world();
+  const rooms = ctx.env.ROOM;
+  ctx.env.ROOM = { getByName: (key) => ({ fetch: async (url) => new URL(url).pathname === '/events'
+    ? Response.json({ key, events: NHL_LIVE.events, observed: NHL_LIVE.observed, freshUntil: new Date(NOW).toISOString(), stale: false })
+    : rooms.getByName(key).fetch(url) }) };
+  const { result, sc } = await run(getPlays, { game: NHL_LIVE.key, only: 'scoring' }, ctx);
+  assert.equal(result.isError, true);
+  assert.equal(sc.error.code, 'source-down');
+  assert.equal(sc.plays, undefined);
+});
+
+test('get_plays reports the earlier whole-event expiry and read time rather than renewing it from the state', async () => {
+  const { ctx } = world();
+  const rooms = ctx.env.ROOM;
+  const observed = new Date(NOW - 10_000).toISOString();
+  const freshUntil = new Date(NOW + 500).toISOString();
+  ctx.env.ROOM = { getByName: (key) => ({ fetch: async (url) => new URL(url).pathname === '/events'
+    ? Response.json({ key, events: NHL_LIVE.events, observed, freshUntil, stale: false })
+    : rooms.getByName(key).fetch(url) }) };
+  const { result, sc } = await run(getPlays, { game: NHL_LIVE.key, only: 'scoring' }, ctx);
+  assert.equal(result.isError, undefined);
+  assert.equal(sc.as_of, observed);
+  assert.equal(sc.fresh_until, freshUntil);
 });
 
 test('team lookup with 0, 1, 2 and 4 matches', async () => {

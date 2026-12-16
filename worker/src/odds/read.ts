@@ -11,14 +11,14 @@ import type { PersonalContext } from '../mcp/contracts.ts';
 import type { Registry, RegistrySource } from '../mcp/types.ts';
 import { builtUrlOk, callUrl, hostsOf } from '../reader/rules.ts';
 import type { ReadReply, ReadRequest } from '../reader/reader.ts';
-import { LIMITS } from '../reader/reader.ts';
+import { freshReadReply } from '../mcp/read.ts';
 
 export const READER_URL = 'https://reader/read';
 export const MAX_CHARS = 12_000;
 export const MAX_PICK = 240;
 
 /** What one read gave: the JSON, the address read and when. */
-export interface OddsRead { json: unknown; url: string; readAt: string; ageS: number; stale: boolean }
+export interface OddsRead { json: unknown; url: string; readAt: string; ageS: number; stale: false; expiresAt: string; reusable: boolean }
 
 /** Why a read gave nothing, in Shortstop's words; `code` is the Reader's, or 'missing' for a check made here. */
 export class OddsReadError extends Error {
@@ -78,6 +78,7 @@ export async function readEndpoint(ctx: PersonalContext, source: string, endpoin
   const reg = await ctx.registry();
   const request = buildRequest(reg, source, endpoint, params, pick);
   if (request instanceof OddsReadError) throw request;
+  const started = ctx.now();
   let reply: ReadReply | null;
   try {
     const res = await ctx.env.READER.getByName('reader').fetch(READER_URL, {
@@ -94,6 +95,7 @@ export async function readEndpoint(ctx: PersonalContext, source: string, endpoin
     const notFound = reply.code === 'source-down' && /\banswered 404\b/.test(reply.reason);
     throw new OddsReadError(notFound ? 'not-found' : reply.code, notFound ? 'no such game there' : reply.reason, request.url, reply.retryAfterS);
   }
+  if (!freshReadReply(reply, started, ctx.now())) throw new OddsReadError('source-down', 'no currently validated source copy', request.url);
   if (reply.truncated || reply.partial) {
     throw new OddsReadError('missing', `its answer is ${reply.total.toLocaleString('en-US')} characters, over the ${MAX_CHARS.toLocaleString('en-US')} read`, request.url);
   }
@@ -103,7 +105,7 @@ export async function readEndpoint(ctx: PersonalContext, source: string, endpoin
   } catch {
     throw new OddsReadError('missing', 'its answer is not JSON', request.url);
   }
-  return { json, url: request.url, readAt: reply.readAt, ageS: reply.ageS, stale: reply.stale ?? reply.ageS > LIMITS.ttlMaxS };
+  return { json, url: request.url, readAt: reply.readAt, ageS: reply.ageS, stale: false, expiresAt: reply.expiresAt!, reusable: reply.reusable! };
 }
 
 const CODES: ReadonlySet<string> = new Set(['refused', 'source-down', 'busy', 'not-covered']);
@@ -122,7 +124,9 @@ function replyOf(body: unknown): ReadReply | null {
   return {
     ok: true, text: r.text, total: whole(r.total), offset: whole(r.offset), returned: whole(r.returned), truncated: r.truncated,
     nextOffset: typeof r.nextOffset === 'number' ? r.nextOffset : null, fields: [], partial: r.partial === true, readAt: r.readAt,
-    ageS: whole(r.ageS), finalUrl: typeof r.finalUrl === 'string' ? r.finalUrl : '', contentType: typeof r.contentType === 'string' ? r.contentType : '',
+    ageS: typeof r.ageS === 'number' ? r.ageS : NaN, finalUrl: typeof r.finalUrl === 'string' ? r.finalUrl : '', contentType: typeof r.contentType === 'string' ? r.contentType : '',
     ...(typeof r.stale === 'boolean' ? { stale: r.stale } : {}),
+    ...(typeof r.expiresAt === 'string' ? { expiresAt: r.expiresAt } : {}),
+    ...(typeof r.reusable === 'boolean' ? { reusable: r.reusable } : {}),
   };
 }

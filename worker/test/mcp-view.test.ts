@@ -217,7 +217,7 @@ function hockey(over: Json = {}): Json {
     key: KEY, sport: 'ice-hockey', league: 'NHL', start: '2026-12-15T22:00:00Z', phase: 'live', clock: '12:34', period: '2nd',
     home: { id: '6', code: 'BOS', name: 'Bruins', score: 3, color: '#FFB81C' },
     away: { id: '10', code: 'TOR', name: '<img src=x onerror=1>', score: 2, color: 'red;x' },
-    source: { id: 'nhl', name: 'NHL', url: 'https://www.nhl.com/' }, observed: '2026-12-15T22:59:58Z',
+    source: { id: 'nhl', name: 'NHL', url: 'https://www.nhl.com/' }, observed: '2026-12-15T22:59:58Z', freshUntil: new Date(T0 + 58_000).toISOString(),
     situation: { kind: 'ice-hockey', strength: '5v4', powerPlay: 'home', shots: { home: 25, away: 21 }, emptyNet: null },
     events: [
       { seq: 1, id: 'a', type: 'shot', text: 'Shot by Marchand', period: '2nd', clock: '13:10', wall: null, team: 'home', at: { x: 0.85, y: 0.4 } },
@@ -232,7 +232,7 @@ function baseball(over: Json = {}): Json {
   return {
     key: 'mlb.17.869914', sport: 'baseball', league: 'Liga Venezolana', start: '2026-12-15T22:00:00Z', phase: 'live', clock: null, period: 'Top 3',
     home: { id: '1', code: 'LAG', name: 'Tiburones', score: 0 }, away: { id: '2', code: 'MAG', name: 'Navegantes', score: 3 },
-    source: { id: 'mlb', name: 'MLB Stats', url: 'https://www.mlb.com/' }, observed: '2026-12-15T22:59:50Z',
+    source: { id: 'mlb', name: 'MLB Stats', url: 'https://www.mlb.com/' }, observed: '2026-12-15T22:59:50Z', freshUntil: new Date(T0 + 50_000).toISOString(),
     situation: { kind: 'baseball', half: 'top', inning: 3, balls: 3, strikes: 1, outs: 2, bases: { first: true, second: true, third: false },
       batter: 'A. Batter', pitcher: 'P. Pitcher', lastPitch: { px: 0.1, pz: 2.4, type: 'Slider', mph: 86.6, call: 'Ball' }, zone: null, line: { home: [0, 0], away: [2, 1] } },
     events: [
@@ -272,7 +272,7 @@ test('the handshake: ui/initialize first, initialized after its answer, then the
   assert.equal(v.out[0].method, 'ui/initialize');
   assert.equal(typeof v.out[0].id, 'number');
   assert.deepEqual(v.out[0].params, {
-    appInfo: { name: 'shortstop-game', version: '1.0.0' },
+    appInfo: { name: 'shortstop-game', version: '2.0.0' },
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] },
     protocolVersion: '2026-01-26',
   });
@@ -328,7 +328,7 @@ test('the first paint comes from _meta, with source text set as text and only a 
   assert.equal(v.el('league').textContent, 'NHL');
   assert.equal(v.el('when').textContent, '2nd 12:34');
   assert.equal(v.el('chip').textContent, 'Live');
-  assert.equal(text(v.el('read')), 'Updated 10:59:58 PM · NHL', 'the read time shows: a stored result can be hours old');
+  assert.equal(text(v.el('read')), 'Updated 10:59:58 PM · NHL', 'the verified read time stays visible');
   assert.equal(v.el('play').textContent, '2nd 12:51 · Goal by Pastrnak, wrist shot');
   assert.equal(v.el('hockey').hidden, false);
   assert.equal(v.el('ball').hidden, true);
@@ -336,7 +336,7 @@ test('the first paint comes from _meta, with source text set as text and only a 
   assert.equal(v.el('marks').children[1].getAttribute('cx'), '180.0');
   assert.equal(v.el('hockey-info').textContent, 'Shots TOR 21 · BOS 25 · Skaters TOR 4, BOS 5 · BOS power play');
   assert.equal(v.el('end-away').textContent, 'TOR');
-  assert.equal(v.el('stale').hidden, true);
+  assert.equal(v.el('note').hidden, true);
 });
 
 test('a baseball state draws the runners, the count and the outs', async () => {
@@ -354,19 +354,211 @@ test('a baseball state draws the runners, the count and the outs', async () => {
   assert.equal(v.el('play').textContent, 'Top 3 · C. Hitter grounds out to second', 'the newest pitch has its own line, so the play line skips pitches');
 });
 
-test('a stale state says so first', async () => {
+test('a stale state withholds game facts and offers a current read', async () => {
   const v = await mounted(hockey({ stale: true }));
-  assert.equal(v.el('stale').hidden, false);
-  assert.equal(text(v.el('stale')), 'Source not answering. Old data from 10:59:58 PM.');
+  assert.equal(v.el('card').hidden, true);
+  assert.match(text(v.el('note')), /unavailable.*Expired facts are withheld/);
+  assert.equal(text(v.el('home-score')), '');
+  assert.equal(text(v.el('play')), '');
+  assert.equal(text(v.el('follow')), 'Retry current data');
+});
+
+test('every current phase fails closed for missing, expired, future or invalid source deadlines', async () => {
+  for (const phase of ['live', 'break', 'pre', 'postponed', 'final']) {
+    for (const over of [{ freshUntil: undefined }, { freshUntil: new Date(T0).toISOString() },
+      { observed: new Date(T0 + 1).toISOString() }, { freshUntil: new Date(T0 + MIN + 1).toISOString() },
+      { freshUntil: '2026-02-31T00:00:00.000Z' }, { stale: true }]) {
+      const v = await mounted(hockey({ phase, ...over }));
+      assert.equal(v.el('card').hidden, true, phase + ' ' + JSON.stringify(over));
+      assert.equal(text(v.el('home-score')), '');
+      assert.equal(text(v.el('play')), '');
+      assert.doesNotMatch(text(v.el('note')), /Pastrnak|Bruins|TOR 2/);
+    }
+  }
+});
+
+test('an unchanged visible stream loses its facts at the exact source deadline', async () => {
+  const v = await mounted(hockey({ freshUntil: new Date(T0 + 1_000).toISOString() }));
+  await v.advance(999);
+  assert.equal(v.el('card').hidden, false);
+  await v.advance(1);
+  assert.equal(v.el('card').hidden, true);
+  assert.equal(text(v.el('home-score')), '');
+  assert.equal(v.el('marks').children.length, 0);
+  assert.equal(text(v.el('read')), '');
+  assert.equal(text(v.el('follow')), 'Retry current data');
+  assert.equal(v.open().length, 1, 'expiry does not duplicate the existing connection');
+  assert.equal(v.fetched.length, 0, 'an existing stream owns recovery');
+});
+
+test('only a genuine successful-read ping renews validity and a shorter deadline takes effect', async () => {
+  const v = await mounted();
+  const s = v.streams[0];
+  await v.advance(1_000);
+  s.emit('ping', { observed: new Date(v.clock.t).toISOString(), freshUntil: new Date(v.clock.t + 1_000).toISOString() });
+  await v.advance(999);
+  assert.equal(v.el('card').hidden, false);
+  await v.advance(1);
+  assert.equal(v.el('card').hidden, true, 'the shorter deadline was not stretched to the previous one');
+  s.emit('state', hockey({ observed: new Date(v.clock.t).toISOString(), freshUntil: new Date(v.clock.t + 5_000).toISOString() }));
+  assert.equal(v.el('card').hidden, false);
+  s.emit('ping', { observed: new Date(v.clock.t).toISOString() });
+  assert.equal(v.el('card').hidden, true, 'transport without a verified deadline invalidates the view');
+  await v.advance(1);
+  s.emit('ping', { observed: new Date(v.clock.t).toISOString(), freshUntil: new Date(v.clock.t + 5_000).toISOString() });
+  assert.equal(v.el('card').hidden, true, 'a ping cannot clear source invalidation');
+  s.emit('state', hockey({ observed: new Date(v.clock.t).toISOString(), freshUntil: new Date(v.clock.t + 5_000).toISOString() }));
+  assert.equal(v.el('card').hidden, false, 'verified source state recovers the view');
+});
+
+test('source unavailability and future patches never expose held or new score facts', async () => {
+  const v = await mounted();
+  const s = v.streams[0];
+  s.emit('unavailable', { error: 'source_down' });
+  assert.equal(v.el('card').hidden, true);
+  assert.equal(text(v.el('home-score')), '');
+  s.emit('state', hockey());
+  assert.equal(v.el('card').hidden, false);
+  s.emit('patch', { observed: new Date(T0 + 1).toISOString(), freshUntil: new Date(T0 + 30_000).toISOString(), stale: false,
+    phase: 'live', score: { home: 99, away: 88 }, events: [], situation: hockey().situation });
+  assert.equal(v.el('card').hidden, true);
+  assert.equal(text(v.el('home-score')), '');
+  assert.doesNotMatch(text(v.el('note')), /99|88/);
+});
+
+test('hidden views make no freshness requests and withhold expired data before returning', async () => {
+  const v = await mounted();
+  v.document.hidden = true;
+  v.fire('visibilitychange');
+  assert.equal(v.open().length, 0);
+  await v.advance(2 * MIN);
+  assert.equal(v.fetched.length, 0);
+  v.document.hidden = false;
+  v.fire('visibilitychange');
+  assert.equal(v.el('card').hidden, true);
+  assert.equal(text(v.el('home-score')), '');
+  assert.equal(v.open().length, 1);
+});
+
+test('a repeated host result with no verified state cannot reuse a previously displayed game', async () => {
+  const v = await mounted();
+  v.deliver(note(RESULT, shown(null, { key: KEY, createdAt: T0 + 1, seq: 2 })));
+  await flush();
+  assert.equal(v.el('card').hidden, true);
+  assert.equal(text(v.el('home-score')), '');
+  assert.equal(v.open().length, 1);
+});
+
+test('a deferred HTTP reply cannot repaint a torn-down or cancelled view', async () => {
+  for (const teardown of [true, false]) {
+    let resolve!: (reply: Json) => void;
+    const pending = new Promise<Json>((done) => { resolve = done; });
+    const v = await mounted(hockey(), { fetch: async () => pending });
+    v.streams[0].fail(true); v.streams[1].fail(true);
+    await v.advance(0);
+    assert.equal(v.fetched.length, 1);
+    if (teardown) v.deliver({ jsonrpc: '2.0', id: 'closed', method: 'ui/resource-teardown' });
+    else v.deliver(note('ui/notifications/tool-cancelled'));
+    await flush();
+    resolve({ ok: true, json: async () => hockey({ home: { ...hockey().home, score: 99 } }) });
+    await flush(); await flush();
+    assert.equal(v.el('card').hidden, true);
+    assert.equal(text(v.el('home-score')), '');
+    await v.advance(2 * MIN);
+    assert.equal(v.el('card').hidden, true);
+    assert.equal(v.fetched.length, 1);
+    if (teardown) assert.equal(v.timers.size, 0);
+  }
+});
+
+test('a response body completing after a newer host result cannot replace it', async () => {
+  let resolve!: (reply: Json) => void;
+  const pending = new Promise<Json>((done) => { resolve = done; });
+  const v = await mounted(hockey(), { fetch: async () => ({ ok: true, json: async () => pending }) });
+  v.streams[0].fail(true); v.streams[1].fail(true);
+  await v.advance(0);
+  const newer = hockey({ home: { ...hockey().home, score: 5 } });
+  v.deliver(note(RESULT, shown(newer, { createdAt: T0 + 1, seq: 2 })));
+  await flush();
+  assert.equal(text(v.el('home-score')), '5');
+  resolve(hockey({ home: { ...hockey().home, score: 99 } }));
+  await flush(); await flush();
+  assert.equal(text(v.el('home-score')), '5');
+});
+
+test('HTTP fallback rejects a valid fresh response for another game', async () => {
+  const v = await mounted(hockey(), { fetch: async () => ({ ok: true, json: async () => baseball() }) });
+  v.streams[0].fail(true); v.streams[1].fail(true);
+  await v.advance(0);
+  assert.equal(v.el('card').hidden, true);
+  assert.equal(text(v.el('home-score')), '');
+  assert.equal(text(v.el('away-code')), '');
+});
+
+test('older host results cannot roll an existing view back by date or sequence', async () => {
+  const v = await mounted(hockey(), {}, { createdAt: T0, seq: 5 });
+  for (const [createdAt, seq] of [[T0 - 1, 99], [T0, 4]]) {
+    v.deliver(note(RESULT, shown(hockey({ home: { ...hockey().home, score: 99 } }), { createdAt, seq })));
+    await flush();
+    assert.equal(text(v.el('home-score')), '3');
+  }
+  v.deliver(note(RESULT, shown(baseball(), { createdAt: T0 - 1, seq: 99 })));
+  await flush();
+  assert.equal(text(v.el('away-code')), 'TOR');
+});
+
+test('an abandoned request cannot release a newer in-flight request', async () => {
+  const completions: ((reply: Json) => void)[] = [];
+  const v = await mounted(hockey(), { fetch: async () => new Promise<Json>((resolve) => completions.push(resolve)) });
+  v.streams[0].fail(true); v.streams[1].fail(true);
+  await v.advance(0);
+  v.document.hidden = true; v.fire('visibilitychange');
+  v.document.hidden = false; v.fire('visibilitychange');
+  v.el('follow').dispatch('click');
+  await v.advance(0);
+  assert.equal(completions.length, 2);
+  completions[0]({ ok: true, json: async () => hockey() });
+  await flush(); await flush();
+  await v.advance(30_000);
+  assert.equal(completions.length, 2, 'the newer request still owns the in-flight slot');
+  completions[1]({ ok: true, json: async () => hockey({ observed: new Date(v.clock.t).toISOString(), freshUntil: new Date(v.clock.t + 5_000).toISOString() }) });
+  await flush(); await flush();
+  assert.equal(v.el('card').hidden, false);
+});
+
+test('HTTP Retry-After starts at response receipt and manual retry cannot skip it', async () => {
+  const v = await mounted(hockey(), { fetch: async () => ({ ok: false, headers: { get: (key: string) => key === 'retry-after' ? '90' : null } }) });
+  v.streams[0].fail(true); v.streams[1].fail(true);
+  await v.advance(0);
+  assert.equal(v.fetched.length, 1);
+  v.el('follow').dispatch('click');
+  await v.advance(89_999);
+  assert.equal(v.fetched.length, 1);
+  await v.advance(1);
+  assert.equal(v.fetched.length, 2);
+  assert.equal(v.el('card').hidden, true);
+});
+
+test('bridge polling honors a longer next delay while expired facts stay hidden', async () => {
+  let calls = 0;
+  const v = await mounted(hockey(), { tools: () => { calls++; return shown(hockey()); } }, { next: { after_s: 120 } });
+  v.streams[0].fail(true); v.streams[1].fail(true);
+  await v.advance(0);
+  assert.equal(calls, 1);
+  await v.advance(119_999);
+  assert.equal(calls, 1);
+  assert.equal(v.el('card').hidden, true);
+  await v.advance(1);
+  assert.equal(calls, 2);
 });
 
 test('times are the person\'s: their zone and language, a day only when not today, a year only when not this one', async () => {
   const chicago = { theme: 'light', locale: 'en-US', timeZone: 'America/Chicago' };
   const v = await mounted(hockey(), { hostContext: chicago });
   assert.equal(text(v.el('read')), 'Updated 4:59:58 PM · NHL');
-  const old = await mounted(hockey({ phase: 'final', period: '4OT', start: '2023-05-19T00:00:00Z', observed: '2023-05-19T04:20:00Z' }), { hostContext: chicago });
+  const old = await mounted(hockey({ phase: 'final', period: '4OT', start: '2023-05-19T00:00:00Z' }), { hostContext: chicago });
   assert.equal(text(old.el('when')), 'Thu, May 18, 2023 · 4OT', 'a final says which day it was played');
-  assert.equal(text(old.el('read')), 'Updated Thu, May 18, 2023, 11:20:00 PM · NHL');
+  assert.equal(text(old.el('read')), 'Updated 4:59:58 PM · NHL', 'a historical game still needs a recent source validation');
   const soon = await mounted(hockey({ phase: 'pre', start: '2026-12-17T01:00:00Z', period: null, clock: null, situation: null, events: [] }), { hostContext: chicago });
   assert.equal(text(soon.el('when')), 'Starts Wed, Dec 16, 7:00 PM CST');
   const odd = await mounted(hockey(), { hostContext: { theme: 'light', locale: 'not a locale!', timeZone: 'Mars/Olympus' } });
@@ -400,8 +592,9 @@ test('stream events: state replaces, patch applies by id, end closes for good', 
   s.emit('state', hockey({ clock: '12:00' }));
   assert.equal(v.el('when').textContent, '2nd 12:00');
   const before = v.sent('ui/notifications/size-changed').length;
+  v.clock.t = T0 + 5_000;
   s.emit('patch', {
-    observed: '2026-12-15T23:00:05Z', phase: 'live', clock: '11:41', period: '2nd', score: { home: 3, away: 3 }, situation: hockey().situation,
+    observed: '2026-12-15T23:00:05Z', freshUntil: new Date(T0 + 20_000).toISOString(), phase: 'live', clock: '11:41', period: '2nd', score: { home: 3, away: 3 }, situation: hockey().situation,
     events: [
       { seq: 2, id: 'c', type: 'goal', text: 'Goal by Matthews', period: '2nd', clock: '11:41', wall: null, team: 'away', at: { x: 0.1, y: 0.5 }, scoring: true },
       { seq: 3, id: 'a', type: 'shot', text: 'Shot by Marchand', period: '2nd', clock: '13:10', wall: null, team: 'home', at: { x: 0.85, y: 0.4 } },
@@ -420,18 +613,25 @@ test('stream events: state replaces, patch applies by id, end closes for good', 
   assert.equal(v.streams.length, 1, 'never reopened after end');
 });
 
-test('a final state on the stream closes it, and a final result opens nothing', async () => {
+test('a final state releases the stream and revalidates on demand after its deadline', async () => {
   const v = await mounted();
   v.streams[0].emit('state', hockey({ phase: 'final', period: '3rd', clock: '00:00' }));
   assert.equal(v.open().length, 0);
   assert.equal(v.el('chip').textContent, 'Final');
   assert.equal(v.el('when').textContent, '3rd');
   assert.ok(v.el('away').classes.has('lost'));
-  const w = await mounted(hockey({ phase: 'final' }), { fetch: async () => ({ ok: true, json: async () => hockey() }) });
-  await w.advance(30 * MIN);
+  const w = await mounted(hockey({ phase: 'final' }), { fetch: async () => ({ ok: true, json: async () => hockey({ phase: 'final',
+    observed: new Date(w.clock.t).toISOString(), freshUntil: new Date(w.clock.t + MIN).toISOString() }) }) });
+  await w.advance(57_999);
   assert.equal(w.streams.length, 0);
   assert.equal(w.fetched.length, 0);
-  assert.equal(w.el('follow').hidden, true, 'nothing to follow');
+  await w.advance(1);
+  assert.equal(w.fetched.length, 1, 'expiry requests a new source check');
+  assert.equal(w.el('card').hidden, false, 'the new verified final is shown');
+  assert.equal(w.streams.length, 0, 'a final never holds a stream');
+  await w.advance(30 * MIN);
+  assert.equal(w.el('card').hidden, true, 'an idle view cannot keep an old result visible');
+  assert.equal(w.open().length, 0);
 });
 
 test('a game two hours off opens nothing, keeps one timer for five minutes before the start, and opens then', async () => {
@@ -448,7 +648,8 @@ test('a game two hours off opens nothing, keeps one timer for five minutes befor
   await flush();
   assert.equal(wakes(), 1, 'still one timer');
   await v.advance(114 * MIN);
-  assert.equal(v.el('follow').hidden, true, 'untouched for long, but not paused: the game is not near');
+  assert.equal(v.el('follow').hidden, false, 'the expired upcoming facts offer an explicit retry');
+  assert.equal(v.el('card').hidden, true, 'a distant start does not extend source validity');
   assert.equal(wakes(), 1);
   v.fire('pointerdown'); // someone is looking at it six minutes before the start
   assert.equal(v.streams.length, 0);
@@ -460,13 +661,16 @@ test('a game two hours off opens nothing, keeps one timer for five minutes befor
 test('fifteen untouched minutes close the stream and show Paused; one tap opens exactly one new stream', async () => {
   const v = await mounted();
   assert.equal(v.open().length, 1);
-  await v.advance(14 * MIN);
+  for (let i = 0; i < 29; i++) {
+    await v.advance(30_000);
+    v.streams[0].emit('ping', { observed: new Date(v.clock.t).toISOString(), freshUntil: new Date(v.clock.t + MIN).toISOString() });
+  }
   assert.equal(v.open().length, 1);
   const sizes = v.sent('ui/notifications/size-changed').length;
-  await v.advance(MIN);
+  await v.advance(30_000);
   assert.equal(v.open().length, 0);
   assert.equal(v.el('follow').hidden, false);
-  assert.equal(v.el('follow').textContent, '', 'the label is in the markup');
+  assert.equal(v.el('follow').textContent, 'Paused · tap to follow', 'idle is distinct from expired data');
   assert.match(VIEW_HTML, /<button id="follow"[^>]*>Paused &middot; tap to follow<\/button>/);
   assert.equal(v.sent('ui/notifications/size-changed').length, sizes + 1, 'the new button is a new height');
   v.fire('pointerdown');
@@ -535,7 +739,7 @@ test('when fetch is refused it polls through the bridge: tools/call get_game eve
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0], { name: 'get_game', arguments: { game: KEY } });
   assert.equal(v.el('when').textContent, '2nd 10:00');
-  assert.equal(v.el('play').textContent, '2nd 12:51 · Goal by Pastrnak, wrist shot', 'events kept from before');
+  assert.equal(v.el('play').textContent, '', 'a fresh score-only reply cannot renew older plays');
   await v.advance(59_000);
   assert.equal(calls.length, 1);
   await v.advance(1_000);
@@ -674,7 +878,7 @@ test('the page is self-contained: under 30 KB, no innerHTML or eval, no address 
 
 test('the resource: one entry with its _meta, read by its URI only, and never ui.domain', () => {
   assert.equal(GAME_VIEW.uri, GAME_VIEW_URI);
-  assert.equal(GAME_VIEW.uri, 'ui://shortstop/game-v1.html');
+  assert.equal(GAME_VIEW.uri, 'ui://shortstop/game-v2.html');
   assert.equal(GAME_VIEW.name, 'game');
   assert.equal(GAME_VIEW.title, 'Live game');
   assert.equal(GAME_VIEW.mimeType, 'text/html;profile=mcp-app');
@@ -691,8 +895,8 @@ test('the resource: one entry with its _meta, read by its URI only, and never ui
   assert.equal(read.text, VIEW_HTML);
   assert.deepEqual(read._meta, meta);
   assert.equal(JSON.stringify([GAME_VIEW, read]).includes('"domain"'), false);
-  assert.equal(readView('ui://shortstop/game-v2.html'), null);
-  assert.equal(readView('ui://shortstop/game-v1.html?x'), null);
+  assert.equal(readView('ui://shortstop/game-v1.html'), null, 'old cached view contracts are retired');
+  assert.equal(readView('ui://shortstop/game-v2.html?x'), null);
 });
 
 test('the icon is a 96x96 PNG data URI under 10 KB', () => {

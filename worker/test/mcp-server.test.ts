@@ -36,9 +36,15 @@ type Json = Record<string, any>;
 const NOW = Date.parse('2026-12-15T00:50:00Z'); // the fixture slate is 2026-12-14's
 const ROOT = join(import.meta.dirname, '..', '..');
 const fixture = (name: string): string => readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8');
-const SLATE = JSON.parse(fixture('mcp-slate.json')) as Slate;
-const NHL_LIVE = JSON.parse(fixture('mcp-state-nhl-live.json')) as GameState;
-const MLB_LIVE = JSON.parse(fixture('mcp-state-mlb-live.json')) as GameState;
+/** The fake source successfully checks these recorded facts now; play and start dates stay recorded. */
+function validated<T>(value: T, at = NOW): T {
+  const raw = value as Json;
+  return { ...raw, observed: new Date(at).toISOString(), freshUntil: new Date(at + 60_000).toISOString(),
+    ...(Array.isArray(raw.games) ? { games: raw.games.map((game) => validated(game, at)) } : {}) } as T;
+}
+const SLATE = validated(JSON.parse(fixture('mcp-slate.json')) as Slate);
+const NHL_LIVE = validated(JSON.parse(fixture('mcp-state-nhl-live.json')) as GameState);
+const MLB_LIVE = validated(JSON.parse(fixture('mcp-state-mlb-live.json')) as GameState);
 const REGISTRY = fixture('registry.json');
 const INDEX = fixture('sources-index.json');
 const KEY = NHL_LIVE.key; // nhl.nhl.2026020532, Florida at Philadelphia, live
@@ -66,6 +72,8 @@ interface Options {
   jwk?: string;
   profiles?: boolean;
   cachedBoard?: boolean;
+  /** A mixed-version or already-expired object response, for fail-closed checks. */
+  sourceTime?: number | 'missing';
 }
 
 /** A good read of whatever was asked: a small JSON body, as the Reader returns it. */
@@ -73,13 +81,19 @@ function goodRead(asked: Json): Json {
   const text = '{"standings":[{"teamAbbrev":{"default":"BOS"},"points":40}]}';
   return {
     ok: true, text, total: text.length, offset: 0, returned: text.length, truncated: false, nextOffset: null,
-    fields: ['standings[] (1)'], partial: false, readAt: '2026-12-15T00:49:40.000Z', ageS: 20, finalUrl: asked.url,
+    fields: ['standings[] (1)'], partial: false, readAt: new Date(Date.now() - 20_000).toISOString(), ageS: 20,
+    expiresAt: new Date(Date.now() + 40_000).toISOString(), reusable: true, stale: false, finalUrl: asked.url,
     contentType: 'application/json',
   };
 }
 
 /** One deployment, with every request each binding is asked recorded. */
 function world(opts: Options = {}) {
+  const checked = <T>(value: T): T => {
+    const result = validated(value, typeof opts.sourceTime === 'number' ? opts.sourceTime : Date.now());
+    if (opts.sourceTime === 'missing') delete (result as Json).freshUntil;
+    return result;
+  };
   const asked = { board: [] as string[], room: [] as string[], reads: [] as Json[], assets: [] as string[], limits: [] as string[], profiles: [] as Json[] };
   const rooms = new Map<string, GameState>([[NHL_LIVE.key, NHL_LIVE], [MLB_LIVE.key, MLB_LIVE]]);
   const listed = new Set([...SLATE.games.map((ref) => ref.key), ...rooms.keys()]);
@@ -99,7 +113,7 @@ function world(opts: Options = {}) {
         async fetch(address: string): Promise<Response> {
           asked.board.push(address);
           const url = new URL(address);
-          if (url.pathname === '/slate') return Response.json({ ...SLATE, date: url.searchParams.get('date') ?? SLATE.date },
+          if (url.pathname === '/slate') return Response.json(checked({ ...SLATE, date: url.searchParams.get('date') ?? SLATE.date }),
             opts.cachedBoard ? { headers: { 'cache-control': 'public, max-age=5' } } : undefined);
           if (url.pathname === '/listed') return listed.has(url.searchParams.get('key') ?? '') ? new Response(null, { status: 204 }) : Response.json(NOT_FOUND, { status: 404 });
           if (url.pathname === '/health') return Response.json({ ok: true, time: new Date(NOW).toISOString(), adapters: [] });
@@ -111,12 +125,14 @@ function world(opts: Options = {}) {
       getByName: (key: string) => ({
         async fetch(address: string): Promise<Response> {
           asked.room.push(address);
-          const held = rooms.get(key);
-          if (!held) return Response.json(NOT_FOUND, { status: 404 });
+          const recorded = rooms.get(key);
+          if (!recorded) return Response.json(NOT_FOUND, { status: 404 });
+          const held = checked(recorded);
           const url = new URL(address);
-          if (url.pathname === '/events') return Response.json({ key, events: held.events });
+          if (url.pathname === '/events') return Response.json({ key, events: held.events, observed: held.observed, freshUntil: held.freshUntil, stale: held.stale });
           const format = url.searchParams.get('format');
-          return format ? new Response(RENDER[format](held)) : Response.json(held);
+          return format ? new Response(RENDER[format](held), { headers: { 'x-shortstop-observed': held.observed,
+            'x-shortstop-fresh-until': held.freshUntil ?? '' } }) : Response.json(held);
         },
       }),
     },
@@ -436,6 +452,44 @@ test('golden: read_sports_source reads one listed endpoint through the Reader, q
   assert.ok(begins, text);
   assert.ok(text.includes(`Source text ends [${begins[1]}]`), text);
   assert.ok(text.includes('"points":40'), text);
+});
+
+test('mixed-version and exact-expiry object replies never expose recorded facts over MCP or HTTP', async () => {
+  for (const sourceTime of ['missing', NOW - 60_000] as const) {
+    const w = world({ sourceTime });
+    for (const [name, args] of [['list_games', {}], ['get_game', { game: KEY }]] as const) {
+      const { result, sc, text } = await call(w, name, args);
+      assert.equal(result.isError, true, `${name}: ${sourceTime}`);
+      assert.equal(sc.error.code, 'source-down');
+      assert.equal(sc.game, undefined);
+      assert.equal(result._meta?.[VIEW_META_KEY], undefined);
+      assert.doesNotMatch(text, /FLA 1 at PHI 3/);
+    }
+    for (const path of ['/api/board', `/api/game/${KEY}`, `/api/game/${KEY}?format=line`, `/api/game/${KEY}/events`, `/api/game/${KEY}/stream`]) {
+      const res = await w.send(path);
+      assert.equal(res.status, 502, `${path}: ${sourceTime}`);
+      assert.doesNotMatch(await res.text(), /FLA 1 at PHI 3|"events"|"home"/);
+    }
+  }
+});
+
+test('Reader replies missing proof, exactly expired, future or marked stale stay fact-free in both transports', async () => {
+  const invalid: Array<(reply: Json) => void> = [
+    (reply) => { delete reply.expiresAt; delete reply.reusable; },
+    (reply) => { reply.expiresAt = new Date(NOW).toISOString(); },
+    (reply) => { reply.readAt = new Date(NOW + 1).toISOString(); },
+    (reply) => { reply.stale = true; },
+  ];
+  for (const change of invalid) {
+    const w = world({ reply: (asked) => { const reply = goodRead(asked); change(reply); return reply; } });
+    const { result, sc, text } = await call(w, 'read_sports_source', { source: 'nhl-api-web', endpoint: 'standings' });
+    assert.equal(result.isError, true);
+    assert.equal(sc.error.code, 'source-down');
+    assert.doesNotMatch(text, /"points":40/);
+    const res = await w.send('/api/source/nhl-api-web/standings');
+    assert.equal(res.status, 502);
+    assert.doesNotMatch(await res.text(), /"points":40/);
+  }
 });
 
 // ---- The same tools over GET ----

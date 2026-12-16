@@ -8,6 +8,7 @@ const SHOT = new Set(['shot', 'goal']);
 function standing(ctx) {
   const { state: s, mode, now } = ctx;
   const src = `source: ${clean(s.source.name)}`;
+  if (mode === 'paused') return `paused snapshot, not current. ${src}, read ${utcStamp(s.observed)}`;
   if (s.phase === 'postponed') return `postponed. ${src}, read ${utcStamp(s.observed)}`;
   if (mode === 'pre') return `not started. scheduled for ${utcStamp(s.start)}. ${src}`;
   if (mode === 'stale') return `NOT LIVE. last read ${utcStamp(s.observed)}. ${src}`;
@@ -135,6 +136,7 @@ function markdown(ctx) {
 }
 
 export function wireText(format, ctx) {
+  if (ctx.mode === 'stale' || ctx.mode === 'down') return 'Current game data is unavailable. Source freshness could not be verified; expired facts are withheld.';
   if (format === 'line') return oneLine(ctx);
   if (format === 'md') return markdown(ctx);
   return terminal(ctx);

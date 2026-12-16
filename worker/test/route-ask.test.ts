@@ -16,8 +16,14 @@ import { fixture, load, registryFixture } from './route-fixtures.ts';
 import { assertSchema } from './schema-check.ts';
 
 const NOW = Date.parse('2026-12-15T00:50:00Z');
-const SLATE = load<Slate>('mcp-slate.json');
-const STATE = load<GameState>('mcp-state-nhl-live.json');
+/** A successful fake source check of recorded facts; historical play/start dates remain intact. */
+function validated<T>(value: T): T {
+  const raw = value as Record<string, any>;
+  return { ...raw, observed: new Date(NOW).toISOString(), freshUntil: new Date(NOW + 60_000).toISOString(),
+    ...(Array.isArray(raw.games) ? { games: raw.games.map(validated) } : {}) } as T;
+}
+const SLATE = validated(load<Slate>('mcp-slate.json'));
+const STATE = validated(load<GameState>('mcp-state-nhl-live.json'));
 const registry = registryFixture();
 const CODE = 'team:nhl.nhl.BOS';
 const favourite: Prefs = { ...EMPTY_PREFS, favorites: { ...EMPTY_PREFS.favorites, teams: [CODE] } };
@@ -42,9 +48,10 @@ function world(options: { prefs?: Prefs; slates?: Record<string, Slate>; body?: 
       const ref = SLATE.games.find((g) => g.key === key)!;
       const state: GameState = key === STATE.key ? STATE : { ...ref, situation: null, events: [], eventCount: 0, lag: { basis: 'none', seconds: null }, stale: false };
       const url = new URL(address);
-      if (url.pathname === '/events') return Response.json({ key, events: state.events });
+      if (url.pathname === '/events') return Response.json({ key, events: state.events, observed: state.observed, freshUntil: state.freshUntil, stale: state.stale });
       const format = url.searchParams.get('format');
-      return format ? new Response(render[format](state)) : Response.json(state);
+      return format ? new Response(render[format](state), { headers: { 'x-shortstop-observed': state.observed,
+        'x-shortstop-fresh-until': state.freshUntil ?? '' } }) : Response.json(state);
     } }) },
     READER: { getByName: () => ({ async fetch(_address: string, init?: RequestInit) {
       const req = JSON.parse(String(init?.body)) as ReadRequest;
@@ -53,7 +60,8 @@ function world(options: { prefs?: Prefs; slates?: Record<string, Slate>; body?: 
       let contentType = 'text/plain';
       try { const parsed = JSON.parse(full); full = JSON.stringify(req.pick ? pickJson(parsed, req.pick) : parsed); contentType = 'application/json'; } catch { /* a text reply */ }
       return Response.json({ ok: true, ...slice(full, req.offset, req.maxChars), fields: [], partial: false,
-        readAt: '2026-12-15T00:49:50Z', ageS: 0, finalUrl: req.url, contentType });
+        readAt: new Date(NOW - 10_000).toISOString(), ageS: 10, expiresAt: new Date(NOW + 50_000).toISOString(),
+        reusable: true, stale: false, finalUrl: req.url, contentType });
     } }) },
     ASSETS: { async fetch() { assert.fail('the fixture registry is already loaded'); } },
   } as unknown as McpEnv;
@@ -73,7 +81,7 @@ const fakeTool = (name: string, answer = 'fixture reply'): { tool: Tool; calls: 
   return { calls, tool: { def: { ...base.def, name }, async run(args, ctx) {
     calls.push(args);
     assert.equal(await ctx.admit(name), true);
-    return ok({ type: 'feed', as_of: '2026-12-15T00:49:50Z', stale: false, sources: [] }, answer);
+    return ok({ type: 'feed', as_of: new Date(NOW - 10_000).toISOString(), fresh_until: new Date(NOW + 50_000).toISOString(), stale: false, sources: [] }, answer);
   } } };
 };
 

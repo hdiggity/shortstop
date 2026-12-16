@@ -19,6 +19,7 @@ import { CONVERT_MAX, FORMATS } from '../reader/convert.ts';
 import type { BodyFormat } from '../reader/convert.ts';
 import { LIMITS } from '../reader/reader.ts';
 import type { ReadReply, ReadRequest } from '../reader/reader.ts';
+import { MAX_FRESH_MS, readTime } from '../freshness.ts';
 
 const TITLE = 'Read a registry source';
 const DEFAULT_CHARS = 4000; // body characters when max_chars is left out (A3)
@@ -436,6 +437,7 @@ async function run(args: Record<string, unknown>, ctx: ToolContext): Promise<Too
     callerValues: Object.keys(given.value).length > 0,
   };
 
+  const started = ctx.now();
   let reply: ReadReply | null;
   try {
     reply = await askReader(ctx, request);
@@ -446,6 +448,9 @@ async function run(args: Record<string, unknown>, ctx: ToolContext): Promise<Too
     return failWith('source-down', 'The reader did not answer this time.', 'Nothing was read.', { text: callText(asGiven(a)), complete: true }, now);
   }
   if (!reply.ok) return refusedRead(reg, src, ep, a, reply, now);
+  if (!freshReadReply(reply, started, ctx.now())) {
+    return failWith('source-down', 'The reader returned no currently validated source copy.', 'Expired, stale or unverified copies are not served. Try again when the source can be read.', { text: callText(asGiven(a)), complete: true }, now);
+  }
   if (reply.total > 0 && request.offset >= reply.total) {
     return failWith('bad-argument', `offset ${request.offset} is past the end: this answer has ${grouped(reply.total)} characters.`,
       'An offset from 0 to the length less one.', { text: callText({ ...asGiven(a), offset: 0 }), complete: true }, now);
@@ -520,6 +525,16 @@ async function askReader(ctx: ToolContext, request: ReadRequest): Promise<ReadRe
 const CODES: ReadonlySet<string> = new Set(['refused', 'source-down', 'busy', 'not-covered']);
 const whole = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0;
 
+/** Exact Reader validity, including a no-cache answer validated during this RPC only. Missing legacy metadata fails closed. */
+export function freshReadReply(reply: Pick<Reply, 'readAt' | 'ageS' | 'stale' | 'expiresAt' | 'reusable'>, started: number, now: number): boolean {
+  const read = readTime(reply.readAt, now);
+  const until = readTime(reply.expiresAt, Number.MAX_SAFE_INTEGER);
+  if (read === null || until === null || reply.stale !== false || !whole(reply.ageS) || !Number.isSafeInteger(started) || now < started) return false;
+  if (reply.reusable === false) return now - started <= MAX_FRESH_MS && read >= started && until === read && reply.ageS === 0;
+  return reply.reusable === true && until > now && until > read && until - read <= LIMITS.ttlMaxS * 1000
+    && reply.ageS * 1000 < until - read;
+}
+
 function replyOf(body: unknown): ReadReply | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const r = body as Record<string, unknown>;
@@ -531,11 +546,13 @@ function replyOf(body: unknown): ReadReply | null {
   if (r.ok !== true) return null;
   if (typeof r.text !== 'string' || !whole(r.total) || !whole(r.offset) || !whole(r.returned) || typeof r.truncated !== 'boolean') return null;
   if (!(r.nextOffset === null || whole(r.nextOffset)) || !Array.isArray(r.fields) || typeof r.partial !== 'boolean') return null;
-  if (typeof r.readAt !== 'string' || !stamp(r.readAt) || typeof r.ageS !== 'number' || !Number.isFinite(r.ageS) || r.ageS < 0) return null;
+  if (typeof r.readAt !== 'string' || !stamp(r.readAt) || !whole(r.ageS)) return null;
   return {
     ok: true, text: r.text, total: r.total, offset: r.offset, returned: r.returned, truncated: r.truncated, nextOffset: r.nextOffset,
     fields: r.fields.filter((f): f is string => typeof f === 'string'), partial: r.partial, readAt: r.readAt, ageS: Math.floor(r.ageS),
     ...(typeof r.stale === 'boolean' ? { stale: r.stale } : {}),
+    ...(typeof r.expiresAt === 'string' ? { expiresAt: r.expiresAt } : {}),
+    ...(typeof r.reusable === 'boolean' ? { reusable: r.reusable } : {}),
     finalUrl: typeof r.finalUrl === 'string' ? r.finalUrl : '', contentType: typeof r.contentType === 'string' ? r.contentType : '',
   };
 }
@@ -595,14 +612,12 @@ function answer(src: RegistrySource, ep: RegistryEndpoint, a: ReadArgs, request:
   const tier = tierOf(src.tier);
   const attribution = typeof src.attribution === 'string' ? cleanOutside(src.attribution, 200) : '';
   const age = reply.ageS;
-  const stale = reply.stale ?? age > LIMITS.ttlMaxS; // older replies did not carry the copy's own expiry
   const json = request.format === 'json';
   const fields = [
     ...reply.fields.filter((f) => FIELD.test(f)).slice(0, FIELDS_KEPT),
     ...reply.fields.filter((f) => recordPath(f) !== undefined).slice(0, RECORDS_KEPT),
   ];
   const header = [
-    ...(stale ? [`SOURCE NOT ANSWERING JUST NOW: this is the last copy read, ${ago(age)} ago.`] : []),
     `Source: ${name} (${tier}), ${ep.name}, read ${stamp(reply.readAt)}${age > 0 ? ` (cached ${ago(age)})` : ''}.${addressLine(request.url)}${attribution ? ` Attribution: ${sentence(attribution)}` : ''}`,
   ];
   const pick = request.pick;
@@ -625,7 +640,7 @@ function answer(src: RegistrySource, ep: RegistryEndpoint, a: ReadArgs, request:
       why: 'The next part of this answer, from where it was cut.',
     };
     return ok({
-      type: 'read', as_of: reply.readAt, stale, lag: { basis: 'cache', seconds: age }, sources: [cite],
+      type: 'read', as_of: reply.readAt, stale: false, fresh_until: reply.expiresAt, reusable: reply.reusable, lag: { basis: 'cache', seconds: age }, sources: [cite],
       ...(next ? { next } : {}),
       source: { id: src.id, name, tier, attribution },
       endpoint: ep.name, format: request.format, total_chars: reply.total, offset: reply.offset, returned_chars: shown,

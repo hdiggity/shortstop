@@ -325,7 +325,7 @@ test('set_profile answers as E3: what changed, then the profile, the apps and wh
   const sc = result.structuredContent;
   assert.deepEqual(sc.sources, [PROFILE_CITE]);
   assert.equal(sc.stale, false);
-  assert.equal(sc.as_of, '2026-12-15T18:00:00Z');
+  assert.equal(sc.as_of, new Date(NOW).toISOString());
   assert.deepEqual(profileOf(result), {
     how: 'silent',
     created: TODAY,

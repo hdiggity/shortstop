@@ -14,10 +14,22 @@ source --> adapter --> room (one per game) --> stream --> site and MCP App view:
 registry source --> reader (one for every registry source) --> one endpoint's answer, quoted, for one question
 ```
 
+## Never stale
+
+A current answer requires a successful source read and an unexpired source-specific deadline. Unknown, malformed,
+future or expired freshness metadata returns a safe unavailable/busy/source-down answer, without old score, play or
+price facts. Partial answers contain only fresh coverage and name unavailable sources. A warning never authorizes
+serving expired data. The same checks apply after asynchronous work and at the public response boundary.
+
+Fresh reuse is allowed. Source publication lag may be measurable or unknown; this is not a promise of zero lag or
+zero caching. Historical records can be freshly checked, and explicit paused snapshots and dated replays are
+historical, never current. A source catalogue's dated checks do not guarantee an endpoint is available now.
+
 ## One shape for every sport
 
 - **`GameRef`**: a game as a list shows it. Teams, score, phase (`pre`, `live`, `break`, `final`, `postponed`,
-  `unknown`), display clock and period, the source it came from and when Shortstop read it (`observed`).
+  `unknown`), display clock and period, the source it came from and when Shortstop read it (`observed`), plus the
+  immutable `freshUntil` deadline, at most 60 seconds after that successful read.
 - **`GameState`**: a `GameRef` plus the `situation` (the sport's own snapshot: count, outs, runners, batter, pitcher,
   last pitch and runs by inning in baseball; strength, power play, empty net and shots in hockey), the newest 80
   `events`, `eventCount`, the `lag` and whether the data is `stale`.
@@ -88,7 +100,10 @@ With `event-wall`, `lag.seconds` is `seen` minus `wall` for the newest event tha
 watching, and null until one has. Baseball is `event-wall`. Hockey stamps no play with a time of day, so it is
 `source-stamp` when the response carries an `Age` and `none` when it does not; that can change from read to read.
 
-`stale` turns true when a source has not answered within three read intervals. A finished game is never stale.
+Current responses require `observed <= now < freshUntil`, with a valid deadline no more than 60 seconds after
+`observed`. This applies to live, pre-game, postponed and final states alike. `stale` remains a compatibility field;
+marked-stale or expired states are withheld, not rendered as old facts. A failed read changes when retrying is allowed,
+never the successful read's deadline.
 
 ## API
 
@@ -98,18 +113,20 @@ All routes are `GET` or `HEAD`, public, read-only, and send `Access-Control-Allo
 
 | Route | Returns | Cache-Control |
 |---|---|---|
-| `/api/board` | `{ observed, date, games: GameRef[], missing: string[], stale: string[] }`: every game on the slate, live and in a break first, then not started, then finished, then postponed and unknown; within each, by start time. `missing` names any adapter whose slate could not be listed this time, so a short board is never taken for a quiet day. `stale` names any adapter whose list shown is two minutes old or more, kept only because its source has not answered since: its phases and scores are not current. `observed` is the time of the oldest list shown | `public, max-age=5` |
-| `/api/board?date=YYYY-MM-DD` | The same for that slate. The date must be a real day within seven days of the current slate, else `400 bad_date` | `public, max-age=5` |
-| `/api/game/{key}` | `GameState` with the newest 80 events | `public, max-age=2`; a stored final game `public, max-age=86400` |
+| `/api/board` | `{ observed, freshUntil, date, games: GameRef[], missing: string[], stale: string[] }`: only fresh source lists, live and in a break first, then not started, finished, postponed and unknown; within each, by start. `missing` names excluded/unavailable adapters, so partial coverage is not a quiet day. `stale` is empty on current successes. `observed` is the oldest included check and `freshUntil` the earliest included deadline; each game also carries its own metadata | Up to `public, max-age=5, must-revalidate`, bounded by remaining freshness |
+| `/api/board?date=YYYY-MM-DD` | The same for that slate. The date must be a real day within seven days of the current slate, else `400 bad_date` | As above |
+| `/api/game/{key}` | Fresh `GameState` with the newest 80 events, or an unavailable error; final games revalidate too | Up to `public, max-age=2, must-revalidate`, bounded by remaining freshness |
 | `/api/game/{key}?format=line`, `text` or `md` | The same moment as plain text for an AI (below), `text/plain; charset=utf-8`. Any other format is `400 bad_format` | as above |
-| `/api/game/{key}/events` | `{ key, events: GameEvent[] }`: every event so far, in `seq` order | as above |
+| `/api/game/{key}/events` | `{ key, observed, freshUntil, events: GameEvent[] }`: every event so far, in `seq` order, from a fresh source check | as above |
 | `/api/game/{key}/stream` | Server-sent events (below) | `no-store` |
 | `/api/health` | `{ ok, time, adapters: [{ id, ok, checked }], profiles: { sweep_age_s, rows_today } }`: each source's last slate read and the profile store's sweep/write counters. Profile values are never included | `no-store` |
 | `/data/sources.json` | The source registry index (a static file) | |
 
 Public board, game and event snapshots may be reused at the same Cloudflare location for the lifetime above. A cache
-hit still spends the per-client admission and keeps the original observation time; `Age` counts against the original
-cache lifetime, which is never renewed. Authentication headers, cookies and unrecognized query options bypass this cache. Streams, health,
+hit still spends the per-client admission and keeps the original observation time and deadline; `Age` counts against
+the original cache lifetime, which is never renewed. `x-shortstop-observed` and `x-shortstop-fresh-until` carry the same
+metadata for text and other current routes. Less than one whole second of freshness means `no-store`; final status
+never grants a day of reuse. Authentication headers, cookies and unrecognized query options bypass this cache. Streams, health,
 profiles, questions and registry reads are not cached here. Cache eviction falls back to the normal object request.
 
 **The slate date** is the UTC date of "now minus ten hours", so a night game stays on its evening's slate. A slate is
@@ -129,7 +146,7 @@ address and no stack trace is ever in one. The tool routes answer differently ([
 | 400 | `bad_date`, `bad_format` | As above |
 | 404 | `not_found` | No such route, a key that is not taken, or a game the source says it does not have |
 | 405 | `method_not_allowed` | Not `GET` or `HEAD` |
-| 502 | `source_down` | The source did not answer and nothing is held to answer with |
+| 502 | `source_down` | No successfully checked, unexpired source copy is available |
 | 503 | `busy` | A game already has 200 listeners, or 3 from this client (`Retry-After: 30`), or a slate could not be had and two callers already wait for it (`Retry-After: 15`) |
 | 503 | `unavailable` | Shortstop itself could not answer |
 
@@ -185,7 +202,8 @@ characters removed, links removed (the only address shown is the source's own pa
 | `text` | A block at most 72 columns wide for a terminal or a code block: the teams and score, the rink with the newest shots and goals marked, or the diamond with the runners, count, batter, pitcher and last pitch, the line score by inning, the newest five plays quoted, and the source |
 | `md` | Markdown for a chat app: the status, a score table (shots on goal in hockey, runs by inning in baseball), the situation as a list, the newest eight plays as a quotation, and the source as a link |
 
-A stale state says so first: `SOURCE NOT ANSWERING, OLD DATA.` and, for example, `LIVE when last read`.
+Public current-data routes do not render an expired state with an old-data warning: they return an unavailable error.
+Explicit recorded or paused views stay dated and labelled historical.
 
 Every render lists the visiting team first, as the score does ("FLA 3 at PHI 3"). Hockey strength is the one field
 the model orders the other way (home first), so the renders name uneven counts by team in the visitors-first order
@@ -196,12 +214,13 @@ a count of skaters is not shown.
 
 | Event | Data | When |
 |---|---|---|
-| `state` | `GameState` | Once, on connect |
-| `patch` | `Patch` | Whenever something changed |
-| `ping` | `{ observed }` | After 15 seconds with no other message |
+| `state` | Fresh `GameState`, including `observed` and `freshUntil` | On connect, and full fresh recovery after unavailability |
+| `patch` | Fresh `Patch`, including `observed` and `freshUntil` | Whenever source facts changed |
+| `ping` | `{ observed, freshUntil }` from the actual successful read | Immediately after a successful read, even when facts did not change; also after 15 seconds with no other message, retaining the same deadline |
+| `unavailable` | Fixed error/message/retry metadata, no game facts | Current state cannot be verified or its successful-read deadline expires |
 | `end` | `{ observed }` | Once the game is over for good (below). The stream closes right after it, and the event carries `retry: 3600000`, so a browser's `EventSource` left open waits an hour before it connects again. A stream opened on a game already over is the `state` and the `end`, closed at once |
 
-A **patch** carries every game field again (`observed`, `phase`, `clock`, `clockSeconds`, `clockRunning`,
+A **patch** carries every game field again (`observed`, `freshUntil`, `phase`, `clock`, `clockSeconds`, `clockRunning`,
 `breakSeconds`, `period`, `score`, `situation`, `eventCount`, `lag`, `stale`) and the events only as far as they
 changed:
 
@@ -214,8 +233,10 @@ same `id` (or adding it), and ordering by `seq`. A client that holds only the 80
 older events that moved; it can add them or drop them. A client that reconnects gets a fresh `state` and should
 replace what it held with it (and fetch `/events` if it needs the older ones).
 
-A read time or a lag that moves on its own is not news: a read that changes nothing else sends nothing. A failed read
-sends nothing either, except the one that makes the state stale, which sends a patch with `stale: true`.
+A successful unchanged read sends a `ping` with its actual observation and deadline. A timer-only heartbeat repeats
+those values; transport activity never invents a successful read. When no valid current copy remains, the stream sends
+fact-free `unavailable`, never a stale full patch. A failed read cannot extend the old deadline. Recovery sends a full fresh `state` so a client cannot combine new validity
+with old plays, scores or situations. Clients hide expired facts even if no further event arrives.
 
 Limits: 200 listeners per game, 3 from one client (one address, or one IPv6 /64) and 12 from one IPv6 /48, then
 `503 busy`. A listener that falls 32 messages behind is closed; it can connect again. A stream is held 15 minutes at
@@ -227,25 +248,28 @@ stream keeps the game's room awake, and an awake room is billed by the second. T
 chat app holds its stream only while it is on screen, the game is under way or about to start, and someone touched the
 view in the last 15 minutes ([mcp.md](mcp.md#the-live-view)); a client of your own should be as sparing.
 
-A `ping` goes to every listener after 15 seconds in which they were sent nothing. A new listener's `state` is sent to
-that listener only, so it does not put off the others' ping.
+A heartbeat goes to every listener after 15 seconds in which they were sent nothing, only while its underlying state
+is still fresh. It retains the successful read's original deadline. A new listener's `state` goes to that listener
+only, so it does not put off the others' heartbeat.
 
 ## What is read when
 
-- **The board** reads each adapter's slate for a date at most once in 15 seconds, or at the source's own pace when its
-  cache headers ask for longer (at most a minute). Reads of one adapter run one at a time, at least 2 seconds apart
+- **The board** ordinarily checks an adapter's slate for a date every 15 seconds, adjusted to source pace and the
+  successful copy's freshness deadline, at most a minute. A healthy check can run sooner when that deadline is shorter;
+  mandatory source pauses still apply. Reads of one adapter run one at a time, at least 2 seconds apart
   whatever their dates, so last night's slate asked a moment after today's is read 2 seconds later, not 15. A list
   read within its gap is answered at once. An older one is read again when the adapter's turn is free (the caller
-  waits for that read) and answered as it is when the turn is taken. A date with nothing held waits its turn, with at
-  most two callers in line; a third is answered `busy` with the seconds until the line clears. A failed read keeps
-  the last good list, doubles the gap, up to a minute, and holds every date of that adapter for it.
-  `/api/health` and the check of a key nobody has listed look at the current slate at the same pace. A list shown
-  two minutes after its last good read is named in the answer's `stale`.
+  waits for that read) and answered only if still fresh after the wait. A date with nothing usable waits its turn, with at
+  most two callers in line; a third is answered `busy` with the seconds until the line clears. A failed read doubles
+  retry timing, up to a minute, without extending an earlier success. Only unexpired lists are included; unavailable
+  adapters go in `missing`. If none is fresh, the board returns an error rather than old entries or a misleading empty
+  slate. `/api/health` and the check of a key nobody has listed use the same source pace.
 - **A game's room** reads its source only while someone listens to the stream, or when a snapshot (`/api/game/{key}`,
   its `/events`, a text format) is asked for and what it holds is older than its wait. The wait is the adapter's cadence
-  for the phase or the source's own pace (its cache `max-age`, or a wait hint in the answer), whichever is longer,
-  never under 3 seconds and never over 60, unless robots.txt demands a longer gap. Each failed read in a row doubles
-  it, up to 60. Both adapters' cadences:
+  for the phase or the source's own pace, bounded to 3–60 seconds for successful-copy freshness. Retry timing is
+  separate: failures back off and mandatory source/robots pauses can outlast freshness, leaving data unavailable.
+  A healthy scheduled read may run at a shorter freshness deadline; it never overrides a mandatory pause.
+  Both adapters' cadences:
   3 s live, 10 s in a break, 30 s before the start, 300 s otherwise (so 60 s, the most a room waits).
 - **Baseball's push channel.** While a room has stream listeners, it also listens on
   [MLB's Gameday channel](wss://ws.statsapi.mlb.com/api/v1/game/push/subscribe/gameday/{gamePk}). A message names a feed
@@ -269,15 +293,21 @@ that listener only, so it does not put off the others' ping.
   read**, once a minute while it is asked, and sends any correction as a patch. A read that is no longer final starts
   the ten minutes again. A game first read as final twelve hours or more after its scheduled start is long over and
   ends at once. When the game is over for good the room stores it (its state, and its events in rows of 200), sends
-  `end`, and never reads the source for it again; only then is a snapshot cached for a day.
+  `end`, and releases the held stream and push channel. The archive preserves history, not permanent freshness:
+  requests after its deadline revalidate on demand, with at most a 60-second successful-copy window and the same
+  mandatory source pauses. There is no forever-fresh final or 24-hour final API cache.
 - **A registry read** (`read_sports_source`, and `/api/source/{id}/{endpoint}`) reads one endpoint that the
   registry lists (`https://shortstop.sh/data/registry.json`, written from [`sources/`](../sources/README.md)), its
   address built from typed parameters, never taken from a caller. Every one goes through one reader object, so its
   pace and budget hold for every caller at once:
   - **A held copy first.** The source's `s-maxage` (else `max-age`), less its upstream `Age` or apparent age from
     `Date`, is a hard freshness bound. With no explicit lifetime, the default is the longest of 30 seconds, the
-    endpoint's cadence and the robots.txt crawl delay, capped at an hour. `no-store`, `no-cache`, `private` and cookie
-    responses are not reused. Each answer keeps its original read time and age (`lag.basis` `cache`).
+    endpoint's cadence and the robots.txt crawl delay, capped at an hour; upstream age consumes that default too.
+    Body-read time consumes freshness rather than restarting it. An `Expires` header applies when no explicit max-age
+    is present. Invalid/future timestamps or already-aged-out responses fail closed. `no-store`, `no-cache`, `private`
+    and cookie responses are not reused. A freshly validated zero-TTL response may answer its own bounded request once.
+    Internal replies carry exact `readAt`, `expiresAt` and `reusable`; MCP exposes `as_of`, `fresh_until` and `reusable`.
+    Each reusable answer keeps its original read time and age (`lag.basis` `cache`).
     The reader holds at most 200 copies and 24 MiB of weighted text/JSON in memory, dropping the least recently used.
     Public source copies may also survive an idle Reader's eviction in the Cache API at that Cloudflare data center;
     addresses built from caller values stay in memory only. This is best-effort caching: eviction or a different
@@ -285,11 +315,11 @@ that listener only, so it does not put off the others' ping.
     at every redirect hop. Read copies never enter Durable Object storage; robots, refusals, host pauses and aggregate admission counts do.
   - **One read at a time to a host**, at least a second apart, or longer when the site's robots.txt asks
     (`Crawl-delay`, `Request-rate`) or the registry lists a crawl delay for the source. A wait of up to five seconds is
-    waited out; a longer one is answered `busy` with how long, or with the held copy.
+    waited out; a longer one is answered `busy` with how long. No expired copy is substituted.
   - **A budget for every host together:** at most 20 reads a minute and 10,000 a day, counted from 00:00 UTC, its
     robots.txt reads included. The aggregate day count and bounded rolling-minute timestamps survive Reader eviction;
     they contain no caller identifier. A storage failure stops new upstream reads. When the budget is spent the
-    answer is a permitted held copy with its age, else `busy`.
+    answer is an already-fresh reusable copy, else `busy`. Backoff, a failed read or eviction cannot renew it.
   - **Visiting hours.** Outside a robots.txt `Visit-time` window nothing is read: `busy` until the window opens.
   - **Refusals are kept a day, as wide as they were meant.** A challenge page, or a usage preference in a response
     header, holds the whole host and source for 24 hours. A `401`, `403` or `451`, or a sign-in page or redirect, holds
@@ -313,8 +343,9 @@ address or address-derived tag is written to the Reader's store.
 - **One reader.** A game's room reads its source once per wait no matter how many people are watching, or once for
   the newest change named by its push channel (at least 3 seconds between reads), and only while someone is watching
   or asking. Nobody watching and nobody asking means no reads or held source channel.
-- **The source sets the pace.** A poll waits out the source's cache lifetime. A change its own push channel names can
-  supersede that lifetime; it never supersedes a robots.txt delay.
+- **The source sets mandatory limits.** Cache hints guide normal polling, and a healthy check can revalidate at a
+  shorter freshness deadline. A change its own push channel names can supersede a cache lifetime; neither path
+  overrides robots.txt delays, source refusals or mandatory retry pauses.
 - **One honest user agent**, `ShortstopBot/0.1 (+https://shortstop.sh/bot)`, and only hosts that the
   [registry](../sources/README.md) lists as usable: `https` on the default port, no credentials in the address, and
   every redirect held to the same list (at most three). The reader of registry endpoints holds each read to the
@@ -372,8 +403,8 @@ and no source is read twice for the same moment.
    swaps plays ([`worker/test/core-events.test.ts`](../worker/test/core-events.test.ts)).
 2. **The clock in an intermission.** Done: `breakSeconds`, the break's own time, in the `break` phase only. The game
    clock stays null there, and the text renders say "12:31 left in the break" and never show a game clock in a break.
-3. **Reading after the first final read.** Done: ten more minutes of reads, then the game is stored (above). Snapshots
-   of a final that may still change are cached for two seconds, not a day.
+3. **Reading after the first final read.** Done: the correction window, then archiving and on-demand revalidation
+   (above). Final snapshots use at most two seconds of API reuse within the original freshness deadline, never a day.
 4. **Event text that the adapter writes.** Done: `GameEvent.text` says it is the source's sentence where there is
    one, else written by the adapter from the source's fields.
 5. **Strength and empty net.** Done: written down in `model.ts` and above (home first, extra attacker counted, the

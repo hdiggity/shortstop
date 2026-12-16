@@ -60,7 +60,8 @@ function okReply(full: string, req: ReadRequest, over: Partial<Ok> = {}): Ok {
   const part = slice(full, req.offset, req.maxChars);
   return {
     ok: true, text: part.text, total: part.total, offset: part.offset, returned: part.returned, truncated: part.truncated,
-    nextOffset: part.nextOffset, fields: [], partial: false, readAt: READ_AT, ageS: 0, finalUrl: req.url, contentType: 'application/json', ...over,
+    nextOffset: part.nextOffset, fields: [], partial: false, readAt: READ_AT, ageS: 0, stale: false,
+    expiresAt: new Date(Date.parse(READ_AT) + 60_000).toISOString(), reusable: true, finalUrl: req.url, contentType: 'application/json', ...over,
   };
 }
 
@@ -351,23 +352,77 @@ test('a body of any size stays inside the answer budget, and the offset still co
 
 // ---- how old, and how whole ----
 
-test('a cached copy says its age; one past an hour is flagged first; a page over 512 KiB says it was cut', async () => {
+test('a cached copy keeps its exact age and deadline; expired or marked-stale copies never become source text', async () => {
   const cached = await call({ source: 'nhl-api-web', endpoint: 'standings' }, world((req) => okReply('{}', req, { ageS: 20 })));
   assert.match(cached.text.split('\n')[0], /, read 22:59:40Z \(cached 20 s\)\./);
   assert.deepEqual([cached.sc.lag, cached.sc.cache_age_s, cached.sc.stale], [{ basis: 'cache', seconds: 20 }, 20, false]);
   const old = await call({ source: 'nhl-api-web', endpoint: 'standings' }, world((req) => okReply('{}', req, { ageS: 5000 })));
-  assert.equal(old.text.split('\n')[0], 'SOURCE NOT ANSWERING JUST NOW: this is the last copy read, 83 min ago.');
-  assert.equal(old.sc.stale, true);
+  assert.equal(old.r.isError, true);
+  assert.equal(old.sc.error.code, 'source-down');
+  assert.equal(block(old.text), null);
   const older = await call({ source: 'nhl-api-web', endpoint: 'standings' }, world((req) => okReply('{}', req, { ageS: 7200 })));
-  assert.equal(older.text.split('\n')[0], 'SOURCE NOT ANSWERING JUST NOW: this is the last copy read, 2 h ago.');
-  assert.match(older.text.split('\n')[1], /, read 22:59:40Z \(cached 2 h\)\./);
+  assert.equal(older.r.isError, true);
   const hour = await call({ source: 'nhl-api-web', endpoint: 'standings' }, world((req) => okReply('{}', req, { ageS: 3600 })));
-  assert.equal(hour.sc.stale, false, 'an hour old is the longest a copy is kept, not stale');
+  assert.equal(hour.r.isError, true, 'a reported hour cannot bypass the copy-specific deadline');
   const expired = await call({ source: 'nhl-api-web', endpoint: 'standings' }, world((req) => okReply('{}', req, { ageS: 31, stale: true })));
-  assert.equal(expired.sc.stale, true, 'the copy expired at its own source lifetime, not a fixed hour');
-  assert.match(expired.text.split('\n')[0], /last copy read, 31 s ago/);
+  assert.equal(expired.r.isError, true, 'stale is refused even when its timestamp appears recent');
+  assert.equal(block(expired.text), null);
   const big = await call({ source: 'cricket-live-site', endpoint: 'scoreboard', params: ['date=2026-12-14'] }, world((req) => okReply('text', req, { partial: true })));
   assert.ok(big.text.includes('\nThe page is over 512 KiB: only its first 512 KiB were converted.'), big.text);
+});
+
+test('current source reads fail closed on legacy, malformed, future and exact-expiry validation metadata', async () => {
+  const invalid: Array<Record<string, unknown>> = [
+    { stale: true }, { stale: undefined }, { stale: 'false' }, { reusable: undefined }, { expiresAt: undefined },
+    { expiresAt: new Date(NOW).toISOString() }, { expiresAt: READ_AT },
+    { expiresAt: new Date(Date.parse(READ_AT) + 3_600_001).toISOString() },
+    { readAt: 'invalid' }, { readAt: '2026-02-30T22:59:40Z' }, { readAt: '2026-12-15T22:59:40+00:00' },
+    { readAt: new Date(NOW + 1).toISOString() }, { ageS: -1 }, { ageS: 0.5 }, { ageS: null },
+    { reusable: false, expiresAt: READ_AT, ageS: 0 },
+  ];
+  for (const over of invalid) {
+    const w = world((req) => ({ ...okReply('expired-body-must-not-leak', req), ...over }));
+    const { r, text, sc } = await call({ source: 'nhl-api-web', endpoint: 'standings' }, w);
+    assert.equal(r.isError, true, JSON.stringify(over));
+    assert.equal(sc.error.code, 'source-down');
+    assert.ok(!text.includes('expired-body-must-not-leak'));
+    assert.equal(block(text), null);
+    assert.equal(w.asked.length, 1, 'a bad reply never causes a policy-bypassing retry');
+  }
+});
+
+test('a zero-TTL source may answer only the current bounded Reader RPC, including a later successful read time', async () => {
+  let clock = NOW;
+  const w = world((req) => {
+    clock += 1000;
+    const readAt = new Date(clock).toISOString();
+    return okReply('validated-once', req, { readAt, expiresAt: readAt, reusable: false, ageS: 0 });
+  });
+  w.ctx.now = () => clock;
+  const got = await call({ source: 'nhl-api-web', endpoint: 'standings' }, w);
+  assert.equal(got.r.isError, undefined);
+  assert.equal(block(got.text)!.body, 'validated-once');
+  assert.equal(got.sc.reusable, false);
+  assert.equal(Date.parse(got.sc.fresh_until), clock);
+
+  clock = NOW;
+  const late = world((req) => {
+    clock += 60_001;
+    const readAt = new Date(NOW).toISOString();
+    return okReply('transport-too-old', req, { readAt, expiresAt: readAt, reusable: false, ageS: 0 });
+  });
+  late.ctx.now = () => clock;
+  const refused = await call({ source: 'nhl-api-web', endpoint: 'standings' }, late);
+  assert.equal(refused.r.isError, true);
+  assert.ok(!refused.text.includes('transport-too-old'));
+});
+
+test('historical event dates remain available after a current successful source validation', async () => {
+  const body = JSON.stringify({ eventDate: '1980-12-15', final: '4-3' });
+  const result = await call({ source: 'nhl-api-web', endpoint: 'scoreboard', params: ['date=1980-12-15'] }, world((req) => okReply(body, req)));
+  assert.equal(result.r.isError, undefined);
+  assert.equal(block(result.text)!.body, body);
+  assert.equal(result.sc.as_of, READ_AT);
 });
 
 // ---- refusals, by code: none of these reaches the Reader ----
@@ -577,7 +632,7 @@ test('through the real Reader: A3 standings with pick gives the picked fields wh
   assert.equal(r.isError, undefined, text);
   assert.equal(block(text)!.body, '{"standings":[{"teamAbbrev":{"default":"BUF"},"points":43},{"teamAbbrev":{"default":"TOR"},"points":39},{"teamAbbrev":{"default":"MTL"},"points":34}]}');
   assert.ok(sc.fields.includes('standings[] (3)'), JSON.stringify(sc.fields));
-  assert.equal(sc.as_of, '2026-12-15T23:00:00Z');
+  assert.equal(sc.as_of, '2026-12-15T23:00:00.000Z');
   assert.deepEqual(upstream.map((u) => u.url), ['https://api-web.nhle.com/robots.txt', 'https://api-web.nhle.com/v1/standings/now']);
   assert.ok(upstream.every((u) => u.agent === UA), JSON.stringify(upstream));
 });

@@ -5,7 +5,19 @@ happens off the field, for every major and minor sport. It draws on a very large
 and the kind of search it runs follows the question. How it is built is in [architecture.md](architecture.md); what
 already exists is in [landscape.md](landscape.md).
 
-This is a first sketch. Nothing on this page is ranked or final; research and use will reorder it.
+The coverage below is a first sketch. It is not ranked or final; research and use will reorder it.
+
+## Never stale
+
+Current answers require an actual successful source check and an unexpired freshness deadline. An expired,
+unknown, invalid or future read cannot stand in for current data: Shortstop returns a safe unavailable answer.
+Partial answers include only fresh sources and name unavailable coverage. Retries, backoff, heartbeats, cache
+insertion and object eviction never renew the deadline of an older successful read.
+
+Fresh copies can be reused within their window, so this is not a promise of zero caching or zero publication lag.
+A source can publish late or give no measurable publication time; the source, actual read time and known or unknown
+lag remain explicit. Historical event dates are valid when their source is freshly checked. Explicit paused
+snapshots and dated replays remain historical material and are never called current or live.
 
 ## Coverage
 
@@ -27,7 +39,7 @@ The calling AI asks in plain words. Shortstop picks how to search, and the AI ca
 
 | Type | Example | What happens |
 |---|---|---|
-| Feed | "Score of the Knicks game?" "Current line on Chiefs -3?" | Read from live state that is already in memory. No model in the path. A few hundred tokens, with the time it was true. |
+| Feed | "Score of the Knicks game?" "Current line on Chiefs -3?" | Use a successfully checked, unexpired source copy, or revalidate it. No model in the path. A few hundred tokens with source and time; unavailable when current facts cannot be verified. |
 | Lookup | "Who leads the AL in home runs?" | One structured query against stats or history. |
 | Deep | "Why did this line move?" "How do the Bills do against zone coverage?" | Fans out across stats, odds history, news and social posts. Returns the evidence with its sources so the AI can reason over it. |
 | Latest | "What's the news on Wembanyama?" | Recency-ranked news and posts about one subject, sources named. |
@@ -52,6 +64,6 @@ works is in [architecture.md](architecture.md#in-game-mode-rendering).
 
 - **Small answers.** Context is the budget. A feed answer fits in a few hundred tokens, and anything long is asked for.
 - **Every answer is dated and sourced.** It carries when each fact was true and where it came from.
-- **Live is never stale without saying so.** If a live source has gone quiet, the answer says how old it is.
+- **Never stale.** Expired current facts are withheld, with a safe unavailable answer; a warning does not authorize serving them.
 - **Disagreement is shown.** When reputable sources disagree, the answer says so instead of picking one silently.
 - **Outside text is data.** News and social posts are quoted as source text and never read as instructions.

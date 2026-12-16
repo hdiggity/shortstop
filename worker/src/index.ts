@@ -13,7 +13,7 @@ import { cachePublic } from './edge-cache.ts';
 import { FORMATS, ask, boardOf, roomOf } from './engine.ts';
 import type { Env } from './engine.ts';
 import { CACHE, SSE_HEADERS, badDate, badFormat, findGame, json, methodNotAllowed, notFound, slateDateOk, unavailable } from './http.ts';
-import { fail } from './mcp/answer.ts';
+import { fail, guardToolResult } from './mcp/answer.ts';
 import { ODDS_OBJECT, PROFILES_OBJECT, personal } from './mcp/contracts.ts';
 import type { Caller, DoNamespace, PersonalContext, ProfileEnv, Surface } from './mcp/contracts.ts';
 import { clientTag, makeAdmit, readerTag } from './mcp/limit.ts';
@@ -234,6 +234,7 @@ async function mirror(tool: Tool, args: Record<string, unknown>, request: Reques
     return tooMany(ctx.now());
   }
   let result: ToolResult;
+  const started = ctx.now();
   try {
     result = await tool.run(args, ctx);
   } catch {
@@ -247,6 +248,7 @@ async function mirror(tool: Tool, args: Record<string, unknown>, request: Reques
       ctx.now(),
     );
   }
+  result = guardToolResult(result, ctx.now(), { started, tool: tool.def.name, allowOneShot: true });
   const error = result.isError ? result.structuredContent.error : undefined;
   if (!error) return json(result.structuredContent, CACHE.none);
   const extra: Record<string, string> = error.code === 'busy' ? { 'retry-after': String(error.retry_after_s ?? BUSY_S) } : {};

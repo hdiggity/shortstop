@@ -6,6 +6,7 @@
 import { adapters } from './adapters/index.ts';
 import { badDate, badFormat, findGame, notFound, slateDateOk } from './http.ts';
 import type { GameEvent, GameRef, GameState } from './model.ts';
+import { guardFreshResponse } from './freshness.ts';
 
 /** A Durable Object namespace, as far as the engine uses one: an object by name, asked by address. */
 export interface Objects {
@@ -29,11 +30,12 @@ export const FORMATS: ReadonlySet<string> = new Set<Format>(['line', 'text', 'md
 /** The board for one slate date, as GET /api/board answers it. */
 export interface Slate {
   observed: string;
+  freshUntil?: string;
   date: string;
   games: GameRef[];
   /** Adapters with no list to show this time. */
   missing: string[];
-  /** Adapters whose list is the last good one, two minutes old or more: their source has not answered since. */
+  /** Retained for compatibility; expired adapters are omitted and named in missing. */
   stale: string[];
 }
 
@@ -83,9 +85,9 @@ async function listed(key: string, board: Stub): Promise<boolean> {
 
 /** The slate: the current one, or the one for `date` (YYYY-MM-DD, within seven days of it). */
 export async function getBoard(env: Env, date?: string): Promise<Slate> {
-  if (date === undefined) return answer(await boardOf(env).fetch('https://board/slate'));
+  if (date === undefined) return answer(await guardFreshResponse(await boardOf(env).fetch('https://board/slate')));
   if (!slateDateOk(date, Date.now())) return answer(badDate());
-  return answer(await boardOf(env).fetch(`https://board/slate?date=${date}`));
+  return answer(await guardFreshResponse(await boardOf(env).fetch(`https://board/slate?date=${date}`)));
 }
 
 /** A game right now, with its newest 80 events. */
@@ -100,7 +102,7 @@ export async function getGameText(env: Env, key: string, format: Format): Promis
 }
 
 /** Every event of a game so far, in seq order. */
-export async function getEvents(env: Env, key: string): Promise<{ key: string; events: GameEvent[] }> {
+export async function getEvents(env: Env, key: string): Promise<{ key: string; observed: string; freshUntil?: string; events: GameEvent[] }> {
   return answer(await ask(env, key, 'events'));
 }
 
@@ -118,7 +120,7 @@ export async function ask(env: Env, key: string, view: 'state' | 'events' | 'str
   if (!room) return notFound();
   const query = new URLSearchParams(format === undefined ? { key } : { key, format });
   if (client) query.set('client', client);
-  return room.fetch(`https://room/${view}?${query}`);
+  return guardFreshResponse(await room.fetch(`https://room/${view}?${query}`));
 }
 
 /** The body of a good answer, or the answer's error as an EngineError. */

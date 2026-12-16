@@ -9,6 +9,12 @@ It is one MCP server, `https://shortstop.sh/mcp`. Sports tools need no sign-in o
 favourite teams and display settings across apps; only its four tools need a connection. The same functionality is
 available over plain HTTP.
 
+**Never stale.** Current sports answers require a successful source check and an unexpired freshness deadline.
+If freshness is expired, unknown or invalid, Shortstop returns a safe unavailable answer instead of old facts.
+Partial answers contain only fresh sources and name missing coverage. Reuse within the deadline is allowed;
+this does not promise zero publication lag, which may be unknown. Historical records can be freshly checked,
+and explicit paused snapshots and dated replays are labelled historical, never current.
+
 ## Connect
 
 Any app that takes a remote MCP server needs only the address. In Claude Code:

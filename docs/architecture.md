@@ -22,6 +22,24 @@ answered. [landscape.md](landscape.md) has the detail.
 
 ## Shape
 
+### Never stale
+
+A current answer requires an actual successful source read under an unexpired deadline. Missing, malformed, future
+or expired freshness metadata fails closed, including replies from an older deployment. Partial answers contain
+only fresh sources and identify unavailable coverage. A source catalogue's dated checks describe the catalogue;
+they do not prove an endpoint is available now.
+
+Engine game, slate, patch and successful-read ping data carry `observed` and `freshUntil`, at most 60 seconds apart.
+The Reader instead carries exact `readAt`, `expiresAt` and `reusable` metadata, with source-dependent reuse capped
+at an hour. Source `Date`, `Age` and body-read time consume that window. A just-validated zero-TTL response may
+answer its own request once and is never held for another call. Retry timing, backoff, pings, cache insertion,
+edge hits and object eviction never move an older successful read's deadline.
+
+Final results also revalidate on demand after expiry; archiving is not permanent freshness. Source refusals and
+mandatory pauses still apply, so current data can be unavailable while another read is forbidden. Reuse within a
+valid window avoids unnecessary reads. Publication lag may be unknown: this is neither a zero-lag nor a zero-cache
+promise. Freshly checked historical queries remain valid, while explicit paused snapshots and replays stay dated.
+
 ```
 sources --> adapters: stream | poll | crawl | bulk --> observation log --> identity --> fusion
                                                                                           |
@@ -143,7 +161,7 @@ Every store sits behind an interface, so one box can run it all at the start and
 3. **Type:** feed, lookup, deep, latest or follow. Rules decide the clear cases; a small model decides the rest. The
    caller can force a type.
 4. **Plan and run:**
-   - **Feed** reads live state only, with no model in the path.
+   - **Feed** reads validated, unexpired live state, revalidating when needed; no model is in the path.
    - **Lookup** is one structured query against history or the graph.
    - **Deep** runs several queries at once across stats, odds history, documents and the graph, fetches cold sources on
      demand within a time limit, and returns the evidence for the calling AI to reason over.
@@ -153,13 +171,15 @@ Every store sits behind an interface, so one box can run it all at the start and
 
 ## The answer contract
 
-Every answer has the same shape, whichever search type produced it. This is `get_game` on a live NHL game:
+Every answer has the same shape, whichever search type produced it. This is a dated, illustrative `get_game` shape,
+not a current game response:
 
 ```json
 {
   "type": "feed",
   "answer": "LIVE: FLA 1 at PHI 3, 2nd 08:34. 5v5. Shots FLA 13, PHI 14. Last: \"Faceoff won by Noel Acciari against Ale...\". NHL, feed written 00:49:56Z. Address: https://www.nhl.com/.",
   "as_of": "2026-12-15T00:49:58Z",
+  "fresh_until": "2026-12-15T00:50:01Z",
   "stale": false,
   "lag": { "basis": "source-stamp", "seconds": 2 },
   "sources": [{ "id": "nhl-api-web", "name": "NHL", "url": "https://www.nhl.com/", "read_at": "2026-12-15T00:49:58Z" }],
@@ -173,8 +193,10 @@ Every answer has the same shape, whichever search type produced it. This is `get
 |---|---|---|
 | `type` | always | `feed`, `slate`, `plays`, `drawing`, `sources`, `read`, `handoff` (another tool can answer it; `next` names the call) or `error` |
 | `answer` | always | The whole quotable answer, source and time included. Over MCP it is identical to the result's `content[0].text`, so a client that reads only one of the two still gets all of it |
-| `as_of` | always | ISO 8601 UTC time the answer was true: when the source was read |
-| `stale` | always | True when the source has stopped answering and this is its last good read. The text then starts with `SOURCE NOT ANSWERING` |
+| `as_of` | always | ISO 8601 UTC source-read time for successful sports data; catalogue/error/profile answers use their labelled build, reply or store-read time |
+| `stale` | always | Compatibility marker. Current-data successes are false and also require valid freshness metadata; marked-stale or expired facts become unavailable errors |
+| `fresh_until` | current sports data | Immutable source deadline. Engine game/slate answers use at most 60 seconds from the actual read; registry reads use the Reader's source-dependent bound, at most an hour |
+| `reusable` | registry reads and composed reads | Whether the validated source response may be held. False means the current bounded RPC only, with `fresh_until` equal to its read time |
 | `sources` | always | Who said it: `id`, `name` and `url`, with `tier` and `read_at` where known. For a registry read, `url` is the exact address read. For a game, it is the address the engine names for the source (`https://www.nhl.com/`), because the engine never exposes the feed address it read |
 | `lag` | when known | `{ basis, seconds }`: how far behind the play the answer is, with `event-wall`, `source-stamp` and `none` as [live.md](live.md#how-far-behind) defines them, and `cache` for a registry read answered from a held copy (`seconds` is the copy's age) |
 | `next` | when there is one | The call to make next and when: `{ after_s, tool, arguments, why }`, every part but `why` optional. A live game says to ask again in 10 seconds; a finished one has none |
@@ -195,7 +217,7 @@ supports:
 
 | Level | Where | How |
 |---|---|---|
-| Widget | Clients that draw MCP App views (Claude on the web, desktop and phone, ChatGPT, VS Code inline) | `show_game` links the view `ui://shortstop/game-v1.html`: a small live scoreboard and field |
+| Widget | Clients that draw MCP App views (Claude on the web, desktop and phone, ChatGPT, VS Code inline) | `show_game` links the view `ui://shortstop/game-v2.html`: a small live scoreboard and field |
 | Markdown | Chat apps | `format: "md"`: a table and the situation as a list |
 | Terminal | Terminals and coding harnesses | `format: "text"`: a 72-column block with the rink or the diamond |
 | Plain | Everywhere else | `format: "line"`: one line of text |
@@ -226,8 +248,8 @@ NYY 3  BOS 2   Top 7   1 out   2-1
   on demand. Cost follows attention, not catalogue size.
 - **Partitions** by competition keep a busy league from slowing a quiet one.
 - **Peaks** are planned for, not averaged: big event days can run about 20 times normal volume.
-- **Each source has a circuit breaker.** One failing source slows nothing else, and its data is marked stale, never
-  silently old.
+- **Each source has a circuit breaker.** One failing source slows nothing else; its expired facts are withheld,
+  rather than served with a warning.
 
 ## Terms, keys and open source
 

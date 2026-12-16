@@ -13,7 +13,7 @@ export interface RateLimit { limit(options: { key: string }): Promise<{ success:
 export interface McpEnv extends Env {
   READER: ReaderNamespace; CALLS?: RateLimit; CALLS_WIDE?: RateLimit; MCP_REGISTRY_AUTH?: string; BOT_SIGNING_JWK?: string;
 }
-export const GAME_VIEW_URI = 'ui://shortstop/game-v1.html';
+export const GAME_VIEW_URI = 'ui://shortstop/game-v2.html';
 export const VIEW_META_KEY = 'shortstop/view';
 export const MCP_URL = 'https://shortstop.sh/mcp';
 

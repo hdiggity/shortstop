@@ -57,6 +57,8 @@ export interface GameRef {
   source: SourceRef;
   /** When Shortstop read the source, ISO UTC. */
   observed: string;
+  /** Current facts are usable only before this successful read's fixed ISO UTC deadline. */
+  freshUntil?: string;
 }
 
 /**
@@ -212,7 +214,7 @@ export interface GameState extends GameRef {
   /** How many events the game has had so far. */
   eventCount: number;
   lag: Lag;
-  /** True when the source has not answered within three times its cadence. */
+  /** True when the successful source read has expired; current routes never return such a state. */
   stale: boolean;
   markets?: MarketLine[];
 }
@@ -288,6 +290,8 @@ export interface Fetched {
   data: unknown;
   /** When Shortstop received the response, ISO 8601 UTC. */
   received: string;
+  /** Optional upstream-copy expiry; consumers may shorten, never extend it. */
+  freshUntil?: string;
   /**
    * Seconds before the source wants to be asked again: how long it says the response may be reused
    * (Cache-Control max-age), or the delay its robots.txt asks between requests when that is longer, or null.
@@ -316,6 +320,7 @@ export class SourceDown extends Error {}
  */
 export interface Patch {
   observed: string;
+  freshUntil?: string;
   phase: Phase;
   clock: string | null;
   clockSeconds?: number | null;

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, mock, test } from 'node:test';
 import { SourceDown } from '../src/model.ts';
 import type { GameRef } from '../src/model.ts';
 import { HOCKEY } from './fake-adapter.ts';
-import { first, second } from './two-sources.ts';
+import { adapters as testAdapters, first, second } from './two-sources.ts';
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -70,24 +70,90 @@ test('a source that has never answered is named in missing, and the other source
   assert.deepEqual([first.calls, second.calls], [[`board ${TODAY}`], [`board ${TODAY}`]]);
 });
 
-test('a source whose last good list is two minutes old is named in stale, not missing, and its games stay', async () => {
+test('an expired failed source is omitted as missing and retries cannot renew its list', async () => {
   first.slates.set(TODAY, [ONE]);
   second.slates.set(TODAY, [OTHER]);
   const b = board();
   const fresh = await slate(b);
   assert.deepEqual([keys(fresh), fresh.missing, fresh.stale], [[OTHER.key, ONE.key].sort(), [], []]);
 
-  // The second source stops answering. Under two minutes on, its list is old but not yet named stale.
+  // The second source stops answering; expired facts never survive in a current list.
   second.slates.set(TODAY, new SourceDown('feed.example.test answered 503'));
   mock.timers.tick(100_000);
   await settle();
   const soon = await slate(b);
-  assert.deepEqual([keys(soon), soon.missing, soon.stale], [[OTHER.key, ONE.key].sort(), [], []]);
+  assert.deepEqual([keys(soon), soon.missing, soon.stale], [[ONE.key], ['second'], []]);
 
   mock.timers.tick(21_000);
   await settle();
   const late = await slate(b);
-  assert.deepEqual([keys(late), late.missing, late.stale], [[OTHER.key, ONE.key].sort(), [], ['second']]);
-  // The board is as old as its oldest list: the second source's, read at the start.
-  assert.equal(late.observed, new Date(START).toISOString());
+  assert.deepEqual([keys(late), late.missing, late.stale], [[ONE.key], ['second'], []]);
+  assert.equal(late.observed, new Date(START + 121_000).toISOString());
+  assert.equal(second.calls.length, 2, 'backoff neither retries nor restores an expired list');
+});
+
+test('healthy short-lived lists revalidate at their boundary rather than the fifteen-second default', async () => {
+  first.slates.set(TODAY, [ONE]);
+  second.slates.set(TODAY, [OTHER]);
+  const b = board();
+  assert.equal((await slate(b)).freshUntil, new Date(START + 2000).toISOString());
+  mock.timers.tick(1999);
+  assert.deepEqual(keys(await slate(b)), [ONE.key, OTHER.key].sort());
+  assert.equal(first.calls.length, 1);
+  mock.timers.tick(1);
+  const next = await slate(b);
+  assert.deepEqual(keys(next), [ONE.key, OTHER.key].sort());
+  assert.equal(next.observed, new Date(START + 2000).toISOString());
+  assert.equal(next.freshUntil, new Date(START + 4000).toISOString());
+  assert.equal(first.calls.length, 2);
+});
+
+test('no successful list or source text escapes when every expired source fails', async () => {
+  first.slates.set(TODAY, [ONE]);
+  second.slates.set(TODAY, [OTHER]);
+  const b = board();
+  await slate(b);
+  first.slates.set(TODAY, new SourceDown('secret source detail'));
+  second.slates.set(TODAY, new SourceDown('secret source detail'));
+  mock.timers.tick(2000);
+  const response = await b.fetch(new Request(`https://board/slate?date=${TODAY}`));
+  assert.equal(response.status, 502);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal(/700001|700002|Flyers|secret source detail|games/.test(await response.text()), false);
+});
+
+test('a slow second source cannot launder a first list which expires while Promise.all waits', async () => {
+  first.slates.set(TODAY, [ONE]);
+  let firstReady = (): void => {};
+  const completed = new Promise<void>((resolve) => { firstReady = resolve; });
+  const fast = first.adapter.board;
+  mock.method(first.adapter, 'board', async (...args: Parameters<typeof fast>) => {
+    const result = await fast(...args);
+    firstReady();
+    return result;
+  });
+  const original = second.adapter.board;
+  mock.method(testAdapters.second, 'board', async (...args: Parameters<typeof original>) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    return original(...args);
+  });
+  second.slates.set(TODAY, [OTHER]);
+  const pending = slate(board());
+  await completed;
+  await settle();
+  mock.timers.tick(2500);
+  await settle();
+  const body = await pending;
+  assert.deepEqual([keys(body), body.missing], [[OTHER.key], ['fake']], JSON.stringify({ now: Date.now(), observed: body.observed, freshUntil: body.freshUntil,
+    games: body.games.map((game: GameRef) => ({ key: game.key, observed: game.observed, freshUntil: game.freshUntil })) }));
+  assert.equal(body.observed, new Date(START + 2500).toISOString());
+});
+
+test('malformed and future read times fail closed', async () => {
+  for (const observed of ['not a time', new Date(START + 1).toISOString()]) {
+    mock.method(first.adapter, 'board', async () => [{ ...ONE, observed }]);
+    second.slates.set(TODAY, new SourceDown('unavailable'));
+    const response = await board().fetch(new Request(`https://board/slate?date=${TODAY}`));
+    assert.equal(response.status, 502);
+  }
 });

@@ -211,6 +211,7 @@ test('the fetcher keeps a robots delay apart from a cache lifetime so a pushed r
   const robots = new RobotsBook(async () => ({ status: 200, text: 'User-agent: ShortstopBot\nAllow: /\nCrawl-delay: 12.5' }));
   mock.method(globalThis, 'fetch', async () => new Response('{}', { headers: { 'cache-control': 'max-age=30' } }));
   const got = await makeFetcher([HOST], { robots })(URL);
-  assert.equal(got.maxAge, 30);
+  assert.ok(got.maxAge !== null && got.maxAge > 0 && got.maxAge <= 30);
+  assert.equal(Math.round(got.maxAge * 1000), Date.parse(got.freshUntil!) - Date.parse(got.received));
   assert.equal(got.minGap, 12.5);
 });

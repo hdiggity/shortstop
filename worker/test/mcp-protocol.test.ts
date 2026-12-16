@@ -41,8 +41,8 @@ function answer(text: string, meta?: Record<string, unknown>): ToolResult {
   const result: ToolResult = {
     content: [{ type: 'text', text }],
     structuredContent: {
-      type: 'feed', answer: text, as_of: new Date(NOW).toISOString(), stale: false,
-      sources: [{ id: 'fake', name: 'Fake feed', url: 'https://example.com/' }],
+      type: 'feed', answer: text, as_of: new Date(NOW).toISOString(), fresh_until: new Date(NOW + 60_000).toISOString(), stale: false,
+      sources: [{ id: 'fake', name: 'Fake feed', url: 'https://example.com/', read_at: new Date(NOW).toISOString() }],
     },
   };
   if (meta) result._meta = meta;
@@ -76,7 +76,7 @@ const SERVER: McpServer = {
       def: { ...def('show_score', 'Show the score'), _meta: { ui: { resourceUri: VIEW_URI } } },
       async run(args) {
         runs.push({ tool: 'show_score', args });
-        return answer('Drawn.', { 'shortstop/view': { key: 'nhl.nhl.1' } });
+        return answer('Drawn.', { 'shortstop/view': { key: 'nhl.nhl.1', observed: new Date(NOW).toISOString(), freshUntil: new Date(NOW + 60_000).toISOString() } });
       },
     },
   ],
@@ -438,7 +438,7 @@ test('legacy end to end: initialize, initialized, list, call, resources, ping', 
   assert.deepEqual(result(await legacy('tools/list')), { tools: SERVER.tools.map((t) => t.def) }); // one page, no nextCursor
   // A tool's result goes out as the tool made it: no resultType, nothing added to _meta.
   assert.deepEqual(result(await legacy('tools/call', { name: 'get_score', arguments: { team: 'BOS' } })), answer('Score for BOS.'));
-  assert.deepEqual(result(await legacy('tools/call', { name: 'show_score' }))._meta, { 'shortstop/view': { key: 'nhl.nhl.1' } });
+  assert.deepEqual(result(await legacy('tools/call', { name: 'show_score' }))._meta, { 'shortstop/view': { key: 'nhl.nhl.1', observed: new Date(NOW).toISOString(), freshUntil: new Date(NOW + 60_000).toISOString() } });
   assert.deepEqual(result(await legacy('resources/list')), { resources: SERVER.resources });
   assert.deepEqual(result(await legacy('resources/templates/list')), { resourceTemplates: [] });
   assert.deepEqual(result(await legacy('resources/read', { uri: VIEW_URI })), { contents: [SERVER.read(VIEW_URI)] });
@@ -488,7 +488,7 @@ test('modern end to end: every result is complete and names the server in _meta;
   assert.equal('ttlMs' in call || 'cacheScope' in call, false);
   // A tool's own _meta (a view's state) stays beside the server's name.
   const shown = modernResult(await modern('tools/call', { name: 'show_score', arguments: {} }));
-  assert.deepEqual(shown._meta['shortstop/view'], { key: 'nhl.nhl.1' });
+  assert.deepEqual(shown._meta['shortstop/view'], { key: 'nhl.nhl.1', observed: new Date(NOW).toISOString(), freshUntil: new Date(NOW + 60_000).toISOString() });
   assert.deepEqual(admitted, ['get_score', 'show_score']);
 });
 
@@ -616,4 +616,73 @@ test('modern: the =?base64?...?= markers are lowercase only; any other case is a
   rpcError(await modern('tools/call', call, { 'mcp-name': `=?Base64?${encoded}?=` }), 400, -32020);
   assert.deepEqual(runs, []);
   modernResult(await modern('tools/call', call, { 'mcp-name': `=?base64?${encoded}?=` }));
+});
+
+test('final batch serialization replaces an early expired result under its original id after a deferred later call', async () => {
+  for (const elapsed of [500, 1000]) {
+    let clock = NOW;
+    let release!: () => void, entered!: () => void;
+    const held = new Promise<void>((done) => { release = done; });
+    const waiting = new Promise<void>((done) => { entered = done; });
+    const early = answer('early-current-facts', { 'shortstop/view': { observed: new Date(NOW).toISOString(), freshUntil: new Date(NOW + 1000).toISOString() } });
+    early.structuredContent.fresh_until = new Date(NOW + 1000).toISOString();
+    const staticResult: ToolResult = { content: [{ type: 'text', text: 'Profile preferences.' }], structuredContent: {
+      type: 'profile', answer: 'Profile preferences.', as_of: '2001-01-01T00:00:00Z', stale: false, sources: [] } };
+    const server: McpServer = { ...SERVER, tools: [
+      { def: def('first', 'First'), run: async () => early },
+      { def: def('later', 'Later'), run: async () => { entered(); await held; return staticResult; } },
+    ] };
+    const ctx = { ...context(), now: () => clock };
+    const batch = ['first', 'later'].map((name, i) => ({ jsonrpc: '2.0', id: i + 71, method: 'tools/call', params: { name } }));
+    const pending = handleMcp(new Request(URL_MCP, { method: 'POST', body: JSON.stringify(batch) }), server, ctx);
+    await waiting;
+    clock += elapsed;
+    release();
+    const res = await pending;
+    const text = await res.text(), body = JSON.parse(text);
+    assert.equal(res.status, 200);
+    assert.deepEqual(body.map((item: Json) => item.id), [71, 72]);
+    assert.equal(body[0].error, undefined, 'freshness failure remains a tool result, not a protocol error');
+    assert.deepEqual(body[1].result, staticResult, 'static profile data remains unchanged');
+    if (elapsed === 500) assert.deepEqual(body[0].result, early);
+    else {
+      assert.equal(body[0].result.isError, true);
+      assert.equal(body[0].result.structuredContent.error.code, 'source-down');
+      assert.equal(body[0].result._meta, undefined);
+      assert.ok(!text.includes('early-current-facts'));
+      assert.deepEqual(body[0].result.structuredContent.sources, []);
+    }
+  }
+});
+
+test('one-shot zero-TTL data is allowed directly and as the last batch message, but never queued before another message', async () => {
+  const text = 'single-use-source-body';
+  const single: ToolResult = { content: [{ type: 'text', text }], structuredContent: {
+    type: 'read', answer: text, as_of: new Date(NOW).toISOString(), fresh_until: new Date(NOW).toISOString(), reusable: false,
+    stale: false, cache_age_s: 0, sources: [{ id: 'fake', name: 'Fake', url: 'https://example.com/', read_at: new Date(NOW).toISOString() }] } };
+  const server: McpServer = { ...SERVER, tools: [{ def: def('one', 'One'), run: async () => single }] };
+  const call = { jsonrpc: '2.0', id: 81, method: 'tools/call', params: { name: 'one' } };
+  const run = async (body: unknown) => (await (await handleMcp(new Request(URL_MCP, { method: 'POST', body: JSON.stringify(body) }), server, context())).json()) as Json;
+  assert.deepEqual((await run(call)).result, single);
+  assert.deepEqual((await run([PING, call]))[1].result, single);
+  const held = await run([call, PING]);
+  assert.equal(held[0].id, 81);
+  assert.equal(held[0].result.isError, true);
+  assert.ok(!JSON.stringify(held).includes(text));
+  assert.deepEqual(held[1].result, {});
+});
+
+test('modern final result rejection retains only transport server metadata and never the expired embedded view', async () => {
+  const staleView = answer('stale-view-facts', { 'shortstop/view': { observed: new Date(NOW - 1000).toISOString(), freshUntil: new Date(NOW).toISOString() } });
+  const server: McpServer = { ...SERVER, tools: [{ def: def('shown', 'Shown'), run: async () => staleView }] };
+  const body = { jsonrpc: '2.0', id: 91, method: 'tools/call', params: { name: 'shown', _meta: META } };
+  const res = await handleMcp(new Request(URL_MCP, { method: 'POST', headers: {
+    'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': 'shown' }, body: JSON.stringify(body) }), server, context());
+  const got = await res.json() as Json;
+  assert.equal(got.id, 91);
+  assert.equal(got.error, undefined);
+  assert.equal(got.result.resultType, 'complete');
+  assert.equal(got.result.isError, true);
+  assert.deepEqual(got.result._meta, { [SERVER_INFO]: SERVER.info });
+  assert.ok(!JSON.stringify(got).includes('stale-view-facts'));
 });

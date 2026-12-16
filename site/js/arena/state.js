@@ -1,6 +1,21 @@
 // The stream's event identities are ids; seq is a position that the source may correct.
 export const GAME_KEY = /^[a-z0-9-]{1,20}\.[A-Za-z0-9-]{1,20}\.[A-Za-z0-9_-]{1,40}$/;
 const PHASES = new Set(['pre', 'live', 'break', 'final', 'postponed']);
+const MAX_FRESH_MS = 60_000;
+
+const timeOf = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)
+  && Number.isSafeInteger(Date.parse(value))
+  && new Date(value).toISOString() === (value.length === 20 ? value.slice(0, -1) + '.000Z' : value) ? Date.parse(value) : NaN;
+
+/** A source deadline is authoritative; retries, cached phases and transport cannot lengthen it. */
+export function isFresh(value, now = Date.now()) {
+  const read = timeOf(value?.observed), until = timeOf(value?.freshUntil);
+  const stale = value?.stale;
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+    && (stale === undefined || stale === false || (Array.isArray(stale) && !stale.length))
+    && Number.isSafeInteger(now) && Number.isFinite(read) && Number.isFinite(until)
+    && read <= now && until > now && until > read && until - read <= MAX_FRESH_MS;
+}
 
 export function isState(value) {
   return !!value && GAME_KEY.test(value.key || '') && ['ice-hockey', 'baseball'].includes(value.sport)
@@ -26,7 +41,7 @@ export function patched(state, patch) {
   const ordered = [...events.values()].sort((a, b) => a.seq - b.seq).slice(-500);
   return {
     state: {
-      ...state, observed: patch.observed, phase: patch.phase, clock: patch.clock, clockSeconds: patch.clockSeconds,
+      ...state, observed: patch.observed, freshUntil: patch.freshUntil, phase: patch.phase, clock: patch.clock, clockSeconds: patch.clockSeconds,
       clockRunning: patch.clockRunning, breakSeconds: patch.breakSeconds, period: patch.period,
       home: { ...state.home, score: patch.score.home }, away: { ...state.away, score: patch.score.away },
       situation: patch.situation, events: ordered, eventCount: patch.eventCount, lag: patch.lag, stale: patch.stale,
@@ -38,17 +53,15 @@ export function patched(state, patch) {
 /** Only the server's monotonic successful-read time may advance freshness; transport alone may not. */
 export function heartbeat(state, ping, now = Date.now()) {
   const read = Date.parse(ping?.observed);
-  if (!state || !Number.isFinite(read) || !Number.isFinite(now) || read > now + 5_000
+  if (!state || !isFresh(ping, now)
     || read <= Date.parse(state.observed)) return state;
-  return { ...state, observed: ping.observed };
+  return { ...state, observed: ping.observed, freshUntil: ping.freshUntil };
 }
 
 export function gameMode(state, { recorded = false, connected = true, now = Date.now() } = {}) {
   if (recorded) return 'replay';
+  if (!connected || !isFresh(state, now)) return 'stale';
   if (state.phase === 'final') return 'final';
   if (state.phase === 'pre' || state.phase === 'postponed') return 'pre';
-  const read = Date.parse(state.observed);
-  if (state.stale || !connected || !Number.isFinite(read) || !Number.isFinite(now)
-    || read > now + 5_000 || now - read > 90_000) return 'stale';
   return 'live';
 }

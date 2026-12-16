@@ -4,13 +4,22 @@ import { allowHosts } from '../fetcher.ts';
 import { cleanBody } from '../mcp/answer.ts';
 import { outline } from './convert.ts';
 import type { Copy, ReadRequest } from './reader.ts';
+export { sourceLife } from '../source-life.ts';
 
 /** Bump when conversion, cleaning, the parsed shape or the policy included in a key changes. */
-const VERSION = 1;
+const VERSION = 2;
 const MAX_TEXT = 4_194_304;
 const MAX_VALUE = 2_097_152;
 const MAX_ENVELOPE = 16_781_312;
 const MAX_LIFE_MS = 3_600_000;
+
+/** A current source copy, or the one immediate answer from a just-validated response that forbids reuse. */
+export function freshCopy(copy: Pick<Copy, 'readAt' | 'expires'>, now: number, immediate = false): boolean {
+  const time = (value: number): boolean => Number.isSafeInteger(value) && value >= 0 && value <= 8_640_000_000_000_000;
+  if (!time(now) || !time(copy.readAt) || !time(copy.expires) || copy.readAt > now || copy.expires < copy.readAt ||
+      copy.expires - copy.readAt > MAX_LIFE_MS) return false;
+  return copy.expires === copy.readAt ? immediate && now - copy.readAt < 1000 : now < copy.expires;
+}
 
 export interface CopyCacheApi {
   match(request: Request): Promise<Response | undefined>;
@@ -58,13 +67,13 @@ export class SourceCopies {
   }
 
   async put(key: string, asked: ReadRequest, copy: Copy, now: number): Promise<void> {
-    if (asked.callerValues || copy.expires <= now || copy.expires - copy.readAt > MAX_LIFE_MS) return;
+    if (asked.callerValues || !freshCopy(copy, now)) return;
     try {
       const value = copy.json ? JSON.stringify(copy.value) : null;
       if (copy.text.length > MAX_TEXT || (value !== null && value.length > MAX_VALUE)) return;
       const body = JSON.stringify({ version: VERSION, format: asked.format, text: copy.text, value, partial: copy.partial,
         readAt: copy.readAt, expires: copy.expires, finalUrl: copy.finalUrl, contentType: copy.contentType,
-        via: copy.via, staleAllowed: copy.staleAllowed === true });
+        via: copy.via, staleAllowed: false });
       if (new TextEncoder().encode(body).byteLength > MAX_ENVELOPE) return;
       const cache = await this.cache();
       if (!cache) return;
@@ -121,9 +130,7 @@ function decode(body: string, asked: ReadRequest, now: number): Copy | undefined
   const c = data as Record<string, unknown>;
   if (c.version !== VERSION || c.format !== asked.format || typeof c.text !== 'string' || c.text.length > MAX_TEXT ||
       typeof c.partial !== 'boolean' || typeof c.staleAllowed !== 'boolean' ||
-      typeof c.readAt !== 'number' || !Number.isFinite(c.readAt) || c.readAt < 0 || c.readAt > now ||
-      typeof c.expires !== 'number' || !Number.isFinite(c.expires) || c.expires <= now ||
-      c.expires <= c.readAt || c.expires - c.readAt > MAX_LIFE_MS ||
+      typeof c.readAt !== 'number' || typeof c.expires !== 'number' || !freshCopy({ readAt: c.readAt, expires: c.expires }, now) ||
       typeof c.finalUrl !== 'string' || c.finalUrl.length > 2048 ||
       typeof c.contentType !== 'string' || c.contentType.length > 256 || /[\u0000-\u0020\u007f]/.test(c.contentType) ||
       !Array.isArray(c.via) || c.via.length < 1 || c.via.length > 4) return undefined;
@@ -135,29 +142,5 @@ function decode(body: string, asked: ReadRequest, now: number): Copy | undefined
   const value: unknown = json ? JSON.parse(c.value as string) : undefined;
   return { text: cleanBody(c.text), value, json, fields: json ? outline(value) : [], partial: c.partial,
     readAt: c.readAt, expires: c.expires, finalUrl: c.finalUrl, contentType: c.contentType,
-    via: c.via as string[], staleAllowed: c.staleAllowed };
-}
-
-/** A freshness bound from the source beats the registry's default cadence; forbidden shared caching means zero. */
-export function sourceLife(headers: Headers, fallbackS: number, maxS: number, now = Date.now()): { ttlS: number; staleAllowed: boolean } {
-  const directives = (headers.get('cache-control') ?? '').split(',').map((s) => s.trim().toLowerCase());
-  if (directives.some((s) => /^(?:no-store|no-cache|private)(?:\s*=|$)/.test(s)) ||
-      headers.has('set-cookie') || (headers.get('vary') ?? '').split(',').some((s) => s.trim() === '*')) {
-    return { ttlS: 0, staleAllowed: false };
-  }
-  const seconds = (name: string): number | undefined => {
-    const entries = directives.filter((s) => s.split('=')[0]?.trim() === name);
-    if (entries.length === 0) return undefined;
-    if (entries.length > 1) return 0; // ambiguous freshness cannot grant more reuse
-    const match = /^[^=]+\s*=\s*(?:"(\d{1,9})"|(\d{1,9}))$/.exec(entries[0] ?? '');
-    return match ? Number(match[1] ?? match[2]) : 0;
-  };
-  const maxAge = seconds('s-maxage') ?? seconds('max-age');
-  const rawAge = headers.get('age');
-  const age = rawAge === null ? 0 : /^\d{1,10}$/.test(rawAge.trim()) ? Number(rawAge) : Infinity;
-  const date = Date.parse(headers.get('date') ?? '');
-  const apparentAge = Number.isFinite(date) ? Math.max(0, (now - date) / 1000) : 0;
-  return maxAge === undefined
-    ? { ttlS: Math.min(maxS, fallbackS), staleAllowed: !directives.some((s) => /^(?:must-revalidate|proxy-revalidate)(?:\s*=|$)/.test(s)) }
-    : { ttlS: Math.max(0, Math.min(maxS, maxAge - Math.max(age, apparentAge))), staleAllowed: false };
+    via: c.via as string[], staleAllowed: false };
 }

@@ -12,7 +12,9 @@ import { anchorDate, askSports, makeAskSports, route } from '../src/mcp/ask.ts';
 import { slateDate } from '../src/http.ts';
 import type { Route } from '../src/mcp/ask.ts';
 import { REGISTRY_CITE } from '../src/mcp/sources.ts';
-import type { McpEnv, Registry, ToolContext, ToolResult } from '../src/mcp/types.ts';
+import type { McpEnv, Registry, Tool, ToolContext, ToolResult } from '../src/mcp/types.ts';
+import { getGame } from '../src/mcp/games.ts';
+import { ok } from '../src/mcp/answer.ts';
 import type { GameRef, GameState } from '../src/model.ts';
 import { loadRegistry, makeSportBook, resetRegistryCache } from '../src/registry.ts';
 import type { SportsVocab } from '../src/registry.ts';
@@ -24,7 +26,16 @@ import { assertSchema, dialectErrors } from './schema-check.ts';
 const NOW = Date.parse('2026-12-15T00:50:00Z');
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 const fixture = (name: string) => readFileSync(join(FIXTURES, name), 'utf8');
-const load = <T>(name: string): T => JSON.parse(fixture(name)) as T;
+// Current fake source validation is separate from the recorded event/start dates in these fixtures.
+function validated<T>(value: T, now = NOW): T {
+  const raw = value as Json;
+  if (typeof raw.observed !== 'string') return value;
+  const at = Date.parse(raw.observed);
+  const observed = at < now - 59_000 || at > now ? new Date(now - 20_000).toISOString() : raw.observed;
+  return { ...raw, observed, freshUntil: new Date(Date.parse(observed) + 60_000).toISOString(),
+    ...(Array.isArray(raw.games) ? { games: raw.games.map((game: unknown) => validated(game, now)) } : {}) } as T;
+}
+const load = <T>(name: string): T => validated(JSON.parse(fixture(name)) as T);
 const SLATE = load<Slate>('mcp-slate.json');
 const NHL_LIVE = load<GameState>('mcp-state-nhl-live.json');
 const MLB_LIVE = load<GameState>('mcp-state-mlb-live.json');
@@ -66,12 +77,12 @@ function newYork(): Slate {
  */
 function world(opts: { slate?: Slate | number; rooms?: Record<string, GameState | number>; countAdmits?: boolean } = {}) {
   const calls: string[] = [];
-  const slate = opts.slate ?? SLATE;
+  const slate = opts.slate ?? validated(SLATE, Date.now());
   const games = typeof slate === 'number' ? [] : slate.games;
   const rooms = new Map<string, GameState | number>([
     ...games.map((ref) => [ref.key, held(ref)] as const),
-    [NHL_LIVE.key, NHL_LIVE],
-    [MLB_LIVE.key, MLB_LIVE],
+    [NHL_LIVE.key, validated(NHL_LIVE, Date.now())],
+    [MLB_LIVE.key, validated(MLB_LIVE, Date.now())],
     ...Object.entries(opts.rooms ?? {}),
   ]);
   const env = {
@@ -106,7 +117,7 @@ function world(opts: { slate?: Slate | number; rooms?: Record<string, GameState 
           if (state === undefined) return Response.json(NOT_FOUND, { status: 404 });
           if (typeof state === 'number') return Response.json({ error: 'source_down', message: 'Shortstop cannot answer right now. Try again shortly.' }, { status: state });
           const url = new URL(address);
-          if (url.pathname === '/events') return Response.json({ key, events: state.events });
+          if (url.pathname === '/events') return Response.json({ key, events: state.events, observed: state.observed, freshUntil: state.freshUntil, stale: state.stale });
           const format = url.searchParams.get('format');
           return format ? new Response(RENDER[format](state)) : Response.json(state);
         },
@@ -118,7 +129,8 @@ function world(opts: { slate?: Slate | number; rooms?: Record<string, GameState 
       const raw = req.url.includes('standings') ? JSON.parse(fixture('route/recipes/standings-nhl.reply.txt')) : { games: [] };
       const full = JSON.stringify(req.pick ? pickJson(raw, req.pick) : raw);
       return Response.json({ ok: true, ...slice(full, req.offset, req.maxChars), fields: [], partial: false,
-        readAt: '2026-12-15T00:49:50Z', ageS: 0, finalUrl: req.url, contentType: 'application/json' });
+        readAt: new Date(Date.now() - 10_000).toISOString(), ageS: 0, stale: false, expiresAt: new Date(Date.now() + 50_000).toISOString(), reusable: true,
+        finalUrl: req.url, contentType: 'application/json' });
     } }) },
   } as unknown as McpEnv;
   const counted = { admits: 0 };
@@ -298,7 +310,7 @@ for (const row of ROWS) {
 test('the game answer as the plan shows it: the line, the address, the contract fields and nothing else', async () => {
   const { text, sc } = await ask({ question: 'Flyers score' });
   assert.equal(text, `${renderLine(NHL_LIVE)}. Address: https://www.nhl.com/.`);
-  assert.deepEqual(Object.keys(sc).sort(), ['answer', 'answered', 'as_of', 'games', 'lag', 'next', 'route', 'sources', 'stale', 'type']);
+  assert.deepEqual(Object.keys(sc).sort(), ['answer', 'answered', 'as_of', 'fresh_until', 'games', 'lag', 'next', 'route', 'sources', 'stale', 'type']);
   assert.deepEqual(
     { type: sc.type, answered: sc.answered, route: sc.route, games: sc.games, as_of: sc.as_of, stale: sc.stale, lag: sc.lag },
     { type: 'feed', answered: true, route: 'game', games: [FLA_PHI], as_of: NHL_LIVE.observed, stale: false, lag: { basis: 'source-stamp', seconds: 2 } },
@@ -322,7 +334,7 @@ test('the Big Bash source is read in-process for its own day, with unknown live 
   assert.equal(result.isError, undefined);
   assert.equal(sc.next, undefined);
   assert.equal(sc.sources[0].id, 'cricket-live-site');
-  assert.equal(sc.as_of, '2026-12-15T00:49:50Z');
+  assert.equal(sc.as_of, '2026-12-15T00:49:50.000Z');
   assert.equal(sc.stale, false);
   assert.deepEqual(sc.lag, { basis: 'none', seconds: null });
   assert.match(text, /How far behind the play: not measured\./);
@@ -406,12 +418,64 @@ test('one call is one admission: no tool run inside ask_sports is admitted again
   assert.equal(w.counted.admits, 0);
 });
 
-test('a source that stopped answering: the stale prefix and stale true', async () => {
+test('a source that stopped answering never becomes an answered current game', async () => {
   const w = world({ rooms: { [STALE.key]: STALE } });
   const { text, sc } = await ask({ question: 'Navegantes score' }, w);
-  assert.equal(sc.games[0], STALE.key);
-  assert.equal(sc.stale, true);
-  assert.match(text, /^SOURCE NOT ANSWERING/);
+  assert.deepEqual(sc.games, []);
+  assert.equal(sc.answered, false);
+  assert.equal(sc.error.code, 'source-down');
+  assert.ok(!text.includes('MAG 6'));
+});
+
+test('ask_sports never launders a legacy tool success, malformed source date or expired embedded game', async () => {
+  const base = { type: 'feed' as const, as_of: NHL_LIVE.observed, fresh_until: NHL_LIVE.freshUntil, stale: false,
+    sources: [{ id: NHL_LIVE.source.id, name: NHL_LIVE.source.name, url: NHL_LIVE.source.url, read_at: NHL_LIVE.observed }], key: NHL_LIVE.key };
+  for (const over of [
+    { stale: true }, { fresh_until: undefined }, { fresh_until: new Date(NOW).toISOString() },
+    { as_of: new Date(NOW + 1).toISOString() }, { as_of: '2026-02-30T00:49:58Z' },
+    { sources: [{ ...base.sources[0], read_at: new Date(NOW + 1).toISOString() }] },
+    { sources: [{ ...base.sources[0], read_at: undefined }] },
+    { game: { observed: NHL_LIVE.observed, freshUntil: new Date(NOW).toISOString() } },
+  ]) {
+    const injected: Tool = { def: getGame.def, run: async () => ok({ ...base, ...over }, 'unvalidated-tool-body') };
+    const r = await makeAskSports(BOOK, { getGame: injected }).run({ question: 'Flyers score' }, world().ctx);
+    assert.equal(r.isError, true, JSON.stringify(over));
+    assert.equal(r.structuredContent.answered, false);
+    assert.equal(r.structuredContent.error?.code, 'source-down');
+    assert.ok(!r.content[0].text.includes('unvalidated-tool-body'));
+  }
+});
+
+test('ask_sports multi-game partial results contain only fresh games and fixed missing provenance', async () => {
+  const injected: Tool = { def: getGame.def, run: async (args, ctx) => args.game === VAN_SJS
+    ? ok({ type: 'feed', as_of: NHL_LIVE.observed, fresh_until: NHL_LIVE.freshUntil, stale: true, sources: [], key: VAN_SJS }, 'expired-game-body')
+    : getGame.run(args, ctx) };
+  const r = await makeAskSports(BOOK, { getGame: injected }).run({ question: 'Sabres and Canucks' }, world().ctx);
+  assert.equal(r.isError, undefined);
+  assert.equal(r.structuredContent.answered, true);
+  assert.equal(r.structuredContent.partial, true);
+  assert.deepEqual(r.structuredContent.games, [BUF_OTT]);
+  assert.deepEqual(r.structuredContent.missing, [VAN_SJS]);
+  assert.match(r.content[0].text, /Unavailable games:/);
+  assert.ok(!r.content[0].text.includes('expired-game-body'));
+});
+
+test('ask_sports preserves zero-cache source validation through a standings recipe and its final answer', async () => {
+  const w = world();
+  const reader = w.env.READER;
+  w.env.READER = { getByName: (name) => ({ fetch: async (input, init) => {
+    const response = await reader.getByName(name).fetch(input, init);
+    const body = await response.json() as Json;
+    mock.timers.setTime(Date.now() + 123);
+    const readAt = new Date(Date.now()).toISOString();
+    return Response.json({ ...body, readAt, expiresAt: readAt, reusable: false, ageS: 0, stale: false });
+  } }) };
+  const r = await tool.run({ question: 'NHL standings' }, w.ctx);
+  assert.equal(r.isError, undefined);
+  assert.equal(r.structuredContent.answered, true);
+  assert.equal(r.structuredContent.reusable, false);
+  assert.equal(Date.parse(r.structuredContent.as_of), Date.parse(String(r.structuredContent.fresh_until)));
+  assert.match(r.content[0].text, /NHL standings/);
 });
 
 test('a busy or silent board: busy with the wait and the same call next, or source-down', async () => {

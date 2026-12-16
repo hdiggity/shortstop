@@ -4,7 +4,7 @@
 // initialize and then names its version in a header. Nothing here knows about sports: the server handed in holds the
 // tools and the resources. The checks run in the order the transport rules list them (docs/mcp.md).
 
-import { fail } from './answer.ts';
+import { fail, guardToolResult } from './answer.ts';
 import type { McpServer, Tool, ToolContext, ToolResult } from './types.ts';
 
 export const MODERN: readonly string[] = Object.freeze(['2026-07-28']);
@@ -54,7 +54,7 @@ type Era = 'modern' | 'legacy';
 type Json = Record<string, unknown>;
 type Id = string | number;
 /** What one JSON-RPC message comes to: an HTTP status and a reply, or no reply (a notification, or a response posted back). */
-interface Outcome { status: number; body: Json | null }
+interface Outcome { status: number; body: Json | null; tool?: { name: string; started: number } }
 /** The one log line's fields. Never an argument, a question, a body read from a source, or an address. */
 interface Trace { method: string | null; tool: string | null; code: string | number | null; era: Era | null }
 
@@ -89,7 +89,7 @@ export async function handleMcp(request: Request, server: McpServer, ctx: ToolCo
   }
 
   try {
-    if (!Array.isArray(body)) return reply(await message(body, request.headers, server, ctx, false));
+    if (!Array.isArray(body)) return reply(seal(await message(body, request.headers, server, ctx, false), server, ctx, true));
     // Batches came and went with 2025-03-26; a modern or later legacy client never sends one.
     const version = request.headers.get('mcp-protocol-version');
     if (version !== null && version !== BATCH_VERSION) {
@@ -97,11 +97,13 @@ export async function handleMcp(request: Request, server: McpServer, ctx: ToolCo
     }
     if (body.length === 0) return refuse(400, -32600, 'Invalid Request: empty batch', 'batch');
     if (body.length > MAX_BATCH) return refuse(400, -32600, `Invalid Request: a batch holds at most ${MAX_BATCH} messages`, 'batch');
-    const replies: Json[] = [];
-    for (const item of body) {
+    const outcomes: Array<{ out: Outcome; last: boolean }> = [];
+    for (const [index, item] of body.entries()) {
       const out = await message(item, request.headers, server, ctx, true);
-      if (out.body !== null) replies.push(out.body);
+      if (out.body !== null) outcomes.push({ out, last: index === body.length - 1 });
     }
+    // No await may follow this pass: earlier results can expire while a later message is running.
+    const replies = outcomes.map(({ out, last }) => seal(out, server, ctx, last).body!);
     return replies.length === 0 ? reply(ACCEPTED) : send(200, replies);
   } catch {
     // A fault in this server, not in the request. What it was goes nowhere: it could quote a tool's data.
@@ -243,7 +245,8 @@ async function dispatch(era: Era, id: Id, method: string, params: Json, server: 
       trace.tool = tool.def.name;
       const args = params.arguments === undefined ? {} : params.arguments;
       if (!isObject(args)) return failure(trace, 200, id, -32602, 'Invalid params: arguments must be an object');
-      return done({ ...(await call(tool, args, ctx, trace)) });
+      const started = ctx.now();
+      return { ...done({ ...(await call(tool, args, ctx, trace)) }), tool: { name, started } };
     }
   }
   return failure(trace, 200, id, -32601, `Method not found: ${clip(method, 64)}`); // not reached: both eras checked the method
@@ -318,6 +321,16 @@ function rpcError(id: Id | null, code: number, message: string, data?: unknown):
 function reply(out: Outcome): Response {
   if (out.body === null) return new Response(null, { status: 202, headers: COMMON });
   return send(out.status, out.body);
+}
+
+/** Keep the original RPC id and transport envelope; an expired tool result is not a protocol error. */
+function seal(out: Outcome, server: McpServer, ctx: ToolContext, allowOneShot: boolean): Outcome {
+  if (!out.tool || !out.body || !isObject(out.body.result)) return out;
+  const original = out.body.result as unknown as ToolResult;
+  const guarded = guardToolResult(original, ctx.now(), { started: out.tool.started, tool: out.tool.name, allowOneShot });
+  if (guarded === original) return out;
+  const result = out.body.result.resultType === 'complete' ? modernResult({ ...guarded }, server) : guarded;
+  return { ...out, body: { ...out.body, result } };
 }
 
 function send(status: number, body: unknown, extra?: Record<string, string>): Response {

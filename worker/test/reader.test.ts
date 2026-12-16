@@ -155,8 +155,10 @@ test('a read: exactly the honest user agent, an Accept for the format, the signe
     nextOffset: null,
     fields: ['season', 'standings[] (2)', 'standings[] (2): team, points'],
     partial: false,
-    readAt: '2026-12-15T12:00:00Z',
+    readAt: '2026-12-15T12:00:00.000Z',
     ageS: 0,
+    expiresAt: '2026-12-15T12:00:30.000Z',
+    reusable: true,
     stale: false,
     finalUrl: ASK.url,
     contentType: 'application/json',
@@ -691,14 +693,13 @@ test('an error inside the reader is source-down, and the log names only its kind
 
 // ---- step 5: the budget ----
 
-test('past 20 reads a minute, robots.txt included, a held copy is served with its age, and otherwise busy', async (t) => {
+test('past 20 reads a minute, robots included, an expired held copy is refused with busy', async (t) => {
   const w = world(t);
   for (let i = 0; i < 19; i++) ok(await w.read({ url: `https://${API}/v1/p${i}` }));
   assert.equal(w.calls.length, 20, 'one robots.txt and 19 pages, 18 seconds apart in all');
   w.advance(START + 31_000 - w.now());
-  const stale = ok(await w.read({ url: `https://${API}/v1/p0` }));
-  assert.equal(stale.ageS, 31);
-  assert.equal(stale.stale, true, 'the source copy expired at 30 s, even though it is far younger than an hour');
+  const expired = no(await w.read({ url: `https://${API}/v1/p0` }), 'busy');
+  assert.match(expired.reason, /20 reads a minute are spent/);
   const busy = no(await w.read({ url: `https://${API}/v1/p19` }), 'busy');
   assert.equal(busy.retryAfterS, 29);
   assert.match(busy.reason, /20 reads a minute are spent/);
@@ -726,7 +727,7 @@ const ME = 'a1b2c3d4e5f60718';
 const YOU = '0f0e0d0c0b0a0908';
 const WIDE = 'ffeeddccbbaa9988';
 
-test('a caller gets 6 of the minute\'s reads, robots.txt included: past them its held copy, else busy; others still read', async (t) => {
+test('a caller gets 6 of the minute\'s reads, robots included: only fresh held copies survive a spent share', async (t) => {
   const w = world(t);
   for (let i = 0; i < 5; i++) ok(await w.read({ url: `https://${API}/v1/p${i}`, client: ME }));
   assert.equal(w.calls.length, 6, 'one robots.txt and 5 pages');
@@ -739,9 +740,8 @@ test('a caller gets 6 of the minute\'s reads, robots.txt included: past them its
   ok(await w.read({ url: `https://${API}/v1/p6` })); // a read with no caller counts only in the budget
   assert.equal(w.pages().length, 7);
   w.advance(START + 31_000 - w.now());
-  const stale = ok(await w.read({ url: `https://${API}/v1/p1`, client: ME }));
-  assert.equal(stale.ageS, 30, 'its copy is past its 30 s, but the share is spent: the copy held, with its age');
-  assert.equal(stale.stale, true);
+  const expired = no(await w.read({ url: `https://${API}/v1/p1`, client: ME }), 'busy');
+  assert.match(expired.reason, /6 reads a minute are spent/);
   assert.equal(w.pages().length, 7);
   w.advance(30_000);
   ok(await w.read({ url: `https://${API}/v1/p7`, client: ME }));

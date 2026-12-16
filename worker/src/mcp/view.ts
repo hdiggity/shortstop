@@ -1,4 +1,4 @@
-// The MCP App view (ui://shortstop/game-v1.html): one self-contained page that draws one game and keeps it live
+// The MCP App view (ui://shortstop/game-v2.html): one self-contained page that draws one game and keeps it live
 // while on screen. It speaks the MCP Apps bridge (2026-01-26) by hand: ui/initialize, the tool's input and result,
 // host context, ping and teardown. It follows the game on /api/game/{key}/stream only while that is worth a held
 // Room (visible, near or in play, touched in the last 15 minutes), polls when the stream fails, and goes through the
@@ -30,7 +30,6 @@ main{max-width:720px;margin:0 auto}
 p{margin:0}
 html.old main{opacity:.5}
 .note{font-size:13px;color:var(--muted);margin:0 0 8px}
-.stale{font-size:13px;font-weight:600;color:var(--warn);margin:0 0 6px}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 #when:not(:empty)::before{content:" \00b7  "}
 .chip{font-weight:600;white-space:nowrap}
@@ -86,7 +85,6 @@ const BODY = String.raw`<main>
 <p id="note" class="note" hidden></p>
 <div id="skel" class="skel" aria-hidden="true"><p id="asked" class="asked"></p><i></i><i></i><i class="tall"></i></div>
 <section id="card" hidden>
-<p id="stale" class="stale" hidden></p>
 <div class="head"><span><span id="league"></span><span id="when"></span></span><span id="chip" class="chip"></span></div>
 <div class="teams" aria-live="polite" aria-atomic="true">
 <div id="away" class="team"><span id="away-bar" class="bar"></span><span id="away-code" class="code"></span><span id="away-name" class="name"></span><span id="away-score" class="score"></span></div>
@@ -95,10 +93,9 @@ const BODY = String.raw`<main>
 <div id="hockey" hidden>
 <svg id="rink" class="rink" viewBox="0 0 200 85" role="img" aria-label="Rink">
 <rect class="boards" x="0.5" y="0.5" width="199" height="84" rx="28"/>
-<line class="thin" x1="11" y1="6.8" x2="11" y2="78.2"/><line class="thin" x1="189" y1="6.8" x2="189" y2="78.2"/>
-<path class="thin" d="M11 36.5A6 6 0 0 1 11 48.5"/><path class="thin" d="M189 36.5A6 6 0 0 0 189 48.5"/>
-<line class="blue" x1="75" y1="1" x2="75" y2="84"/><line class="blue" x1="125" y1="1" x2="125" y2="84"/>
-<line class="red" x1="100" y1="1" x2="100" y2="84"/><circle class="ring" cx="100" cy="42.5" r="15"/>
+<path class="thin" d="M11 6.8V78.2M189 6.8V78.2M11 36.5A6 6 0 0 1 11 48.5M189 36.5A6 6 0 0 0 189 48.5"/>
+<path class="blue" d="M75 1V84M125 1V84"/>
+<path class="red" d="M100 1V84"/><circle class="ring" cx="100" cy="42.5" r="15"/>
 <g id="marks"></g>
 </svg>
 <div class="legend"><span>&larr; <b id="end-away"></b> attacks</span><span><i class="key goal"></i>Goal<i class="key shot"></i>Shot</span><span><b id="end-home"></b> attacks &rarr;</span></div>
@@ -128,12 +125,13 @@ const API = 'https://shortstop.sh';
 const KEY = /^[a-z0-9-]{1,20}\.[a-z0-9-]{1,20}\.[A-Za-z0-9_-]{1,40}$/;
 const VIEW = 'shortstop/view';
 const MIN = 60000, LEAD = 5 * MIN, IDLE = 15 * MIN, POLL = 30000, BRIDGE = MIN, ASK_MS = 30000, KEEP = 80;
+const UNAVAILABLE = 'Current game data is unavailable. Expired facts are withheld.';
 const root = document.documentElement;
 const $ = (id) => document.getElementById(id);
 const now = () => Date.now();
 const me = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 
-// ---- Bridge: JSON-RPC 2.0 with the host over postMessage ----
+// JSON-RPC host bridge.
 let rid = 0;
 const waits = new Map();
 const send = (m) => window.parent.postMessage(Object.assign({ jsonrpc: '2.0' }, m), '*');
@@ -141,26 +139,37 @@ const notify = (method, params) => send({ method: method, params: params || {} }
 function request(method, params, limit) {
   return new Promise((ok, no) => {
     const id = ++rid;
-    waits.set(id, { ok: ok, no: no });
+    const held = { ok: ok, no: no, timer: 0 }; waits.set(id, held);
     send({ id: id, method: method, params: params });
-    if (limit) setTimeout(() => { if (waits.delete(id)) no(new Error('no answer')); }, limit);
+    if (limit) held.timer = setTimeout(() => { if (waits.delete(id)) no(new Error('no answer')); }, limit);
   });
 }
 
-// ---- What the view holds ----
-let key = null, created = 0, order = 0, afterS = 0, held = null, message = '';
-let es = null, heard = false, errs = 0, mode = 'stream', inflight = false;
-let pollTimer = 0, lastPoll = -Infinity, wakeTimer = 0, idleTimer = 0;
+// Held state.
+let key = null, created = 0, order = 0, afterS = 0, retryAt = 0, held = null, message = '';
+let epoch = 0, pollAbort = null;
+let es = null, heard = false, errs = 0, mode = 'stream', inflight = false, streamOnNear = false;
+let pollTimer = 0, lastPoll = -Infinity, wakeTimer = 0, idleTimer = 0, freshTimer = 0, pollDeadline = 0;
 let touched = now(), seen = true, gone = false, cancelled = false, superseded = false, ended = false, started = false;
 let modes = [], display = 'inline', locale, zone, channel = null;
 
-// ---- Text: everything from a source or the host is checked, cut and set as text ----
+// Check and bound outside text.
 const str = (v, max) => typeof v === 'string' ? v.replace(/[\p{Cc}\p{Cf}]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '';
 const num = (v) => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const obj = (v) => v && typeof v === 'object' ? v : null;
+function isoTime(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) return NaN;
+  const t = Date.parse(value), canonical = value.length === 20 ? value.slice(0, -1) + '.000Z' : value;
+  return Number.isSafeInteger(t) && new Date(t).toISOString() === canonical ? t : NaN;
+}
+function fresh(g) {
+  if (!obj(g) || Array.isArray(g) || (g.stale !== undefined && g.stale !== false)) return false;
+  const read = isoTime(g.observed), until = isoTime(g.freshUntil), at = now();
+  return Number.isSafeInteger(at) && Number.isFinite(read) && read <= at && until > at && until > read && until <= read + MIN;
+}
 function put(id, v) { const el = $(id), t = String(v); if (el.textContent !== t) el.textContent = t; }
 function show(id, on) { $(id).hidden = !on; }
-// Times in the person's zone and language, from the host; a day only when it is not today, a year only when not this one.
+// Host locale/zone; name the date when it is not today.
 function fmt(t, o, l) {
   try { return new Intl.DateTimeFormat(l || locale, Object.assign({ timeZone: zone }, o)).format(new Date(t)); }
   catch (e) { return new Date(t).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'; }
@@ -184,7 +193,7 @@ const done = (g) => g.phase === 'final' || g.phase === 'postponed';
 const far = (g) => g.phase !== 'live' && g.phase !== 'break' && Date.parse(g.start) - now() > LEAD;
 const game = (v) => { const g = obj(v); return g && obj(g.home) && obj(g.away) ? g : null; };
 
-// ---- Drawing ----
+// Drawing.
 function side(id, t, lost) {
   put(id + '-code', code(t));
   put(id + '-name', str(t.name, 40));
@@ -266,19 +275,19 @@ function draw(g) {
   show('ball', !!s && s.kind === 'baseball');
   if (s && s.kind === 'ice-hockey') rink(g, s, away, home);
   if (s && s.kind === 'baseball') diamond(s);
-  // The newest play; in baseball the newest pitch already has its own line, so the play is the newest that is not one.
+  // Pitch text already has its own line.
   const last = newest(g.events, g.sport === 'baseball' ? 'pitch' : ''), at = last ? [str(last.period, 12), str(last.clock, 8)].filter(Boolean).join(' ') : '';
   put('play', last ? (at ? at + ' · ' : '') + str(last.text, 240) : '');
   show('play', !!last);
-  put('stale', 'Source not answering. Old data from ' + stamp(g.observed) + '.');
-  show('stale', g.stale === true);
   const lag = obj(g.lag) && g.lag.basis === 'event-wall' ? num(g.lag.seconds) : null;
   put('read', ['Updated ' + stamp(g.observed), str(obj(g.source) ? g.source.name : '', 40), lag !== null ? Math.round(lag) + ' s behind play' : ''].filter(Boolean).join(' · '));
 }
 function chrome() {
-  const paused = !!key && !gone && !cancelled && !superseded && !ended && !(held && (done(held) || far(held))) && now() - touched >= IDLE;
+  const expired = !!held && !fresh(held);
+  const paused = !!key && !gone && !cancelled && !superseded && (expired || (!ended && !(held && (done(held) || far(held))) && now() - touched >= IDLE));
   show('follow', paused);
-  show('full', modes.indexOf('fullscreen') >= 0 && !!held && !cancelled);
+  put('follow', expired ? 'Retry current data' : 'Paused · tap to follow');
+  show('full', modes.indexOf('fullscreen') >= 0 && !!held && fresh(held) && !cancelled);
   put('full', display === 'fullscreen' ? 'Exit full screen' : 'Full screen');
   root.classList.toggle('fill', display === 'fullscreen');
   root.classList.toggle('old', superseded);
@@ -286,24 +295,39 @@ function chrome() {
 function size() { notify('ui/notifications/size-changed', { height: Math.ceil(root.getBoundingClientRect().height) }); }
 function render() {
   if (!started) return;
-  show('card', !!held && !cancelled);
+  clearTimeout(freshTimer); freshTimer = 0;
+  const current = !gone && !!held && fresh(held);
+  show('card', current && !cancelled);
   show('skel', !held && !cancelled && !message);
-  put('note', cancelled ? 'Cancelled' : superseded ? 'Newer view below' : message);
-  show('note', cancelled || superseded || !!message);
-  if (held && !cancelled) draw(held);
+  const warning = held && !current ? UNAVAILABLE : message;
+  put('note', cancelled ? 'Cancelled' : superseded ? 'Newer view below' : warning);
+  show('note', cancelled || superseded || !!warning);
+  if (current && !cancelled) {
+    draw(held);
+    if (!gone && !document.hidden) freshTimer = setTimeout(() => { render(); evaluate(); }, Math.max(1, isoTime(held.freshUntil) - now()));
+  } else {
+    for (const id of ['away-score', 'home-score', 'away-code', 'home-code', 'away-name', 'home-name', 'play', 'read', 'when', 'chip', 'hockey-info']) put(id, '');
+    $('marks').replaceChildren();
+  }
   chrome();
-  size();
+  if (!gone) size();
 }
 
-// ---- Staying live: stream while it is worth a held Room, else poll, else ask the host ----
+// Stream, then HTTP polling, then host tools.
 function wanted() {
-  return !!key && !gone && !cancelled && !superseded && !ended && seen && !document.hidden && now() - touched < IDLE && !(held && (done(held) || far(held)));
+  return active() && !ended && !(held && (done(held) || far(held)));
+}
+function active() { return !!key && !gone && !cancelled && !superseded && seen && !document.hidden && now() - touched < IDLE; }
+function invalidate() {
+  if (held) held = Object.assign({}, held, { stale: true });
+  message = UNAVAILABLE;
+  render();
 }
 function stop() { if (es) { const s = es; es = null; s.close(); } }
-function quiet() { clearTimeout(pollTimer); pollTimer = 0; }
+function quiet() { clearTimeout(pollTimer); clearTimeout(pollDeadline); pollTimer = pollDeadline = 0; if (pollAbort) { pollAbort.abort(); pollAbort = null; inflight = false; } }
 function parse(data) { try { return obj(JSON.parse(data)); } catch (e) { return null; } }
 function patch(p) {
-  for (const f of ['observed', 'phase', 'clock', 'clockSeconds', 'clockRunning', 'breakSeconds', 'period', 'situation', 'eventCount', 'lag', 'stale']) held[f] = p[f];
+  for (const f of ['observed', 'freshUntil', 'phase', 'clock', 'clockSeconds', 'clockRunning', 'breakSeconds', 'period', 'situation', 'eventCount', 'lag', 'stale']) held[f] = p[f];
   if ('markets' in p) held.markets = p.markets;
   const score = obj(p.score);
   if (score) { held.home = Object.assign({}, held.home, { score: score.home }); held.away = Object.assign({}, held.away, { score: score.away }); }
@@ -321,11 +345,20 @@ function open() {
     es = s; heard = false;
     const mine = (f) => (e) => { if (es === s) f(e); };
     const got = () => { heard = true; errs = 0; };
-    s.addEventListener('state', mine((e) => { got(); const v = game(parse(e.data)); if (v) { held = v; render(); evaluate(); } }));
-    s.addEventListener('patch', mine((e) => { got(); const v = parse(e.data); if (v && held) { patch(v); render(); evaluate(); } }));
-    s.addEventListener('ping', mine(got));
+    s.addEventListener('state', mine((e) => { const v = game(parse(e.data)); if (v && fresh(v) && (!v.key || v.key === key)) { got(); held = v; message = ''; render(); evaluate(); } else invalidate(); }));
+    s.addEventListener('patch', mine((e) => { const v = parse(e.data); if (v && held && fresh(v) && obj(v.score) && Array.isArray(v.events)) { got(); patch(v); message = ''; render(); evaluate(); } else invalidate(); }));
+    s.addEventListener('ping', mine((e) => {
+      const p = parse(e.data);
+      if (!p || !fresh(p)) { invalidate(); return; }
+      got();
+      if (held && isoTime(p.observed) > isoTime(held.observed)) {
+        held = Object.assign({}, held, { observed: p.observed, freshUntil: p.freshUntil }); render();
+      }
+    }));
+    s.addEventListener('unavailable', mine(() => { invalidate(); }));
     s.addEventListener('end', mine(() => { ended = true; stop(); render(); evaluate(); }));
     s.addEventListener('error', mine(() => {
+      invalidate();
       if (!heard) errs += 1;
       if (errs >= 2) { stop(); mode = 'poll'; evaluate(); }
       else if (s.readyState === 2) { es = null; evaluate(); }
@@ -334,46 +367,65 @@ function open() {
 }
 async function poll() {
   pollTimer = 0;
-  if (!wanted()) return;
+  if (!wanted() && !(active() && held && !fresh(held))) return;
+  if (now() < retryAt) { evaluate(); return; }
   inflight = true;
   lastPoll = now();
-  const k = key;
+  const k = key, turn = epoch;
+  const accepts = () => k === key && turn === epoch && active();
+  const controller = new AbortController(); pollAbort = controller;
+  const deadline = setTimeout(() => controller.abort(), ASK_MS); pollDeadline = deadline;
   try {
-    if (mode === 'poll') {
+    if (mode !== 'bridge') {
       let r;
-      try { r = await fetch(API + '/api/game/' + k); }
-      catch (e) { mode = 'bridge'; lastPoll = -Infinity; return; }
+      try { r = await fetch(API + '/api/game/' + k, { signal: controller.signal, cache: 'no-store' }); }
+      catch (e) { if (accepts()) { streamOnNear = mode === 'stream'; mode = 'bridge'; lastPoll = -Infinity; } return; }
+      if (!accepts()) return;
+      const retry = r.headers && r.headers.get('retry-after');
+      const until = typeof retry === 'string' && /^\d+$/.test(retry) ? now() + Number(retry) * 1000 : Date.parse(retry || '');
+      if (Number.isFinite(until) && until > now()) retryAt = Math.min(8640000000000000, Math.max(retryAt, until));
       const v = r.ok ? game(await r.json()) : null;
-      if (v && k === key) { held = v; render(); }
+      if (!accepts()) return;
+      if (v && fresh(v) && (!v.key || v.key === k)) { held = v; message = ''; if (!done(v) && !far(v)) ended = false; render(); }
+      else invalidate();
     } else {
       const r = obj(await request('tools/call', { name: 'get_game', arguments: { game: k } }, ASK_MS));
-      if (r && !r.isError && k === key) bridged(r);
+      if (!accepts()) return;
+      if (r && !r.isError) bridged(r);
+      else {
+        const sc = obj(r && r.structuredContent), seconds = num(sc && obj(sc.error) && sc.error.retry_after_s);
+        if (seconds > 0) retryAt = Math.min(8640000000000000, Math.max(retryAt, now() + seconds * 1000));
+        invalidate();
+      }
     }
   } catch (e) {
-    // this round failed; the next one keeps its time
+    if (accepts()) invalidate();
   } finally {
-    inflight = false;
-    evaluate();
+    clearTimeout(deadline);
+    if (pollAbort === controller) { pollAbort = null; pollDeadline = 0; inflight = false; evaluate(); }
   }
 }
 function bridged(r) {
   const v = game(obj(r._meta) ? r._meta[VIEW] : null);
-  if (v) { held = v; return render(); }
+  if (v && fresh(v) && (!v.key || v.key === key)) { held = v; message = ''; return render(); }
   const sc = obj(r.structuredContent), g = sc ? game(sc.game) : null;
-  if (!g || (g.key && g.key !== key)) return;
-  held = Object.assign({ events: [] }, held || {});
-  for (const f of ['sport', 'league', 'start', 'phase', 'clock', 'clockSeconds', 'clockRunning', 'breakSeconds', 'period', 'home', 'away', 'source', 'observed']) if (f in g) held[f] = g[f];
-  if ('situation' in sc) held.situation = sc.situation;
+  if (!g || !fresh(g) || (g.key && g.key !== key)) return invalidate();
+  held = Object.assign({}, g, { events: Array.isArray(g.events) ? g.events : [],
+    situation: 'situation' in sc ? sc.situation : g.situation || null, lag: sc.lag || g.lag || null });
   if (typeof sc.stale === 'boolean') held.stale = sc.stale;
+  else held.stale = false;
+  message = '';
   render();
 }
 function evaluate() {
   const want = wanted();
+  if (want && streamOnNear) { mode = 'stream'; streamOnNear = false; errs = 0; }
   if (mode === 'stream') { if (want && !es) open(); else if (!want && es) stop(); }
-  else if (!want) quiet();
+  const needPoll = (mode !== 'stream' && want) || (active() && held && !fresh(held) && !want);
+  if (!needPoll) quiet();
   else if (!pollTimer && !inflight) {
-    const every = mode === 'bridge' ? BRIDGE : Math.max(POLL, afterS * 1000);
-    pollTimer = setTimeout(poll, Math.max(0, lastPoll + every - now()));
+    const every = Math.max(mode === 'bridge' ? BRIDGE : POLL, afterS * 1000);
+    pollTimer = setTimeout(poll, Math.min(2147483647, Math.max(0, lastPoll + every - now(), retryAt - now())));
   }
   clearTimeout(wakeTimer); wakeTimer = 0;
   if (held && key && !gone && !cancelled && !superseded && !done(held) && far(held)) wakeTimer = setTimeout(evaluate, Date.parse(held.start) - LEAD - now());
@@ -384,7 +436,7 @@ function evaluate() {
   if (started && before !== $('follow').hidden) size();
 }
 
-// ---- Older copies of the same game step aside: newest createdAt, then seq, then instance id ----
+// Newest createdAt, seq, then instance id wins.
 function announce() {
   if (typeof BroadcastChannel !== 'function') return;
   const name = 'shortstop-game-' + key;
@@ -402,11 +454,11 @@ function compare(e) {
   if (!d || d.instanceId === me || superseded || gone || !channel) return;
   const c = num(d.createdAt) || 0, s = num(d.seq) || 0, id = String(d.instanceId);
   const younger = c !== created ? c > created : s !== order ? s > order : id > me;
-  if (younger) { superseded = true; stop(); quiet(); render(); evaluate(); }
+  if (younger) { superseded = true; epoch++; stop(); quiet(); render(); evaluate(); }
   else channel.postMessage({ instanceId: me, createdAt: created, seq: order });
 }
 
-// ---- What the host sends ----
+// Host notifications.
 function context(c) {
   c = obj(c);
   if (!c) return;
@@ -424,10 +476,12 @@ function context(c) {
 }
 function result(r) {
   r = obj(r);
-  if (gone || !r) return;
-  cancelled = false; message = ''; touched = now();
+  if (gone || cancelled || !r) return;
   const sc = obj(r.structuredContent) || {};
   const k = typeof sc.key === 'string' && KEY.test(sc.key) ? sc.key : null;
+  const c = num(sc.createdAt) || 0, seq = num(sc.seq) || 0;
+  if (!r.isError && k && (c < created || (c === created && seq < order))) return;
+  epoch++; message = ''; touched = now();
   if (r.isError || !k) {
     const first = Array.isArray(r.content) && obj(r.content[0]) ? r.content[0].text : '';
     message = (r.isError && str(typeof sc.answer === 'string' ? sc.answer : first, 400)) || 'No game to show.';
@@ -435,19 +489,21 @@ function result(r) {
     render(); evaluate();
     return;
   }
-  if (k !== key) { stop(); quiet(); key = k; held = null; mode = 'stream'; errs = 0; ended = false; lastPoll = -Infinity; }
-  created = num(sc.createdAt) || 0;
-  order = num(sc.seq) || 0;
-  afterS = num(obj(sc.next) ? sc.next.after_s : null) || 0;
+  if (k !== key) { stop(); quiet(); key = k; held = null; retryAt = 0; mode = 'stream'; streamOnNear = false; errs = 0; ended = false; lastPoll = -Infinity; }
+  created = c;
+  order = seq;
+  afterS = Math.min(2147483, Math.max(0, num(obj(sc.next) ? sc.next.after_s : null) || 0));
   const v = game(obj(r._meta) ? r._meta[VIEW] : null);
   if (v && (!v.key || v.key === k)) held = v;
+  else held = null;
   announce();
   render();
   evaluate();
 }
 function teardown() {
-  gone = true; stop(); quiet();
-  clearTimeout(wakeTimer); clearTimeout(idleTimer); wakeTimer = idleTimer = 0;
+  gone = true; epoch++; stop(); quiet(); render();
+  clearTimeout(wakeTimer); clearTimeout(idleTimer); clearTimeout(freshTimer); wakeTimer = idleTimer = freshTimer = 0;
+  for (const w of waits.values()) { clearTimeout(w.timer); w.no(new Error('closed')); } waits.clear();
   if (channel) { try { channel.close(); } catch (e) {} channel = null; }
 }
 window.addEventListener('message', (event) => {
@@ -455,7 +511,7 @@ window.addEventListener('message', (event) => {
   if (event.source !== window.parent || !m || m.jsonrpc !== '2.0') return;
   if (typeof m.method !== 'string') {
     const w = waits.get(m.id);
-    if (w) { waits.delete(m.id); if (m.error) w.no(m.error); else w.ok(m.result); }
+    if (w) { waits.delete(m.id); clearTimeout(w.timer); if (m.error) w.no(m.error); else w.ok(m.result); }
     return;
   }
   if (m.id !== undefined && m.id !== null) {
@@ -464,17 +520,17 @@ window.addEventListener('message', (event) => {
     return send({ id: m.id, error: { code: -32601, message: 'Method not found' } });
   }
   const p = obj(m.params) || {};
-  if (m.method === 'ui/notifications/tool-input') put('asked', str(obj(p.arguments) ? p.arguments.game : '', 60));
+  if (m.method === 'ui/notifications/tool-input' && !gone) { cancelled = false; epoch++; stop(); quiet(); key = null; held = null; message = ''; put('asked', str(obj(p.arguments) ? p.arguments.game : '', 60)); render(); }
   else if (m.method === 'ui/notifications/tool-result') result(p);
-  else if (m.method === 'ui/notifications/tool-cancelled') { if (!gone) { cancelled = true; stop(); quiet(); render(); evaluate(); } }
+  else if (m.method === 'ui/notifications/tool-cancelled') { if (!gone) { cancelled = true; epoch++; stop(); quiet(); render(); evaluate(); } }
   else if (m.method === 'ui/notifications/host-context-changed') { context(p); render(); }
 });
 
-// ---- Touches, visibility, the two buttons ----
+// Visibility and controls.
 function touch() { touched = now(); evaluate(); }
 for (const t of ['pointerdown', 'keydown', 'focusin']) document.addEventListener(t, touch, true);
-document.addEventListener('visibilitychange', evaluate);
-$('follow').addEventListener('click', touch);
+document.addEventListener('visibilitychange', () => { if (document.hidden) epoch++; render(); evaluate(); });
+$('follow').addEventListener('click', () => { touched = now(); lastPoll = -Infinity; quiet(); if (held && !fresh(held)) { ended = false; stop(); } render(); evaluate(); });
 $('full').addEventListener('click', () => {
   const want = display === 'fullscreen' ? 'inline' : 'fullscreen';
   if (modes.indexOf(want) < 0) return;
@@ -485,30 +541,34 @@ $('full').addEventListener('click', () => {
 if (typeof IntersectionObserver === 'function') {
   new IntersectionObserver((list) => {
     const last = list[list.length - 1];
-    if (last) { seen = !!last.isIntersecting; evaluate(); }
+    if (last) { seen = !!last.isIntersecting; if (!seen) epoch++; render(); evaluate(); }
   }).observe(root);
 }
 
 request('ui/initialize', {
-  appInfo: { name: 'shortstop-game', version: '1.0.0' },
+  appInfo: { name: 'shortstop-game', version: '2.0.0' },
   appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] },
   protocolVersion: '2026-01-26',
 }).then((r) => context(obj(r) && r.hostContext), () => {}).then(() => {
+  if (gone) return;
   notify('ui/notifications/initialized');
   started = true;
   render();
 });
 })();`;
 
+// Keep source readable; omit full-line comments and indentation from the published script.
+const PUBLISHED_SCRIPT = SCRIPT.replace(/^ *\/\/[^\n]*\n/gm, '').replace(/^ +/gm, '').replace(/\n{2,}/g, '\n');
+
 export const VIEW_HTML = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Live game</title>
-<style>${STYLE}</style>
+<style>${STYLE.replace(/\s*([{}:;,])\s*/g, '$1')}</style>
 </head><body>
-${BODY}
-<script>${SCRIPT}</script>
+${BODY.replace(/>\s+</g, '><')}
+<script>${PUBLISHED_SCRIPT}</script>
 </body></html>
 `;
 

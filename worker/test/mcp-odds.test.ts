@@ -8,7 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { beforeEach, test } from 'node:test';
+import { afterEach, beforeEach, mock, test } from 'node:test';
 import { chooseForm } from '../src/display.ts';
 import { EMPTY_PREFS, NO_SURFACE, ODDS_OP, OPEN, quoteKey } from '../src/mcp/contracts.ts';
 import type { Caller, OddsQuote, Prefs, Surface } from '../src/mcp/contracts.ts';
@@ -58,9 +58,11 @@ const KALSHI_EVENT = 'https://external-api.kalshi.com/trade-api/v2/events/';
 const PHX_TOKEN = '1810903288471405249553822791442706410656782072627126402645764645527645190532';
 const HOUR = JSON.parse(file('polymarket-price-history-1h.reply.txt')).data as Array<{ timestamp: number; price: number }>;
 
-const okReply = (r: { text: string; total: number; readAt: string }, url: string) => ({
+// Fake successful validation now, over the authentic recorded body; source event/history times are unchanged.
+const okReply = (r: { text: string; total: number; readAt: string }, url: string, now = NOW) => ({
   ok: true, text: r.text, total: r.total, offset: 0, returned: r.text.length, truncated: false, nextOffset: null, fields: [], partial: false,
-  readAt: r.readAt, ageS: 5, finalUrl: url, contentType: 'application/json',
+  readAt: new Date(now - 5_000).toISOString(), ageS: 5, stale: false, expiresAt: new Date(now + 25_000).toISOString(), reusable: true,
+  finalUrl: url, contentType: 'application/json',
 });
 
 type Answer = (req: ReadRequest) => unknown | undefined;
@@ -92,6 +94,9 @@ interface WorldOpts {
 function world(opts: WorldOpts = {}) {
   resetRegistryCache();
   const now = opts.now ?? NOW;
+  mock.timers.setTime(now);
+  const validated = (value: Json): Json => ({ ...value, observed: new Date(now - 5_000).toISOString(), freshUntil: new Date(now + 25_000).toISOString(),
+    ...(Array.isArray(value.games) ? { games: value.games.map((game: Json) => validated(game)) } : {}) });
   const asked: ReadRequest[] = [];
   const registry = JSON.stringify({ built: REGISTRY.built, sources: opts.sources ?? REGISTRY.sources });
   const env = {
@@ -119,7 +124,7 @@ function world(opts: WorldOpts = {}) {
             asked.push(req);
             const own = opts.answer?.(req);
             const out = own ?? (REPLIES.has(req.url)
-              ? (assert.equal(req.pick, REPLIES.get(req.url)!.pick, 'the recorded pick'), okReply(REPLIES.get(req.url)!, req.url))
+              ? (assert.equal(req.pick, REPLIES.get(req.url)!.pick, 'the recorded pick'), okReply(REPLIES.get(req.url)!, req.url, now))
               : { ok: false, code: 'source-down', reason: `${new URL(req.url).host} answered 404` });
             return Response.json(out);
           },
@@ -130,13 +135,13 @@ function world(opts: WorldOpts = {}) {
       getByName: () => ({
         async fetch(address: string): Promise<Response> {
           const url = new URL(address);
-          if (url.pathname === '/slate') return Response.json({ ...(opts.slate ?? SLATE), date: url.searchParams.get('date') ?? (opts.slate ?? SLATE).date });
+          if (url.pathname === '/slate') return Response.json({ ...validated(opts.slate ?? SLATE), date: url.searchParams.get('date') ?? (opts.slate ?? SLATE).date });
           if (url.pathname === '/listed' && opts.game?.key === url.searchParams.get('key')) return new Response(null, { status: 204 });
           return Response.json({ error: 'not_found', message: 'No such game.' }, { status: 404 });
         },
       }),
     },
-    ROOM: { getByName: () => ({ fetch: async () => opts.game ? Response.json(opts.game) : Response.json({ error: 'not_found', message: 'No such game.' }, { status: 404 }) }) },
+    ROOM: { getByName: () => ({ fetch: async () => opts.game ? Response.json(validated(opts.game)) : Response.json({ error: 'not_found', message: 'No such game.' }, { status: 404 }) }) },
   } as unknown as McpEnv;
   const base: ToolContext = { env, now: () => now, registry: () => loadRegistry(env), admit: async () => assert.fail('a tool never admits itself') };
   const store = opts.store ?? book(() => now);
@@ -174,7 +179,8 @@ async function call(args: Record<string, unknown>, w = world()): Promise<{ r: To
 const hosts = (asked: ReadRequest[]) => asked.map((q) => `${q.sourceId} ${new URL(q.url).pathname}`);
 const unverified = (id: string) => REGISTRY.sources.map((s) => (s.id === id ? { ...s, status: 'candidate' } : s));
 
-beforeEach(() => resetRegistryCache());
+beforeEach(() => { resetRegistryCache(); mock.timers.enable({ apis: ['Date'], now: NOW }); });
+afterEach(() => mock.timers.reset());
 
 test('the definition is E5\'s: one game, four markets of format, open to every caller, read-only', () => {
   const d = getOdds.def;
@@ -212,13 +218,13 @@ test("an NHL team: Kambi's list, then Kalshi by the ticker built for the game; t
     'Unibet, regulation time: FLA -185, BOS +700, draw +255.',
     'Kalshi, market price: FLA -292, BOS +292.',
   ]);
-  assert.equal(lines(text)[3], `Read 01:39:57Z from ${recorded('kambi-nhl').url}, ${KALSHI_EVENT}KXNHLGAME-26DEC15FLABOS.`);
+  assert.equal(lines(text)[3], `Read 01:44:55Z from ${recorded('kambi-nhl').url}, ${KALSHI_EVENT}KXNHLGAME-26DEC15FLABOS.`);
   assert.equal(lines(text).length, 4);
-  assert.equal(sc.as_of, '2026-12-16T01:39:57Z');
+  assert.equal(sc.as_of, '2026-12-16T01:44:55.000Z');
   assert.deepEqual(sc.lag, { basis: 'cache', seconds: 5 });
   const tier = (id: string) => REGISTRY.sources.find((x) => x.id === id)!.tier;
   assert.deepEqual(sc.sources.map((x: Json) => [x.id, x.name, x.tier, x.read_at]), [
-    ['kambi-offering-api', 'Unibet', tier('kambi-offering-api'), '2026-12-16T01:39:57Z'], ['kalshi-trade-api', 'Kalshi', tier('kalshi-trade-api'), '2026-12-16T01:39:58Z'],
+    ['kambi-offering-api', 'Unibet', tier('kambi-offering-api'), '2026-12-16T01:44:55.000Z'], ['kalshi-trade-api', 'Kalshi', tier('kalshi-trade-api'), '2026-12-16T01:44:55.000Z'],
   ]);
   assert.deepEqual(sc.board.game, { key: null, league: 'nhl', away: 'FLA', home: 'BOS', start: '2026-12-16T00:08:00Z' });
   assert.equal(sc.board.market, 'moneyline');
@@ -241,7 +247,7 @@ test("the profile's team gets the mark, never a word; the profile's zone prints 
   assert.ok(!text.includes('FLA*'));
 });
 
-test('an expired source copy is flagged under an hour, while only fresh prices keep their own read timestamps', async () => {
+test('an expired source copy is omitted while fresh available prices keep their exact read timestamps', async () => {
   const oldAt = new Date(NOW - 31_000).toISOString();
   const freshAt = new Date(NOW - 5_000).toISOString();
   const w = world({ answer: (req) => {
@@ -251,24 +257,101 @@ test('an expired source copy is flagged under an hour, while only fresh prices k
       ageS: req.sourceId === 'kambi-offering-api' ? 31 : 5, stale: req.sourceId === 'kambi-offering-api' };
   } });
   const { sc, text } = await call({ game: 'Bruins' }, w);
-  assert.equal(sc.stale, true);
-  assert.match(text, /STALE SOURCE DATA: could not refresh Unibet/);
-  assert.match(text, /cached 31 s/);
-  assert.equal(sc.board.quotes.find((q: OddsQuote) => q.source === 'kambi-offering-api').readAt, oldAt);
+  assert.equal(sc.stale, false);
+  assert.equal(sc.partial, true);
+  assert.match(text, /Not read: Unibet, no currently validated source copy/);
+  assert.ok(sc.board.quotes.every((q: OddsQuote) => q.source === 'kalshi-trade-api' && q.readAt === freshAt));
+  assert.ok(!text.includes('Unibet, regulation time:'));
   const kept = w.store.storage.db.prepare('SELECT source, at FROM quotes').all() as Array<{ source: string; at: number }>;
   assert.equal(kept.length, 2, 'stale book prices were not recorded as fresh observations');
   assert.ok(kept.every((q) => q.source === 'kalshi-trade-api' && q.at === Date.parse(freshAt)));
 });
 
-test('older Reader replies without an explicit stale marker retain the age fallback and do not record expired prices', async () => {
+test('invalid legacy Reader ages never serve or record expired prices', async () => {
   const w = world({ answer: (req) => {
     const entry = REPLIES.get(req.url);
     return entry ? { ...okReply(entry, req.url), ageS: 7200 } : undefined;
   } });
   const { sc, text } = await call({ game: 'Bruins' }, w);
-  assert.equal(sc.stale, true);
-  assert.match(text, /STALE SOURCE DATA/);
+  assert.equal(sc.type, 'error');
+  assert.equal(sc.error.code, 'source-down');
+  assert.ok(!text.includes('FLA -185'));
   assert.equal(kept(w), 0);
+});
+
+test('legacy and malformed Reader successes never expose or record a current price', async () => {
+  for (const over of [
+    { stale: true }, { stale: undefined }, { reusable: undefined }, { expiresAt: undefined },
+    { expiresAt: new Date(NOW).toISOString() }, { readAt: new Date(NOW + 1).toISOString() },
+    { readAt: '2026-02-30T01:44:55Z' }, { ageS: -1 }, { ageS: 0.5 },
+    { reusable: false, expiresAt: new Date(NOW - 5_000).toISOString(), ageS: 0 },
+  ]) {
+    const w = world({ answer: (req) => {
+      const entry = REPLIES.get(req.url);
+      return entry ? { ...okReply(entry, req.url), ...over } : undefined;
+    } });
+    const { r, sc, text } = await call({ game: 'Bruins' }, w);
+    assert.equal(r.isError, true, JSON.stringify(over));
+    assert.equal(sc.error.code, 'source-down');
+    assert.equal(sc.board, undefined);
+    assert.ok(!text.includes('FLA -185'));
+    assert.equal(kept(w), 0);
+  }
+});
+
+test('a quote expiring during a later read is omitted; only the still-fresh source is served and recorded', async () => {
+  let clock = NOW;
+  const game = { ...SLATE.games.find((g: Json) => g.key.startsWith('nhl.')), key: 'nhl.nhl.2026020540', start: '2026-12-16T00:08:00Z',
+    away: { code: 'FLA', name: 'Florida Panthers' }, home: { code: 'BOS', name: 'Boston Bruins' } };
+  const w = world({ slate: { ...SLATE, games: [game] }, answer: (req) => {
+    const entry = REPLIES.get(req.url);
+    if (!entry) return undefined;
+    if (req.sourceId === 'kambi-offering-api') return { ...okReply(entry, req.url), expiresAt: new Date(NOW + 1000).toISOString() };
+    clock += 1000;
+    mock.timers.setTime(clock);
+    return okReply(entry, req.url, clock);
+  } });
+  w.ctx.now = () => clock;
+  const { r, text, sc } = await call({ game: game.key }, w);
+  assert.equal(r.isError, undefined);
+  assert.equal(sc.partial, true);
+  assert.ok(sc.board.quotes.every((quote: OddsQuote) => quote.source === 'kalshi-trade-api'));
+  assert.match(text, /Unibet, its source validation expired during this request/);
+  assert.ok(!text.includes('Unibet, regulation time:'));
+  const rows = w.store.storage.db.prepare('SELECT source FROM quotes').all() as Array<{ source: string }>;
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every((row) => row.source === 'kalshi-trade-api'));
+});
+
+test('zero-cache prices validated in the current RPC answer once with their exact immutable metadata', async () => {
+  const w = world({ answer: (req) => {
+    const entry = REPLIES.get(req.url);
+    const readAt = new Date(NOW).toISOString();
+    return entry ? { ...okReply(entry, req.url), readAt, expiresAt: readAt, ageS: 0, reusable: false } : undefined;
+  } });
+  const { r, sc } = await call({ game: 'Bruins' }, w);
+  assert.equal(r.isError, undefined);
+  assert.equal(sc.reusable, false);
+  assert.equal(Date.parse(sc.fresh_until), NOW);
+  assert.ok(sc.freshness.every((read: Json) => read.readAt === read.expiresAt && read.reusable === false));
+});
+
+test('odds inherit an earlier game-selection deadline even when the price sources stay fresh longer', async () => {
+  const game = { ...SLATE.games.find((g: Json) => g.key.startsWith('nhl.')), key: 'nhl.nhl.2026020540', start: '2026-12-16T00:08:00Z',
+    away: { code: 'FLA', name: 'Florida Panthers' }, home: { code: 'BOS', name: 'Boston Bruins' } };
+  const w = world({ slate: { ...SLATE, games: [game] } });
+  const board = w.ctx.env.BOARD;
+  const freshUntil = new Date(NOW + 500).toISOString();
+  w.ctx.env.BOARD = { getByName: (name) => ({ fetch: async (address) => {
+    const response = await board.getByName(name).fetch(address);
+    if (new URL(address).pathname !== '/slate') return response;
+    const body = await response.json() as Json;
+    return Response.json({ ...body, freshUntil, games: body.games.map((g: Json) => ({ ...g, freshUntil })) });
+  } }) };
+  const { r, sc } = await call({ game: game.key }, w);
+  assert.equal(r.isError, undefined);
+  assert.equal(sc.fresh_until, freshUntil);
+  assert.ok(sc.freshness.some((read: Json) => read.expiresAt === freshUntil));
 });
 
 test('a source not verified in the registry is never read; the market after it is read by its built slug', async () => {
@@ -411,7 +494,7 @@ test("the start prints in the call's zone, else the app's, else the profile's, e
 
 test('a truncated reply is a missing line naming the source, never a partial parse', async () => {
   const cut: Answer = (req) => (req.sourceId === 'kambi-offering-api'
-    ? { ok: true, text: file('kambi-college-basketball.reply.txt'), total: 19_808, offset: 0, returned: 12_000, truncated: true, nextOffset: 12_000, fields: [], partial: false, readAt: '2026-12-16T01:39:58Z', ageS: 0, finalUrl: req.url, contentType: 'application/json' }
+    ? { ...okReply({ text: file('kambi-college-basketball.reply.txt'), total: 19_808, readAt: '' }, req.url), returned: 12_000, truncated: true, nextOffset: 12_000 }
     : undefined);
   const { text, asked } = await call({ game: 'Bruins' }, world({ answer: cut }));
   assert.deepEqual(hosts(asked), ['kambi-offering-api /offering/v2018/ub/listView/ice_hockey/nhl.json', 'kalshi-trade-api /trade-api/v2/events']);
@@ -471,7 +554,7 @@ test('two same-day MLB game keys get their own matching prices and distinct hist
     betOffers: [{ criterion: { label: 'Moneyline' }, outcomes: [{ type: 'OT_ONE', odds: i ? 2500 : 1500 }, { type: 'OT_TWO', odds: i ? 1500 : 2500 }] }] }));
   const text = JSON.stringify({ events });
   const w = world({ now, slate: { ...SLATE, games }, answer: (req) => req.sourceId === 'kambi-offering-api'
-    ? { ...okReply({ text, total: text.length, readAt: new Date(now).toISOString() }, req.url), ageS: 0 } : undefined });
+    ? { ...okReply({ text, total: text.length, readAt: new Date(now).toISOString() }, req.url, now), ageS: 0 } : undefined });
   for (const [i, g] of games.entries()) {
     const result = await call({ game: g.key }, w);
     assert.equal(result.sc.board.game.start, g.start);
@@ -489,7 +572,7 @@ test('a keyed game refuses ambiguous source starts and date-only midnight prices
     const text = JSON.stringify({ events: starts.map((start) => ({ event: { homeName: 'Boston Red Sox', awayName: 'New York Yankees', start },
       betOffers: [{ criterion: { label: 'Moneyline' }, outcomes: [{ type: 'OT_ONE', odds: 1500 }, { type: 'OT_TWO', odds: 2500 }] }] })) });
     const w = world({ now, slate: { ...SLATE, games: [target] }, answer: (req) => req.sourceId === 'kambi-offering-api'
-      ? { ...okReply({ text, total: text.length, readAt: new Date(now).toISOString() }, req.url), ageS: 0 } : undefined });
+      ? { ...okReply({ text, total: text.length, readAt: new Date(now).toISOString() }, req.url, now), ageS: 0 } : undefined });
     const result = await call({ game: target.key }, w);
     assert.equal(result.sc.error.code, 'source-down', 'no price can be attributed to this exact game');
     assert.equal(kept(w), 0);

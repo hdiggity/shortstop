@@ -4,6 +4,8 @@
 
 import { clean } from '../text.ts';
 import type { Answer, AnswerCore, ErrorCode, JsonSchema, ReadAnnotations, ToolDef, ToolResult, WriteAnnotations } from './types.ts';
+import { VIEW_META_KEY } from './types.ts';
+import { MAX_FRESH_MS, isFresh, isoTime, readTime } from '../freshness.ts';
 
 /** Frozen all the way down, so no tool can change the contract by accident. */
 function frozen<T>(value: T): T {
@@ -56,20 +58,72 @@ export function writeAnnotations(title: string, idempotent: boolean): WriteAnnot
   return { title, readOnlyHint: false, destructiveHint: true, idempotentHint: idempotent, openWorldHint: false };
 }
 
-/** An ISO time in whole seconds, the one form every answer gives: '2026-12-16T00:41:07Z'. Anything else as it came. */
-export const wholeSeconds = (iso: string): string => (typeof iso === 'string' ? iso.replace(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.\d+Z$/, '$1Z') : iso);
-
 /** A good result. The text is the answer twice: content[0].text and structuredContent.answer, always the same. */
 export function ok(fields: Omit<AnswerCore, 'answer'> & Record<string, unknown>, text: string, meta?: Record<string, unknown>): ToolResult {
   const { answer: _ignored, ...rest } = fields as Record<string, unknown>; // the text is the answer, whatever fields held
   const structuredContent = { type: fields.type, answer: text, ...rest } as Answer;
-  structuredContent.as_of = wholeSeconds(structuredContent.as_of);
-  if (Array.isArray(structuredContent.sources)) {
-    structuredContent.sources = structuredContent.sources.map((one) => (one.read_at === undefined ? one : { ...one, read_at: wholeSeconds(one.read_at) }));
-  }
   const result: ToolResult = { content: [{ type: 'text', text }], structuredContent };
   if (meta) result._meta = meta;
   return result;
+}
+
+const CURRENT_TYPES = new Set(['feed', 'slate', 'plays', 'drawing', 'read', 'odds']);
+const STATIC_TYPES = new Set(['sources', 'profile', 'handoff']);
+const CURRENT_TOOLS = new Set(['list_games', 'get_game', 'get_plays', 'show_game', 'read_sports_source', 'get_odds']);
+interface SendWindow { started: number; tool?: string; allowOneShot?: boolean }
+
+/** Last synchronous check before serialization. Errors contain no previous answer, source body or view state. */
+export function guardToolResult(result: ToolResult, now: number, window: SendWindow): ToolResult {
+  if (!isObject(result) || !isObject(result.structuredContent)) {
+    return fail('source-down', 'Fresh source data is unavailable.', 'No validated tool result was returned.', 'Make the same call again when its sources can be read.', now);
+  }
+  const sc = result.structuredContent;
+  const view = result._meta?.[VIEW_META_KEY];
+  if (result.isError || sc.type === 'error' || sc.error) {
+    if (view === undefined && sc.game === undefined && sc.board === undefined && !(Array.isArray(sc.games) && sc.games.some(isObject))) return result;
+    return fail('source-down', 'Fresh source data is unavailable.', 'An error cannot carry previous game facts or view state.', 'Make the same call again when its sources can be read.', now);
+  }
+  const handoffFacts = sc.type === 'handoff' && (sc.route === 'next' || sc.answered === true
+    || (Array.isArray(sc.sources) && sc.sources.some((source) => source?.id !== 'shortstop-registry')));
+  const current = CURRENT_TYPES.has(sc.type) || !STATIC_TYPES.has(sc.type) || CURRENT_TOOLS.has(window.tool ?? '') || sc.fresh_until !== undefined
+    || sc.freshness !== undefined || view !== undefined || handoffFacts;
+  if (!current) return result; // Registry, profile and discovery metadata has no current sports facts.
+  const oneShot = window.allowOneShot !== false && Number.isSafeInteger(window.started) && now >= window.started && now - window.started <= MAX_FRESH_MS;
+  const validRead = (value: unknown): boolean => {
+    if (!isObject(value) || value.stale !== false || !Number.isSafeInteger(value.ageS) || (value.ageS as number) < 0) return false;
+    const at = readTime(value.readAt, now), until = isoTime(value.expiresAt);
+    if (at === null || until === null) return false;
+    return value.reusable === false ? oneShot && at >= window.started && until === at && value.ageS === 0
+      : value.reusable === true && until > now && until > at && until <= at + 3_600_000 && (value.ageS as number) * 1000 < until - at;
+  };
+  const cited = Array.isArray(sc.sources) && sc.sources.every((source) => source &&
+    (source.id === 'shortstop-registry' || readTime(source.read_at, now) !== null));
+  let valid = sc.stale === false && readTime(sc.as_of, now) !== null && cited;
+  let reads: Record<string, unknown>[] = [];
+  if (sc.type === 'read') {
+    reads = [{ readAt: sc.as_of, expiresAt: sc.fresh_until, reusable: sc.reusable, ageS: sc.cache_age_s, stale: sc.stale }];
+    valid &&= validRead(reads[0]);
+  } else if (sc.type === 'odds') {
+    valid &&= Array.isArray(sc.freshness) && sc.freshness.length > 0 && sc.freshness.every(validRead);
+    if (valid) reads = sc.freshness as Record<string, unknown>[];
+    const quotes = isObject(sc.board) ? sc.board.quotes : null;
+    valid &&= Array.isArray(quotes) && quotes.length > 0 && quotes.every((quote) => isObject(quote) && (quote.stale === undefined || quote.stale === false)
+      && readTime(quote.readAt, now) !== null && reads.some((read) => isoTime(read.readAt) === isoTime(quote.readAt)));
+  } else {
+    valid &&= isFresh({ observed: sc.as_of, freshUntil: sc.fresh_until, stale: sc.stale }, now);
+    valid &&= sc.sources.every((source) => source.id === 'shortstop-registry' || isFresh({ observed: source.read_at, freshUntil: sc.fresh_until }, now));
+  }
+  if (reads.length) {
+    const until = isoTime(sc.fresh_until);
+    const earliest = Math.min(...reads.map((read) => isoTime(read.expiresAt) ?? -Infinity));
+    valid &&= until !== null && until === earliest && sc.reusable === reads.every((read) => read.reusable === true)
+      && reads.some((read) => isoTime(read.readAt) === isoTime(sc.as_of))
+      && sc.sources.every((source) => source.id === 'shortstop-registry' || reads.some((read) => isoTime(read.readAt) === isoTime(source.read_at)));
+  }
+  if (sc.game !== undefined) valid &&= isFresh(sc.game, now);
+  if (sc.games !== undefined) valid &&= Array.isArray(sc.games) && (sc.games.every((game) => typeof game === 'string') || sc.games.every((game) => isFresh(game, now)));
+  if (view !== undefined) valid &&= isFresh(view, now);
+  return valid ? result : fail('source-down', 'Fresh source data is unavailable.', 'Expired, stale or unvalidated sports facts are not served.', 'Make the same call again when its sources can be read.', now);
 }
 
 const WHY: Record<ErrorCode, string> = {

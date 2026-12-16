@@ -11,7 +11,11 @@ https://shortstop.sh/mcp
 [Installation for your app](https://github.com/hdiggity/shortstop/blob/main/docs/install.md).
 Eight sports tools need no sign-in. Four optional profile tools remember your teams and settings across apps.
 
-The [front page](https://shortstop.sh/) follows one real game at a time. It names the source and read time, and labels old facts, unavailable feeds and finished games. The [recorded hockey](https://shortstop.sh/?replay=hockey) and [recorded baseball](https://shortstop.sh/?replay=baseball) examples are dated playback, separate from the live feeds. A copied replay link opens that recorded position; a live game's API link reads its current state.
+**Never stale.** Current answers need a successful, unexpired source check. Expired or unverified facts are withheld,
+and partial answers contain only fresh coverage. This allows fresh cache reuse; source publication lag can still be
+unknown. Historical records can be freshly checked without changing their original event dates.
+
+The [front page](https://shortstop.sh/) follows one real game at a time. It names the source and read time, withholds expired facts, and identifies unavailable feeds and finished games. A paused snapshot is explicitly historical. The [recorded hockey](https://shortstop.sh/?replay=hockey) and [recorded baseball](https://shortstop.sh/?replay=baseball) examples are dated playback, separate from the live feeds. A copied replay link opens that recorded position; a live game's API link requests a verified current state or an unavailable answer.
 
 What answers over HTTP:
 

@@ -26,11 +26,17 @@ import { assertSchema } from './schema-check.ts';
 
 const NOW = Date.parse('2026-12-15T00:50:00Z');
 const FIXTURES = join(import.meta.dirname, 'fixtures');
+/** Only source-validation metadata is synthetic; the fixture's sports facts and dates are unchanged. */
+function validated<T>(value: T): T {
+  const raw = value as Json;
+  return { ...raw, observed: new Date(NOW).toISOString(), freshUntil: new Date(NOW + 60_000).toISOString(),
+    ...(Array.isArray(raw.games) ? { games: raw.games.map(validated) } : {}) } as T;
+}
 const load = <T>(name: string): T => JSON.parse(readFileSync(join(FIXTURES, name), 'utf8')) as T;
-const SLATE = load<Slate>('mcp-slate.json');
-const NHL_LIVE = load<GameState>('mcp-state-nhl-live.json');
-const MLB_LIVE = load<GameState>('mcp-state-mlb-live.json');
-const FINAL = load<GameState>('mcp-state-final.json');
+const SLATE = validated(load<Slate>('mcp-slate.json'));
+const NHL_LIVE = validated(load<GameState>('mcp-state-nhl-live.json'));
+const MLB_LIVE = validated(load<GameState>('mcp-state-mlb-live.json'));
+const FINAL = validated(load<GameState>('mcp-state-final.json'));
 const BOOK = makeSportBook(load<SportsVocab>('sports.json'));
 const RENDER: Record<string, (state: GameState) => string> = { line: renderLine, text: renderText, md: renderMarkdown };
 const NOT_FOUND = { error: 'not_found', message: 'No such route or game. Game keys come from /api/board.' };
@@ -76,9 +82,10 @@ function world(opts: { slate?: Slate } = {}) {
           const held = rooms.get(key);
           if (held === undefined) return Response.json(NOT_FOUND, { status: 404 });
           const url = new URL(address);
-          if (url.pathname === '/events') return Response.json({ key, events: held.events });
+          if (url.pathname === '/events') return Response.json({ key, events: held.events, observed: held.observed, freshUntil: held.freshUntil, stale: held.stale });
           const format = url.searchParams.get('format');
-          return format ? new Response(RENDER[format](held)) : Response.json(held);
+          return format ? new Response(RENDER[format](held), { headers: { 'x-shortstop-observed': held.observed,
+            'x-shortstop-fresh-until': held.freshUntil ?? '' } }) : Response.json(held);
         },
       }),
     },

@@ -1,6 +1,6 @@
 // The board: every game each adapter lists for a day. One object holds it for everyone, so a
-// day's slate is read at most once in fifteen seconds however many people ask, and two reads of one
-// source are at least two seconds apart whatever their days. It also remembers every game key it has
+// day's slate defaults to fifteen seconds, shortened when its source copy expires earlier. Source
+// minimums remain mandatory; retry delays never renew data. It also remembers every game key it has
 // listed, which is what lets the router refuse invented ones.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
@@ -13,12 +13,13 @@ import { CACHE, badDate, busy, findGame, json, notFound, slateDate, slateDateOk,
 import type { Adapter, Fetcher, GameRef, Phase } from './model.ts';
 import { requestSigner } from './sign.ts';
 import type { Sign } from './sign.ts';
+import { deadline, freshHeaders, isFresh, isoTime, readTime } from './freshness.ts';
+import { SourceDown } from './model.ts';
 
-const GAP_MS = 15_000; // one day's slate is read at most once in this long
-const MAX_GAP_MS = 60_000; // the longest gap: a slow source's own pace, or the doubling after failed reads
-const SPACING_MS = 2_000; // any two reads of one source, whatever their days, are at least this far apart
+const GAP_MS = 15_000; // default successful-list cadence and initial retry backoff
+const MAX_GAP_MS = 60_000; // freshness ceiling and maximum default retry backoff
+const SPACING_MS = 2_000; // default spacing across dates; source minimums and shorter expiries are separate
 const MAX_LINE = 2; // reads that may wait for an adapter's turn before a caller is told to come back
-const STALE_MS = 2 * MAX_GAP_MS; // a list shown this old is named stale: its source has not answered since
 
 /** Seconds until a caller turned away now finds a source's line clear: its turn, then one spacing per read waiting. */
 const clearsIn = (from: Source, now: number): number =>
@@ -31,6 +32,8 @@ interface Held {
   games: GameRef[];
   /** When the list was read, in ms. */
   at: number;
+  freshUntil: string;
+  nextAt: number;
 }
 
 interface Source {
@@ -40,10 +43,14 @@ interface Source {
   lists: Map<string, Held>;
   /** Time in ms before which this adapter is not read at all: the spacing after a read, the wait after a failed one. */
   nextAt: number;
-  /** How long one day's list is kept before it is read again: GAP_MS, the source's own pace, or the doubling after failed reads. */
+  /** Default retry backoff; it never changes a successful list's immutable expiry. */
   gap: number;
   /** The longest reuse time the source put on a response in the read under way, in seconds. */
   pace: number;
+  readAt: number | null;
+  copyUntil: number | null;
+  readyAt: number;
+  minGapMs: number;
   /** Reads run one at a time, in the order they were asked for. */
   line: Promise<void>;
   waiting: number;
@@ -82,7 +89,10 @@ export class Board {
       for (const day of lists.keys()) if (!slateDateOk(day, now)) lists.delete(day);
     }
 
-    const lists = await Promise.all(this.sources.map((from) => this.list(from, date)));
+    const got = await Promise.all(this.sources.map((from) => this.list(from, date)));
+    // Another source's read may have taken long enough for a previously fresh list to expire.
+    const read = Date.now();
+    const lists = got.map((held) => held && this.fresh(held, read) ? held : null);
     const shown = lists.filter((held) => held !== null);
     if (shown.length === 0) {
       if (this.sources.some((from) => from.ok === false)) return sourceDown();
@@ -91,12 +101,11 @@ export class Board {
     const games = shown.flatMap((held) => held.games).sort(byOrder);
     // The board is as old as its oldest list. Each game also says when its own source was read.
     const observed = new Date(Math.min(...shown.map((held) => held.at))).toISOString();
-    // A source with no list to show is named, so a short board is never taken for a quiet day. So is one
-    // whose list is only the last good one from minutes ago, so its phases and scores are not taken for now.
+    // Missing includes expired sources, so a partial board is never mistaken for a quiet day.
     const missing = this.sources.filter((_, i) => lists[i] === null).map((from) => from.adapter.id);
-    const read = Date.now();
-    const stale = this.sources.filter((_, i) => read - (lists[i]?.at ?? read) >= STALE_MS).map((from) => from.adapter.id);
-    return json({ observed, date, games, missing, stale }, CACHE.board);
+    const freshUntil = new Date(Math.min(...shown.map((held) => isoTime(held.freshUntil)!))).toISOString();
+    const body = { observed, freshUntil, date, games, missing, stale: [] };
+    return json(body, CACHE.board, 200, freshHeaders(body, CACHE.board, read));
   }
 
   /** Whether each source answered its last read. One look at today's slate first, at the usual pace. */
@@ -121,33 +130,53 @@ export class Board {
   private async list(from: Source, date: string): Promise<Held | null> {
     const held = from.lists.get(date);
     const now = Date.now();
-    if (held && now - held.at < from.gap) return held;
+    if (held && now < held.nextAt) return this.fresh(held, now) ? held : null;
     const taken = from.waiting > 0 || now < from.nextAt;
     // The turn is taken: show the last good list, or wait in a short line when there is none. A day nobody has
     // asked for yet waits only the spacing after the read before it (after a failed read, its wait, at most a
     // minute): it is not refused, or kept waiting long, because another day was read a moment ago.
-    if (taken && (held || from.waiting >= MAX_LINE || from.nextAt - now > MAX_GAP_MS)) return held ?? null;
+    if (taken && (held || from.waiting >= MAX_LINE || from.nextAt - now > MAX_GAP_MS)) return held && this.fresh(held, now) ? held : null;
     await this.read(from, date);
-    return from.lists.get(date) ?? null;
+    const next = from.lists.get(date);
+    return next && this.fresh(next, Date.now()) ? next : null;
   }
 
-  /** Reads of one adapter run one at a time and never closer together than its gap. It never throws. */
+  private fresh(held: Held, now: number): boolean {
+    return isFresh({ observed: new Date(held.at).toISOString(), freshUntil: held.freshUntil }, now) &&
+      held.games.every((game) => isFresh(game, now));
+  }
+
+  /** Adapter reads run one at a time, respecting source minimums and failure backoff. It never throws. */
   private read(from: Source, date: string): Promise<void> {
     from.waiting++;
     from.line = from.line.then(async () => {
       try {
         const held = from.lists.get(date);
-        if (held && Date.now() - held.at < from.gap) return; // someone ahead in the line read it
+        if (held && Date.now() < held.nextAt) return; // someone ahead in the line read it
         const pause = from.nextAt - Date.now();
         if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause));
 
         from.pace = 0;
+        from.readAt = null;
+        from.copyUntil = null;
+        from.readyAt = 0;
+        from.minGapMs = 0;
         try {
           const games = await from.adapter.board(date, from.fetcher);
-          from.lists.set(date, { games, at: Date.now() });
+          const now = Date.now();
+          const reads = games.map((game) => readTime(game.observed, now));
+          if (reads.some((at) => at === null) || games.some((game) => (game as GameRef & { stale?: unknown }).stale === true)) throw new SourceDown('invalid source read time');
+          const at = Math.min(from.readAt ?? now, ...reads as number[]);
+          const lifetime = Math.min(MAX_GAP_MS, Math.max(GAP_MS, from.pace * 1000));
+          const freshUntil = deadline(new Date(at).toISOString(), lifetime, now,
+            from.copyUntil === null ? undefined : new Date(from.copyUntil).toISOString());
+          if (freshUntil === null) throw new SourceDown('expired source list');
+          const current = games.map((game) => ({ ...game, freshUntil }));
+          if (!current.every((game) => isFresh(game, now))) throw new SourceDown('expired source list');
+          from.lists.set(date, { games: current, at, freshUntil, nextAt: Math.max(from.readyAt, Math.min(at + GAP_MS, isoTime(freshUntil)!)) });
           from.ok = true;
-          from.gap = Math.min(MAX_GAP_MS, Math.max(GAP_MS, from.pace * 1000));
-          from.nextAt = Date.now() + SPACING_MS;
+          from.gap = GAP_MS;
+          from.nextAt = now + Math.max(from.minGapMs, Math.min(SPACING_MS, isoTime(freshUntil)! - now));
           this.remember(games);
         } catch (err) {
           // Why it failed goes to the log. Callers only see the last good list, or that the source is down.
@@ -194,12 +223,26 @@ function source(adapter: Adapter, sign: Sign | undefined, keeper: RobotsKeeper |
     fetcher: async (url) => {
       const got = await inner(url);
       from.pace = Math.max(from.pace, got.maxAge ?? 0);
+      const at = readTime(got.received, Date.now());
+      if (at === null) throw new SourceDown('invalid source read time');
+      from.readAt = Math.min(from.readAt ?? at, at);
+      if (typeof got.maxAge === 'number' && Number.isFinite(got.maxAge) && got.maxAge > 0) from.readyAt = Math.max(from.readyAt, Math.ceil(at + got.maxAge * 1000));
+      if (typeof got.minGap === 'number' && Number.isFinite(got.minGap) && got.minGap > 0) from.minGapMs = Math.max(from.minGapMs, got.minGap * 1000);
+      if (got.freshUntil !== undefined) {
+        const until = isoTime(got.freshUntil);
+        if (until === null) throw new SourceDown('invalid source expiry');
+        from.copyUntil = Math.min(from.copyUntil ?? until, until);
+      }
       return got;
     },
     lists: new Map(),
     nextAt: 0,
     gap: GAP_MS,
     pace: 0,
+    readAt: null,
+    copyUntil: null,
+    readyAt: 0,
+    minGapMs: 0,
     line: Promise.resolve(),
     waiting: 0,
     ok: null,

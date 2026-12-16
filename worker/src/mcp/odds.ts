@@ -8,7 +8,7 @@
 // It runs as a tool and inside ask_sports too, so it never assumes the model called it: everything it
 // needs is in its arguments and its context, and a bare ToolContext (no profile, no store) still answers.
 
-import { getBoard, getGame as readGame } from '../engine.ts';
+import { EngineError, getBoard, getGame as readGame } from '../engine.ts';
 import type { GameRef } from '../model.ts';
 import { TEAMS, teamsNamed } from '../teams.ts';
 import type { Team } from '../teams.ts';
@@ -16,7 +16,9 @@ import { fold } from '../registry.ts';
 import { annotations, cleanBody, cleanOutside, fail, ok, outputSchema, readArgs, stamp } from './answer.ts';
 import { ODDS_OP, OPEN, idParts, personal, quoteKey } from './contracts.ts';
 import type { Form, MarketKind, OddsBoard, OddsFormat, OddsQuote, PersonalContext } from './contracts.ts';
-import { matchTeam } from './games.ts';
+import { currentSlate, matchTeam } from './games.ts';
+import { freshReadReply } from './read.ts';
+import { isFresh } from '../freshness.ts';
 import type { SourceCite, Tool, ToolContext, ToolDef, ToolResult } from './types.ts';
 import { defaultFormat, price, regionOf } from '../odds/convert.ts';
 import { extractHistory, extractKalshi, extractKambi, extractPolymarket, teamOf } from '../odds/extract.ts';
@@ -79,7 +81,8 @@ interface OddsArgs {
 }
 
 /** The game the prices are for, once it is known. */
-interface Target { key: string | null; away: string; home: string; start: string; awayName?: string; homeName?: string; identity?: string; dayUnique?: boolean }
+interface Target { key: string | null; away: string; home: string; start: string; awayName?: string; homeName?: string; identity?: string; dayUnique?: boolean;
+  validation?: { observed: string; freshUntil?: string } | OddsRead }
 
 /** Everything the reads gave, for the answer. */
 interface Reads {
@@ -223,20 +226,24 @@ async function onSlate(ctx: PersonalContext, league: string, team: Team | null, 
   const prefix = WHERE[league].prefix;
   if (!prefix || (!team && !key)) return null;
   try {
-    const slate = await getBoard(ctx.env, date);
+    const slate = currentSlate(await getBoard(ctx.env, date), ctx.now());
     const games = slate.games.filter((g) => g.key.startsWith(`${prefix}.`));
     const asTarget = (g: GameRef): Target => ({
       key: g.key, away: g.away.code, home: g.home.code, start: g.start, awayName: g.away.name, homeName: g.home.name,
+      validation: { observed: g.observed, freshUntil: g.freshUntil },
       dayUnique: games.some((other) => other.key === g.key)
         && games.filter((other) => other.away.code === g.away.code && other.home.code === g.home.code && usDay(other.start) === usDay(g.start)).length === 1,
     });
     if (key) {
       const found = games.find((g) => g.key === key);
-      return found ? asTarget(found) : asTarget(await readGame(ctx.env, key));
+      if (found) return asTarget(found);
+      const state = await readGame(ctx.env, key);
+      return isFresh(state, ctx.now()) ? asTarget(state) : null;
     }
     const found = matchTeam(team!.code, games).filter((g) => g.home.code === team!.code || g.away.code === team!.code);
     return found[0] ? asTarget(found[0]) : null;
-  } catch {
+  } catch (err) {
+    if (key && err instanceof EngineError && err.status !== 404) throw err;
     return null; // the engine is busy or the key is unknown: the books' own lists still find the game
   }
 }
@@ -296,6 +303,18 @@ async function attempt(ctx: PersonalContext, reads: Reads, source: string, endpo
 
 const stamped = (quotes: OddsQuote[], read: OddsRead): OddsQuote[] => quotes.map((q) => ({ ...q, readAt: read.readAt, url: read.url }));
 
+/** Later reads and store operations must not extend an earlier source's deadline. */
+function currentReads(reads: Reads, started: number, now: number): void {
+  for (const done of reads.done) {
+    if (freshReadReply(done.read, started, now)) continue;
+    reads.missing.push({ source: done.source, why: 'its source validation expired during this request' });
+    reads.failures.push(new OddsReadError('source-down', 'source validation expired', done.read.url));
+  }
+  reads.done = reads.done.filter((done) => freshReadReply(done.read, started, now));
+  reads.quotes = reads.quotes.filter((quote) => reads.done.some((done) => done.source === quote.source && done.read.url === quote.url && done.read.readAt === quote.readAt));
+  if (reads.history && !reads.done.some((done) => done.read === reads.history!.read)) reads.history = null;
+}
+
 // ---- the answer ----
 
 const FAVOURITE = '*';
@@ -344,7 +363,11 @@ async function run(args: Record<string, unknown>, ctx0: ToolContext): Promise<To
   }
 
   const reads: Reads = { count: 0, quotes: [], missing: [], failures: [], done: [], history: null };
-  let target: Target | null = await onSlate(ctx, league, who.team, who.key, a.date);
+  let target: Target | null;
+  try { target = await onSlate(ctx, league, who.team, who.key, a.date); }
+  catch (err) {
+    return fail(err instanceof EngineError && err.status === 503 ? 'busy' : 'source-down', 'The requested game could not be validated.', 'No expired game state is used to select its prices.', call('get_odds', { ...a }), now);
+  }
   if (who.key && !target) {
     return fail('no-match', `No game with the key "${who.key}" is on the slate now.`, 'A key from list_games, or a team name.',
       call('list_games', {}), now);
@@ -357,6 +380,7 @@ async function run(args: Record<string, unknown>, ctx0: ToolContext): Promise<To
     const game = findGame(games, { team: who.team, rival: who.rival, words: who.words, target }, a.date, now, zone);
     if (game) {
       target ??= { key: null, away: game.away, home: game.home, start: game.start, awayName: game.awayName, homeName: game.homeName,
+        validation: kambi,
         dayUnique: games.filter((other) => other.away === game.away && other.home === game.home && usDay(other.start) === usDay(game.start)).length === 1 };
       if (game.quotes.length) reads.quotes.push(...stamped(game.quotes, kambi));
       else reads.missing.push({ source: KAMBI, why: 'lists no price for this game now' });
@@ -381,7 +405,7 @@ async function run(args: Record<string, unknown>, ctx0: ToolContext): Promise<To
       const game = ticker
         ? target?.dayUnique === true ? games.find((g) => g.id === ticker) : undefined
         : findGame(games, { team: who.team, rival: who.rival, words: who.words, target: null }, a.date ? usDay(a.date) : undefined, now, 'America/New_York');
-      if (game && !target) target = { key: null, away: game.away, home: game.home, start: game.start, identity: game.id ? `${KALSHI}:${game.id}` : undefined };
+      if (game && !target) target = { key: null, away: game.away, home: game.home, start: game.start, validation: got, identity: game.id ? `${KALSHI}:${game.id}` : undefined };
       if (game?.quotes.length) {
         reads.quotes.push(...stamped(game.quotes, got));
         marketMatched = true;
@@ -413,6 +437,7 @@ async function run(args: Record<string, unknown>, ctx0: ToolContext): Promise<To
     }
   }
 
+  currentReads(reads, now, ctx.now());
   // Every read failed: the Reader busy, else the sources down, each with its reason. Else the lists read had no game.
   const everyFailed = reads.count > 0 && reads.done.length === 0;
   const busy = reads.failures.find((f) => f.code === 'busy');
@@ -438,11 +463,16 @@ async function run(args: Record<string, unknown>, ctx0: ToolContext): Promise<To
 
   // Keep the prices that changed, and read back what is kept for this game.
   const bookGame = await historyGame(league, target);
-  const freshQuotes = reads.quotes.filter((q) => !reads.done.some((d) => d.source === q.source && d.read.url === q.url && d.read.stale));
-  const kept = bookGame ? await record(ctx, bookGame, freshQuotes, now) : { series: {}, recorded: null };
+  currentReads(reads, now, ctx.now());
+  const kept = bookGame && reads.quotes.length ? await record(ctx, bookGame, reads.quotes, now) : { series: {}, recorded: null };
 
   const reg = await ctx.registry().catch(() => null);
   const tiers = Object.fromEntries(reads.done.map((d) => [d.source, reg?.byId.get(d.source)?.tier ?? '']));
+  currentReads(reads, now, ctx.now());
+  if (!reads.quotes.length) return fail('source-down', 'No currently validated prices are available.', 'Expired prices are not served. Try again when the sources can be read.', call('get_odds', { ...a }), now);
+  if (target.validation && !('readAt' in target.validation ? freshReadReply(target.validation, now, ctx.now()) : isFresh(target.validation, ctx.now()))) {
+    return fail('source-down', 'The game identity could no longer be validated while prices were read.', 'No expired game facts are served. Try again when the sources can be read.', call('get_odds', { ...a }), now);
+  }
   return answer(ctx, a, { league, market, format, zone, target, reads, kept, now, tiers });
 }
 
@@ -498,9 +528,6 @@ function seen(at: number, now: number): string {
 function answer(ctx: PersonalContext, a: OddsArgs, f: Facts): ToolResult {
   const { target, reads, format, kept } = f;
   const mine = favourites(ctx, f.league);
-  const staleReads = reads.done.filter((d) => d.read.stale);
-  const stale = staleReads.length > 0;
-  const warning = stale ? [`STALE SOURCE DATA: could not refresh ${staleReads.map((d) => `${nameOf(d.source)} (last copy read ${d.read.readAt}, cached ${d.read.ageS} s)`).join('; ')}. These are the last prices held.`] : [];
   const shownSide = (sel: string) => `${cleanOutside(sel, 40)}${mine.has(sel) ? FAVOURITE : ''}`;
   const awayShown = shownSide(target.away);
   const homeShown = shownSide(target.home);
@@ -572,14 +599,14 @@ function answer(ctx: PersonalContext, a: OddsArgs, f: Facts): ToolResult {
   }
 
   const missing = reads.missing.length ? [`Not read: ${missingWords(reads.missing)}.`] : [];
-  const readAts = reads.done.map((d) => d.read.readAt).filter((t) => Number.isFinite(Date.parse(t))).sort();
+  const readAts = reads.done.map((d) => d.read.readAt).sort((a, b) => Date.parse(a) - Date.parse(b));
   const asOf = readAts[0] ?? iso(f.now);
   const urls = [...new Set(reads.done.map((d) => d.read.url))];
   const footer = `Read ${stamp(asOf)} from ${urls.join(', ')}.`;
 
   // The budget: drop the pictures, then the missing line, before ever cutting a price.
   const compose = (pictures: boolean, withMissing: boolean) => [
-    first, ...warning, ...(pictures && table ? table : sentences(rows)), ...yours, ...movement, ...(pictures && spark ? spark : []),
+    first, ...(pictures && table ? table : sentences(rows)), ...yours, ...movement, ...(pictures && spark ? spark : []),
     ...(withMissing ? missing : []), footer,
   ].join('\n');
   let text = compose(true, true);
@@ -603,7 +630,13 @@ function answer(ctx: PersonalContext, a: OddsArgs, f: Facts): ToolResult {
     .filter((d, i) => reads.done.findIndex((x) => x.read.url === d.read.url) === i)
     .map((d) => ({ id: d.source, name: nameOf(d.source), url: d.read.url, ...(f.tiers[d.source] ? { tier: f.tiers[d.source] } : {}), read_at: d.read.readAt }));
   const age = Math.max(0, ...reads.done.map((d) => d.read.ageS));
-  return ok({ type: 'odds', as_of: asOf, stale, lag: { basis: 'cache', seconds: age }, sources, board, format }, text);
+  const freshness = reads.done.map(({ read }) => ({ readAt: read.readAt, expiresAt: read.expiresAt, reusable: read.reusable, stale: false, ageS: read.ageS }));
+  // The source that selected the game is a constituent too, even when a different source supplies its prices.
+  if (target.validation && !('readAt' in target.validation)) freshness.push({ readAt: target.validation.observed,
+    expiresAt: target.validation.freshUntil!, reusable: true, stale: false, ageS: Math.max(0, Math.floor((ctx.now() - Date.parse(target.validation.observed)) / 1000)) });
+  const freshUntil = freshness.map((read) => read.expiresAt).sort((a, b) => Date.parse(a) - Date.parse(b))[0];
+  return ok({ type: 'odds', as_of: asOf, fresh_until: freshUntil, reusable: freshness.every((read) => read.reusable), freshness, partial: reads.missing.length > 0, missing: reads.missing,
+    stale: false, lag: { basis: 'cache', seconds: age }, sources, board, format }, text);
 }
 
 export const getOdds: Tool = { def: DEF, run };

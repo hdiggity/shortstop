@@ -4,7 +4,7 @@ import { makeRink } from './rink.js';
 import { makePark } from './park.js';
 import { wireText } from './wire.js';
 import { drawBoard, drawRibbon, drawPlays, drawTransport, drawEnds } from './views.js';
-import { GAME_KEY, gameMode, heartbeat, isState, patched } from './state.js';
+import { GAME_KEY, gameMode, heartbeat, isFresh, isState, patched } from './state.js';
 import { openRecording, GAMES } from './recording.js';
 
 const root = document.documentElement;
@@ -14,7 +14,8 @@ const requested = params.get('game');
 const still = params.get('still') === '1';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const state = { game: null, key: null, surface: null, ctx: null, format: 'line', connected: false, paused: false,
-  handle: null, stream: null, board: null, boardTimer: 0, boardAbort: null, tick: 0, scoreTimer: 0, scoreEvent: null };
+  handle: null, stream: null, board: null, boardTimer: 0, boardExpiry: 0, boardAbort: null, tick: 0,
+  freshTimer: 0, scoreTimer: 0, scoreEvent: null, notice: null };
 
 root.classList.toggle('still', still);
 let theme = null;
@@ -34,8 +35,40 @@ function sourceLink(value) {
 
 function context(fresh = [], reset = false) {
   return { state: state.game, events: state.game.events, newest: state.game.events.at(-1) || null,
-    mode: gameMode(state.game, { recorded: !!replay, connected: state.connected && !state.paused }),
+    mode: state.paused && !replay ? 'paused' : gameMode(state.game, { recorded: !!replay, connected: state.connected }),
     now: Date.now(), fresh, reset, still: still || reduced.matches || state.paused, scoreHeld: !!root.dataset.score, preview: null };
+}
+
+function unavailable(words = 'Current game data is unavailable. Expired facts are withheld until the source is verified.', kind = 'Unavailable') {
+  clearTimeout(state.scoreTimer);
+  delete root.dataset.score;
+  root.dataset.mode = 'stale'; root.dataset.hasGame = 'false';
+  state.ctx = null;
+  document.querySelector('.board').hidden = true;
+  $('live-floor').hidden = true;
+  for (const id of ['away-code', 'home-code', 'away-score', 'home-score']) say(id, '—');
+  for (const id of ['away-name', 'home-name', 'away-shots', 'home-shots', 'period', 'clock']) say(id, '');
+  for (const id of ['strength', 'rb-meta']) { $(id).replaceChildren(); delete $(id).dataset.t; }
+  $('line').replaceChildren();
+  say('board-say', 'Current game data is unavailable. Expired facts are withheld.');
+  say('wire-text', 'Current game data is unavailable. Expired facts are withheld.');
+  say('rb-kind', kind); say('rb-tag', 'Unavailable'); say('rb-when', ''); say('rb-call', words);
+  $('rb-retry').hidden = false;
+  const read = Date.parse(state.game?.observed);
+  say('source-read', Number.isFinite(read) && read <= Date.now()
+    ? `Last successful source check ${utcStamp(state.game.observed)}. Current facts are unavailable.`
+    : 'No verified current source read is available.');
+  $('source-link').hidden = true;
+}
+
+function armFreshness() {
+  clearTimeout(state.freshTimer);
+  if (replay || state.paused || document.hidden || !state.game) return;
+  state.freshTimer = setTimeout(() => {
+    render();
+    // Completed and distant games release their stream; an open tab still needs a new source check.
+    if (!document.hidden && !state.paused && !state.stream) openStream();
+  }, Math.max(1, Date.parse(state.game.freshUntil) - Date.now()));
 }
 
 function renderWire() {
@@ -56,6 +89,7 @@ function renderWire() {
 function render(fresh = [], reset = false) {
   if (!state.game) return;
   let ctx = context(fresh, reset);
+  if (ctx.mode === 'stale') { unavailable(state.notice?.words, state.notice?.kind); return; }
   const score = fresh.filter((event) => event.scoring && event.team).at(-1);
   if (score && (ctx.mode === 'live' || ctx.mode === 'replay') && !ctx.still) {
     clearTimeout(state.scoreTimer);
@@ -71,6 +105,8 @@ function render(fresh = [], reset = false) {
   ctx = { ...ctx, scoreHeld: !!root.dataset.score };
   state.ctx = ctx;
   root.dataset.mode = ctx.mode;
+  root.dataset.hasGame = 'true';
+  document.querySelector('.board').hidden = false;
   $('live-floor').hidden = false;
   drawBoard(ctx);
   drawRibbon(ctx);
@@ -87,18 +123,13 @@ function render(fresh = [], reset = false) {
   const url = sourceLink(state.game.source.url);
   $('source-link').hidden = !url;
   if (url) $('source-link').href = url;
-  if (state.paused || (!state.connected && !replay && ctx.mode === 'stale')) {
-    say('rb-kind', state.paused ? 'Paused' : 'Reconnecting');
-    say('rb-tag', 'Not live');
-    say('rb-call', state.paused ? 'The live view is paused. These are the last facts read; resume to refresh them.'
-      : 'The live connection was interrupted. These are the last facts read while it reconnects.');
-    $('rb-retry').hidden = state.paused;
-  }
-  if (!replay && Date.parse(state.game.observed) > ctx.now + 5_000) {
-    say('rb-kind', 'Check clock'); say('rb-tag', 'Not live');
-    say('rb-call', 'The source read time is ahead of this device’s clock. These are the last facts read, without a live label.');
+  if (state.paused) {
+    say('rb-kind', 'Paused snapshot'); say('rb-tag', 'Not current');
+    say('rb-call', `This is the snapshot checked ${utcStamp(state.game.observed)}. Resume to request current data.`);
+    $('rb-retry').hidden = true;
   }
   renderWire();
+  armFreshness();
 }
 
 function showState(game, reset = true) {
@@ -108,6 +139,7 @@ function showState(game, reset = true) {
     state.surface = game.sport === 'baseball' ? makePark($('surface'), $('zone-svg')) : makeRink($('surface'));
   }
   state.game = { ...game, events: game.events.slice().sort((a, b) => a.seq - b.seq) };
+  state.notice = null;
   root.dataset.hasGame = 'true';
   state.key = game.key;
   state.connected = true;
@@ -123,13 +155,9 @@ function closeStream() {
 
 function down(words, kind = 'No feed') {
   state.connected = false;
-  root.dataset.mode = 'down';
-  delete root.dataset.score;
-  say('rb-kind', kind);
-  say('rb-tag', 'Not live');
-  say('rb-call', words);
-  $('rb-retry').hidden = false;
-  if (state.game) render();
+  state.notice = { words, kind };
+  if (state.game && !replay) state.game = { ...state.game, stale: true };
+  unavailable(words, kind);
 }
 
 function openStream() {
@@ -149,8 +177,9 @@ function openStream() {
     if (!current()) return;
     try {
       const update = patched(state.game, JSON.parse(event.data));
-      if (!update) return;
+      if (!update) { down('The update could not be verified. Current facts are withheld until the source answers.'); return; }
       state.game = update.state;
+      state.notice = null;
       state.connected = true;
       render(update.fresh);
     } catch { down('An update could not be read. Reconnect to read the game again.'); }
@@ -158,9 +187,16 @@ function openStream() {
   source.addEventListener('ping', (event) => {
     if (!current() || !state.game) return;
     // The server reports its latest successful poll. A transport heartbeat alone cannot renew old facts.
-    try { state.game = heartbeat(state.game, JSON.parse(event.data)); } catch { /* retain the last authoritative read */ }
+    try {
+      const ping = JSON.parse(event.data);
+      if (!isFresh(ping)) { down('The source check has expired. Current facts are withheld until a new verified read.'); return; }
+      state.game = heartbeat(state.game, ping);
+    } catch { down('The source check could not be verified. Current facts are withheld.'); return; }
     state.connected = true;
     render();
+  });
+  source.addEventListener('unavailable', () => {
+    if (current()) down('Current game data is unavailable. Source freshness could not be verified; expired facts are withheld.', 'Unavailable');
   });
   source.addEventListener('end', () => { if (current()) { state.connected = true; closeStream(); render(); } });
   source.addEventListener('error', () => {
@@ -177,7 +213,9 @@ function chooseGame(key) {
   closeStream();
   clearTimeout(state.scoreTimer);
   delete root.dataset.score;
-  state.key = key; state.game = null; state.ctx = null; state.paused = false;
+  state.key = key; state.game = null; state.ctx = null; state.paused = false; state.notice = null;
+  clearTimeout(state.freshTimer);
+  document.querySelector('.board').hidden = false;
   root.dataset.hasGame = 'false';
   $('live-floor').hidden = true;
   root.dataset.mode = 'loading';
@@ -191,6 +229,14 @@ function chooseGame(key) {
 
 const gameWords = (game) => `${game.league.toUpperCase()}: ${game.away.code}${game.away.score == null ? '' : ' ' + game.away.score} at ${game.home.code}${game.home.score == null ? '' : ' ' + game.home.score} (${game.phase})`;
 
+function clearBoard(words) {
+  state.board = null;
+  $('game-select').replaceChildren(el('option', null, 'Game list unavailable'));
+  $('game-select').disabled = true;
+  say('board-status', words);
+  $('retry-board').hidden = false;
+}
+
 async function readBoard() {
   clearTimeout(state.boardTimer);
   if (document.hidden || replay) return;
@@ -199,6 +245,8 @@ async function readBoard() {
   const deadline = setTimeout(() => controller.abort('timeout'), 15_000);
   state.boardAbort = controller;
   let delay = 60_000;
+  let verified = false;
+  if (state.board && !isFresh(state.board)) clearBoard('Refreshing the game list. Expired entries are withheld.');
   try {
     const response = await fetch('/api/board', { signal: controller.signal, headers: { accept: 'application/json' }, cache: 'no-store' });
     if (!response.ok) {
@@ -206,15 +254,20 @@ async function readBoard() {
       throw new Error('board unavailable');
     }
     const board = await response.json();
-    if (!Array.isArray(board.games) || !board.date) throw new Error('unreadable board');
-    state.board = board;
-    const games = board.games.filter((game) => GAME_KEY.test(game.key || '') && game.home && game.away);
+    if (controller.signal.aborted || state.boardAbort !== controller || document.hidden) return;
+    if (!Array.isArray(board.games) || !board.date || !isFresh(board)) throw new Error('unverified board');
+    const unavailableSources = Array.isArray(board.stale) ? board.stale : [];
+    const games = board.games.filter((game) => GAME_KEY.test(game.key || '') && game.home && game.away
+      && !unavailableSources.includes(game.key.split('.')[0]) && isFresh(game));
+    if (board.games.length && !games.length) throw new Error('no verified games');
+    const until = Math.min(Date.parse(board.freshUntil), ...games.map((game) => Date.parse(game.freshUntil)));
+    state.board = { ...board, freshUntil: new Date(until).toISOString() };
     $('game-select').replaceChildren(...games.map((game) => { const option = el('option', null, gameWords(game)); option.value = game.key; return option; }));
     if (!games.length) $('game-select').append(el('option', null, 'No games on this slate'));
     $('game-select').disabled = games.length === 0;
     say('board-day', `Games for ${plainDay(board.date)}`);
-    const partial = (board.missing?.length || 0) + (board.stale?.length || 0);
-    say('board-status', games.length ? `${games.length} games listed${partial ? '. Some source lists are unavailable or old.' : '. Read from the live feeds.'}`
+    const partial = (board.missing?.length || 0) + unavailableSources.length + board.games.length - games.length;
+    say('board-status', games.length ? `${games.length} games listed${partial ? '. Unavailable source lists are excluded.' : '. Read from verified feeds.'}`
       : 'No games on this slate. Try again later, or watch the dated recording.');
     $('retry-board').hidden = games.length > 0 && !partial;
     if (!state.key && games.length) {
@@ -225,17 +278,22 @@ async function readBoard() {
     }
     if (state.key) $('game-select').value = state.key;
     if (!games.length && !state.game) down('No game is available on this slate. The source registry and sports tools remain available.', 'No games');
+    verified = true;
+    clearTimeout(state.boardExpiry);
+    state.boardExpiry = setTimeout(() => {
+      if (document.hidden) return;
+      clearBoard('Refreshing the game list. Expired entries are withheld.');
+      if (!state.boardAbort) readBoard();
+    }, Math.max(1, until - Date.now()));
   } catch (error) {
     if (controller.signal.aborted && controller.signal.reason !== 'timeout') return;
-    say('board-status', 'Today’s game list could not be read. The last displayed facts may be old.');
-    if (!state.board) $('game-select').replaceChildren(el('option', null, 'Game list unavailable'));
-    $('retry-board').hidden = false;
+    clearBoard('Today’s game list could not be verified. Expired entries are withheld.');
     if (!state.game) down('The game list is unavailable. Read games again, or try the dated recording.');
   } finally {
     clearTimeout(deadline);
     if (state.boardAbort === controller) {
       state.boardAbort = null;
-      if (!document.hidden) state.boardTimer = setTimeout(readBoard, delay);
+      if (!document.hidden && !verified) state.boardTimer = setTimeout(readBoard, delay);
     }
   }
 }
@@ -257,6 +315,7 @@ $('game-select').addEventListener('change', (event) => chooseGame(event.target.v
 $('retry-board').addEventListener('click', readBoard);
 $('rb-retry').addEventListener('click', () => { if (replay) location.reload(); else if (state.key) openStream(); else readBoard(); });
 $('pause-live').addEventListener('click', () => {
+  if (!state.paused && (!state.game || !isFresh(state.game))) { down('Current game data is unavailable. Request a verified source read before pausing a snapshot.'); return; }
   state.paused = !state.paused;
   if (state.paused) closeStream(); else openStream();
   render();
@@ -267,22 +326,25 @@ for (const input of document.querySelectorAll('input[name="fmt"]')) input.addEve
 
 function startTick() {
   clearInterval(state.tick);
-  if (!document.hidden && !still) state.tick = setInterval(() => { if (state.game && !replay) render(); }, 1000);
+  if (!document.hidden) state.tick = setInterval(() => { if (state.game && !replay && !state.paused) render(); }, 1000);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    closeStream(); clearTimeout(state.boardTimer); clearInterval(state.tick);
+    closeStream(); clearTimeout(state.boardTimer); clearTimeout(state.boardExpiry); clearTimeout(state.freshTimer); clearInterval(state.tick);
     state.boardAbort?.abort();
     if (replay) state.handle?.pause();
     state.connected = false;
+    if (!replay && !state.paused && state.game) render();
   } else {
     startTick();
     if (replay) render(); else { readBoard(); if (state.key && !state.paused) openStream(); }
   }
 });
 window.addEventListener('pagehide', (event) => {
-  closeStream(); clearTimeout(state.boardTimer); clearInterval(state.tick); clearTimeout(state.scoreTimer);
+  closeStream(); clearTimeout(state.boardTimer); clearTimeout(state.boardExpiry); clearTimeout(state.freshTimer); clearInterval(state.tick); clearTimeout(state.scoreTimer);
   state.boardAbort?.abort();
+  state.connected = false;
+  if (!replay && !state.paused && state.game) render();
   if (event.persisted) state.handle?.pause(); else state.handle?.close();
 });
 window.addEventListener('pageshow', (event) => {

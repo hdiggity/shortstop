@@ -18,7 +18,7 @@ const MODERN = '2026-07-28';
 const TOOLS = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source',
   'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile'];
 const WRITES = new Set(['set_profile', 'link_profile', 'delete_profile']);
-const VIEW_URI = 'ui://shortstop/game-v1.html';
+const VIEW_URI = 'ui://shortstop/game-v2.html';
 const VIEW_MIME = 'text/html;profile=mcp-app';
 const MODERN_META = {
   'io.modelcontextprotocol/protocolVersion': MODERN,

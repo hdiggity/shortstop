@@ -15,6 +15,8 @@ const load = (name: string): any => JSON.parse(readFileSync(join(import.meta.dir
 const cadence = (phase: Phase): number => nhl.cadence(phase);
 const T0 = Date.parse('2026-12-15T01:05:00.000Z');
 const at = (seconds: number): number => T0 + seconds * 1000;
+// Each recorded shape arrives from a fresh successful source read at the test time.
+const accept = (core: RoomCore, game: AdapterGame, now: number) => core.ok({ ...game, ref: { ...game.ref, observed: new Date(now).toISOString() } }, now);
 
 /** The recorded game as a live read would have found it just after the play with this sortOrder. */
 function cutAfter(raw: any, sortOrder: number): any {
@@ -71,13 +73,13 @@ test('a play inserted, a play removed and two swapped: each sent once by id, the
   };
 
   const core = new RoomCore(cadence);
-  assert.equal(core.ok(await game(first), at(0)), null);
+  assert.equal(accept(core, await game(first), at(0)), null);
   const before = core.events;
   const beforeSituation = core.state(at(0))?.situation;
   const seqOf = new Map(before.map((event) => [event.id, event.seq]));
   assert.equal(before.at(-1)?.id, '560');
 
-  const patch = core.ok(await game(second), at(3));
+  const patch = accept(core, await game(second), at(3));
   assert.ok(patch);
   const after = core.events;
   assert.equal(after.length, before.length + 1, 'two arrived, one was taken back');
@@ -116,7 +118,7 @@ test('a play inserted, a play removed and two swapped: each sent once by id, the
   for (const event of applied) assert.deepEqual(event, after.find((one) => one.id === event.id));
 
   // Read 3 is read 2 again: nothing to tell.
-  assert.equal(core.ok(await game(second), at(6)), null);
+  assert.equal(accept(core, await game(second), at(6)), null);
 });
 
 test('removing a goal changes the score on every later play: each is sent again, and the goal is withdrawn', async () => {
@@ -129,9 +131,9 @@ test('removing a goal changes the score on every later play: each is sent again,
   second[scorer] = { ...second[scorer], score: second[scorer].score - 1 };
 
   const core = new RoomCore(cadence);
-  core.ok(await game(first), at(0));
+  accept(core, await game(first), at(0));
   const before = core.events;
-  const patch = core.ok(await game(second), at(3));
+  const patch = accept(core, await game(second), at(3));
   assert.ok(patch);
   assert.deepEqual(patch.withdrawn, ['422']);
   const after = core.events;
@@ -147,10 +149,10 @@ test('an id listed twice in one read is kept once, the first time it appears', a
   const first = cutAfter(raw, 363);
   const twice = { ...first, plays: [...first.plays, { ...play(560), sortOrder: 364 }] };
   const core = new RoomCore(cadence);
-  core.ok(await game(first), at(0));
+  accept(core, await game(first), at(0));
   const before = core.events;
   assert.equal((await game(twice)).events.filter((event) => event.id === '560').length, 2, 'the adapter passes both on');
-  assert.equal(core.ok(await game(twice), at(3)), null, 'nothing new for listeners');
+  assert.equal(accept(core, await game(twice), at(3)), null, 'nothing new for listeners');
   assert.deepEqual(core.events, before);
 });
 
@@ -158,9 +160,9 @@ test('a play taken back and later restored arrives again', async () => {
   const first = cutAfter(raw, 363);
   const without = { ...first, plays: first.plays.filter((p: any) => p.eventId !== 560) };
   const core = new RoomCore(cadence);
-  core.ok(await game(first), at(0));
-  assert.deepEqual(core.ok(await game(without), at(3))?.withdrawn, ['560']);
-  const back = core.ok(await game(first), at(6));
+  accept(core, await game(first), at(0));
+  assert.deepEqual(accept(core, await game(without), at(3))?.withdrawn, ['560']);
+  const back = accept(core, await game(first), at(6));
   assert.deepEqual(back?.events.map((event) => [event.id, event.seen]), [['560', '2026-12-15T01:05:06.000Z']]);
   assert.deepEqual(back?.withdrawn, []);
 });

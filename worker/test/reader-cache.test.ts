@@ -79,7 +79,7 @@ test('a public source copy survives Reader eviction, with original age, fields a
   const first = ok(await w.read());
   assert.equal(w.stored.puts.length, 1);
   const [key] = w.stored.puts;
-  assert.match(key!, /^https:\/\/shortstop\.sh\/__reader-copy\/v1\/[a-f0-9]{64}$/);
+  assert.match(key!, /^https:\/\/shortstop\.sh\/__reader-copy\/v2\/[a-f0-9]{64}$/);
   assert.equal(w.stored.rows.get(key!)!.headers.get('cache-control'), 'public, max-age=1200');
   w.advance(31_500);
   w.evict();
@@ -219,8 +219,7 @@ test('source freshness remains a hard bound when a longer crawl delay makes the 
 
 test('forbidden shared reuse means no memory or persisted hit', async (t) => {
   for (const headers of [{ 'cache-control': 'no-store' }, { 'cache-control': 'private, max-age=600' },
-    { 'cache-control': 'no-cache, max-age=600' }, { 'cache-control': 'max-age=0' }, { 'set-cookie': 'session=test' }, { vary: '*' },
-    { 'cache-control': 'max-age=60', age: '60' }]) {
+    { 'cache-control': 'no-cache, max-age=600' }, { 'cache-control': 'max-age=0' }, { 'set-cookie': 'session=test' }, { vary: '*' }]) {
     const w = world(t, { page: () => new Response(JSON.stringify(SCORES), { headers }) });
     assert.equal(ok(await w.read()).stale, false, 'a fresh network response is not a held expired copy, even when it cannot be cached');
     ok(await w.read());

@@ -26,8 +26,9 @@ import type { Team } from '../teams.ts';
 import { annotations, cleanOutside, cutText, fail, looksLikeAddress, ok, outputSchema, readArgs, sourceText, stamp } from './answer.ts';
 import { personal } from './contracts.ts';
 import type { PersonalContext, Picture, Prefs, QuestionType, RoutePlan } from './contracts.ts';
-import { SPORTS as LIVE_SPORTS, getGame, getPlays, listGames, matchTeam, showGame } from './games.ts';
-import { readSportsSource } from './read.ts';
+import { SPORTS as LIVE_SPORTS, currentSlate, getGame, getPlays, listGames, matchTeam, showGame } from './games.ts';
+import { freshReadReply, readSportsSource } from './read.ts';
+import { isFresh, readTime } from '../freshness.ts';
 import { REGISTRY_CITE, makeFindSportsSources } from './sources.ts';
 import type { AnswerLag, McpEnv, Next, Registry, Tool, ToolContext, ToolDef, ToolResult } from './types.ts';
 
@@ -645,6 +646,7 @@ function finish(r: ToolResult, route: RouteName, games: string[], answered: bool
   const out = ok(
     {
       type: sc.type, as_of: sc.as_of, stale: sc.stale, sources: sc.sources,
+      ...freshFields(sc),
       ...(sc.lag ? { lag: sc.lag } : {}), ...(sc.conflicts ? { conflicts: sc.conflicts } : {}),
       ...(sc.next ? { next: sc.next } : {}), ...(sc.error ? { error: sc.error } : {}),
       answered: answered && !r.isError, route, games,
@@ -653,6 +655,35 @@ function finish(r: ToolResult, route: RouteName, games: string[], answered: bool
   );
   if (r.isError) out.isError = true;
   return out;
+}
+
+/** Keep the actual source deadlines through every formatting and aggregation layer. */
+function freshFields(sc: ToolResult['structuredContent']): Record<string, unknown> {
+  return Object.fromEntries(['fresh_until', 'reusable', 'freshness', 'cache_age_s', 'missing', 'partial'].filter((name) => sc[name] !== undefined).map((name) => [name, sc[name]]));
+}
+
+/** Defense against injected or mixed-version tools: no error, stale marker or bad date becomes a fresh answer. */
+function currentAnswer(r: ToolResult, started: number, ctx: ToolContext, dynamic = false): ToolResult {
+  const sc = r.structuredContent;
+  if (r.isError || sc.type === 'error' || sc.error) return { ...r, isError: true };
+  const current = ['feed', 'slate', 'plays', 'drawing', 'read', 'odds'].includes(sc.type) || typeof sc.fresh_until === 'string';
+  if (!current && !dynamic) return r; // source-registry metadata and knowledge hand-offs are not current game facts
+  const now = ctx.now();
+  let valid = sc.stale === false && readTime(sc.as_of, now) !== null && Array.isArray(sc.sources)
+    && sc.sources.every((source) => source && (source.id === REGISTRY_CITE.id || readTime(source.read_at, now) !== null));
+  if (dynamic && Array.isArray(sc.games)) valid &&= sc.games.every((game) => isFresh(game, now));
+  if (sc.game !== undefined) valid &&= isFresh(sc.game, now);
+  if (sc.type === 'read') {
+    valid &&= freshReadReply({ readAt: sc.as_of, expiresAt: sc.fresh_until as string | undefined, reusable: sc.reusable as boolean | undefined,
+      stale: sc.stale, ageS: sc.cache_age_s as number }, started, now);
+  } else if (sc.type === 'odds') {
+    valid &&= Array.isArray(sc.freshness) && sc.freshness.length > 0 && sc.freshness.every((value) =>
+      !!value && typeof value === 'object' && freshReadReply(value as Parameters<typeof freshReadReply>[0], started, now));
+    const quotes = (sc.board as { quotes?: unknown } | undefined)?.quotes;
+    valid &&= Array.isArray(quotes) && quotes.every((quote: Record<string, unknown>) => quote && quote.stale !== true
+      && readTime(quote.readAt, now) !== null && (sc.freshness as Array<{ readAt: string }>).some((read) => read.readAt === quote.readAt));
+  } else valid &&= isFresh({ observed: sc.as_of, freshUntil: sc.fresh_until, stale: sc.stale }, now);
+  return valid ? r : fail('source-down', 'No currently validated sports data is available.', 'Expired, stale or unverified data is not served. Try again when its source can be read.', 'ask_sports {"question":"current games"}', now);
 }
 
 function boardFail(err: unknown, question: string, timezone: string | undefined, now: number): ToolResult {
@@ -701,9 +732,12 @@ async function gameAnswer(p: Plan, inner: ToolContext, tools: AskTools): Promise
       .reduce<AnswerLag | undefined>((worst, l) => (!worst || (l.seconds ?? -1) > (worst.seconds ?? -1) ? l : worst), undefined);
     const sources = [...new Map(scs.flatMap((sc) => sc.sources).map((s) => [s.id, s])).values()];
     const next = scs.find((sc) => sc.next)?.next;
+    const missing = results.flatMap((one, i) => one.isError ? [p.keys[i]] : []);
     const r = ok(
-      { type: 'feed', as_of: scs.map((sc) => sc.as_of).sort()[0], stale: scs.some((sc) => sc.stale), sources, ...(lag ? { lag } : {}), ...(next ? { next } : {}) },
-      results.map((one) => one.content[0].text).join('\n'),
+      { type: 'feed', as_of: scs.map((sc) => sc.as_of).sort((a, b) => Date.parse(a) - Date.parse(b))[0],
+        fresh_until: scs.map((sc) => sc.fresh_until as string).sort((a, b) => Date.parse(a) - Date.parse(b))[0], stale: false, sources,
+        ...(missing.length ? { missing, partial: true } : {}), ...(lag ? { lag } : {}), ...(next ? { next } : {}) },
+      [...good.map((one) => one.content[0].text), ...(missing.length ? [`Unavailable games: ${missing.join(', ')}. Only currently validated games are shown.`] : [])].join('\n'),
     );
     return { r, games: scs.map((sc) => sc.key).filter((k): k is string => typeof k === 'string') };
   }
@@ -884,6 +918,7 @@ async function pickAnswer(p: Plan, inner: ToolContext, find: Tool, book: SportBo
       type: 'handoff',
       as_of: sc?.as_of ?? built ?? new Date(inner.now()).toISOString(),
       stale: sc?.stale ?? false,
+      ...(sc ? freshFields(sc) : {}),
       sources: [...(sc?.sources ?? []), ...(built ? [REGISTRY_CITE] : [])],
       ...(sc?.lag ? { lag: sc.lag } : {}),
       ...(next ? { next } : {}),
@@ -1129,7 +1164,7 @@ function tableAnswer(r: ToolResult, recipe: Recipe, table: RecipeTable, x: Run, 
   // The first line uses a catalogued team id and numbers. Every cell still came from a source, so even the drawn
   // table stays inside a fresh source frame; cleaning controls alone cannot turn outside prose into trusted text.
   const text = [first, sourceText(shown.join('\n')), sourceLineOf(r.content[0].text)].filter(Boolean).join('\n');
-  return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...(sc.lag ? { lag: sc.lag } : {}) }, text), 'read', [], true, notes);
+  return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...freshFields(sc), ...(sc.lag ? { lag: sc.lag } : {}) }, text), 'read', [], true, notes);
 }
 
 /** The words a line must name to be about the question: the person's name and surname, the team's names and code. */
@@ -1202,7 +1237,7 @@ function keptAnswer(r: ToolResult, body: string, terms: Terms, x: Run, notes: st
     const args = { ...(x.named.sport ? { sport: x.named.sport } : {}), data: DATA_OF.injuries, ...(x.named.competition ? { competition: x.named.competition } : {}) };
     const next: Next = { tool: 'find_sports_sources', arguments: args, why: `other sources for ${about}` };
     const text = [`None of the ${items.length} items ${src?.name ?? 'the source'} gave mention ${about}.`, sourceLineOf(r.content[0].text)].filter(Boolean).join('\n');
-    return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, next }, text), 'read', [], false, notes);
+    return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...freshFields(sc), next }, text), 'read', [], false, notes);
   }
   let shown = kept;
   let block = sourceText(shown.join('\n'));
@@ -1212,7 +1247,7 @@ function keptAnswer(r: ToolResult, body: string, terms: Terms, x: Run, notes: st
   }
   const count = `Kept ${kept.length} of ${items.length} items that mention ${about}.${shown.length < kept.length ? ` The first ${shown.length} are shown.` : ''}`;
   const text = [sourceLineOf(r.content[0].text), count, block].filter(Boolean).join('\n');
-  return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...(sc.lag ? { lag: sc.lag } : {}) }, text), 'read', [], true, notes);
+  return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...freshFields(sc), ...(sc.lag ? { lag: sc.lag } : {}) }, text), 'read', [], true, notes);
 }
 
 /** A favourite team's game, plays, card or schedule (the router's fill): today's game, else its next one. */
@@ -1256,7 +1291,7 @@ async function nextAnswer(team: Team, asked: string, x: Run, notes: string[]): P
     if (date === asked) continue;
     if (!slateDateOk(date, x.now)) break;
     const r = await x.tools.listGames.run({ date, team: team.name, ...(x.timezone ? { timezone: x.timezone } : {}), limit: SLATE_FILTERED }, x.inner);
-    if (r.isError) continue;
+    if (r.isError) return finish(r, 'next', [], false, notes);
     const games = (Array.isArray(r.structuredContent.games) ? r.structuredContent.games : []) as SlateGame[];
     const g = games.find((one) => one.phase !== 'final' && one.phase !== 'postponed');
     if (!g) continue;
@@ -1271,7 +1306,7 @@ async function nextAnswer(team: Team, asked: string, x: Run, notes: string[]): P
       source,
     ].filter(Boolean).join('\n');
     const next: Next = { tool: 'get_game', arguments: { game: g.key }, why: 'that game, once it starts' };
-    return finish(ok({ type: 'slate', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, next }, text), 'next', [g.key], true, notes);
+    return finish(ok({ type: 'slate', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...freshFields(sc), next }, text), 'next', [g.key], true, notes);
   }
   // Past the slates' reach: the league's season schedule, read for the team when its endpoint takes one.
   const competition = LEAGUE_COMPETITION[team.league];
@@ -1347,7 +1382,7 @@ async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportB
         if (fills && favourites.some((t) => LIVE_TEAM_LEAGUES.has(t.league))) {
           try {
             const asked = day ?? askerDay(now, timezone);
-            teams = (await getBoard(inner.env, asked === slateDate(now) ? undefined : asked)).games;
+            teams = currentSlate(await getBoard(inner.env, asked === slateDate(now) ? undefined : asked), inner.now()).games;
           } catch (err) {
             return finish(boardFail(err, question, timezone, now), 'game', [], false);
           }
@@ -1374,7 +1409,7 @@ async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportB
   const slateDay = first.date ?? (asked === slateDate(now) ? undefined : asked);
   let teams: GameRef[] = [];
   if (dateOk && !elsewhere && !registryOnly) {
-    const read = getBoard(inner.env, slateDay).then((board) => board.games);
+    const read = getBoard(inner.env, slateDay).then((board) => currentSlate(board, inner.now()).games);
     if (first.kind === 'sources' || first.kind === 'pick') teams = await within(read, HANDOFF_SLATE_MS);
     else {
       try {
@@ -1470,7 +1505,13 @@ export function makeAskSports(book: SportBook = SPORT_BOOK, tools: Partial<AskTo
   const find = makeFindSportsSources(book);
   const given = Object.fromEntries(Object.entries(tools).filter(([, tool]) => tool !== undefined)) as Partial<AskTools>;
   const all: AskTools = { ...PART_A_TOOLS, ...given };
-  return { def: DEF, run: (args, ctx) => ask(args, ctx, book, find, all) };
+  return { def: DEF, run: async (args, ctx) => {
+    const started = ctx.now();
+    const guarded = Object.fromEntries(Object.entries(all).map(([name, tool]) => [name, {
+      ...tool, run: async (values: Record<string, unknown>, inner: ToolContext) => currentAnswer(await tool.run(values, inner), started, inner, true),
+    }])) as unknown as AskTools;
+    return currentAnswer(await ask(args, ctx, book, find, guarded), started, ctx);
+  } };
 }
 
 export const askSports: Tool = makeAskSports();

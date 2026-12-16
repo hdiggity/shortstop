@@ -250,10 +250,16 @@ test('an older polled copy cannot remove the plays a newer pushed copy supplied'
   await tick(3000);
   await tick(10_000);
   assert.equal(feedCalls.length, 3);
-  const state = await (await w.get('state')).json() as { eventCount: number; observed: string };
-  assert.equal(state.eventCount, 3);
-  assert.equal(state.observed, '2026-12-15T02:00:03.000Z');
+  const expired = await w.get('state');
+  assert.equal(expired.status, 502, 'an older source copy cannot renew newer held facts');
+  assert.equal((await expired.text()).includes('eventCount'), false);
   assert.equal(stream.heard.filter((event) => event.event === 'patch').length, 1);
+  assert.ok(stream.heard.some((event) => event.event === 'unavailable'));
+  fake.reads.set('869914', [read(BASEBALL, PITCHES.slice(0, 3), { pace: 10, asOf: '20261215_020002' })]);
+  await tick(10_000);
+  const state = await (await w.get('state')).json() as { eventCount: number; observed: string };
+  assert.equal(state.eventCount, 3, 'the newer event history survives until an actual validation');
+  assert.equal(state.observed, '2026-12-15T02:00:23.000Z');
   await stream.leave();
 });
 

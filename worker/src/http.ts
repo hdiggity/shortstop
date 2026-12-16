@@ -9,7 +9,7 @@ const COMMON = { 'x-content-type-options': 'nosniff', 'access-control-allow-orig
 export const CACHE = {
   board: 'public, max-age=5',
   live: 'public, max-age=2',
-  final: 'public, max-age=86400',
+  final: 'public, max-age=2',
   none: 'no-store',
 } as const;
 
@@ -22,8 +22,8 @@ export function json(body: unknown, cache: string, status = 200, extra: Record<s
   });
 }
 
-export function text(body: string, cache: string): Response {
-  return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': cache, ...COMMON } });
+export function text(body: string, cache: string, extra: Record<string, string> = {}): Response {
+  return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': cache, ...COMMON, ...extra } });
 }
 
 /**

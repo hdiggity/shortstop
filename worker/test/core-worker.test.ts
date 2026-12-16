@@ -124,13 +124,13 @@ let fetched: Array<{ url: string; at: number }> = [];
 /** robots.txt reads the engine made itself. */
 let robotsReads = 0;
 /** How long the fake source says its answers are good for, in seconds. */
-let sourceMaxAge = 2;
+let sourceMaxAge: number | null = null;
 
 beforeEach(() => {
   fake.reset();
   fetched = [];
   robotsReads = 0;
-  sourceMaxAge = 2;
+  sourceMaxAge = null; // no explicit lifetime isolates adapter cadence; source TTLs have dedicated regressions
   mock.timers.enable({ apis: ['setTimeout', 'Date'], now: START });
   mock.method(globalThis, 'fetch', async (input: URL) => {
     // robots.txt is read before a source. This fake source has none, and that read is not counted.
@@ -139,7 +139,8 @@ beforeEach(() => {
       return new Response('', { status: 404 });
     }
     fetched.push({ url: String(input), at: (Date.now() - START) / 1000 });
-    return new Response('{}', { headers: { 'content-type': 'application/json', 'cache-control': `max-age=${sourceMaxAge}` } });
+    return new Response('{}', { headers: { 'content-type': 'application/json',
+      ...(sourceMaxAge === null ? {} : { 'cache-control': `max-age=${sourceMaxAge}` }) } });
   });
   mock.method(console, 'warn', () => {});
 });
@@ -185,7 +186,7 @@ test('a game key that is not on a slate never reaches a source', async () => {
   assert.deepEqual(fetched.map((call) => call.url), [`https://feed.example.test/slate/${TODAY}`, 'https://feed.example.test/game/100001']);
 });
 
-test('the board: live first, one read of a source in fifteen seconds, the last good list when a read fails', async () => {
+test('the board: live first, cadence reuse, unavailable on expiry, then actual recovery', async () => {
   const { get } = world();
   const final = game('200001', { phase: 'final', start: '2026-12-14T23:00:00Z' });
   const upcoming = game('200002', { phase: 'pre', start: '2026-12-15T03:00:00Z' });
@@ -212,14 +213,14 @@ test('the board: live first, one read of a source in fifteen seconds, the last g
   });
   assert.deepEqual(fake.calls, [`board ${TODAY}`]);
 
-  // At fifteen seconds the source is read again. It fails: the last good list is still the answer.
+  // At fifteen seconds the read fails; expired facts are not a current answer.
   await tick(1_000);
   fake.slates.set(TODAY, new SourceDown('feed.example.test answered 503'));
   const second = await get('/api/board');
-  assert.equal(second.status, 200);
+  assert.equal(second.status, 502);
   const held = await json(second);
-  assert.deepEqual(held.games.map((one: GameRef) => one.key), order);
-  assert.equal(held.observed, '2026-12-15T02:00:00.000Z');
+  assert.equal(held.error, 'source_down');
+  assert.equal(held.games, undefined);
   assert.deepEqual(await json(await get('/api/health')), {
     ok: false,
     time: '2026-12-15T02:00:15.000Z',
@@ -239,32 +240,29 @@ test('the board: live first, one read of a source in fifteen seconds, the last g
   assert.deepEqual(fetched.map((call) => call.at), [0, 15, 45]);
 });
 
-test('a list kept only because its source stopped answering is named stale once it is two minutes old', async () => {
+test('failed source retries never return its old live list as a successful current slate', async () => {
   const { get } = world();
   const live = game('940001', { phase: 'live', start: '2026-12-15T01:30:00Z' });
   fake.slates.set(TODAY, [live]);
-  const fresh = await json(await get('/api/board'));
-  assert.deepEqual([fresh.games.length, fresh.missing, fresh.stale], [1, [], []]);
-
-  // From here every read fails. The last good list is still shown, its game still "live".
+  assert.equal((await json(await get('/api/board'))).games.length, 1);
   fake.slates.set(TODAY, new SourceDown('feed.example.test answered 503'));
-  for (let s = 15; s < 120; s += 15) {
+  for (let seconds = 15; seconds <= 120; seconds += 15) {
     await tick(15_000);
-    const body = await json(await get('/api/board'));
-    assert.deepEqual([body.games[0]?.phase, body.stale], ['live', []], `${s} s`);
+    const response = await get('/api/board');
+    assert.equal(response.status, 502, `${seconds} s`);
+    const body = await json(response);
+    assert.equal(body.error, 'source_down');
+    assert.equal(body.games, undefined);
   }
-  await tick(15_000);
-  const old = await json(await get('/api/board'));
-  assert.deepEqual([old.games[0]?.phase, old.observed, old.stale], ['live', '2026-12-15T02:00:00.000Z', ['fake']]);
-
-  // The source answers again: the list is new and nothing is stale.
   fake.slates.set(TODAY, [{ ...live, phase: 'final' }]);
   await tick(60_000);
   const back = await json(await get('/api/board'));
-  assert.deepEqual([back.games[0]?.phase, back.stale], ['final', []]);
+  assert.equal(back.games[0].phase, 'final');
+  assert.equal(back.observed, '2026-12-15T02:03:00.000Z');
+  assert.deepEqual(back.stale, []);
 });
 
-test('a source that says its slate is good for longer than fifteen seconds is read at its own pace, up to a minute', async () => {
+test('a long source pause is respected while facts expire after at most a minute', async () => {
   const { get } = world();
   sourceMaxAge = 40;
   await get('/api/board');
@@ -278,8 +276,9 @@ test('a source that says its slate is good for longer than fifteen seconds is re
   await tick(59_000);
   await get('/api/board');
   await tick(1_000);
-  await get('/api/board');
-  assert.deepEqual(fetched.map((call) => call.at), [0, 40, 100]);
+  const expired = await get('/api/board');
+  assert.equal(expired.status, 503);
+  assert.deepEqual(fetched.map((call) => call.at), [0, 40]);
 });
 
 test('a source that says its slate is good for twenty seconds: that day is kept twenty, and another day is read two seconds on', async () => {
@@ -316,7 +315,7 @@ test('a date outside seven days of the slate, or not a date, is refused without 
   // The edge of the window is inside it.
   const edge = await get('/api/board?date=2026-12-21');
   assert.equal(edge.status, 200);
-  assert.deepEqual(await json(edge), { observed: '2026-12-15T02:00:00.000Z', date: '2026-12-21', games: [], missing: [], stale: [] });
+  assert.deepEqual(await json(edge), { observed: '2026-12-15T02:00:00.000Z', freshUntil: '2026-12-15T02:00:15.000Z', date: '2026-12-21', games: [], missing: [], stale: [] });
 });
 
 test('reads of one source for different days wait their turn, two seconds apart; a caller past the line is told when it clears', async () => {
@@ -338,7 +337,7 @@ test('reads of one source for different days wait their turn, two seconds apart;
   await tick(2_000);
   assert.deepEqual((await json(await yesterday)).games.map((one: GameRef) => one.key), ['fake.ice.500001']);
   await tick(2_000);
-  assert.deepEqual(await json(await dayBefore), { observed: '2026-12-15T02:00:04.000Z', date: '2026-12-12', games: [], missing: [], stale: [] });
+  assert.deepEqual(await json(await dayBefore), { observed: '2026-12-15T02:00:04.000Z', freshUntil: '2026-12-15T02:00:19.000Z', date: '2026-12-12', games: [], missing: [], stale: [] });
   assert.deepEqual(fake.calls, [`board ${TODAY}`, 'board 2026-12-13', 'board 2026-12-12']);
   assert.deepEqual(fetched.map((call) => call.at), [0, 2, 4]);
 });
@@ -382,110 +381,87 @@ test('a snapshot is answered from the room until the cadence has passed', async 
   assert.equal(gameReads(), 2);
 });
 
-test('a stream: the state, then only what is new, a ping after fifteen quiet seconds, ten minutes of reads after final, then the end and no more', async () => {
+test('a stream sends fact-free expiry, current recovery and read pings, then archives without always-on final polling', async () => {
   const w = world();
   const ref = game('400001');
   const intermission = { ...ref, phase: 'break' as const, clock: '00:00', clockRunning: false };
   const over = { ...ref, phase: 'final' as const, clock: '00:00', clockRunning: false, period: 'Final', home: { ...ref.home, score: 1 } };
   fake.slates.set(TODAY, [ref]);
-  fake.reads.set('400001', [
-    read(ref, HOCKEY_EVENTS.slice(0, 3)), // on connect
-    read(ref, HOCKEY_EVENTS.slice(0, 3)), // 3 s: nothing new
-    read({ ...ref, clock: '18:30' }, HOCKEY_EVENTS.slice(0, 5)), // 6 s: two events
-    read(intermission, HOCKEY_EVENTS.slice(0, 5)), // 9 s: a break, read every ten seconds from here
-    read(intermission, HOCKEY_EVENTS.slice(0, 5)), // 19 s: nothing new
-    read(over, HOCKEY_EVENTS), // 29 s: final
-  ]);
-
+  fake.reads.set('400001', [read(ref, HOCKEY_EVENTS.slice(0, 3)), read(ref, HOCKEY_EVENTS.slice(0, 3)),
+    read({ ...ref, clock: '18:30' }, HOCKEY_EVENTS.slice(0, 5)), read(intermission, HOCKEY_EVENTS.slice(0, 5)),
+    read(intermission, HOCKEY_EVENTS.slice(0, 5)), read(over, HOCKEY_EVENTS)]);
   const res = await w.get(`/api/game/${ref.key}/stream`);
   assert.equal(res.headers.get('content-type'), 'text/event-stream; charset=utf-8');
   assert.equal(res.headers.get('cache-control'), 'no-store');
   const stream = listen(res);
   await settle();
-  const [state, ...none] = stream.take();
-  assert.equal(state?.event, 'state');
-  assert.equal(state?.data.key, ref.key);
-  assert.equal(state?.data.eventCount, 3);
-  assert.deepEqual(none, []);
-
-  await tick(3_000);
-  assert.deepEqual(stream.take(), []);
-  assert.equal(gameReads(), 2);
-
-  await tick(3_000);
-  const [patch] = stream.take();
-  assert.equal(patch?.event, 'patch');
-  assert.deepEqual(patch?.data.events.map((event: { seq: number }) => event.seq), [4, 5]);
-  assert.equal(patch?.data.events[1].seen, '2026-12-15T02:00:06.000Z');
-  assert.equal(patch?.data.clock, '18:30');
-  assert.equal(patch?.data.eventCount, 5);
-  assert.equal(patch?.data.observed, '2026-12-15T02:00:06.000Z');
-
-  await tick(3_000);
-  const [paused] = stream.take();
-  assert.equal(paused?.event, 'patch');
-  assert.equal(paused?.data.phase, 'break');
-  assert.deepEqual(paused?.data.events, []);
-
-  // Ten seconds to the next read, which changes nothing; at fifteen quiet seconds, a ping.
+  assert.deepEqual(stream.take().map((one) => one.event), ['state']);
+  const recovery = () => {
+    const heard = stream.take();
+    for (const one of heard.filter((one) => one.event === 'unavailable')) {
+      assert.deepEqual(Object.keys(one.data).sort(), ['error', 'message', 'retryAfterS']);
+    }
+    const fresh = heard.findLast((one) => one.event === 'state');
+    const ping = heard.findLast((one) => one.event === 'ping');
+    assert.ok(fresh);
+    assert.equal(fresh.data.stale, false);
+    assert.equal(ping?.data.observed, fresh.data.observed);
+    assert.equal(ping?.data.freshUntil, fresh.data.freshUntil);
+    assert.ok(Date.parse(fresh.data.freshUntil) > Date.now());
+    return fresh.data;
+  };
+  await tick(3000);
+  assert.equal(recovery().eventCount, 3);
+  await tick(3000);
+  const newer = recovery();
+  assert.equal(newer.eventCount, 5);
+  assert.equal(newer.clock, '18:30');
+  assert.deepEqual(newer.events.filter((one: Json) => one.seen).map((one: Json) => [one.seq, one.seen]),
+    [[4, '2026-12-15T02:00:06.000Z'], [5, '2026-12-15T02:00:06.000Z']]);
+  await tick(3000);
+  assert.equal(recovery().phase, 'break');
   await tick(10_000);
-  assert.deepEqual(stream.take(), []);
-  assert.equal(gameReads(), 5);
-  await tick(5_000);
-  assert.deepEqual(stream.take(), [{ event: 'ping', data: { observed: '2026-12-15T02:00:19.000Z' } }]);
-
-  await tick(5_000);
-  const [last, ...rest] = stream.take();
-  assert.equal(last?.event, 'patch');
-  assert.equal(last?.data.phase, 'final');
-  assert.deepEqual(last?.data.score, { home: 1, away: 0 });
-  assert.deepEqual(last?.data.events.map((event: { seq: number }) => event.seq), [6, 7]);
-  assert.deepEqual(last?.data.withdrawn, []);
-  assert.deepEqual(rest, []);
-
-  // A first final read is not the end: a result can be corrected after the horn. For ten minutes the
-  // source is still read, once a minute, and a snapshot is kept no longer than a live one.
-  const settling = await w.get(`/api/game/${ref.key}`);
-  assert.equal(settling.headers.get('cache-control'), 'public, max-age=2');
+  assert.equal(recovery().observed, '2026-12-15T02:00:19.000Z');
+  await tick(5000);
+  assert.deepEqual(stream.take(), [], 'the successful read ping already carried the real new deadline');
+  await tick(5000);
+  const last = recovery();
+  assert.equal(last.phase, 'final');
+  assert.equal(last.home.score, 1);
+  assert.deepEqual(last.events.map((one: Json) => one.seq), [1, 2, 3, 4, 5, 6, 7]);
   assert.equal(gameReads(), 6);
+  assert.equal((await w.get(`/api/game/${ref.key}`)).headers.get('cache-control'), 'public, max-age=2, must-revalidate');
   for (let minute = 1; minute <= 9; minute++) {
     await tick(60_000);
+    assert.equal(recovery().phase, 'final');
     assert.equal(gameReads(), 6 + minute);
   }
-  assert.ok(stream.take().every((message) => message.event === 'ping'), 'nothing changed while it settled');
   await tick(60_000);
-  assert.equal(gameReads(), 16);
-  // The end closes the stream at once, and tells a browser not to connect again for an hour: an open
-  // stream keeps the room awake (and billed), so nothing is held open once there is nothing to say.
-  const [end, ...after] = stream.take().filter((message) => message.event !== 'ping');
-  assert.deepEqual(end, { event: 'end', data: { observed: '2026-12-15T02:10:29.000Z' }, retry: 3_600_000 });
-  assert.deepEqual(after, []);
+  const ending = stream.take();
+  assert.deepEqual(ending.filter((one) => one.event === 'end'), [{ event: 'end', data: { observed: '2026-12-15T02:10:29.000Z' }, retry: 3_600_000 }]);
+  assert.equal(ending.some((one) => one.event === 'patch' && one.data.stale), false);
   assert.equal(stream.heard.closed, true);
-
-  // The source is never read again.
-  await tick(600_000);
   assert.equal(gameReads(), 16);
-
-  // The finished game is answered from storage, by this room and by the next one.
+  await tick(600_000);
+  assert.equal(gameReads(), 16, 'no final polling remains after listeners leave');
   const stored = w.stores.get(`room ${ref.key}`);
   assert.deepEqual([...(stored?.rows.keys() ?? [])].sort(), ['events:0', 'final']);
   for (const restart of [false, true]) {
     if (restart) w.evict();
     const snapshot = await w.get(`/api/game/${ref.key}`);
-    assert.equal(snapshot.headers.get('cache-control'), 'public, max-age=86400');
+    assert.equal(snapshot.headers.get('cache-control'), 'public, max-age=2, must-revalidate');
     const body = await json(snapshot);
     assert.equal(body.phase, 'final');
     assert.equal(body.stale, false);
     assert.equal(body.eventCount, 7);
-    const all = await json(await w.get(`/api/game/${ref.key}/events`));
-    assert.deepEqual(all.events.map((event: { seq: number }) => event.seq), [1, 2, 3, 4, 5, 6, 7]);
-
+    assert.equal(body.observed, '2026-12-15T02:20:29.000Z');
+    assert.deepEqual((await json(await w.get(`/api/game/${ref.key}/events`))).events.map((one: Json) => one.seq), [1, 2, 3, 4, 5, 6, 7]);
     const replay = listen(await w.get(`/api/game/${ref.key}/stream`));
     await settle();
-    assert.deepEqual(replay.take().map((message) => [message.event, message.retry]), [['state', undefined], ['end', 3_600_000]]);
+    assert.deepEqual(replay.take().map((one) => [one.event, one.retry]), [['state', undefined], ['end', 3_600_000]]);
     assert.equal(replay.heard.closed, true);
   }
-  assert.equal(gameReads(), 16);
+  assert.equal(gameReads(), 17, 'expired final is actually revalidated once, then shared across eviction');
 });
 
 test('a stored game holds no stream open: a client that reconnects in a loop is answered and let go each time', async () => {
@@ -509,25 +485,28 @@ test('a stored game holds no stream open: a client that reconnects in a loop is 
   await late.body?.cancel();
 });
 
-test('a listener hears a ping every fifteen quiet seconds, however often others connect', async () => {
+test('quiet transport pings retain the deadline and successful no-change reads send their own metadata immediately', async () => {
   const { get } = world();
-  // Before the start nothing changes from read to read, so pings are all a listener hears. Ten minutes out, it is held.
   const ref = game('920001', { phase: 'pre', start: '2026-12-15T02:10:00Z', clock: null, clockSeconds: null, clockRunning: false, period: null });
   fake.slates.set(TODAY, [ref]);
   fake.reads.set('920001', [read(ref, [])]);
-
   const stream = listen(await get(`/api/game/${ref.key}/stream`));
   await settle();
-  assert.deepEqual(stream.take().map((message) => message.event), ['state']);
-  // Someone else connects every ten seconds and leaves at once.
+  assert.deepEqual(stream.take().map((one) => one.event), ['state']);
   for (let i = 0; i < 4; i++) {
     await tick(10_000);
     const other = await get(`/api/game/${ref.key}/stream`);
     await other.body?.cancel();
     await settle();
   }
-  // Forty seconds in: pings at fifteen and thirty.
-  assert.deepEqual(stream.take().map((message) => message.event), ['ping', 'ping']);
+  const messages = stream.take();
+  const pings = messages.filter((one) => one.event === 'ping');
+  assert.deepEqual(pings.map((one) => one.data), [
+    { observed: '2026-12-15T02:00:00.000Z', freshUntil: '2026-12-15T02:00:30.000Z' },
+    { observed: '2026-12-15T02:00:30.000Z', freshUntil: '2026-12-15T02:01:00.000Z' },
+  ]);
+  assert.equal(messages.filter((one) => one.event === 'state').length, 1, 'a complete state restores the expired base');
+  for (const one of messages.filter((one) => one.event === 'unavailable')) assert.equal(one.data.events, undefined);
   await stream.leave();
 });
 
@@ -586,11 +565,13 @@ test('a held stream is let go after fifteen minutes with a two-second retry, so 
   await settle();
   assert.deepEqual(stream.take().map((message) => message.event), ['state']);
   for (let quiet = 0; quiet < 59; quiet++) await tick(15_000); // 14:45: pings only, still held
-  assert.ok(stream.take().every((message) => message.event === 'ping' && message.retry === undefined));
+  assert.ok(stream.take().every((message) => ['ping', 'state', 'unavailable'].includes(message.event) && message.retry === undefined));
   assert.equal(stream.heard.closed, false);
   await tick(15_000); // 15:00: the next ping finds its time up
   const [last, ...after] = stream.take();
-  assert.equal(last?.event, 'ping');
+  assert.equal(last?.event, 'unavailable');
+  assert.equal(last?.data.events, undefined);
+  assert.equal(last?.data.score, undefined);
   assert.equal(last?.retry, 2_000);
   assert.deepEqual(after, []);
   await settle();
@@ -752,11 +733,11 @@ test('every API answer says what it is, allows any origin, fits its cache to the
   fake.reads.set('910001', [read(ref, HOCKEY_EVENTS)]);
 
   const cases: Array<[string, number, string, string]> = [
-    ['/api/board', 200, 'application/json; charset=utf-8', 'public, max-age=5'],
+    ['/api/board', 200, 'application/json; charset=utf-8', 'public, max-age=5, must-revalidate'],
     ['/api/health', 200, 'application/json; charset=utf-8', 'no-store'],
-    [`/api/game/${ref.key}`, 200, 'application/json; charset=utf-8', 'public, max-age=2'],
-    [`/api/game/${ref.key}/events`, 200, 'application/json; charset=utf-8', 'public, max-age=2'],
-    [`/api/game/${ref.key}?format=md`, 200, 'text/plain; charset=utf-8', 'public, max-age=2'],
+    [`/api/game/${ref.key}`, 200, 'application/json; charset=utf-8', 'public, max-age=2, must-revalidate'],
+    [`/api/game/${ref.key}/events`, 200, 'application/json; charset=utf-8', 'public, max-age=2, must-revalidate'],
+    [`/api/game/${ref.key}?format=md`, 200, 'text/plain; charset=utf-8', 'public, max-age=2, must-revalidate'],
     ['/api/game/fake.ice.999999', 404, 'application/json; charset=utf-8', 'no-store'],
     ['/api/nothing', 404, 'application/json; charset=utf-8', 'no-store'],
     ['/api/board?date=never', 400, 'application/json; charset=utf-8', 'no-store'],

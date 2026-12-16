@@ -84,7 +84,7 @@ export function drawBoard(ctx) {
   // the same board in words, for a screen reader: said again only when it changes
   const score = pre ? `${s.away.name} at ${s.home.name}.` : `${s.away.name} ${s.away.score}, ${s.home.name} ${s.home.score}.`;
   const where = pre ? (s.phase === 'postponed' ? 'Postponed.' : `Scheduled ${localTime(s.start)}.`) : [s.period, s.sport === 'baseball' ? '' : s.clock].filter(Boolean).join(' ') + '.';
-  const trust = mode === 'replay' ? `Replay of ${gameDay(s.start, true)}.` : mode === 'stale' ? 'Not live. These are the last facts read.' : mode === 'live' ? 'Live.' : '';
+  const trust = mode === 'replay' ? `Replay of ${gameDay(s.start, true)}.` : mode === 'paused' ? 'Paused snapshot, not current.' : mode === 'live' ? 'Live.' : '';
   say('board-say', [score, where, trust].filter(Boolean).join(' '));
 }
 
@@ -107,8 +107,8 @@ export function drawRibbon(ctx) {
     const age = Math.max(0, Math.round((now - Date.parse(s.observed)) / 1000));
     say('rb-tag', 'Not live');
     say('rb-when', '');
-    say('rb-kind', 'Last read');
-    say('rb-call', `The last successful read was ${age} s ago. These are the last facts available.`);
+    say('rb-kind', 'Unavailable');
+    say('rb-call', `The last successful read was ${age} s ago. Current facts are withheld until freshness is verified.`);
     metaRow([`Last read ${utcTime(s.observed)}`, previewNote]);
     return;
   }

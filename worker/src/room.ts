@@ -4,7 +4,7 @@
 // the room holds it while someone listens and reads the game as of each change it names, at most
 // once every PUSH_GAP_MS, so a play reaches listeners when it is made rather than at the next poll.
 // After the source first calls the game final it is read for ten minutes more, because a score or
-// a play can still be corrected; then the game is stored once and never read again.
+// a play can still be corrected; then it is archived and revalidated only when a current view is requested.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { adapters } from './adapters/index.ts';
@@ -21,6 +21,8 @@ import { RoomCore } from './roomcore.ts';
 import { requestSigner } from './sign.ts';
 import type { Sign } from './sign.ts';
 import { renderLine, renderMarkdown, renderText } from './text.ts';
+import { freshHeaders, isFresh, isoTime, readTime } from './freshness.ts';
+import { SourceDown } from './model.ts';
 
 const MAX_LISTENERS = 200; // streams per game; the next one is told to come back
 const RETRY_SECONDS = 30;
@@ -73,6 +75,7 @@ interface Listener {
 interface Final {
   state: GameState;
   rows: number;
+  nextAt?: number;
 }
 
 // A plain class with a fetch method is all the platform asks of a Durable Object that is only
@@ -82,6 +85,7 @@ export class Room {
   private game: Game | null = null;
   private final: Final | null;
   private finalEvents: GameEvent[] | null = null;
+  private archivedEvents: GameEvent[] | null = null;
   private readonly listeners = new Set<Listener>();
   private reading: Promise<void> | null = null;
   /** Time in ms before which the source is not read. */
@@ -90,6 +94,8 @@ export class Room {
   private missing = false;
   private readTimer: Timer | null = null;
   private pingTimer: Timer | null = null;
+  private expiryTimer: Timer | null = null;
+  private unavailable = false;
   /** Signs each read of the source when the Worker has a signing key (sign.ts). */
   private readonly sign: Sign | undefined;
   /** The Reader, which keeps every origin's robots.txt outcome for the whole Worker. None: the room reads its own. */
@@ -109,11 +115,13 @@ export class Room {
   private readAt = 0;
   /** A push can supersede a cache lifetime, but never a delay a source's robots.txt demands. */
   private pushGapMs = PUSH_GAP_MS;
+  private sourceReadyAt = 0;
 
   // The platform hands a Durable Object the Worker's env as its second argument. Without one nothing is signed.
   constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string; READER?: RobotsKeeper }) {
     this.store = ctx.storage.kv;
     this.final = this.store.get<Final>('final') ?? null;
+    if (Number.isSafeInteger(this.final?.nextAt) && this.final!.nextAt! > 0) this.nextAt = this.final!.nextAt!;
     this.pushRefusedUntil = this.store.get<number>('push-refused-until') ?? 0;
     this.sign = requestSigner(env?.BOT_SIGNING_JWK);
     this.keeper = env?.READER;
@@ -128,14 +136,15 @@ export class Room {
 
     const state = await this.current(game);
     if (state instanceof Response) return state;
-    // Only a stored game is kept for a day. A final that may still be corrected is kept as briefly as a live one.
     const cache = this.final ? CACHE.final : CACHE.live;
-    if (url.pathname === '/events') return json({ key, events: this.everyEvent(game) }, cache);
+    if (!isFresh(state, Date.now())) return sourceDown();
+    const extra = freshHeaders(state, cache, Date.now());
+    if (url.pathname === '/events') return json({ key, observed: state.observed, freshUntil: state.freshUntil, events: this.everyEvent(game) }, cache, 200, extra);
     if (url.pathname !== '/state') return notFound();
     const format = url.searchParams.get('format');
-    if (format === null) return json(state, cache);
+    if (format === null) return json(state, cache, 200, extra);
     const render = Object.hasOwn(RENDER, format) ? RENDER[format] : undefined;
-    return render ? text(render(state), cache) : notFound();
+    return render ? text(render(state), cache, extra) : notFound();
   }
 
   /** Ties the room to its game the first time it is asked for. The key is checked again here. */
@@ -158,17 +167,47 @@ export class Room {
     }
     this.game = {
       core: new RoomCore((phase) => adapter.cadence(phase)),
-      pull: (at) => (at === undefined ? adapter.game(league, id, fetcher) : adapter.game(league, id, fetcher, at)),
+      pull: async (at) => {
+        let copyUntil: number | null = null;
+        let sourcePace = 0;
+        let readyAt = 0;
+        const tracked: typeof fetcher = async (address) => {
+          const got = await fetcher(address);
+          const received = readTime(got.received, Date.now());
+          if (received === null) throw new SourceDown('invalid source read time');
+          if (typeof got.maxAge === 'number' && Number.isFinite(got.maxAge) && got.maxAge > 0) {
+            sourcePace = Math.max(sourcePace, got.maxAge);
+            readyAt = Math.max(readyAt, received + got.maxAge * 1000);
+          }
+          if (got.freshUntil !== undefined) {
+            const until = isoTime(got.freshUntil);
+            if (until === null) throw new SourceDown('invalid source expiry');
+            copyUntil = Math.min(copyUntil ?? until, until);
+          }
+          return got;
+        };
+        const got = at === undefined ? await adapter.game(league, id, tracked) : await adapter.game(league, id, tracked, at);
+        if (copyUntil !== null) got.ref = { ...got.ref, freshUntil: new Date(Math.min(copyUntil, isoTime(got.ref.freshUntil) ?? copyUntil)).toISOString() };
+        if (typeof got.pace === 'number' && Number.isFinite(got.pace) && got.pace > sourcePace) readyAt = Math.max(readyAt, Date.now() + got.pace * 1000);
+        const gap = got.minGap ?? 0;
+        if (!Number.isFinite(gap) || gap < 0) throw new SourceDown('invalid source minimum gap');
+        this.sourceReadyAt = Math.ceil(Math.max(readyAt, this.readAt + gap * 1000));
+        return got;
+      },
       push,
     };
+    if (this.final) {
+      this.archivedEvents = this.everyEvent(this.game);
+      this.game.core.restore(this.final.state, this.archivedEvents);
+    }
     return this.game;
   }
 
   /** The state to answer with, after one more read when the source's pace allows it. */
   private async current(game: Game): Promise<GameState | Response> {
-    if (!this.final && Date.now() >= this.nextAt) await this.read(game);
+    if ((!this.final || !isFresh(this.final.state, Date.now())) && Date.now() >= this.nextAt) await this.read(game);
     const state = this.final?.state ?? game.core.state(Date.now());
-    if (state) return state;
+    if (state && !this.missing && isFresh(state, Date.now())) return state;
     return this.missing ? notFound() : sourceDown();
   }
 
@@ -183,6 +222,8 @@ export class Room {
   private async readOnce({ core, pull }: Game, at?: string): Promise<void> {
     this.readAt = Date.now();
     let patch: Patch | null;
+    let accepted = false;
+    const archived = this.final !== null;
     try {
       const got = await pull(at);
       this.missing = false;
@@ -192,8 +233,11 @@ export class Room {
       if (stamp !== null && this.asOf !== null && stamp < this.asOf) {
         patch = core.unchanged(Date.now());
       } else {
-        if (stamp !== null) this.asOf = stamp;
         patch = core.ok(got, Date.now());
+        if (stamp !== null) this.asOf = stamp;
+        accepted = true;
+        this.final = null;
+        this.finalEvents = null;
       }
     } catch (err) {
       // Why it failed goes to the log. Listeners and callers only learn that the source is behind.
@@ -201,23 +245,35 @@ export class Room {
       this.missing = err instanceof NotFound;
       patch = core.fail(Date.now());
     }
-    this.nextAt = Math.max(Date.now() + core.wait() * 1000, this.readAt + this.pushGapMs);
-    if (patch) this.send('patch', patch);
-    if (core.done) this.finish(core);
+    const state = core.state(Date.now());
+    const normal = Date.now() + core.wait() * 1000;
+    this.nextAt = accepted && state ? Math.max(this.sourceReadyAt, Math.min(normal, isoTime(state.freshUntil)!)) : Math.max(normal, this.sourceReadyAt);
+    if (accepted && state && isFresh(state, Date.now())) {
+      if (this.unavailable) {
+        this.unavailable = false;
+        this.send('state', state);
+      } else if (patch && !patch.stale) this.send('patch', patch);
+      this.send('ping', { observed: state.observed, freshUntil: state.freshUntil });
+      this.armExpiry(state);
+      if (core.done || (archived && state.phase === 'final')) this.finish(core);
+    } else if (!state || !isFresh(state, Date.now()) || this.missing) this.tellUnavailable();
   }
 
-  /** The game is over: keep it for good, say so, and let the listeners go. */
+  /** Archive the validated final, say so, and release listeners; future current reads still expire. */
   private finish(core: RoomCore): void {
     const state = core.state(Date.now());
-    if (!state || this.final) return;
+    if (!state || !isFresh(state, Date.now())) return;
     const events = core.events;
-    this.final = { state, rows: Math.ceil(events.length / ROW) };
+    this.final = { state, rows: Math.ceil(events.length / ROW), nextAt: this.nextAt };
     this.finalEvents = events;
     try {
-      for (let row = 0; row < this.final.rows; row++) {
-        this.store.put(`events:${row}`, events.slice(row * ROW, (row + 1) * ROW));
+      if (JSON.stringify(events) !== JSON.stringify(this.archivedEvents)) {
+        for (let row = 0; row < this.final.rows; row++) {
+          this.store.put(`events:${row}`, events.slice(row * ROW, (row + 1) * ROW));
+        }
       }
       this.store.put('final', this.final);
+      this.archivedEvents = events;
     } catch {
       // Storage refused. The game is still served from memory, and read once more after a restart.
       console.warn('final state not stored');
@@ -232,6 +288,7 @@ export class Room {
       this.drop(listener, true);
     }
     this.readTimer = stop(this.readTimer);
+    this.expiryTimer = stop(this.expiryTimer);
     this.closePush();
   }
 
@@ -254,6 +311,7 @@ export class Room {
     if (!this.final && this.full(client)) return busy(RETRY_SECONDS);
     const state = await this.current(game);
     if (state instanceof Response) return state;
+    if (!isFresh(state, Date.now())) return sourceDown();
     const over = this.final !== null;
     if (!over && this.full(client)) return busy(RETRY_SECONDS);
     const wait = over ? null : holdIn(state, Date.now());
@@ -261,6 +319,11 @@ export class Room {
     let listener: Listener | undefined;
     const body = new ReadableStream<Uint8Array>({
       start: (controller) => {
+        if (!isFresh(state, Date.now())) {
+          controller.enqueue(frame('unavailable', { error: 'source_down', message: 'Fresh source data is unavailable. Try again shortly.', retryAfterS: 1 }));
+          controller.close();
+          return;
+        }
         controller.enqueue(frame('state', state, wait ?? undefined));
         if (over) {
           controller.enqueue(frame('end', { observed: state.observed }, END_RETRY_MS));
@@ -285,7 +348,8 @@ export class Room {
       this.armRead(game);
       this.armPush(game);
     }
-    return new Response(body, { headers: SSE_HEADERS });
+    if (!over && wait === null) this.armExpiry(state);
+    return new Response(body, { headers: { ...SSE_HEADERS, ...freshHeaders(state, CACHE.none, Date.now()) } });
   }
 
   /** The room is full, or this client, or its IPv6 /48, already holds its share of the room's streams. */
@@ -304,6 +368,10 @@ export class Room {
   }
 
   private send(event: string, data: unknown): void {
+    if ((event === 'patch' || event === 'state' || event === 'ping') && !isFresh(data, Date.now())) {
+      this.tellUnavailable();
+      return;
+    }
     const chunk = frame(event, data);
     const now = Date.now();
     for (const listener of this.listeners) {
@@ -323,7 +391,8 @@ export class Room {
   private release(listener: Listener): void {
     const state = this.final?.state ?? this.game?.core.state(Date.now());
     try {
-      if (state) listener.controller.enqueue(frame('ping', { observed: state.observed }, RECONNECT_MS));
+      if (state && isFresh(state, Date.now())) listener.controller.enqueue(frame('ping', { observed: state.observed, freshUntil: state.freshUntil }, RECONNECT_MS));
+      else listener.controller.enqueue(frame('unavailable', { error: 'source_down', message: 'Fresh source data is unavailable. Try again shortly.', retryAfterS: 2 }, RECONNECT_MS));
     } catch {
       // Already closed or failed: drop() lets it go all the same.
     }
@@ -343,6 +412,7 @@ export class Room {
     if (this.listeners.size === 0) {
       this.readTimer = stop(this.readTimer);
       this.pingTimer = stop(this.pingTimer);
+      this.expiryTimer = stop(this.expiryTimer);
       this.closePush();
     }
   }
@@ -481,8 +551,28 @@ export class Room {
         : setTimeout(() => {
             this.pingTimer = null;
             const state = this.final?.state ?? this.game?.core.state(Date.now());
-            if (state) this.send('ping', { observed: state.observed });
+            if (state && isFresh(state, Date.now())) this.send('ping', { observed: state.observed, freshUntil: state.freshUntil });
+            else this.tellUnavailable();
           }, PING_MS);
+  }
+
+  private armExpiry(state: GameState): void {
+    this.expiryTimer = stop(this.expiryTimer);
+    if (this.listeners.size === 0 || this.final || !isFresh(state, Date.now())) return;
+    this.expiryTimer = setTimeout(() => {
+      this.expiryTimer = null;
+      const held = this.game?.core.state(Date.now());
+      if (!held || !isFresh(held, Date.now())) this.tellUnavailable();
+      else this.armExpiry(held);
+    }, Math.max(0, isoTime(state.freshUntil)! - Date.now()));
+  }
+
+  private tellUnavailable(): void {
+    this.expiryTimer = stop(this.expiryTimer);
+    if (this.unavailable || this.listeners.size === 0) return;
+    this.unavailable = true;
+    this.send('unavailable', { error: 'source_down', message: 'Fresh source data is unavailable. Try again shortly.',
+      retryAfterS: Math.max(1, Math.ceil((this.nextAt - Date.now()) / 1000)) });
   }
 }
 

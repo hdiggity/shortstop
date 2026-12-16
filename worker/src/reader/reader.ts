@@ -15,7 +15,7 @@
 //    refuses AI input, search or bots refuses whatever the basis, and so does the three-makers rule; outside a
 //    Visit-time window the read waits. Every object of the Worker shares these outcomes through POST /robots.
 // 4. One read in flight a host, at least a second apart, longer when robots.txt or the registry asks. A wait of
-//    up to five seconds is waited out; a longer one is answered busy, or with the copy held.
+//    up to five seconds is waited out; a longer one is answered busy. An expired copy is never returned.
 // 5. At most 20 reads a minute and 10,000 a day (from 00:00 UTC) of every host together, robots.txt included, and
 //    of those at most 6 a minute and 1,500 a day for one caller, 10 and 3,000 for one IPv6 /48, when the Worker names
 //    the caller (`client`, clientTag in mcp/limit.ts), so one caller asking for many uncached reads cannot spend the
@@ -42,7 +42,7 @@ import { MAX_HOLD_UNTIL, blockPage, retryAfterUntil, signInPage, signInUrl } fro
 import { SOURCE_HOSTS, handleSourceRefusal, sourceAddressKey } from '../source-refusals.ts';
 import { CONVERT_MAX, FORMATS, convert, outline, pickJson, slice } from './convert.ts';
 import type { BodyFormat } from './convert.ts';
-import { SourceCopies, copyKey, sourceLife } from './cache.ts';
+import { SourceCopies, copyKey, freshCopy, sourceLife } from './cache.ts';
 import type { OpenCopyCache } from './cache.ts';
 
 export const LIMITS = {
@@ -106,7 +106,11 @@ export type ReadReply =
       partial: boolean;
       readAt: string;
       ageS: number;
-      stale?: boolean; // an expired source copy returned because a fresh read was busy; absent on older replies
+      /** The source's original freshness deadline; current replies always include it. */
+      expiresAt?: string;
+      /** False only for a just-validated response that can answer this request but cannot be held. */
+      reusable?: boolean;
+      stale?: boolean; // accepted for defensive parsing of older replies; current successes are always fresh
       finalUrl: string;
       contentType: string;
     }
@@ -166,7 +170,7 @@ export interface Copy {
   contentType: string;
   /** Every checked redirect hop, so a cached copy cannot go around a later refusal or visit window. */
   via?: string[];
-  /** A source's explicit max-age is a hard bound, including when the Reader is busy. */
+  /** Legacy cache metadata only. It never authorizes reuse past expires. */
   staleAllowed?: boolean;
 }
 
@@ -473,11 +477,12 @@ export class Reader {
     // 2. A copy young enough.
     const key = copyKey(asked, target);
     const copy = this.cache.get(key);
-    if (copy) {
+    if (copy && freshCopy(copy, this.now())) {
       const policy = await this.copyPolicy(copy, asked);
       if (policy) return policy;
-      if (this.now() < copy.expires) return this.reply(copy, asked);
+      if (freshCopy(copy, this.now())) return this.reply(copy, asked);
     }
+    if (copy) this.cache.drop(key);
 
     // 3 to 8, shared by every caller asking for the same address at once.
     let pending = this.loading.get(key);
@@ -487,18 +492,18 @@ export class Reader {
     }
     const got = await pending;
     if ('copy' in got) return this.reply(got.copy, asked, got.fresh === true);
-    // Busy: a held copy with its age, when the source permits stale reuse; never for a refusal or failure.
-    if (got.code === 'busy' && copy && copy.staleAllowed !== false) return this.reply(copy, asked);
     return got;
   }
 
   private async restoreOrLoad(target: URL, asked: ReadRequest, key: string): Promise<Load> {
     const copy = await this.sharedCopies.get(key, asked, this.now());
-    if (copy) {
+    if (copy && freshCopy(copy, this.now())) {
       const policy = await this.copyPolicy(copy, asked);
       if (policy) return policy;
-      this.cache.set(key, copy);
-      return { copy };
+      if (freshCopy(copy, this.now())) {
+        this.cache.set(key, copy);
+        return { copy };
+      }
     }
     return this.load(target, asked, key);
   }
@@ -545,8 +550,10 @@ export class Reader {
         if (!spent.ok) return spent;
         signal ??= AbortSignal.timeout(LIMITS.timeoutMs); // one limit for every hop and the body
         const host = url.hostname;
+        const startedAt = this.now();
         const signed = this.sign ? await this.sign(url) : {};
         let res: Response;
+        let receivedAt: number;
         try {
           res = await this.fetchFn(url, {
             method: 'GET',
@@ -554,6 +561,7 @@ export class Reader {
             signal,
             headers: { ...signed, accept: ACCEPT[asked.format], 'user-agent': USER_AGENT },
           });
+          receivedAt = this.now();
         } catch (err) {
           const late = signal.aborted || (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError'));
           return { ok: false, code: 'source-down', reason: `${host} ${late ? 'did not answer in time' : 'did not answer'}` };
@@ -618,16 +626,17 @@ export class Reader {
           return { ok: false, code: 'source-down', reason: `${host} answered with something that is not JSON` };
         }
         const now = this.now();
-        const { ttlS, staleAllowed } = sourceLife(res.headers,
-          Math.max(LIMITS.ttlMinS, asked.cadenceS ?? 0, rules.delay ?? 0, asked.crawlDelayS ?? 0), LIMITS.ttlMaxS, now);
+        const { ttlS, staleAllowed, usable } = sourceLife(res.headers,
+          Math.max(LIMITS.ttlMinS, asked.cadenceS ?? 0, rules.delay ?? 0, asked.crawlDelayS ?? 0), LIMITS.ttlMaxS, now, receivedAt);
+        if (!usable || receivedAt < startedAt || now - startedAt > LIMITS.timeoutMs) return noFreshResponse();
         const copy: Copy = {
           text: cleanBody(converted.text),
           value: converted.json,
           json: converted.json !== undefined,
           fields: converted.json === undefined ? [] : outline(converted.json),
           partial: converted.partial,
-          readAt: now,
-          expires: now + ttlS * 1000,
+          readAt: ttlS > 0 ? receivedAt : now,
+          expires: ttlS > 0 ? Math.floor(now + ttlS * 1000) : now,
           finalUrl: url.href,
           contentType,
           via,
@@ -650,6 +659,8 @@ export class Reader {
   private reply(copy: Copy, asked: ReadRequest, fresh = false): ReadReply {
     const text = asked.pick && copy.json ? cleanBody(JSON.stringify(pickJson(copy.value, asked.pick)) ?? '') : copy.text;
     const part = slice(text, asked.offset, asked.maxChars);
+    const now = this.now();
+    if (!freshCopy(copy, now, fresh)) return noFreshResponse();
     return {
       ok: true,
       text: part.text,
@@ -660,9 +671,11 @@ export class Reader {
       nextOffset: part.nextOffset,
       fields: copy.fields,
       partial: copy.partial,
-      readAt: new Date(copy.readAt).toISOString().replace(/\.\d{3}Z$/, 'Z'),
-      ageS: Math.max(0, Math.floor((this.now() - copy.readAt) / 1000)),
-      stale: !fresh && this.now() >= copy.expires,
+      readAt: new Date(copy.readAt).toISOString(),
+      ageS: Math.floor((now - copy.readAt) / 1000),
+      expiresAt: new Date(copy.expires).toISOString(),
+      reusable: copy.expires > copy.readAt,
+      stale: false,
       finalUrl: copy.finalUrl,
       contentType: copy.contentType,
     };
@@ -893,6 +906,10 @@ function answer(reply: ReadReply, status = 200): Response {
 
 function refused(reason: string): Failure {
   return { ok: false, code: 'refused', reason };
+}
+
+function noFreshResponse(): Failure {
+  return { ok: false, code: 'source-down', reason: 'the source did not supply a current response' };
 }
 
 const seconds = (ms: number): number => Math.max(1, Math.ceil(ms / 1000));

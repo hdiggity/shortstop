@@ -11,6 +11,8 @@ import { PUSH_REFUSAL_S } from './push-refusals.ts';
 import type { PushRefusals, PushRefusalKind } from './push-refusals.ts';
 import { blockPage, retryAfterUntil, signInPage, signInUrl } from './source-refusal.ts';
 import type { SourceRefusals } from './source-refusals.ts';
+import { MAX_FRESH_MS } from './freshness.ts';
+import { sourceLife } from './source-life.ts';
 
 export const USER_AGENT = 'ShortstopBot/0.1 (+https://shortstop.sh/bot)';
 
@@ -84,7 +86,13 @@ export function makeFetcher(hosts: string[], options: FetcherOptions = {}): Fetc
       if (verdict && !verdict.allowed) throw new SourceDown(`${host}: ${verdict.reason}`);
       const headers = await requestHeaders(url, sign);
       try {
+        const startedAt = Date.now();
         const res = await fetch(url, { redirect: 'manual', signal, headers });
+        const headersAt = Date.now();
+        if (headersAt < startedAt) {
+          void res.body?.cancel().catch(() => {});
+          throw new SourceDown(`${host}: invalid source read time`);
+        }
         const usage = headerRefuses(res.headers);
         let challenge = res.headers.has('cf-mitigated');
         let signIn = false;
@@ -130,13 +138,27 @@ export function makeFetcher(hosts: string[], options: FetcherOptions = {}): Fetc
           throw new SourceDown(`${host} answered ${res.status}`);
         }
 
+        const life = sourceLife(res.headers, MAX_FRESH_MS / 1000, MAX_FRESH_MS / 1000, Date.now(), headersAt, MAX_FRESH_MS / 1000);
+        if (!life.usable || life.ttlS <= 0) {
+          void res.body?.cancel().catch(() => {});
+          throw new SourceDown(`${host}: expired source copy or no reusable freshness window`);
+        }
         const data = await readJson(res, host);
+        const receivedAt = Date.now();
+        const after = sourceLife(res.headers, MAX_FRESH_MS / 1000, MAX_FRESH_MS / 1000, receivedAt, headersAt, MAX_FRESH_MS / 1000);
+        if (!after.usable || after.ttlS <= 0) throw new SourceDown(`${host}: source copy expired during read`);
+        const until = Math.floor(receivedAt + after.ttlS * 1000);
+        const explicit = res.headers.has('expires') || /(?:^|,)\s*(?:s-maxage|max-age)\s*=/i.test(res.headers.get('cache-control') ?? '');
+        // The source's poll floor can outlast our current-data window; never refetch around it.
+        const pace = explicit ? sourceLife(res.headers, MAX_FRESH_MS / 1000, Number.MAX_SAFE_INTEGER / 1000, receivedAt, headersAt).ttlS : null;
+        const age = res.headers.has('age') ? Number(res.headers.get('age')!.trim()) : null;
         return {
           data,
-          received: new Date().toISOString(),
-          maxAge: slowest(maxAge(res.headers.get('cache-control')), verdict?.delay ?? null),
+          received: new Date(receivedAt).toISOString(),
+          freshUntil: new Date(until).toISOString(),
+          maxAge: slowest(pace, verdict?.delay ?? null),
           minGap: verdict?.delay ?? null,
-          age: wholeSeconds(res.headers.get('age') ?? ''),
+          age,
         } satisfies Fetched;
       } catch (err) {
         if (err instanceof NotFound || err instanceof SourceDown) throw err;
@@ -344,26 +366,9 @@ async function readJson(res: Response, host: string): Promise<unknown> {
   }
 }
 
-/** Seconds a shared reader may reuse the response: s-maxage when given, else max-age, else null. */
-function maxAge(cacheControl: string | null): number | null {
-  let shared: number | null = null;
-  let own: number | null = null;
-  for (const part of (cacheControl ?? '').toLowerCase().split(',')) {
-    const [name = '', value = ''] = part.split('=');
-    const seconds = wholeSeconds(value.trim().replace(/^"|"$/g, ''));
-    if (name.trim() === 's-maxage') shared = seconds;
-    if (name.trim() === 'max-age') own = seconds;
-  }
-  return shared ?? own;
-}
-
 /** The longer of the source's two asks (its cache age, robots.txt's delay), in whole seconds, or null. */
 function slowest(cacheAge: number | null, robotsDelay: number | null): number | null {
   const delay = robotsDelay === null ? null : Math.ceil(robotsDelay);
   if (cacheAge === null) return delay;
   return delay === null ? cacheAge : Math.max(cacheAge, delay);
-}
-
-function wholeSeconds(value: string): number | null {
-  return /^\d{1,9}$/.test(value.trim()) ? Number(value.trim()) : null;
 }
