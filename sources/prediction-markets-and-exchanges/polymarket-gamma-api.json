@@ -120,8 +120,8 @@
     },
     {
       "name": "search",
-      "about": "Search Polymarket events and markets by words, such as a team, player or league name",
-      "url": "https://gamma-api.polymarket.com/public-search?q={query}",
+      "about": "Search open Polymarket events and markets by words, such as a team, player or league name (closed events are left out)",
+      "url": "https://gamma-api.polymarket.com/public-search?q={query}&events_status=active",
       "format": "json",
       "params": {
         "query": {
