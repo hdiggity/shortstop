@@ -144,7 +144,7 @@ export function drawRibbon(ctx) {
   else {
     meta.push(newest && newest.period ? newest.period : '');
     if (newest && newest.wall) meta.push(`${newest.type === 'pitch' || newest.type === 'in-play' ? 'Thrown' : 'At'} ${utcTime(newest.wall)}`);
-    if (s.lag.basis === 'event-wall' && s.lag.seconds == null) meta.push(live ? 'Delay behind the pitch: measuring' : 'Live delay unavailable in this recording');
+    if (s.lag.basis === 'event-wall' && s.lag.seconds == null) meta.push(live ? 'Delay behind the pitch: measuring' : mode === 'replay' ? 'Live delay unavailable in this recording' : 'Source delay unavailable');
   }
   meta.push(`Source ${s.source.name}`);
   metaRow(meta);
