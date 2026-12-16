@@ -552,6 +552,28 @@ test('one client holds at most three streams on a game: the fourth is told to co
   for (const stream of [...streams.slice(1), ...others, again]) await stream.leave();
 });
 
+test('one IPv6 /48 holds at most twelve streams on a game: four of its clients fill it, a fifth is told to come back', async () => {
+  const { env } = world();
+  const ref = game('930002');
+  fake.slates.set(TODAY, [ref]);
+  fake.reads.set('930002', [read(ref, HOCKEY_EVENTS)]);
+  const wide = 'ffeeddccbbaa9988';
+  const tagOf = (n: number): string => `${n.toString(16).padStart(16, '0')}-${wide}`;
+  const streams = [];
+  for (let n = 1; n <= 4; n++) for (let i = 0; i < 3; i++) streams.push(listen(await ask(env, ref.key, 'stream', undefined, tagOf(n))));
+  const fifth = await ask(env, ref.key, 'stream', undefined, tagOf(5));
+  assert.equal(fifth.status, 503, 'a fifth client in the same /48');
+  assert.equal((await json(fifth)).error, 'busy');
+  // A client in another /48, and an IPv4 client, are not counted with it.
+  streams.push(listen(await ask(env, ref.key, 'stream', undefined, `${'5'.repeat(16)}-${'7'.repeat(16)}`)));
+  streams.push(listen(await ask(env, ref.key, 'stream', undefined, '6'.repeat(16))));
+  // One stream let go makes room in the /48.
+  await streams[0]?.leave();
+  await settle();
+  streams.push(listen(await ask(env, ref.key, 'stream', undefined, tagOf(5))));
+  for (const stream of streams.slice(1)) await stream.leave();
+});
+
 test('a held stream is let go after fifteen minutes with a two-second retry, so the client connects again through the Worker', async () => {
   const { get } = world();
   const ref = game('940001');

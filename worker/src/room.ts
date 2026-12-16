@@ -26,6 +26,7 @@ const PING_MS = 15_000; // a stream is never silent for longer than this
 const END_RETRY_MS = 3_600_000;
 const BACKLOG = 32; // messages a listener may fall behind before it is sent away
 const PER_CLIENT = 3; // streams one client may hold on one game (a household's devices); far below MAX_LISTENERS
+const PER_WIDE = 12; // streams one IPv6 /48 may hold on one game: four clients' worth, since a /48 holds 65,536 /64s
 // A held stream is let go after STREAM_LIFE_MS with a short `retry:`, and the client connects again, through the
 // Worker's admission. A game's view reconnects by itself and loses nothing: the next stream starts with the state.
 const STREAM_LIFE_MS = 15 * 60_000;
@@ -35,7 +36,7 @@ const RECONNECT_MS = 2_000;
 const FAR_MS = 15 * 60_000;
 const NEAR_MS = 10 * 60_000;
 const MAX_WAIT_MS = 3_600_000;
-const CLIENT = /^[0-9a-f]{16}$/; // clientTag in mcp/limit.ts
+const CLIENT = /^[0-9a-f]{16}(?:-[0-9a-f]{16})?$/; // clientTag in mcp/limit.ts: the client, then its IPv6 /48 if any
 const ROW = 200; // events per stored row, far below the size limit of one stored value
 
 const RENDER: Record<string, (state: GameState) => string> = { line: renderLine, text: renderText, md: renderMarkdown };
@@ -232,13 +233,19 @@ export class Room {
     return new Response(body, { headers: SSE_HEADERS });
   }
 
-  /** The room is full, or this client already holds its share of the room's streams. */
+  /** The room is full, or this client, or its IPv6 /48, already holds its share of the room's streams. */
   private full(client: string | null): boolean {
     if (this.listeners.size >= MAX_LISTENERS) return true;
     if (client === null) return false;
+    const [own, wide] = client.split('-');
     let held = 0;
-    for (const listener of this.listeners) if (listener.client === client) held += 1;
-    return held >= PER_CLIENT;
+    let near = 0;
+    for (const listener of this.listeners) {
+      const [theirs, theirWide] = (listener.client ?? '').split('-');
+      if (theirs === own) held += 1;
+      if (wide !== undefined && theirWide === wide) near += 1;
+    }
+    return held >= PER_CLIENT || near >= PER_WIDE;
   }
 
   private send(event: string, data: unknown): void {

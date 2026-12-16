@@ -4,16 +4,17 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
-import { ANTHROPIC_RANGES, CallCounts, LIMIT, MAX_KEYS, WINDOW_MS, clientKey, clientTag, inRanges, makeAdmit, resetCounts } from '../src/mcp/limit.ts';
+import { ANTHROPIC_RANGES, CallCounts, LIMIT, MAX_KEYS, WIDE_LIMIT, WINDOW_MS, clientKey, clientTag, inRanges, makeAdmit, resetCounts, wideKey } from '../src/mcp/limit.ts';
 import type { McpEnv } from '../src/mcp/types.ts';
 
 const T0 = Date.parse('2026-12-15T02:00:00Z');
 const from = (ip?: string): Request => new Request('https://shortstop.sh/mcp', { method: 'POST', headers: ip === undefined ? {} : { 'cf-connecting-ip': ip } });
 
-/** A CALLS binding that records each key and answers as told: true, false, a throw, or a malformed answer. */
-function binding(answer: boolean | 'throw' | 'malformed' = true) {
+/** A rate-limiting binding that records each key and answers as told: true, false, a throw, or a malformed answer. */
+function limiter(answer: boolean | 'throw' | 'malformed' = true) {
   const keys: string[] = [];
-  const CALLS = {
+  return {
+    keys,
     async limit({ key }: { key: string }): Promise<{ success: boolean }> {
       keys.push(key);
       if (answer === 'throw') throw new Error('binding down');
@@ -21,7 +22,12 @@ function binding(answer: boolean | 'throw' | 'malformed' = true) {
       return { success: answer };
     },
   };
-  return { keys, env: { CALLS } as unknown as McpEnv };
+}
+
+/** A CALLS binding alone, recording its keys. */
+function binding(answer: boolean | 'throw' | 'malformed' = true) {
+  const CALLS = limiter(answer);
+  return { keys: CALLS.keys, env: { CALLS } as unknown as McpEnv };
 }
 
 const NO_BINDING = {} as unknown as McpEnv;
@@ -73,6 +79,18 @@ test('clientKey: IPv4 whole, IPv6 cut to its /64 in any spelling, IPv4 written a
   }
 });
 
+test('wideKey: an IPv6 address\'s /48 in any spelling; IPv4, IPv4 written as IPv6, what is not an address, and none are null', () => {
+  assert.equal(wideKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1::/48');
+  assert.equal(wideKey('2001:DB8:1:ffff::1'), '2001:db8:1::/48', 'another /64 in the same /48');
+  assert.equal(wideKey('2001:0db8:0001::'), '2001:db8:1::/48');
+  assert.notEqual(wideKey('2001:db8:2::1'), wideKey('2001:db8:1::1'), 'the next /48');
+  assert.equal(wideKey('::'), '0:0:0::/48');
+  assert.equal(wideKey('fe80::1%en0'), 'fe80:0:0::/48');
+  for (const none of [null, '', '  ', '203.0.113.7', '::ffff:203.0.113.7', '0:0:0:0:0:ffff:cb00:7107', 'Not-An-Address', '1::2::3']) {
+    assert.equal(wideKey(none), null, String(none));
+  }
+});
+
 test('clientTag: one client is one tag of 16 hex characters, with no address in it; no address is null', async () => {
   const one = await clientTag(from('203.0.113.77'));
   assert.match(one ?? '', /^[0-9a-f]{16}$/);
@@ -81,6 +99,20 @@ test('clientTag: one client is one tag of 16 hex characters, with no address in 
   assert.equal(await clientTag(from('2001:db8:1:2::a')), await clientTag(from('2001:db8:1:2:ffff::b'))); // one /64
   assert.notEqual(await clientTag(from('2001:db8:1:3::a')), await clientTag(from('2001:db8:1:2::a')));
   assert.equal(await clientTag(from()), null);
+});
+
+test('clientTag: an IPv6 client\'s tag adds its /48 after a dash, the same for every /64 in it and holding no address', async () => {
+  const one = await clientTag(from('2001:db8:1:2::a'));
+  const sibling = await clientTag(from('2001:db8:1:7::b'));
+  const stranger = await clientTag(from('2001:db8:9:2::a'));
+  for (const tag of [one, sibling, stranger]) assert.match(tag ?? '', /^[0-9a-f]{16}-[0-9a-f]{16}$/);
+  const [own, wide] = (one ?? '').split('-');
+  const [siblingOwn, siblingWide] = (sibling ?? '').split('-');
+  assert.notEqual(siblingOwn, own, 'another /64 is another client');
+  assert.equal(siblingWide, wide, 'in the same /48');
+  assert.notEqual((stranger ?? '').split('-')[1], wide, 'another /48');
+  assert.doesNotMatch(one ?? '', /2001|db8/);
+  assert.match((await clientTag(from('::ffff:203.0.113.7'))) ?? '', /^[0-9a-f]{16}$/, 'IPv4 written as IPv6 is IPv4: no /48');
 });
 
 test('CallCounts: 60 calls in a window, the 61st refused, a new window after a minute, each key on its own', () => {
@@ -167,4 +199,55 @@ test('makeAdmit: a binding that throws or answers nonsense falls back to the cou
   assert.equal(lines.length, 1, 'one line, not one per call');
   assert.ok(!lines[0].includes('192.0.2'), 'the line holds no address');
   assert.equal(broken.keys.length, 61, 'the binding is asked every time, in case it recovers');
+});
+
+test('makeAdmit: with no binding, one IPv6 /48 is admitted 240 calls a minute across its /64s, each /64 still 60', async () => {
+  assert.equal(WIDE_LIMIT, 240);
+  let now = T0;
+  const inside = (n: number) => makeAdmit(NO_BINDING, from(`2001:db8:5:${n.toString(16)}::1`), () => now);
+  for (let n = 0; n < WIDE_LIMIT / LIMIT; n++) {
+    const admit = inside(n);
+    for (let i = 0; i < LIMIT; i++) assert.equal(await admit('get_game'), true, `/64 ${n}, call ${i + 1}`);
+    assert.equal(await admit('get_game'), false, `/64 ${n}: its own 61st call`);
+  }
+  assert.equal(await inside(99)('get_game'), false, 'a fresh /64 in a /48 that has spent its minute');
+  assert.equal(await makeAdmit(NO_BINDING, from('2001:db8:6::1'), () => now)('get_game'), true, 'another /48');
+  assert.equal(await makeAdmit(NO_BINDING, from('198.51.100.9'), () => now)('get_game'), true, 'an IPv4 client');
+  now += WINDOW_MS;
+  assert.equal(await inside(99)('get_game'), true, 'a minute later the /48 is admitted again');
+});
+
+test('makeAdmit: a call refused to its own /64 does not spend its /48\'s count', async () => {
+  const now = T0;
+  const loud = makeAdmit(NO_BINDING, from('2001:db8:7:1::1'), () => now);
+  for (let i = 0; i < 500; i++) await loud('get_game'); // 60 admitted, 440 refused
+  for (let n = 2; n < 2 + (WIDE_LIMIT - LIMIT) / LIMIT; n++) {
+    const admit = makeAdmit(NO_BINDING, from(`2001:db8:7:${n}::1`), () => now);
+    for (let i = 0; i < LIMIT; i++) assert.equal(await admit('get_game'), true, `/64 ${n}, call ${i + 1}`);
+  }
+});
+
+test('makeAdmit: with both bindings, CALLS counts the /64 and CALLS_WIDE the /48; IPv4 never reaches CALLS_WIDE', async () => {
+  const CALLS = limiter(true);
+  const CALLS_WIDE = limiter(false);
+  const env = { CALLS, CALLS_WIDE } as unknown as McpEnv;
+  assert.equal(await makeAdmit(env, from('2001:db8:1:2::10'), () => T0)('list_games'), false, 'the /48 refuses');
+  assert.equal(await makeAdmit(env, from('203.0.113.7'), () => T0)('list_games'), true);
+  assert.deepEqual(CALLS.keys, ['2001:db8:1:2::/64', '203.0.113.7']);
+  assert.deepEqual(CALLS_WIDE.keys, ['2001:db8:1::/48']);
+  const narrowNo = limiter(false);
+  const wideYes = limiter(true);
+  const refused = { CALLS: narrowNo, CALLS_WIDE: wideYes } as unknown as McpEnv;
+  assert.equal(await makeAdmit(refused, from('2001:db8:1:2::10'), () => T0)('list_games'), false);
+  assert.deepEqual(wideYes.keys, [], 'a call its /64 refuses never asks the /48');
+  // A broken CALLS_WIDE falls back to the isolate's /48 count, which admits.
+  const broken = { CALLS: limiter(true), CALLS_WIDE: limiter('throw') } as unknown as McpEnv;
+  const warn = mock.method(console, 'warn', () => {});
+  try {
+    assert.equal(await makeAdmit(broken, from('2001:db8:3::1'), () => T0)('list_games'), true);
+    assert.equal(warn.mock.callCount(), 1);
+    assert.doesNotMatch(String(warn.mock.calls[0]?.arguments[0]), /2001|db8/);
+  } finally {
+    warn.mock.restore();
+  }
 });

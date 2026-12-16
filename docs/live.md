@@ -212,15 +212,15 @@ replace what it held with it (and fetch `/events` if it needs the older ones).
 A read time or a lag that moves on its own is not news: a read that changes nothing else sends nothing. A failed read
 sends nothing either, except the one that makes the state stale, which sends a patch with `stale: true`.
 
-Limits: 200 listeners per game, and 3 from one client (one address, or one IPv6 /64), then `503 busy`. A listener
-that falls 32 messages behind is closed; it can connect again. A stream is held 15 minutes at most: then a `ping`
-carrying `retry: 2000` comes last and the stream closes, and a browser's `EventSource` connects again two seconds later
-and gets a fresh `state`. A game more than 15 minutes from its start is not held at all: its stream is the `state`, with
-a `retry:` that brings the client back 10 minutes before the start (an hour at most), then the stream closes; a
-postponed game's `retry:` is an hour. Nothing holds a stream open once the game is over: an open stream keeps the
-game's room awake, and an awake room is billed by the second. The live view that `show_game` opens in a chat app holds its stream only while it is on
-screen, the game is under way or about to start, and someone touched the view in the last 15 minutes
-([mcp.md](mcp.md#the-live-view)); a client of your own should be as sparing.
+Limits: 200 listeners per game, 3 from one client (one address, or one IPv6 /64) and 12 from one IPv6 /48, then
+`503 busy`. A listener that falls 32 messages behind is closed; it can connect again. A stream is held 15 minutes at
+most: then a `ping` carrying `retry: 2000` comes last and the stream closes, and a browser's `EventSource` connects
+again two seconds later and gets a fresh `state`. A game more than 15 minutes from its start is not held at all: its
+stream is the `state`, with a `retry:` that brings the client back 10 minutes before the start (an hour at most), then
+the stream closes; a postponed game's `retry:` is an hour. Nothing holds a stream open once the game is over: an open
+stream keeps the game's room awake, and an awake room is billed by the second. The live view that `show_game` opens in a
+chat app holds its stream only while it is on screen, the game is under way or about to start, and someone touched the
+view in the last 15 minutes ([mcp.md](mcp.md#the-live-view)); a client of your own should be as sparing.
 
 A `ping` goes to every listener after 15 seconds in which they were sent nothing. A new listener's `state` is sent to
 that listener only, so it does not put off the others' ping.

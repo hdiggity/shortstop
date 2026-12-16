@@ -11,7 +11,7 @@ export interface ReaderNamespace { getByName(name: string): ReaderStub }
 // The rate-limiting binding as the Worker uses it (claim 19).
 export interface RateLimit { limit(options: { key: string }): Promise<{ success: boolean }> }
 export interface McpEnv extends Env {
-  READER: ReaderNamespace; CALLS?: RateLimit; MCP_REGISTRY_AUTH?: string; BOT_SIGNING_JWK?: string;
+  READER: ReaderNamespace; CALLS?: RateLimit; CALLS_WIDE?: RateLimit; MCP_REGISTRY_AUTH?: string; BOT_SIGNING_JWK?: string;
 }
 export const GAME_VIEW_URI = 'ui://shortstop/game-v1.html';
 export const VIEW_META_KEY = 'shortstop/view';

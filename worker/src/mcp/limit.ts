@@ -1,18 +1,21 @@
 // The per-client limit behind ctx.admit (docs/mcp.md): at most 60 tool calls a minute from one address, so one looping
-// client cannot spend the Free plan's day of Durable Object requests alone. It guards the objects and the sources,
-// not the Worker's own request count: by the time it is asked, the Worker has already run.
+// client cannot spend the Free plan's day of Durable Object requests alone, and at most 240 a minute from one IPv6
+// /48, since whoever holds a /48 holds 65,536 /64s. It guards the objects and the sources, not the Worker's own request
+// count: by the time it is asked, the Worker has already run.
 //
 // Anthropic's published outbound ranges are never limited per address, since every Claude user's connector calls
 // come from them; nothing on the Free plan can tell those users apart. A request with no client address (a local
-// run) is admitted. The count is Cloudflare's rate-limiting binding CALLS when it is bound, else this isolate's own
-// count with the same limit. Keys are addresses: they stay in memory and are never logged.
+// run) is admitted. The counts are Cloudflare's rate-limiting bindings CALLS and CALLS_WIDE when they are bound, else
+// this isolate's own counts with the same limits. Keys are addresses: they stay in memory and are never logged.
 
-import type { McpEnv } from './types.ts';
+import type { McpEnv, RateLimit } from './types.ts';
 
 /** Anthropic's outbound addresses (platform.claude.com, docs/en/api/ip-addresses). Connectors come from inside them. */
 export const ANTHROPIC_RANGES: readonly string[] = Object.freeze(['160.79.104.0/21', '153.61.208.0/20']);
 /** Calls admitted per key per window, the window, and the most keys the isolate's own count holds. */
 export const LIMIT = 60;
+/** Calls admitted per IPv6 /48 per window: four /64s at the full rate. */
+export const WIDE_LIMIT = 240;
 export const WINDOW_MS = 60_000;
 export const MAX_KEYS = 10_000;
 
@@ -104,14 +107,33 @@ export function clientKey(ip: string | null): string | null {
 }
 
 /**
- * A short tag for the client a request comes from: its clientKey, hashed, so a Durable Object can count one client's
- * streams without holding an address. Null when there is no address.
+ * The wider count an IPv6 client is also held to: its /48, the most one site is given, so one holder cannot spread
+ * its calls over 65,536 /64s. Null for IPv4 (one address is already one key) and for what is not an address.
  */
-export async function clientTag(request: Request): Promise<string | null> {
-  const key = clientKey(request.headers.get('cf-connecting-ip'));
-  if (key === null) return null;
+export function wideKey(ip: string | null): string | null {
+  if (ip === null || ip.trim() === '') return null;
+  const parsed = parse(ip);
+  if (parsed === null || 'v4' in parsed) return null;
+  return `${parsed.v6.slice(0, 3).map((group) => group.toString(16)).join(':')}::/48`;
+}
+
+/** 16 hex characters of a key's SHA-256: the same key, the same tag, and no address in it. */
+async function hashTag(key: string): Promise<string> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
   return [...digest.subarray(0, 8)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * A short tag for the client a request comes from, so a Durable Object can count one client's streams without
+ * holding an address: its clientKey hashed, then for IPv6 a dash and its /48 hashed (`<16 hex>-<16 hex>`). Null
+ * when there is no address.
+ */
+export async function clientTag(request: Request): Promise<string | null> {
+  const ip = request.headers.get('cf-connecting-ip');
+  const key = clientKey(ip);
+  if (key === null) return null;
+  const wide = wideKey(ip);
+  return wide === null ? hashTag(key) : `${await hashTag(key)}-${await hashTag(wide)}`;
 }
 
 /**
@@ -166,35 +188,45 @@ export class CallCounts {
   }
 }
 
-// One count per isolate, used when the binding is absent or fails.
+// One count per isolate for each level, used when its binding is absent or fails.
 const counts = new CallCounts();
+const wideCounts = new CallCounts(WIDE_LIMIT);
 let warned = false;
 
-/** Forget the isolate's count (tests). */
+/** Forget the isolate's counts (tests). */
 export function resetCounts(): void {
   counts.clear();
+  wideCounts.clear();
   warned = false;
+}
+
+/** One level's answer: its binding when bound and sane, else the isolate's count. */
+async function admitted(binding: RateLimit | undefined, own: CallCounts, key: string, at: () => number): Promise<boolean> {
+  if (binding) {
+    try {
+      const out = await binding.limit({ key });
+      if (typeof out?.success === 'boolean') return out.success;
+    } catch {
+      // falls through to the isolate's count
+    }
+    if (!warned) console.warn('rate limit: a binding failed; counting in this isolate instead');
+    warned = true;
+  }
+  return own.admit(key, at());
 }
 
 /**
  * The admission check for one request: true when the client may make one more call. Asked once per tools/call and
- * once per new /api/ask, /api/sources or /api/source request. Never throws.
+ * once per new /api/ask, /api/sources or /api/source request. The client's own count goes first, so a call it is
+ * refused never spends its /48's. Never throws.
  */
 export function makeAdmit(env: McpEnv, request: Request, now: () => number): (tool: string) => Promise<boolean> {
   const ip = request.headers.get('cf-connecting-ip');
   return async () => {
     const key = clientKey(ip);
     if (key === null || inRanges(key, ANTHROPIC_RANGES)) return true;
-    if (env.CALLS) {
-      try {
-        const out = await env.CALLS.limit({ key });
-        if (typeof out?.success === 'boolean') return out.success;
-      } catch {
-        // falls through to the isolate's count
-      }
-      if (!warned) console.warn('rate limit: the CALLS binding failed; counting in this isolate instead');
-      warned = true;
-    }
-    return counts.admit(key, now());
+    if (!(await admitted(env.CALLS, counts, key, now))) return false;
+    const wide = wideKey(ip);
+    return wide === null || admitted(env.CALLS_WIDE, wideCounts, wide, now);
   };
 }
