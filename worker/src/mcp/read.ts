@@ -37,7 +37,24 @@ const SAFE_VALUE = /^[\p{L}\p{N} .,'&+:_~/-]{1,100}$/u;
 const FIELD = /^(?:\[\] \(\d{1,9}\)|\.\.\. \(\d{1,9} more keys\)|(?:\[\]\.)?[\p{L}\p{N}_$@-]{1,32}(?:\[\] \(\d{1,9}\)|\{\} \(\d{1,9} keys\))?)$/u;
 const FIELDS_KEPT = 30; // top fields in structuredContent
 const FIELDS_LINE = 300; // characters of top fields in the cut line
+// A record line from outline(): a list inside the body, as a pick path, its length and its first object's plain keys,
+// a nested object's own in braces ('tables[].entries[] (20): position, team{name, shortName}'). Printed outside the
+// nonce block too, so only that shape passes, built from the same plain keys as FIELD, and only RECORDS_KEPT of them.
+// A path needs its dots ('liveData.plays.allPlays[]'), so a path with a run that reads as a host name (a key, a dot,
+// then two or three letters, as in 'evil.example.com[]', or www.) is left out instead.
+const KEY = String.raw`[\p{L}\p{N}_$@-]{1,32}`;
+const ITEM = String.raw`${KEY}(?:\[\] \(\d{1,9}\)|\{(?:${KEY}(?:, ${KEY}){0,4}(?:, …)?|…)?\})?`;
+const RECORD = new RegExp(String.raw`^((?:\[\]\.)?(?:${KEY}(?:\[\])?\.){0,6}${KEY}\[\]) \(\d{1,9}\): ${ITEM}(?:, ${ITEM}){0,11}(?:, …)?$`, 'u');
+const HOSTLIKE = /(?:^|[.\]])www\.|[\p{L}\p{N}_$@-]\.[A-Za-z]{2,3}(?:\[\]|\.)/u;
+const RECORDS_KEPT = 3;
+const RECORD_MAX = 480; // characters of one record line
 const HIDDEN = /[\p{C}\p{Default_Ignorable_Code_Point}]/gu;
+
+/** The pick path of a record line that may be printed, else undefined. */
+function recordPath(f: string): string | undefined {
+  const path = f.length <= RECORD_MAX ? RECORD.exec(f)?.[1] : undefined;
+  return path === undefined || HOSTLIKE.test(path) ? undefined : path;
+}
 
 const DEF: ToolDef = {
   name: 'read_sports_source',
@@ -523,8 +540,13 @@ function replyOf(body: unknown): ReadReply | null {
 
 // ---- the answer ----
 
-/** A pick to suggest from the top fields: 'standings[].<key>' for the first list, else the first plain field. */
+/**
+ * A pick to suggest: inside the longest record list ('tables[].entries[].<key>') when there is one, else from the top
+ * fields, 'standings[].<key>' for the first list, else the first plain field.
+ */
 function pickHint(fields: string[]): string {
+  const record = fields.map(recordPath).find((p) => p !== undefined);
+  if (record) return `${record}.<key>`;
   for (const f of fields) {
     const list = /^((?:\[\]\.)?[^\s[\]{}]+)\[\] \(\d+\)$/u.exec(f);
     if (list) return `${list[1]}[].<key>`;
@@ -544,11 +566,21 @@ function fieldList(fields: string[], room: number): string {
   return out;
 }
 
+/** 'Top fields: a, b[] (3)', then '. Records: path[] (n): x, y; …' when there are records. */
+function fieldsText(fields: string[]): string {
+  const records = fields.filter((f) => recordPath(f) !== undefined);
+  const top = fields.filter((f) => recordPath(f) === undefined);
+  return [
+    ...(top.length ? [`Top fields: ${fieldList(top, FIELDS_LINE)}`] : []),
+    ...(records.length ? [`Records: ${records.join('; ')}`] : []),
+  ].join('. ');
+}
+
 /** The line after a cut body: where it was cut, the offset to continue from, a pick to narrow with, the top fields. */
 function cutLine(start: number, shown: number, total: number, nextOffset: number | null, json: boolean, fields: string[]): string {
   if (nextOffset === null) return start > 0 ? `[The end: characters ${grouped(start)} to ${grouped(start + shown)} of ${grouped(total)}.]` : '';
   const parts = [`Cut at ${grouped(nextOffset)} of ${grouped(total)} characters${start > 0 ? ` (this part began at ${grouped(start)})` : ''}.`, `Continue: offset=${nextOffset}.`];
-  if (json && fields.length) parts.push(`Narrow: pick="${pickHint(fields)}".`, `Top fields: ${fieldList(fields, FIELDS_LINE)}`);
+  if (json && fields.length) parts.push(`Narrow: pick="${pickHint(fields)}".`, fieldsText(fields));
   return `[${parts.join(' ')}]`;
 }
 
@@ -563,7 +595,10 @@ function answer(src: RegistrySource, ep: RegistryEndpoint, a: ReadArgs, request:
   const age = reply.ageS;
   const stale = age > LIMITS.ttlMaxS; // older than any copy is kept fresh: served only because no new read could be made
   const json = request.format === 'json';
-  const fields = reply.fields.filter((f) => FIELD.test(f)).slice(0, FIELDS_KEPT);
+  const fields = [
+    ...reply.fields.filter((f) => FIELD.test(f)).slice(0, FIELDS_KEPT),
+    ...reply.fields.filter((f) => recordPath(f) !== undefined).slice(0, RECORDS_KEPT),
+  ];
   const header = [
     ...(stale ? [`SOURCE NOT ANSWERING JUST NOW: this is the last copy read, ${ago(age)} ago.`] : []),
     `Source: ${name} (${tier}), ${ep.name}, read ${stamp(reply.readAt)}${age > 0 ? ` (cached ${ago(age)})` : ''}.${addressLine(request.url)}${attribution ? ` Attribution: ${sentence(attribution)}` : ''}`,
@@ -572,7 +607,7 @@ function answer(src: RegistrySource, ep: RegistryEndpoint, a: ReadArgs, request:
   const empty = pick !== undefined && reply.offset === 0 && (reply.text === '{}' || reply.text === '[]');
   const notes = [
     ...(reply.total === 0 ? ['The source answered with no text.'] : []),
-    ...(empty ? [`pick "${oneLine(pick, 120)}" matched nothing here.${fields.length ? ` Top fields: ${fieldList(fields, FIELDS_LINE)}` : ''}`] : []),
+    ...(empty ? [`pick "${oneLine(pick, 120)}" matched nothing here.${fields.length ? ` ${fieldsText(fields)}` : ''}`] : []),
     ...(reply.partial ? [`The page is over ${CONVERT_MAX / 1024} KiB: only its first ${CONVERT_MAX / 1024} KiB were converted.`] : []),
   ];
   const cite = { id: src.id, name, url: request.url, tier, read_at: reply.readAt };

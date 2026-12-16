@@ -153,7 +153,7 @@ test('a read: exactly the honest user agent, an Accept for the format, the signe
     returned: body.length,
     truncated: false,
     nextOffset: null,
-    fields: ['season', 'standings[] (2)'],
+    fields: ['season', 'standings[] (2)', 'standings[] (2): team, points'],
     partial: false,
     readAt: '2026-12-15T12:00:00Z',
     ageS: 0,
@@ -185,7 +185,7 @@ test('pick, offset and maxChars shape the answer from the copy; the fields come 
   const w = world(t);
   const picked = ok(await w.read({ pick: 'standings[].points' }));
   assert.equal(picked.text, '{"standings":[{"points":43},{"points":39}]}');
-  assert.deepEqual(picked.fields, ['season', 'standings[] (2)']);
+  assert.deepEqual(picked.fields, ['season', 'standings[] (2)', 'standings[] (2): team, points']);
   const part = ok(await w.read({ offset: 5, maxChars: 10 }));
   assert.equal(part.text, JSON.stringify(STANDINGS).slice(5, 15));
   assert.equal(part.truncated, true);

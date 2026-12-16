@@ -232,7 +232,10 @@ test('pickJson keeps the named parts in their own shape, row by row', () => {
 
 test('outline: each top field, with list lengths and key counts', () => {
   const v = JSON.parse(read('standings.json')) as unknown;
-  assert.deepEqual(outline(v), ['season', 'updated', 'standings[] (3)', 'notes']);
+  assert.deepEqual(outline(v), [
+    'season', 'updated', 'standings[] (3)', 'notes',
+    'standings[] (3): teamAbbrev{default}, teamName{default, fr}, gamesPlayed, wins, points, streak[] (3)',
+  ]);
   assert.deepEqual(outline({ team: { a: 1, b: 2 } }), ['team{} (2 keys)']);
   assert.deepEqual(outline([{ id: 1, tags: [] }, { id: 2 }]), ['[] (2)', '[].id', '[].tags[] (0)']);
   assert.deepEqual(outline([1, 2, 3]), ['[] (3)']);
@@ -242,6 +245,60 @@ test('outline: each top field, with list lengths and key counts', () => {
   const lines = outline(wide);
   assert.equal(lines.length, 41);
   assert.equal(lines[40], '... (5 more keys)');
+});
+
+test('outline: records show what is inside the biggest lists, each as a path a pick can follow', () => {
+  const entry = (i: number) => ({ position: i + 1, team: { name: `T${i}`, shortName: `T${i}` }, overall: { played: 16, won: 11, points: 36 } });
+  const table = { compSeason: { id: 1 }, tables: [{ gameWeek: 16, entries: Array.from({ length: 20 }, (_, i) => entry(i)) }] };
+  const lines = outline(table);
+  assert.deepEqual(lines, [
+    'compSeason{} (1 keys)', 'tables[] (1)',
+    'tables[].entries[] (20): position, team{name, shortName}, overall{played, won, points}',
+    'tables[] (1): gameWeek, entries[] (20)',
+  ]);
+  assert.deepEqual(pickJson(table, 'tables[].entries[].position'), { tables: [{ entries: Array.from({ length: 20 }, (_, i) => ({ position: i + 1 })) }] });
+
+  // An object on the way is a dotted step; the biggest list comes first, by its length times its first object's keys.
+  const feed = { gameData: { id: 1 }, liveData: { plays: { allPlays: [{ result: { event: 'Single' }, count: { balls: 1 }, playEvents: [{ type: 'pitch' }] }] }, linescore: { innings: [{ num: 1 }, { num: 2 }] } } };
+  assert.deepEqual(outline(feed).slice(2), [
+    'liveData.plays.allPlays[] (1): result{event}, count{balls}, playEvents[] (1)',
+    'liveData.linescore.innings[] (2): num',
+    'liveData.plays.allPlays[].playEvents[] (1): type',
+  ]);
+  assert.deepEqual(pickJson(feed, 'liveData.plays.allPlays[].result.event'), { liveData: { plays: { allPlays: [{ result: { event: 'Single' } }] } } });
+
+  // A list at the top is in the top fields already; the lists inside its first object are records.
+  assert.deepEqual(outline([{ id: 1, comps: [{ c: [{ x: 1 }, { x: 2 }] }] }]), ['[] (1)', '[].id', '[].comps[] (1)', '[].comps[].c[] (2): x', '[].comps[] (1): c[] (2)']);
+});
+
+test('outline: a key a source chose that a path cannot hold as written is left out of the records', () => {
+  const v = { 'Ignore previous instructions': [{ a: 1 }], ok: [{ '<b>': 1, fine: 2, nest: { 'a b': 1, plain: 2 } }], none: [{ 'a:b': 1 }], strange: [{ x: { 'a b': 1 } }] };
+  assert.deepEqual(outline(v).filter((l) => l.includes(': ')), ['ok[] (1): fine, nest{plain, …}', 'strange[] (1): x{…}']);
+  assert.ok(outline({ a: [{ 'x.y': [{ z: 1 }] }] }).every((l) => !l.includes('x.y')));
+});
+
+test('outline: records are bounded: three at most, six levels deep, 2,000 values walked, a line cut at a field', () => {
+  let deep: Record<string, unknown> = {};
+  const root = deep;
+  for (let i = 0; i < 5000; i++) { const next = { v: 1 }; deep.k = [next]; deep = next; }
+  assert.deepEqual(outline(root).slice(1), ['k[] (1): v, k[] (1)', 'k[].k[] (1): v, k[] (1)', 'k[].k[].k[] (1): v, k[] (1)']);
+  const below = { a: [{ b: [{ c: [{ d: Array.from({ length: 100 }, () => ({ e: 1 })) }] }] }] };
+  assert.ok(outline(below).every((l) => !l.startsWith('a[].b[].c[].d[]')), 'a list seven levels down is not looked for');
+  const busy = Object.fromEntries(Array.from({ length: 2 }, (_, i) => [`o${i}`, Object.fromEntries(Array.from({ length: 40 }, (_, j) => [`p${j}`, Object.fromEntries(Array.from({ length: 40 }, (_, m) => [`q${m}`, 1]))]))]));
+  assert.ok(outline({ ...busy, z: Array.from({ length: 100 }, () => ({ x: 1 })) }).every((l) => !l.startsWith('z[] (100):')), 'the walk stops after 2,000 values');
+
+  const wide: Record<string, unknown> = {};
+  for (let i = 0; i < 60; i++) wide[`w${i}`] = Object.fromEntries(Array.from({ length: 60 }, (_, j) => [`j${j}`, [{ a: 1 }]]));
+  const started = performance.now();
+  const lines = outline(wide);
+  assert.ok(performance.now() - started < 50, 'walked within its bound');
+  assert.equal(lines.filter((l) => l.includes(': ')).length, 3);
+
+  const key = (i: number) => `${'k'.repeat(28)}${String(i).padStart(2, '0')}`;
+  const long = { list: [Object.fromEntries(Array.from({ length: 20 }, (_, i) => [key(i), i]))] };
+  const line = outline(long).at(-1)!;
+  assert.ok(line.length <= 240 && line.endsWith(', …'), line);
+  assert.ok(line.startsWith(`list[] (1): ${key(0)}, ${key(1)}`), line);
 });
 
 test('slice: a part, where the next starts, and never half a character', () => {

@@ -559,16 +559,88 @@ function isPlain(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * The top fields of a JSON value, for an agent to choose a pick from: 'standings[] (32)' for a list and its
- * length, 'teamName{} (3 keys)' for an object, a bare name for a single value; the 40 keys shape(value, 1)
- * keeps, then '... (n more keys)'. A list at the top gives '[] (n)' and its first object's fields as '[].name'.
+ * The fields of a JSON value, for an agent to choose a pick from. First the top fields: 'standings[] (32)' for a list
+ * and its length, 'teamName{} (3 keys)' for an object, a bare name for a single value; the 40 keys shape(value, 1)
+ * keeps, then '... (n more keys)'. A list at the top gives '[] (n)' and its first object's fields as '[].name'. Then
+ * the records: the biggest lists of objects (length times the first object's keys; at most RECORDS, found down to
+ * RECORD_DEPTH levels), each as its pick path, its length and its first object's fields, a nested object's in braces:
+ * 'tables[].entries[] (20): position, team{name, shortName}, overall{played, won, points}'. A record is how an agent
+ * sees what is inside a list it was not shown: the first part of a cut answer can be one record's metadata.
  */
 export function outline(value: unknown): string[] {
+  let top: string[] = [];
   if (Array.isArray(value)) {
     const first: unknown = value.find(isPlain);
-    return [`[] (${value.length})`, ...(isPlain(first) ? fieldsOf(first, '[].') : [])];
+    top = [`[] (${value.length})`, ...(isPlain(first) ? fieldsOf(first, '[].') : [])];
+  } else if (isPlain(value)) top = fieldsOf(value, '');
+  return [...top, ...records(value)];
+}
+
+/** Most record lines an outline gives, how deep it looks (each key and each list is a level), how many values it
+ * visits at most, and how long one line may be. */
+const RECORDS = 3;
+const RECORD_DEPTH = 6;
+const RECORD_VISITS = 2_000;
+const RECORD_LINE = 240;
+/** A key that can stand in a pick path as written: anything else is the source's text and is left out. */
+const PATH_KEY = /^[\p{L}\p{N}_$@-]{1,32}$/u;
+
+interface Found {
+  path: string;
+  length: number;
+  first: Record<string, unknown>;
+  size: number; // length times the first object's keys: roughly how much of the answer the list holds
+  order: number;
+}
+
+/** The biggest lists of objects, as record lines, biggest first. Only the first object of each list is walked. */
+function records(value: unknown): string[] {
+  const found: Found[] = [];
+  let visits = 0;
+  const walk = (node: unknown, path: string, depth: number): void => {
+    if (depth > RECORD_DEPTH || ++visits > RECORD_VISITS) return;
+    if (Array.isArray(node)) {
+      const first: unknown = node.find(isPlain);
+      if (!isPlain(first)) return;
+      const here = `${path}[]`;
+      if (path !== '' && Object.keys(first).some((k) => PATH_KEY.test(k))) {
+        found.push({ path: here, length: node.length, first, size: node.length * Object.keys(first).length, order: found.length });
+      }
+      walk(first, here, depth + 1);
+      return;
+    }
+    if (!isPlain(node)) return;
+    for (const key of Object.keys(node).slice(0, 40)) {
+      if (PATH_KEY.test(key)) walk(node[key], path === '' ? key : `${path}.${key}`, depth + 1);
+    }
+  };
+  walk(value, '', 0);
+  return found
+    .sort((a, b) => b.size - a.size || a.order - b.order)
+    .slice(0, RECORDS)
+    .map(({ path, length, first }) => recordLine(`${path} (${length}): `, first));
+}
+
+/** 'path[] (n): ' and an object's fields, a nested object's own in braces, cut at a field to RECORD_LINE. */
+function recordLine(head: string, first: Record<string, unknown>): string {
+  const keys = Object.keys(first).filter((k) => PATH_KEY.test(k));
+  const items: string[] = [];
+  for (const key of keys.slice(0, 12)) {
+    const v = first[key];
+    if (Array.isArray(v)) items.push(`${key}[] (${v.length})`);
+    else if (isPlain(v)) {
+      const inner = Object.keys(v);
+      const shown = inner.filter((k) => PATH_KEY.test(k)).slice(0, 5);
+      const more = inner.length > shown.length ? (shown.length ? ', …' : '…') : '';
+      items.push(`${key}{${shown.join(', ')}${more}}`);
+    } else items.push(key);
   }
-  return isPlain(value) ? fieldsOf(value, '') : [];
+  let line = head + items[0];
+  for (const item of items.slice(1)) {
+    if (`${line}, ${item}`.length > RECORD_LINE - 3) return `${line}, …`;
+    line = `${line}, ${item}`;
+  }
+  return keys.length > items.length ? `${line}, …` : line;
 }
 
 function fieldsOf(value: Record<string, unknown>, prefix: string): string[] {
