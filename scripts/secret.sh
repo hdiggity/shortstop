@@ -11,6 +11,9 @@ ENV_FILE=".env"
 # Used only to deploy, never sent to the Worker: every CLOUDFLARE_* name (the deploy token, the account id, and any
 # other Cloudflare credential kept beside them).
 deploy_only() { case "$1" in CLOUDFLARE_*) return 0 ;; *) return 1 ;; esac; }
+# Made by scripts/deploy.sh straight into the Worker and kept in no file: a copy set here and pushed would replace the
+# live key and sign every connected app out.
+made_at_deploy() { case "$1" in TOKEN_MAC_KEY) return 0 ;; *) return 1 ;; esac; }
 
 usage() { sed -n '4,7p' "$0" | sed 's/^# *//' >&2; exit 2; }
 valid_name() { case "$1" in ''|[0-9]*|*[!A-Z0-9_]*) return 1 ;; *) return 0 ;; esac; }
@@ -22,6 +25,7 @@ case "$cmd" in
   set)
     name="${2:-}"
     valid_name "$name" || { echo "NAME must be UPPER_SNAKE_CASE" >&2; exit 2; }
+    made_at_deploy "$name" && { echo "$name is made by scripts/deploy.sh straight into the Worker and kept in no file" >&2; exit 2; }
     [ -t 0 ] || { echo "run this in a terminal: the value is typed in, never passed as an argument" >&2; exit 2; }
     printf '%s (typing is hidden): ' "$name" >&2
     trap 'stty echo' EXIT INT TERM
@@ -61,6 +65,7 @@ case "$cmd" in
     names="${*:-$(sed -n 's/^\([A-Z][A-Z0-9_]*\)=.*/\1/p' "$ENV_FILE")}"
     for name in $names; do
       deploy_only "$name" && { echo "skip $name: deploy only, never sent to the Worker" >&2; continue; }
+      made_at_deploy "$name" && { echo "skip $name: made at deploy, never pushed from a file" >&2; continue; }
       v="$(value_of "$name")"
       [ -n "$v" ] || { echo "skip $name: not in $ENV_FILE" >&2; continue; }
       printf '%s' "$v" | CLOUDFLARE_API_TOKEN="$token" CLOUDFLARE_ACCOUNT_ID="$(value_of CLOUDFLARE_ACCOUNT_ID)" npx --no-install wrangler secret put "$name" >/dev/null

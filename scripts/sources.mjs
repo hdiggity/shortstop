@@ -623,6 +623,9 @@ async function buildEnv() {
     '# The Ed25519 key ShortstopBot signs its requests with (Web Bot Auth). Made by `node scripts/botkey.mjs new`,',
     '# never typed; then `scripts/secret.sh push BOT_SIGNING_JWK`.',
     'BOT_SIGNING_JWK=',
+    '',
+    '# TOKEN_MAC_KEY signs sign-in tokens. `scripts/deploy.sh` makes it once, straight into the Worker, and it is kept in',
+    '# no file: never set it here (`scripts/secret.sh` refuses it). Losing it only signs every connected app out.',
   ];
   for (const cost of order) {
     const group = [...vars.values()].filter((v) => v.cost === cost).sort((a, b) => a.name.localeCompare(b.name));
