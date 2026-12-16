@@ -97,7 +97,7 @@ test('fail: every code gives an error result that fits the contract and the tool
     assert.equal(result.isError, true);
     assert.equal(result.structuredContent.type, 'error');
     assert.equal(result.structuredContent.answer, result.content[0].text);
-    assert.equal(result.structuredContent.as_of, '2026-12-15T01:02:03.000Z');
+    assert.equal(result.structuredContent.as_of, '2026-12-15T01:02:03Z');
     assert.equal(result.structuredContent.stale, false);
     assert.deepEqual(result.structuredContent.sources, []);
     assert.deepEqual(result.structuredContent.error, { code, message: 'No game "Bruinz" on the slate.' });
@@ -385,4 +385,16 @@ test('schema-check: dialectErrors passes the plan input schemas and names what l
   const call = { source: 'nhl-api-web', endpoint: 'standings', params: ['date=2026-12-14'] };
   assert.deepEqual(schemaErrors(call, readSource), []);
   assert.equal(readArgs(call, { ...DEMO, name: 'read_sports_source', inputSchema: readSource }, NOW).ok, true);
+});
+
+// ---- Fixes after the 2026-12-16 review ----
+
+test('as_of and read times are whole seconds in every answer, errors included', () => {
+  const at = Date.parse('2026-12-16T00:41:07.456Z');
+  for (const code of CODES) assert.equal(fail(code, 'Wrong.', 'Accepted.', '', at).structuredContent.as_of, '2026-12-16T00:41:07Z');
+  const fine = ok({ type: 'feed', as_of: '2026-12-16T00:38:58.123Z', stale: false, sources: [{ id: 'a', name: 'A', url: 'https://a.example/', read_at: '2026-12-16T00:38:58.9Z' }] }, 'Text.');
+  assert.equal(fine.structuredContent.as_of, '2026-12-16T00:38:58Z');
+  assert.equal(fine.structuredContent.sources[0].read_at, '2026-12-16T00:38:58Z');
+  // Anything that is not an ISO time with a fraction is left as it came.
+  assert.equal(ok({ type: 'feed', as_of: '2026-12-16T00:38:58Z', stale: false, sources: [] }, 'T.').structuredContent.as_of, '2026-12-16T00:38:58Z');
 });

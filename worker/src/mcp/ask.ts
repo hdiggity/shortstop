@@ -7,7 +7,7 @@
 import { adapters } from '../adapters/index.ts';
 import { EngineError, getBoard } from '../engine.ts';
 import type { Objects } from '../engine.ts';
-import { findGame, slateDateOk } from '../http.ts';
+import { findGame, slateDate, slateDateOk } from '../http.ts';
 import type { GameRef, TeamSide } from '../model.ts';
 import { SPORTS as SPORT_BOOK, dataOf } from '../registry.ts';
 import type { SportBook } from '../registry.ts';
@@ -22,7 +22,12 @@ const SLATE_LIMIT = 10; // games in a slate answer: about 1,100 characters
 const PLAYS_LAST = 8; // plays in a plays answer: about 1,200 characters
 const SOURCES_SHOWN = 3; // registry sources named in a hand-off
 const FIND_LIMIT = 10; // sources asked of find_sports_sources, so that SOURCES_SHOWN are left after ask_sports' filters
-const EARLY_HOUR = 5; // before 05:00 local time, 'tonight' is still the night that began the day before
+const EARLY_HOUR = 5; // before 05:00 local time, 'today' and 'tonight' are still the night that began the day before
+// Without a time zone the day is the live leagues' own: the NHL and MLB date their games in US Eastern time.
+const LEAGUE_ZONE = 'America/New_York';
+// A question that is a hand-off by its words (data no live feed has, or a pick) waits no longer than this on the
+// slate, which only narrows its registry search: a cold board read can take twenty seconds.
+const HANDOFF_SLATE_MS = 1_500;
 const BUSY_S = 15;
 const DAY_MS = 86_400_000;
 
@@ -43,7 +48,7 @@ const DEF: ToolDef = {
       timezone: {
         type: 'string',
         maxLength: 40,
-        description: "The person's IANA time zone, e.g. 'America/New_York', used for 'tonight' and printed times. Default UTC, and the answer says so.",
+        description: "The person's IANA time zone, e.g. 'Europe/London', used for the day a question means and for printed times. Without one the day is US Eastern, the NHL's and MLB's, times print in UTC, and the answer says so.",
       },
     },
     required: ['question'],
@@ -230,11 +235,20 @@ function localDay(now: number, zone: string | undefined): { date: string; hour: 
   return { date, hour: Number(part('hour')) % 24, weekday: new Date(`${date}T00:00:00Z`).getUTCDay() };
 }
 
+/**
+ * The asker's day: the date in their zone (US Eastern without one), or the day before until 05:00 there, since a
+ * night of games is one slate. 'today', 'tonight' and a question with no day all mean it.
+ */
+function askerDay(now: number, zone: string | undefined): string {
+  const local = localDay(now, zone ?? LEAGUE_ZONE);
+  return local.hour < EARLY_HOUR ? shift(local.date, -1) : local.date;
+}
+
 /** The first date the question names, and the words it was named in; tags every date word. */
 function anchorOf(question: string, toks: Tok[], zone: string | undefined, now: number): { date?: string; word?: string } {
   const iso = /(?<![\d-])(\d{4}-\d{2}-\d{2})(?![\d-])/.exec(question);
   let found: { date?: string; word?: string } = iso && realDay(iso[1]) ? { date: iso[1] } : {};
-  const local = localDay(now, zone);
+  const local = localDay(now, zone ?? LEAGUE_ZONE);
   const past = toks.some((t) => PAST.has(t.f));
   for (let i = 0; i < toks.length; i++) {
     const two = i + 1 < toks.length ? `${toks[i].f} ${toks[i + 1].f}` : '';
@@ -244,8 +258,7 @@ function anchorOf(question: string, toks: Tok[], zone: string | undefined, now: 
     let date: string;
     if (YESTERDAY.has(w)) date = shift(local.date, -1);
     else if (TOMORROW.has(w)) date = shift(local.date, 1);
-    else if (TONIGHT.has(w)) date = local.hour < EARLY_HOUR ? shift(local.date, -1) : local.date;
-    else if (TODAY.has(w)) date = local.date;
+    else if (TONIGHT.has(w) || TODAY.has(w)) date = askerDay(now, zone);
     else if (WEEKDAYS.includes(w)) {
       const day = WEEKDAYS.indexOf(w);
       const ahead = (day - local.weekday + 7) % 7;
@@ -262,10 +275,10 @@ function anchorOf(question: string, toks: Tok[], zone: string | undefined, now: 
 }
 
 /**
- * The slate day a question means, as YYYY-MM-DD in `timezone` (UTC when none): an ISO date in it, or today,
- * tonight, last night, yesterday, tomorrow or a weekday (the coming one, or the last one when the question asks
- * about the past). Before 05:00 local time 'tonight' is the night before. Undefined when it names no day: the
- * current slate.
+ * The slate day a question means, as YYYY-MM-DD in `timezone` (US Eastern, the NHL's and MLB's, when none): an ISO
+ * date in it, or today, tonight, last night, yesterday, tomorrow or a weekday (the coming one, or the last one when
+ * the question asks about the past). Before 05:00 local time 'today' and 'tonight' are the night before. Undefined
+ * when it names no day: ask_sports then takes the asker's day, the same one 'today' means.
  */
 export function anchorDate(question: string, timezone: string | undefined, now: number): string | undefined {
   return anchorOf(question, tokens(question), timezone, now).date;
@@ -841,6 +854,19 @@ async function pickAnswer(p: Plan, inner: ToolContext, find: Tool, book: SportBo
   return finish(result, 'sources', games, false, notes);
 }
 
+/** The slate's games if the board answers within `ms`, else none: a failed or slow read only leaves a hand-off wider. */
+async function within(read: Promise<GameRef[]>, ms: number): Promise<GameRef[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<GameRef[]>((done) => {
+    timer = setTimeout(() => done([]), ms);
+  });
+  try {
+    return await Promise.race([read.catch((): GameRef[] => []), late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportBook, find: Tool): Promise<ToolResult> {
   const now = ctx.now();
   const read = readArgs<AskArgs>(args, DEF, now);
@@ -859,31 +885,45 @@ async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportB
   const opts: RouteOptions = { ...(timezone ? { timezone } : {}), now, teams: [], book };
 
   // Words first. The slate is read unless nothing in the question could be a team on it: a sport named that no
-  // live feed covers, or a registry question with no words left over.
-  const first = plan(question, opts);
+  // live feed covers, or a registry question with no words left over once the registry's competitions are read.
+  let first = plan(question, opts);
   if (first.kind === 'refuse') return refuse(first, question, now);
+  let registry: Registry | undefined;
+  if (first.phrase !== undefined && !first.league && !first.liveSport) {
+    registry = await ctx.registry().catch(() => undefined);
+    const named = registry ? plan(question, { ...opts, registry }) : null;
+    if (named && (named.kind === 'sources' || named.kind === 'pick') && named.phrase === undefined && !named.liveSport) first = named;
+  }
   const dateOk = first.date === undefined || slateDateOk(first.date, now);
   const elsewhere = first.sport !== undefined && first.sportStrong && !first.liveSport && !first.league;
   const registryOnly = (first.kind === 'sources' || first.kind === 'pick') && first.phrase === undefined;
+  // A question with no day means the asker's, as 'today' does; the current slate when that is the one.
+  const asked = askerDay(now, timezone);
+  const slateDay = first.date ?? (asked === slateDate(now) ? undefined : asked);
   let teams: GameRef[] = [];
   if (dateOk && !elsewhere && !registryOnly) {
-    try {
-      teams = (await getBoard(inner.env, first.date)).games;
-    } catch (err) {
-      return finish(boardFail(err, question, timezone, now), routeName(first), [], false);
+    const read = getBoard(inner.env, slateDay).then((board) => board.games);
+    if (first.kind === 'sources' || first.kind === 'pick') teams = await within(read, HANDOFF_SLATE_MS);
+    else {
+      try {
+        teams = await read;
+      } catch (err) {
+        return finish(boardFail(err, question, timezone, now), routeName(first), [], false);
+      }
     }
   }
   let p = plan(question, { ...opts, teams });
   if (!p.matches.length && p.phrase !== undefined) {
     // Words that are no team on the slate may name a competition the registry lists.
-    const registry = await ctx.registry().catch(() => undefined);
+    registry ??= await ctx.registry().catch(() => undefined);
     if (registry) p = plan(question, { ...opts, teams, registry });
   }
+  if (p.date === undefined && slateDay !== undefined) p.date = slateDay;
   if (p.kind === 'refuse') return refuse(p, question, now);
   if (!dateOk && LIVE_KINDS.has(p.kind)) return finish(await listGames.run({ date: p.date }, inner), routeName(p), [], false);
 
-  const notes = p.dateWord && timezone === undefined ? [`"${cleanOutside(p.dateWord, 30)}" taken as ${p.date} in UTC, since no timezone was given.`] : [];
-  const day = p.date ?? localDay(now, timezone).date;
+  const notes = p.dateWord && timezone === undefined ? [`"${cleanOutside(p.dateWord, 30)}" taken as ${p.date} in US Eastern time, since no timezone was given.`] : [];
+  const day = p.date ?? asked;
   switch (p.kind) {
     case 'game': {
       const { r, games } = await gameAnswer(p, inner);

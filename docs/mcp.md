@@ -211,7 +211,7 @@ a prediction gets the facts it has, sources for odds and market prices, and a li
 | Argument | Type | Meaning |
 |---|---|---|
 | `question` | string, 3 to 400 characters, required | The question as asked, with any team, player, league or date in it |
-| `timezone` | string, at most 40 characters | The person's IANA time zone, such as `America/New_York`, for "tonight" and printed times. Default UTC, and the answer says so |
+| `timezone` | string, at most 40 characters | The person's IANA time zone, such as `Europe/London`, for the day a question means and for printed times. Without one the day is US Eastern, the NHL's and MLB's, times print in UTC, and the answer says so. "today", "tonight" and a question with no day all mean the asker's day, which runs to 05:00 the next morning, as a night of games is one slate |
 
 Extra fields: `answered` (whether it answered or handed off), `route` (`game`, `plays`, `slate`, `drawing`, `sources`
 or `refused`) and `games` (the keys it looked at).
@@ -224,12 +224,15 @@ or `refused`) and `games` (the keys it looked at).
 No live feed here covers cricket. Sources that do:
 1. Cricsheet ball-by-ball downloads (community, about 24 h behind): read_sports_source {"source":"cricsheet-downloads","endpoint":"match-counts"}
 Source: Shortstop source registry, https://shortstop.sh/data/sources.json, built 2026-12-16 00:04:21Z.
-"today" taken as 2026-12-16 in UTC, since no timezone was given.
+"today" taken as 2026-12-15 in US Eastern time, since no timezone was given.
 ```
 
 A question that names a game on the slate is answered as [`get_game`](#get_game) answers it, with `type: "feed"`; one
 the live feeds do not cover comes back with `type: "handoff"`, `answered: false` and `next` holding the
 `read_sports_source` call. A question with no team, league or sport in it is `bad-argument`, saying what to add.
+A hand-off does not wait on the slate: a question that names a competition the registry lists, and no other words
+that could be a team, does not read it, and one that asks for data no live feed has, or for a pick, waits at most
+1.5 seconds for it (the slate only narrows its search to a team's sport and league).
 
 ### `list_games`
 

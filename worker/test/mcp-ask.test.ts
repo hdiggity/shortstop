@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import type { Slate } from '../src/engine.ts';
 import { anchorDate, askSports, makeAskSports, route } from '../src/mcp/ask.ts';
+import { slateDate } from '../src/http.ts';
 import type { Route } from '../src/mcp/ask.ts';
 import { REGISTRY_CITE } from '../src/mcp/sources.ts';
 import type { McpEnv, Registry, ToolContext, ToolResult } from '../src/mcp/types.ts';
@@ -178,26 +179,32 @@ test('ask_sports: name, title, all four hints, the input dialect, the answer con
   assert.equal(def._meta, undefined);
 });
 
-test('anchorDate: date words in the asker\'s time zone, UTC without one', () => {
+test('anchorDate: date words in the asker\'s time zone, US Eastern (the NHL\'s and MLB\'s) without one', () => {
   const at3 = Date.parse('2026-12-15T03:00:00Z');
-  // 'tonight' at 03:00Z: 19:00 the day before in Los Angeles, noon the same day in Tokyo, and early morning in UTC,
-  // where the night that began the day before is still 'tonight'.
+  // 'tonight' at 03:00Z: 19:00 the day before in Los Angeles, noon the same day in Tokyo, and 22:00 the day before
+  // in New York, the day without a zone.
   assert.equal(anchorDate('who plays tonight', 'America/Los_Angeles', at3), '2026-12-14');
   assert.equal(anchorDate('who plays tonight', 'Asia/Tokyo', at3), '2026-12-15');
   assert.equal(anchorDate('who plays tonight', undefined, at3), '2026-12-14');
   assert.equal(anchorDate('who plays tonight', undefined, Date.parse('2026-12-15T18:00:00Z')), '2026-12-15');
-  // 'tomorrow' across midnight UTC: 21:00 on the 14th in New York is already the 15th in UTC.
+  // 'tomorrow' across midnight UTC: 21:00 on the 14th in New York, the day without a zone too, is the 15th in UTC.
   const at2 = Date.parse('2026-12-15T02:00:00Z');
   assert.equal(anchorDate('Leafs tomorrow', 'America/New_York', at2), '2026-12-15');
-  assert.equal(anchorDate('Leafs tomorrow', undefined, at2), '2026-12-16');
+  assert.equal(anchorDate('Leafs tomorrow', undefined, at2), '2026-12-15');
+  assert.equal(anchorDate('Leafs tomorrow', 'UTC', at2), '2026-12-16');
   assert.equal(anchorDate("tomorrow's games", undefined, Date.parse('2026-12-14T23:59:00Z')), '2026-12-15');
   assert.equal(anchorDate('who won last night', 'America/Chicago', at3), '2026-12-13');
-  assert.equal(anchorDate('scores yesterday', undefined, NOW), '2026-12-14');
+  assert.equal(anchorDate('scores yesterday', undefined, NOW), '2026-12-13');
+  assert.equal(anchorDate('scores yesterday', 'UTC', NOW), '2026-12-14');
+  // 'today' is the night that began the day before until 05:00 local time, as 'tonight' is: one slate a night.
+  assert.equal(anchorDate('scores today', undefined, Date.parse('2026-12-15T09:59:00Z')), '2026-12-14');
+  assert.equal(anchorDate('scores today', undefined, Date.parse('2026-12-15T10:00:00Z')), '2026-12-15');
   assert.equal(anchorDate("today's games", 'Australia/Sydney', NOW), '2026-12-15');
-  // Weekdays: 2026-12-15 is a Tuesday. The coming one, unless the question asks about the past.
+  // Weekdays: at NOW it is Monday the 14th in New York. The coming one, unless the question asks about the past.
   assert.equal(anchorDate('who plays Saturday', undefined, NOW), '2026-12-19');
   assert.equal(anchorDate('who won Saturday', undefined, NOW), '2026-12-12');
-  assert.equal(anchorDate('Flyers next Tuesday', undefined, NOW), '2026-12-22');
+  assert.equal(anchorDate('Flyers next Tuesday', undefined, NOW), '2026-12-15');
+  assert.equal(anchorDate('Flyers next Tuesday', 'UTC', NOW), '2026-12-22');
   assert.equal(anchorDate('Flyers last Tuesday', undefined, NOW), '2026-12-08');
   assert.equal(anchorDate('Flyers Tuesday', undefined, NOW), '2026-12-15');
   // An ISO date as it is; a day that does not exist is no date.
@@ -239,7 +246,7 @@ const ROWS: Row[] = [
   { why: "'tonight' at 03:00Z from Los Angeles", q: 'who plays tonight', tz: 'America/Los_Angeles', at: '2026-12-15T03:00:00Z', route: { kind: 'slate', date: '2026-12-14' }, type: 'slate', as: 'slate', answered: true, games: KEYS, text: /^Slate 2026-12-14, 7 games .*\n.*starts 18:00 PST/s },
   { why: "'tonight' at 03:00Z from Tokyo", q: 'who plays tonight', tz: 'Asia/Tokyo', at: '2026-12-15T03:00:00Z', route: { kind: 'slate', date: '2026-12-15' }, type: 'slate', as: 'slate', answered: true, games: KEYS },
   { why: "'tomorrow' across midnight UTC, New York", q: "what's on tomorrow", tz: 'America/New_York', at: '2026-12-15T02:00:00Z', route: { kind: 'slate', date: '2026-12-15' }, type: 'slate', as: 'slate', answered: true, games: KEYS },
-  { why: "'tomorrow' across midnight UTC, no zone", q: "what's on tomorrow", at: '2026-12-15T02:00:00Z', route: { kind: 'slate', date: '2026-12-16' }, type: 'slate', as: 'slate', answered: true, games: KEYS, text: /\n"tomorrow" taken as 2026-12-16 in UTC, since no timezone was given\.$/ },
+  { why: "'tomorrow' across midnight UTC, no zone", q: "what's on tomorrow", at: '2026-12-15T02:00:00Z', route: { kind: 'slate', date: '2026-12-15' }, type: 'slate', as: 'slate', answered: true, games: KEYS, text: /\n"tomorrow" taken as 2026-12-15 in US Eastern time, since no timezone was given\.$/ },
   { why: 'what happened', q: 'what happened in the Flyers game', route: { kind: 'plays', team: 'Flyers' }, type: 'plays', as: 'plays', answered: true, games: [FLA_PHI], text: /scoring plays, oldest first/ },
   { why: 'play by play', q: 'Flyers play by play', route: { kind: 'plays', team: 'Flyers' }, type: 'plays', as: 'plays', answered: true, games: [FLA_PHI], text: /^FLA 1 at PHI 3, LIVE: plays #146 to #153 of 153, oldest first/ },
   { why: 'show the game', q: 'show me the Panthers game', route: { kind: 'drawing', team: 'Panthers' }, type: 'drawing', as: 'drawing', answered: true, games: [FLA_PHI], text: /^```text\n[\s\S]*\n```\n[\s\S]*show_game \{"game":"nhl\.nhl\.2026020532"\}\.$/ },
@@ -248,7 +255,7 @@ const ROWS: Row[] = [
   { why: 'a league and data no live feed has', q: 'NHL standings', route: { kind: 'sources', sport: 'ice-hockey', data: 'rankings', competition: 'NHL' }, type: 'handoff', as: 'sources', answered: false, games: [], board: false, text: /^No live feed here covers NHL standings\. Sources that do:\n1\. NHL web API \(official, about 30 s behind\): read_sports_source \{"source":"nhl-api-web","endpoint":"standings"\}\n/ },
   { why: 'a team and a date word in a zone', q: 'Canucks tonight', tz: 'America/Los_Angeles', route: { kind: 'game', team: 'Canucks', date: '2026-12-14' }, type: 'feed', as: 'game', answered: true, games: [VAN_SJS], text: /^NOT STARTED: VAN at SJS, / },
   { why: 'when a team plays', q: 'when do the Sharks play', route: { kind: 'slate', team: 'Sharks' }, type: 'slate', as: 'slate', answered: true, games: [VAN_SJS], text: /\nMatching team Sharks: 1 game\.\n/ },
-  { why: 'who won last night', q: 'who won last night', route: { kind: 'slate', date: '2026-12-14', phase: 'final' }, type: 'slate', as: 'slate', answered: true, games: [BUF_OTT] },
+  { why: 'who won last night', q: 'who won last night', route: { kind: 'slate', date: '2026-12-13', phase: 'final' }, type: 'slate', as: 'slate', answered: true, games: [BUF_OTT] },
   { why: 'a sport no source here covers', q: 'football scores tomorrow', route: { kind: 'sources', sport: 'soccer', data: 'scores' }, type: 'error', as: 'sources', answered: false, games: [], error: 'no-match', board: false, text: /^No source readable now matches soccer · scores\. (?![\s\S]*Odds API)/ },
 ];
 
@@ -301,21 +308,21 @@ test('one call reads the slate once: the routing read and the inner tool\'s are 
 });
 
 test('the big bash hand-off: the registry\'s sources with a ready read for the day asked about, and no game read', async () => {
-  const { result, text, sc, calls } = await ask({ question: 'who won the big bash game today' });
+  // In Sydney it is the 15th at 00:50Z, and the read is for that day.
+  const { result, text, sc, calls } = await ask({ question: 'who won the big bash game today', timezone: 'Australia/Sydney' });
   assert.equal(result.isError, undefined);
   assert.deepEqual(sc.next, { tool: 'read_sports_source', arguments: BIG_BASH_CALL, why: 'a read of cricket-live-site, the first source listed that can be read now' });
   assert.deepEqual(sc.sources, [REGISTRY_CITE]);
   assert.equal(sc.as_of, BUILT);
   assert.equal(sc.stale, false);
   assert.ok(text.includes(`read_sports_source ${JSON.stringify(BIG_BASH_CALL)}`));
-  assert.match(text, /\nSource: Shortstop source registry, https:\/\/shortstop\.sh\/data\/sources\.json, built 2026-12-15 22:12:59Z\.\n/);
-  assert.match(text, /"today" taken as 2026-12-15 in UTC, since no timezone was given\.$/);
-  assert.doesNotMatch(text, /bbl-site|Big Bash League \(/, 'a source with nothing readable is not offered');
+  assert.match(text, /\nSource: Shortstop source registry, https:\/\/shortstop\.sh\/data\/sources\.json, built 2026-12-15 22:12:59Z\.$/);
+  assert.doesNotMatch(text, /bbl-site|Big Bash League \(|since no timezone/, 'a source with nothing readable is not offered');
   assert.deepEqual(calls.filter((c) => c.startsWith('room')), []);
-  // In Sydney it is already the 15th at 00:50Z too, but no UTC note.
-  const sydney = await ask({ question: 'who won the big bash game today', timezone: 'Australia/Sydney' });
-  assert.deepEqual(sydney.sc.next.arguments, BIG_BASH_CALL);
-  assert.doesNotMatch(sydney.text, /in UTC/);
+  // With no zone, 'today' is the day in New York, still the 14th, and the answer says so.
+  const eastern = await ask({ question: 'who won the big bash game today' });
+  assert.deepEqual(eastern.sc.next.arguments, { ...BIG_BASH_CALL, params: ['date=2026-12-14'] });
+  assert.match(eastern.text, /"today" taken as 2026-12-14 in US Eastern time, since no timezone was given\.$/);
 });
 
 test('a cricket question never reads the slate: only the registry', async () => {
@@ -438,4 +445,53 @@ test('route: what the words decide when the slate has no such team, and words th
   assert.deepEqual(route('the the the', at), { kind: 'refuse', code: 'bad-argument', why: 'The question names no team, league or sport.' });
   // With no slate at all, a team is the words as asked.
   assert.deepEqual(route('Bruins score', { now: NOW, teams: [], book: BOOK }), { kind: 'game', team: 'Bruins' });
+});
+
+test('a question that ends as a registry hand-off is answered without waiting on a slate read', async () => {
+  for (const question of ['big bash standings', 'who won the big bash game today', 'sheffield shield scores']) {
+    const { sc, calls } = await ask({ question });
+    assert.equal(sc.route, 'sources', question);
+    assert.deepEqual(slateReads(calls), [], question);
+  }
+  // Words that may be a team still look at the slate first.
+  const { calls } = await ask({ question: 'bruins standings' });
+  assert.equal(slateReads(calls).length, 1);
+});
+
+test("'today' and an undated question mean one day: the asker's, else US Eastern, the day the NHL and MLB keep", async () => {
+  const dayRead = (calls: string[]) =>
+    slateReads(calls).map((call) => new URL(call.slice('board '.length)).searchParams.get('date') ?? slateDate(Date.now()));
+  // From 00:00 to 10:00 UTC it is still the 14th in New York, or the night that began then.
+  for (const at of ['2026-12-15T00:50:00Z', '2026-12-15T07:00:00Z', '2026-12-15T09:59:00Z']) {
+    mock.timers.setTime(Date.parse(at));
+    const undated = await ask({ question: 'Flyers score' });
+    const today = await ask({ question: 'Flyers score today' });
+    assert.deepEqual(dayRead(undated.calls), ['2026-12-14'], at);
+    assert.deepEqual(dayRead(today.calls), ['2026-12-14'], at);
+    assert.match(today.text, /"today" taken as 2026-12-14 in US Eastern time, since no timezone was given\.$/, at);
+  }
+  // With a time zone, both are that zone's day: 08:00 in Berlin is the 15th, 23:00 in Los Angeles the 14th.
+  mock.timers.setTime(Date.parse('2026-12-15T07:00:00Z'));
+  for (const question of ['Flyers score', 'Flyers score today']) {
+    assert.deepEqual(dayRead((await ask({ question, timezone: 'Europe/Berlin' })).calls), ['2026-12-15'], question);
+    assert.deepEqual(dayRead((await ask({ question, timezone: 'America/Los_Angeles' })).calls), ['2026-12-14'], question);
+  }
+});
+
+test('a question that is a hand-off by its words waits a moment at most on a slow slate, which only narrows it', async () => {
+  const w = world();
+  const board = w.env.BOARD;
+  w.env.BOARD = {
+    getByName: (name: string) => ({
+      fetch(address: string): Promise<Response> {
+        if (!address.startsWith('https://board/slate')) return board.getByName(name).fetch(address);
+        w.calls.push(`board ${address}`);
+        return new Promise((done) => setTimeout(() => done(Response.json({ ...SLATE, date: '2026-12-14' })), 3_000));
+      },
+    }),
+  } as typeof board;
+  const started = performance.now();
+  const { sc } = await ask({ question: 'premier league standings' }, w);
+  assert.equal(sc.route, 'sources');
+  assert.ok(performance.now() - started < 2_000, `the hand-off waited ${Math.round(performance.now() - started)} ms`);
 });

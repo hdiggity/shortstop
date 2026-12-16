@@ -483,3 +483,21 @@ test('nextAfter: live 10, break 30, before the start until it, at most 300, neve
   assert.equal(at('final'), undefined);
   assert.equal(at('postponed'), undefined);
 });
+
+// ---- Fixes after the 2026-12-16 review ----
+
+test('a game key is echoed whole in text and in next calls, never broken at a dot like a host name', async () => {
+  const { ctx } = world();
+  const many = await run(getPlays, { game: NHL_LIVE.key, last: 99 }, ctx);
+  assert.equal(many.sc.error.code, 'bad-argument');
+  assert.deepEqual(many.sc.next.arguments, { game: NHL_LIVE.key, after_seq: 0, last: 60 });
+  assert.ok(many.text.includes(NHL_LIVE.key) && !many.text.includes('nhl. nhl'), many.text);
+  for (const tool of [getGame, getPlays, showGame]) {
+    const { sc, text } = await run(tool, { game: 'nba.nba.0022600400' }, world().ctx);
+    assert.equal(sc.error.code, 'no-match');
+    assert.ok(text.includes('"nba.nba.0022600400"') && !text.includes('nba. nba'), text);
+    // A league no adapter follows: the leagues that are followed, and the registry for the rest.
+    assert.match(text, /followed live/);
+    assert.equal(sc.next.tool, 'find_sports_sources');
+  }
+});

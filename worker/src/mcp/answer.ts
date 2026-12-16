@@ -51,10 +51,17 @@ export function annotations(title: string, openWorld = true): ToolDef['annotatio
   return { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: openWorld };
 }
 
+/** An ISO time in whole seconds, the one form every answer gives: '2026-12-16T00:41:07Z'. Anything else as it came. */
+export const wholeSeconds = (iso: string): string => (typeof iso === 'string' ? iso.replace(/^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)\.\d+Z$/, '$1Z') : iso);
+
 /** A good result. The text is the answer twice: content[0].text and structuredContent.answer, always the same. */
 export function ok(fields: Omit<AnswerCore, 'answer'> & Record<string, unknown>, text: string, meta?: Record<string, unknown>): ToolResult {
   const { answer: _ignored, ...rest } = fields as Record<string, unknown>; // the text is the answer, whatever fields held
   const structuredContent = { type: fields.type, answer: text, ...rest } as Answer;
+  structuredContent.as_of = wholeSeconds(structuredContent.as_of);
+  if (Array.isArray(structuredContent.sources)) {
+    structuredContent.sources = structuredContent.sources.map((one) => (one.read_at === undefined ? one : { ...one, read_at: wholeSeconds(one.read_at) }));
+  }
   const result: ToolResult = { content: [{ type: 'text', text }], structuredContent };
   if (meta) result._meta = meta;
   return result;

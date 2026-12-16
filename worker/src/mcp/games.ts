@@ -370,9 +370,18 @@ export async function resolveGame(game: string, date: string | undefined, ctx: T
 
 const COUNT_WORDS = ['No', 'One', 'Two', 'Three'];
 
+/**
+ * A game argument as it may be printed and passed on in a call: a key whole (its shape holds nothing to clean, and
+ * cleaning would break it at a dot as if it were a host name), anything else cleaned.
+ */
+const gameArg = (game: string) => (KEY_SHAPE.test(game.trim()) ? game.trim() : cleanOutside(game, 60));
+
+/** The leagues the adapters follow live, by the first segment of their keys. */
+const FOLLOWED = Object.keys(adapters).map((id) => id.toUpperCase()).join(' and ');
+
 /** A key for the game argument, or the answer to give instead: an error, or the matching games when a team is ambiguous. */
 async function pick(game: string, date: string | undefined, tool: string, ctx: ToolContext, now: number): Promise<{ key: string } | { result: ToolResult }> {
-  const query = cleanOutside(game, 60);
+  const query = gameArg(game);
   let found: Awaited<ReturnType<typeof resolveGame>>;
   try {
     found = await resolveGame(game, date, ctx);
@@ -383,6 +392,18 @@ async function pick(game: string, date: string | undefined, tool: string, ctx: T
   const day = date ? { date } : {};
   if ('none' in found) {
     if (KEY_SHAPE.test(game.trim())) {
+      const league = query.split('.')[0];
+      if (!adapters[league]) {
+        return {
+          result: fail(
+            'no-match',
+            `"${query}" is not a game key Shortstop serves: no league "${league}" is followed live.`,
+            `Leagues followed live: ${FOLLOWED}, with the leagues their feeds carry. Sources for other leagues are in find_sports_sources.`,
+            call('find_sports_sources', { query: league }),
+            now,
+          ),
+        };
+      }
       return { result: fail('no-match', `"${query}" is not a game key Shortstop serves.`, 'A key from list_games, such as "nhl.nhl.2026020536", or a team name.', call('list_games', day), now) };
     }
     const nearest = found.none.length ? `Nearest teams on the slate: ${found.none.join(', ')}.` : 'A team name, city or code from list_games.';
@@ -611,7 +632,7 @@ function stateHolds(state: GameState, a: PlaysArgs, last: number): boolean {
 async function playsRun(args: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult> {
   const now = ctx.now();
   if (typeof args?.last === 'number' && args.last > 60) {
-    const game = typeof args.game === 'string' ? cleanOutside(args.game, 60) : 'KEY';
+    const game = typeof args.game === 'string' ? gameArg(args.game) : 'KEY';
     return fail(
       'bad-argument',
       `last is ${num(args.last)}; one answer holds at most 60 plays.`,
