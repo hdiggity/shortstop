@@ -1,13 +1,17 @@
 # Live games: the data shape and the API
 
-How a live game gets from a source to a screen or an AI's context. The types are in
+How a live game gets from a source to a screen or an AI's context, and how the HTTP API answers. The types are in
 [`worker/src/model.ts`](../worker/src/model.ts); this page says what they mean and what the server promises. Where
-this page and the code disagree, the code is wrong or this page is: either is a bug.
+this page and the code disagree, the code is wrong or this page is: either is a bug. The MCP server
+([mcp.md](mcp.md)) answers from the same objects, and its tools answer over plain HTTP too ([the tool
+routes](#the-tool-routes)).
 
 ```
-source --> adapter --> room (one per game) --> stream --> site: drawn surface, play-by-play, lag meter
+source --> adapter --> room (one per game) --> stream --> site and MCP App view: drawn surface, play-by-play, lag meter
                          |                 \-> snapshot --> text for an AI: one line, terminal, Markdown
                          \-> one read of the source per wait, however many people watch
+
+registry source --> reader (one for every registry source) --> one endpoint's answer, quoted, for one question
 ```
 
 ## One shape for every sport
@@ -112,8 +116,8 @@ adapter accepts the id (NHL: `20` and eight digits; baseball: five to seven digi
 listed the key on some date. A key nobody has listed gets one look at the current slate, at the board's usual pace.
 Anything else is `404 not_found` before any room is made or any source is asked.
 
-**Errors** are JSON `{ error, message }` in fixed words, `no-store`. Nothing from a source, no address and no stack
-trace is ever in one.
+**Errors** from the routes above are JSON `{ error, message }` in fixed words, `no-store`. Nothing from a source, no
+address and no stack trace is ever in one. The tool routes answer differently ([below](#the-tool-routes)).
 
 | Status | `error` | When |
 |---|---|---|
@@ -123,6 +127,46 @@ trace is ever in one.
 | 502 | `source_down` | The source did not answer and nothing is held to answer with |
 | 503 | `busy` | A game already has 200 listeners (`Retry-After: 30`), or a slate could not be had and two callers already wait for it (`Retry-After: 15`) |
 | 503 | `unavailable` | Shortstop itself could not answer |
+
+### The tool routes
+
+Four routes run the MCP tools ([mcp.md](mcp.md)) for programs that do not speak MCP. Each answers JSON: the tool's
+answer, exactly what the MCP result carries as `structuredContent` ([the answer
+contract](architecture.md#the-answer-contract)), whose `answer` field is the quotable text with its source and time.
+They answer `GET` and `HEAD`, with `Cache-Control: no-store`. A query parameter left empty counts as left out.
+
+| Route | Tool | Query |
+|---|---|---|
+| `/api/ask` | `ask_sports` | `q`: the question, 3 to 400 characters (required). `tz`: the person's IANA time zone, for "tonight" and printed times; default UTC |
+| `/api/sources` | `find_sports_sources` | `sport`, `data`, `competition`, `query` (at least one), `unusable` (`true` or `1` also lists sources that cannot be read now, with the reason), `limit` (1 to 25, default 10) |
+| `/api/sources/{id}` | `find_sports_sources` | None: the source `{id}` in full, with each endpoint and its typed parameters |
+| `/api/source/{id}/{endpoint}` | `read_sports_source` | The endpoint's own parameters as `name=value`, then `pick`, `offset` and `max_chars` as the tool takes them. An endpoint parameter named like one of those three goes as `params=<name>=<value>` |
+
+For example, `/api/ask?q=Flyers%20score&tz=America/New_York`, `/api/sources?sport=cricket&data=live`,
+`/api/sources/nhl-api-web` and `/api/source/nhl-api-web/scoreboard?date=2026-12-14&pick=games[].id`.
+
+| Status | When |
+|---|---|
+| 200 | An answer, including a `handoff` to another tool |
+| 400 | `bad-argument`: a parameter missing, of the wrong type or out of range |
+| 403 | `refused`: an address in a parameter, or a source that cannot be read (its robots.txt, a usage preference, its own refusal, or a key it needs) |
+| 404 | `no-match` (no such game, team or source) or `not-covered` (outside what Shortstop reads) |
+| 429 | Over the per-client limit below, with `Retry-After: 60` |
+| 502 | `source-down`: the source did not answer |
+| 503 | `busy`, with `Retry-After`: a source's pace or the reader's budget is spent for now |
+
+An error body is the same contract with `type: "error"` and `error: { code, message, retry_after_s }`, and its
+`answer` says what was wrong, what is accepted and the exact call to make instead. Unlike the routes above, it may
+quote the request back, cleaned (`No game on the current slate matches "Leafs"`), but never a web address, a stack
+trace or a key.
+
+**The per-client limit.** Each tool route asks the limit first, and so does every MCP tool call: 60 calls a minute
+from one client address. An IPv4 address counts whole and an IPv6 address by its first 64 bits, and the count is
+kept by each Cloudflare location for itself. Calls from Anthropic's published outbound ranges (`160.79.104.0/21` and
+`153.61.208.0/20`) are not counted per address, because every Claude user's calls come from them. Over the limit a
+tool route answers `429` with `Retry-After: 60`; MCP answers a `busy` tool result with `retry_after_s: 60` instead
+([mcp.md](mcp.md#limits)). The limit spares the game rooms, the reader and the sources; the Worker has already run
+when it says no. The routes in the first table are not limited.
 
 ### The text formats
 
@@ -170,7 +214,9 @@ sends nothing either, except the one that makes the state stale, which sends a p
 
 Limits: 200 listeners per game, then `503 busy`. A listener that falls 32 messages behind is closed; it can connect
 again. Nothing holds a stream open once the game is over: an open stream keeps the game's room awake, and an awake
-room is billed by the second.
+room is billed by the second. The live view that `show_game` opens in a chat app holds its stream only while it is on
+screen, the game is under way or about to start, and someone touched the view in the last 15 minutes
+([mcp.md](mcp.md#the-live-view)); a client of your own should be as sparing.
 
 A `ping` goes to every listener after 15 seconds in which they were sent nothing. A new listener's `state` is sent to
 that listener only, so it does not put off the others' ping.
@@ -185,8 +231,8 @@ that listener only, so it does not put off the others' ping.
   the gap, up to a minute.
   `/api/health` and the check of a key nobody has listed look at the current slate at the same pace. A list shown
   two minutes after its last good read is named in the answer's `stale`.
-- **A game's room** reads its source only while someone listens to the stream, or when a snapshot (`/api/game/...`,
-  `/events`, a text format) is asked for and what it holds is older than its wait. The wait is the adapter's cadence
+- **A game's room** reads its source only while someone listens to the stream, or when a snapshot (`/api/game/{key}`,
+  its `/events`, a text format) is asked for and what it holds is older than its wait. The wait is the adapter's cadence
   for the phase or the source's own pace (its cache `max-age`, or a wait hint in the answer), whichever is longer,
   never under 3 seconds and never over 60. Each failed read in a row doubles it, up to 60. Both adapters' cadences:
   3 s live, 10 s in a break, 30 s before the start, 300 s otherwise (so 60 s, the most a room waits).
@@ -196,6 +242,24 @@ that listener only, so it does not put off the others' ping.
   the ten minutes again. A game first read as final twelve hours or more after its scheduled start is long over and
   ends at once. When the game is over for good the room stores it (its state, and its events in rows of 200), sends
   `end`, and never reads the source for it again; only then is a snapshot cached for a day.
+- **A registry read** (`read_sports_source`, and `/api/source/{id}/{endpoint}`) reads one endpoint that the
+  registry lists (`https://shortstop.sh/data/registry.json`, written from [`sources/`](../sources/README.md)), its
+  address built from typed parameters, never taken from a caller. Every one goes through one reader object, so its
+  pace and budget hold for every caller at once:
+  - **A held copy first.** An answer is kept in memory (never in storage) for its time to live: the longest of
+    30 seconds, the endpoint's own cadence, the response's `Cache-Control: max-age` and the robots.txt crawl delay,
+    but never over an hour. A read inside that time is answered from the copy, with its age (`lag.basis` `cache`).
+    The reader holds at most 200 copies and 24 MiB of text, dropping the least recently used. A copy lasts only while
+    the reader object stays in memory: once Cloudflare evicts it for being idle (under `wrangler dev`, 24 idle seconds
+    were enough), the next read goes to the source again. Its robots.txt outcomes are in storage and survive that.
+  - **One read at a time to a host**, at least a second apart, or longer when the site's robots.txt asks
+    (`Crawl-delay`, `Request-rate`) or the registry lists a crawl delay for the source. A wait of up to five seconds is
+    waited out; a longer one is answered `busy` with how long, or with the held copy.
+  - **A budget for every host together:** at most 20 reads a minute and 10,000 a day, counted from 00:00 UTC, its
+    robots.txt reads included. When it is spent the answer is the held copy with its age, else `busy`.
+  - **Visiting hours.** Outside a robots.txt `Visit-time` window nothing is read: `busy` until the window opens.
+  - **Refusals are kept a day.** A source that refused a read (below) is not asked again for 24 hours, and a host that
+    answered `429` is left alone for as long as its `Retry-After` asks, a minute at least.
 
 ## What the server promises a source
 
@@ -204,10 +268,22 @@ that listener only, so it does not put off the others' ping.
 - **The source sets the pace.** Where a source says how long its answer may be reused, nothing reads faster than that.
 - **One honest user agent**, `ShortstopBot/0.1 (+https://shortstop.sh/bot)`, and only hosts that the
   [registry](../sources/README.md) lists as usable: `https` on the default port, no credentials in the address, and
-  every redirect held to the same list (at most three).
+  every redirect held to the same list (at most three). The reader of registry endpoints holds each read to the
+  hosts of that one source, and checks each redirect's own robots.txt.
+- **Signed requests,** once the deployment's signing key is set (`BOT_SIGNING_JWK`): every request for a page or an
+  API is signed with Web Bot Auth, `Signature-Agent: "https://shortstop.sh"`, a new signature for each hop of a
+  redirect, with the public keys at `https://shortstop.sh/.well-known/http-message-signatures-directory`. Requests
+  for robots.txt are not signed. Without the key nothing is signed ([the bot page](https://shortstop.sh/bot)).
+- **robots.txt and usage preferences decide.** A path disallowed for `*` or `ShortstopBot` is not read. The one
+  exception is a registry read of an API whose own documentation invites programs and is linked in the registry
+  (`basis: "documented-api"`), and only past a disallow in the `*` group: a group that names `ShortstopBot` is aimed
+  at this reader and refuses a documented API too. A `Content-Signal` or `Content-Usage` preference, in robots.txt or
+  a response header, that says no to AI input, to search or to bots stops every read, documented API or not.
 - **A refusal is an answer.** Nothing retries a failed read early, and nothing changes a header to get past one. A read
-  that fails waits twice as long before the next.
-- **Bounded reads.** Eight seconds for the whole read, redirects and body included; at most 6 MB of body.
+  that fails waits twice as long before the next. A registry read that a source refuses (401, 403, 451, a challenge or
+  a sign-in page) is not asked again for a day.
+- **Bounded reads.** Eight seconds for the whole read, redirects and body included; at most 6 MB of body for a game's
+  feed, 2 MiB for a registry endpoint, whose HTML, XML and feeds are converted from their first 512 KiB only.
 
 ## What the server promises a reader
 
@@ -226,7 +302,9 @@ that listener only, so it does not put off the others' ping.
 Durable Objects, and no HTTP request to the Worker itself: `getBoard(env, date?)`, `getGame(env, key)`,
 `getGameText(env, key, format)`, `getEvents(env, key)` and `getHealth(env)`. A refusal or failure is thrown as an
 `EngineError` with the HTTP status and the error word above. `roomOf(env, key)` gives the room of a key that is taken,
-for its stream (`https://room/stream?key=...`).
+for its stream (`https://room/stream?key=...`). The game tools of the MCP server (`list_games`, `get_game`,
+`get_plays`, `show_game`) read only through these functions, so they ask the same board and rooms as the routes above
+and no source is read twice for the same moment.
 
 ## Decisions on what the hockey adapter asked of the engine
 

@@ -148,27 +148,44 @@ Every store sits behind an interface, so one box can run it all at the start and
    - **Deep** runs several queries at once across stats, odds history, documents and the graph, fetches cold sources on
      demand within a time limit, and returns the evidence for the calling AI to reason over.
    - **Latest** ranks documents and posts about one subject by recency and source rank.
-   - **Follow** subscribes to one game and streams changes through the renderers.
+   - **Follow** keeps one game live: a view that draws it opens the game's event stream itself, and a tool call
+     returns a snapshot and when to ask again.
 
 ## The answer contract
 
-Every answer has the same shape, whichever search type produced it:
+Every answer has the same shape, whichever search type produced it. This is `get_game` on a live NHL game:
 
 ```json
 {
   "type": "feed",
-  "as_of": "2026-12-15T01:02:03Z",
-  "answer": "Bills 17, Chiefs 20, 4:12 left in the third. Bills ball, 2nd and 7 at the KC 34.",
-  "facts": [{ "field": "score", "value": { "BUF": 17, "KC": 20 }, "source": 0, "seen": "2026-12-15T01:02:01Z" }],
-  "sources": [{ "name": "…", "url": "…", "tier": "official" }],
+  "answer": "LIVE: FLA 1 at PHI 3, 2nd 08:34. 5v5. Shots FLA 13, PHI 14. Last: \"Faceoff won by Noel Acciari against Ale...\". NHL, feed written 00:49:56Z. Address: https://www.nhl.com/.",
+  "as_of": "2026-12-15T00:49:58Z",
   "stale": false,
-  "conflicts": [],
-  "view": { "sport": "football", "state": {} }
+  "lag": { "basis": "source-stamp", "seconds": 2 },
+  "sources": [{ "id": "nhl-api-web", "name": "NHL", "url": "https://www.nhl.com/", "read_at": "2026-12-15T00:49:58Z" }],
+  "next": { "after_s": 10, "tool": "get_plays", "arguments": { "game": "nhl.nhl.2026020532", "after_seq": 153 }, "why": "live" },
+  "key": "nhl.nhl.2026020532",
+  "last_seq": 153
 }
 ```
 
-`answer` is the short text an AI reads first; the rest is there when it wants more. `view` carries the game state for
-the renderers.
+| Field | Present | Meaning |
+|---|---|---|
+| `type` | always | `feed`, `slate`, `plays`, `drawing`, `sources`, `read`, `handoff` (another tool can answer it; `next` names the call) or `error` |
+| `answer` | always | The whole quotable answer, source and time included. Over MCP it is identical to the result's `content[0].text`, so a client that reads only one of the two still gets all of it |
+| `as_of` | always | ISO 8601 UTC time the answer was true: when the source was read |
+| `stale` | always | True when the source has stopped answering and this is its last good read. The text then starts with `SOURCE NOT ANSWERING` |
+| `sources` | always | Who said it: `id`, `name` and `url`, with `tier` and `read_at` where known. For a registry read, `url` is the exact address read. For a game, it is the address the engine names for the source (`https://www.nhl.com/`), because the engine never exposes the feed address it read |
+| `lag` | when known | `{ basis, seconds }`: how far behind the play the answer is, with `event-wall`, `source-stamp` and `none` as [live.md](live.md#how-far-behind) defines them, and `cache` for a registry read answered from a held copy (`seconds` is the copy's age) |
+| `next` | when there is one | The call to make next and when: `{ after_s, tool, arguments, why }`, every part but `why` optional. A live game says to ask again in 10 seconds; a finished one has none |
+| `error` | on errors | `{ code, message, retry_after_s }`, with `code` one of `bad-argument`, `no-match`, `not-covered`, `source-down`, `busy`, `refused` |
+| `conflicts` | when sources disagree | What reputable sources disagree on, in words |
+| `facts` | not yet | Per-fact rows (`field`, `value`, `source`, `seen`) once fusion produces them. Until then each tool returns its own fields beside the contract instead: `games` for a slate, `plays`, `results` for sources |
+
+`answer` is the text an AI reads first and can quote as it stands; the rest is there when it wants more. The game state a
+live view draws from is not in the contract: it travels in the MCP tool result's `_meta["shortstop/view"]`. Claude Code
+hands its model `structuredContent` whole, and ChatGPT keeps a result's `_meta` from the model and gives it to the view,
+so the bulky state costs the model no tokens. The tools and their own fields are in [mcp.md](mcp.md).
 
 ## In-game mode rendering
 
@@ -178,14 +195,16 @@ supports:
 
 | Level | Where | How |
 |---|---|---|
-| Widget | Clients that render UI from MCP servers (MCP Apps, app SDKs built on MCP) | A small live scoreboard and field |
-| Markdown | Chat apps | A table and Unicode field |
-| Terminal | Terminals and coding harnesses | Unicode with ANSI colour |
-| Plain | Everywhere else | One or two lines of text |
+| Widget | Clients that draw MCP App views (Claude on the web, desktop and phone, ChatGPT, VS Code inline) | `show_game` links the view `ui://shortstop/game-v1.html`: a small live scoreboard and field |
+| Markdown | Chat apps | `format: "md"`: a table and the situation as a list |
+| Terminal | Terminals and coding harnesses | `format: "text"`: a 72-column block with the rink or the diamond |
+| Plain | Everywhere else | `format: "line"`: one line of text |
 
-The client's level comes from what it declares when it connects, and a `render` hint overrides it. Live updates go
-out as MCP resource updates or a server-sent event stream. A client that cannot stream gets a snapshot and the time to
-ask again.
+The server keeps nothing per connection, so a client's level is not what it declared when it connected: it is the
+`format` argument it passes (`line`, the default, `md` or `text`), and a host that draws MCP App views draws the
+widget from `show_game`'s result. Live updates go out on the game's HTTP event stream, `/api/game/{key}/stream`
+([live.md](live.md#the-stream)), which the view opens itself. A tool call returns a snapshot and `next.after_s`, the
+time to ask again: Claude does not support MCP resource subscriptions, and the server is stateless.
 
 Terminal sketches:
 
@@ -213,16 +232,20 @@ NYY 3  BOS 2   Top 7   1 out   2-1
 ## Terms, keys and open source
 
 - The code is Apache 2.0. The data belongs to its owners.
-- Every manifest carries its source's terms. A deployment declares what it is (personal, research, commercial), and
-  sources whose terms don't allow that stay off.
-- Licensed sources run on keys the deployment brings. The free, open sources work with no keys at all.
+- A source says whether it may be read through its robots.txt, its usage preferences (`Content-Signal`,
+  `Content-Usage`) and its own servers' answers; those decide. Every manifest also records what the source's written
+  terms say, as a record only: that wording changes no status ([sources/README.md](../sources/README.md)).
+- Licensed sources run on keys the deployment brings, read only inside Shortstop's own tools; their answers are
+  reshaped, never passed on. The free, open sources work with no keys at all.
 - Answers carry the attribution each source asks for.
 
 ## Outside text is data
 
 News and social posts come into an AI's context through Shortstop, so they are a way in for prompt injection.
 Outside text is always quoted, labelled with its source, length-capped, and escaped by the renderers. Nothing in it
-can trigger an action.
+can trigger an action. A body read from a registry source sits between two marker lines that carry a random value
+made for that one answer, so the source cannot write a fake end marker and step outside the quote
+([mcp.md](mcp.md#outside-text)).
 
 ## How we'll know
 
