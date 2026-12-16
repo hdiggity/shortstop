@@ -594,9 +594,15 @@ async function buildEnv() {
     '# which asks for it without echoing and writes .env (mode 600, never committed).',
     '# Written by `node scripts/sources.mjs env` from the manifests under sources/.',
     '',
-    '# Deploy only. Never sent to the Worker.',
+    '# Deploy only. Never sent to the Worker (`scripts/secret.sh push` skips every CLOUDFLARE_* name).',
     'CLOUDFLARE_API_TOKEN=',
     'CLOUDFLARE_ACCOUNT_ID=',
+    '',
+    "# ---- The Worker's own ----",
+    '',
+    '# The Ed25519 key ShortstopBot signs its requests with (Web Bot Auth). Made by `node scripts/botkey.mjs new`,',
+    '# never typed; then `scripts/secret.sh push BOT_SIGNING_JWK`.',
+    'BOT_SIGNING_JWK=',
   ];
   for (const cost of order) {
     const group = [...vars.values()].filter((v) => v.cost === cost).sort((a, b) => a.name.localeCompare(b.name));
