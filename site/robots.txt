@@ -6,3 +6,5 @@ Content-Usage: search=y, ai-use=y
 Allow: /
 # A stream never ends: a crawler that opens one holds it open for nothing.
 Disallow: /api/game/*/stream
+
+Sitemap: https://shortstop.sh/sitemap.xml

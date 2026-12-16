@@ -12,3 +12,11 @@
 # The source registry index is part of the public API: any origin may read it.
 /data/*
   Access-Control-Allow-Origin: *
+
+# The front page names its Markdown twin, the index for AI agents and the API catalog (RFC 8288 links).
+/
+  Link: </index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby", </.well-known/api-catalog>; rel="api-catalog"
+
+# The API's description is read by tools in other origins.
+/openapi.json
+  Access-Control-Allow-Origin: *

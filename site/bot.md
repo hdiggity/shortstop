@@ -1,33 +1,51 @@
 # ShortstopBot
 
-ShortstopBot is the reader behind Shortstop, open-source sports search for AI agents. When someone asks their AI assistant about a game, Shortstop looks the answer up at a sports source, live, and names that source in its answer.
+ShortstopBot is the reader behind Shortstop, open-source sports data for AI agents. When someone asks their AI assistant about a game, Shortstop looks the answer up at a sports source, live, and names that source in its answer. It is a live lookup for one person's question: not a training crawler, and not a bulk scraper.
 
 ## How to recognise it
 
     User-Agent: ShortstopBot/0.1 (+https://shortstop.sh/bot)
 
-One name, never a browser's. It never signs in, and never changes its name to get past a refusal. It runs on Cloudflare Workers, which add `CF-Worker: shortstop.sh` to every request it makes. There is no list of addresses: Workers share theirs with other services. Signed requests are planned and will be described here when they start.
+One name, never a browser's. It never signs in, and never changes its name to get past a refusal. It runs on Cloudflare Workers, which add `CF-Worker: shortstop.sh` to every request it makes. There is no list of addresses: Workers share theirs with other services. Trust the name and the signature, not the address.
+
+**Signed requests.** Once its signing key is set, every page or API request it makes is signed with Web Bot Auth (HTTP message signatures, RFC 9421):
+
+    Signature-Agent: "https://shortstop.sh"
+    Signature-Input: sig1=("@authority" "signature-agent")
+      ;created=…
+      ;keyid="…"
+      ;alg="ed25519"
+      ;expires=…
+      ;nonce="…"
+      ;tag="web-bot-auth"
+    Signature: sig1=:…:
+
+`Signature-Input` is sent as one line, folded here to fit. Each signature covers your host name and the `Signature-Agent` header, is made with an Ed25519 key named by its thumbprint, and expires a minute after it is made. The public keys are at https://shortstop.sh/.well-known/http-message-signatures-directory. Until that address lists a key, requests are unsigned. Requests for robots.txt are never signed.
 
 ## What it reads
 
-Only the pages and API addresses written down in its public source list (https://shortstop.sh/data/sources.json, and `sources/` at https://github.com/hdiggity/shortstop), and only when a question needs one. It does not crawl, follow links or keep copies of pages. Nothing it reads is used to train a model, and nothing is resold.
+Only addresses written down in its public source list (https://shortstop.sh/data/sources.json, and `sources/` at https://github.com/hdiggity/shortstop), and only when a question needs one. It does not crawl or follow links. Nothing it reads is used to train a model, and nothing is resold.
 
-A game is read by one reader however many people follow it, and only while someone is asking: every few seconds, never faster than every 3 seconds, and waiting at least as long between reads as your cache headers or your robots.txt ask. A day's schedule is read at most once every 15 seconds.
+- **Live games.** A game is read by one reader however many people follow it, and only while someone is asking: every few seconds, never faster than every 3 seconds, and waiting at least as long between reads as your cache headers or your robots.txt ask. A day's schedule is read at most once every 15 seconds.
+- **Everything else** (standings, stats, odds, news, other sports) is one endpoint listed in https://shortstop.sh/data/registry.json, read for one person's question, its parameters checked against the types the list declares. One reader makes all of these reads: at most one at a time to a site, at least a second apart or longer when your robots.txt asks (`Crawl-delay`, `Request-rate`), and 20 a minute across every site. What it reads is kept in memory for up to an hour, so the next person asking the same thing does not cause another read.
 
 ## What stops it
 
-- **robots.txt.** A path disallowed for `*` or for `ShortstopBot` is not read. Shortstop reads a site's robots.txt before reading the site, and keeps it for up to a day.
+- **robots.txt.** A path disallowed for `*` or for `ShortstopBot` is not read. Shortstop reads a site's robots.txt before reading the site, and keeps it for up to a day. If the file cannot be had (a server error, no answer), nothing else on the site is read until it can be, unless an earlier copy is held; it is asked for again after a minute. Any other 4xx means there is no file.
+- **The one exception.** An API whose own documentation invites programs to call it, with that documentation linked in the source list, is called as documented even where robots.txt disallows the path for every crawler (`User-agent: *`). A group that names ShortstopBot, and the two rules below, still stop it.
 - **A usage preference.** A `Content-Signal` or `Content-Usage` line, in robots.txt or in a response header, that says no to AI input, to search or to bots. A no to AI training alone does not stop it, because nothing it reads is used for training.
-- **Your servers.** A 403, a 429, a challenge page or a login wall ends that read. It is not retried around, and each refusal in a row doubles the wait before the next read, up to a minute.
+- **Your servers.** A 401, 403 or 451, a 429, a challenge page or a login wall ends that read, and it is not retried around: no other address, no other name. A live game's reader then waits twice as long after each failed read in a row, up to a minute. The reader of the other endpoints keeps a refusal for a day, and pauses a site that answers 429 for as long as its `Retry-After` asks, a minute at least.
 
 To keep it out of your whole site:
 
     User-agent: ShortstopBot
     Disallow: /
 
+That stops every read, calls to an API whose documentation invites programs included. A 403 to ShortstopBot stops them as well, or open an issue and the source comes out of the list.
+
 ## Where requests come from
 
-Live reads come from Cloudflare Workers. The source list is checked now and then from a maintainer's computer, a few requests per source.
+Live reads come from Cloudflare Workers. The source list is checked now and then from a maintainer's computer, a few requests per source, with the same user agent.
 
 ## Questions or a mistake
 
