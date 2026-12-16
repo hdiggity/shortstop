@@ -6,6 +6,8 @@
 <title>Shortstop</title>
 <meta name="description" content="Open-source sports search for AI agents: live games, odds, stats and news, each answer naming its source.">
 <link rel="stylesheet" href="/css/doc.css?v=2">
+<link rel="alternate" type="text/markdown" href="/index.md">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebAPI","name":"Shortstop","url":"https://shortstop.sh/","description":"Open-source sports search for AI agents: live games, odds, stats and news, each answer naming its source.","documentation":"https://shortstop.sh/openapi.json","license":"https://www.apache.org/licenses/LICENSE-2.0"}</script>
 </head>
 <body>
 <main>
@@ -17,6 +19,12 @@
 <li><code>/api/game/&lt;key&gt;</code>: one game, live. Add <code>?format=text</code>, <code>line</code> or <code>md</code> for text an AI can read, <code>/events</code> for every play, <code>/stream</code> to follow it as it happens.</li>
 <li><a href="/data/sources.json"><code>/data/sources.json</code></a>: the sources it reads.</li>
 <li><a href="/bot">ShortstopBot</a>: what reads those sources, and how a site keeps it out.</li>
+</ul>
+<h2>For AI agents</h2>
+<ul>
+<li>MCP server: <code>https://shortstop.sh/mcp</code> (Streamable HTTP, no sign-in, read-only tools).</li>
+<li>HTTP API: <a href="/openapi.json"><code>/openapi.json</code></a>.</li>
+<li>An index of all of it: <a href="/llms.txt"><code>/llms.txt</code></a>.</li>
 </ul>
 <footer>Apache 2.0, on <a href="https://github.com/hdiggity/shortstop">GitHub</a>.</footer>
 </main>
