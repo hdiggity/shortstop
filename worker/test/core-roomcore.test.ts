@@ -214,6 +214,23 @@ test('final: read ten minutes more for corrections, then done for good, and neve
   assert.equal(core.state(at(86_400))?.stale, false);
 });
 
+test('an older copy confirms the source is answering without replacing events, their time, or their content', () => {
+  const core = new RoomCore(cadence);
+  assert.equal(core.unchanged(at(0)), null);
+  core.ok(read(HOCKEY, HOCKEY_EVENTS), at(0));
+  const held = core.state(at(0));
+  assert.equal(core.fail(at(9))?.stale, true);
+  assert.equal(core.wait(), 6);
+  const back = core.unchanged(at(15));
+  assert.equal(back?.stale, false);
+  assert.deepEqual(back?.events, []);
+  assert.deepEqual(back?.withdrawn, []);
+  assert.equal(back?.observed, HOCKEY.observed);
+  assert.deepEqual(core.state(at(15)), held);
+  assert.equal(core.wait(), 3);
+  assert.equal(core.unchanged(at(16)), null);
+});
+
 test('final taken back: a read that is not final starts the ten minutes again', () => {
   const core = new RoomCore(cadence);
   const over = { ...HOCKEY, phase: 'final' as const, clockRunning: false };

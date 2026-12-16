@@ -6,6 +6,7 @@ import { Reader } from '../src/reader/reader.ts';
 import type { ReadReply, ReadRequest } from '../src/reader/reader.ts';
 import { copyKey, sourceLife, SourceCopies } from '../src/reader/cache.ts';
 import type { CopyCacheApi, OpenCopyCache } from '../src/reader/cache.ts';
+import { readerSourceRefusals } from '../src/source-refusals.ts';
 
 const START = Date.parse('2026-12-15T12:00:00Z');
 const ASK: ReadRequest = { sourceId: 'test-scores', url: 'https://scores.example/standings', hosts: ['scores.example', 'feed.example'],
@@ -56,6 +57,7 @@ function world(t: TestContext, setup: Setup = {}) {
     sleep: async (ms) => { now += ms; }, openCache: setup.openCache ?? (async () => stored.api) });
   let reader = make();
   return { rows, writes, stored, calls,
+    internal: (request: Request) => reader.fetch(request),
     evict: () => { reader = make(); }, advance: (ms: number) => { now += ms; },
     pages: () => calls.filter((u) => !u.endsWith('/robots.txt')),
     async read(over: Partial<ReadRequest> = {}): Promise<ReadReply> {
@@ -166,6 +168,32 @@ test('a later robots refusal at the redirect destination overrides a persisted c
   assert.equal(reply.ok, false);
   assert.match('reason' in reply ? reply.reason : '', /robots\.txt/);
   assert.equal(w.pages().length, 2);
+});
+
+test('live-adapter address holds and host pauses override warm and restored Cache API redirect copies', async (t) => {
+  const host = 'statsapi.mlb.com';
+  for (const kind of ['http-refusal', 'rate-limit'] as const) {
+    const w = world(t, { page: (url) => url.pathname === '/start'
+      ? new Response(null, { status: 302, headers: { location: `https://${host}/middle` } })
+      : url.pathname === '/middle'
+        ? new Response(null, { status: 302, headers: { location: `https://${host}/final` } })
+        : Response.json(SCORES, { headers: { 'cache-control': 'max-age=600' } }) });
+    const asked = { url: `https://${host}/start`, hosts: [host] };
+    ok(await w.read(asked));
+    assert.equal(w.stored.puts.length, 1);
+    const bridge = readerSourceRefusals({ getByName: () => ({
+      fetch: (input, init) => w.internal(new Request(input, init)),
+    }) }, [host])!;
+    await bridge.hold(new URL(`https://${host}/middle`), kind, 86_400);
+    for (const eviction of [false, true]) {
+      if (eviction) w.evict();
+      const reply = await w.read(asked);
+      assert.equal(reply.ok, false);
+      assert.equal('code' in reply ? reply.code : '', kind === 'rate-limit' ? 'busy' : 'refused');
+      assert.equal(w.pages().length, 3, 'the cached redirect must not invite another source read');
+      assert.equal(w.stored.puts.length, 1, 'a refusal must not renew the cached copy');
+    }
+  }
 });
 
 test('a fresh warm copy cannot bypass a visit window that has closed', async (t) => {

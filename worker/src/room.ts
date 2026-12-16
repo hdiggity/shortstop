@@ -1,14 +1,19 @@
 // One room per game. It reads the source only while someone is listening, or when a snapshot is
 // asked for and the one it holds is older than the source's pace allows, and it tells every
-// listener the same thing at the same moment. After the source first calls the game final it is
-// read for ten minutes more, because a score or a play can still be corrected; then the game is
-// stored once and never read again.
+// listener the same thing at the same moment. Where the source has a push channel (Adapter.push),
+// the room holds it while someone listens and reads the game as of each change it names, at most
+// once every PUSH_GAP_MS, so a play reaches listeners when it is made rather than at the next poll.
+// After the source first calls the game final it is read for ten minutes more, because a score or
+// a play can still be corrected; then the game is stored once and never read again.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { adapters } from './adapters/index.ts';
-import { makeFetcher } from './fetcher.ts';
+import { PushRefused, makeFetcher, makePusher } from './fetcher.ts';
+import type { PushSocket } from './fetcher.ts';
 import { readerRobots } from './robots.ts';
 import type { RobotsKeeper } from './robots.ts';
+import { readerPushRefusals } from './push-refusals.ts';
+import { readerSourceRefusals } from './source-refusals.ts';
 import { CACHE, SSE_HEADERS, busy, findGame, json, notFound, sourceDown, sse, text } from './http.ts';
 import { NotFound } from './model.ts';
 import type { AdapterGame, GameEvent, GameState, Patch } from './model.ts';
@@ -38,6 +43,12 @@ const NEAR_MS = 10 * 60_000;
 const MAX_WAIT_MS = 3_600_000;
 const CLIENT = /^[0-9a-f]{16}(?:-[0-9a-f]{16})?$/; // clientTag in mcp/limit.ts: the client, then its IPv6 /48 if any
 const ROW = 200; // events per stored row, far below the size limit of one stored value
+// A pushed change is read no sooner than this after the last read began, so a burst of messages is one read.
+const PUSH_GAP_MS = 3_000;
+// A push channel that closes or cannot be opened is asked again after this, doubling up to PUSH_RETRY_MAX_MS. The
+// polls go on meanwhile at the source's pace.
+const PUSH_RETRY_MS = 5_000;
+const PUSH_RETRY_MAX_MS = 300_000;
 
 const RENDER: Record<string, (state: GameState) => string> = { line: renderLine, text: renderText, md: renderMarkdown };
 const encoder = new TextEncoder();
@@ -46,7 +57,9 @@ type Timer = ReturnType<typeof setTimeout>;
 
 interface Game {
   core: RoomCore;
-  pull: () => Promise<AdapterGame>;
+  pull: (at?: string) => Promise<AdapterGame>;
+  /** The source's push channel for this game, or null when it has none. */
+  push: { open: () => Promise<PushSocket>; stamp: (data: unknown) => string | null; held: () => Promise<number | null> } | null;
 }
 
 interface Listener {
@@ -81,11 +94,27 @@ export class Room {
   private readonly sign: Sign | undefined;
   /** The Reader, which keeps every origin's robots.txt outcome for the whole Worker. None: the room reads its own. */
   private readonly keeper: RobotsKeeper | undefined;
+  /** The push channel while it is open, and whether one is being opened. */
+  private socket: PushSocket | null = null;
+  private opening = false;
+  private pushTimer: Timer | null = null;
+  private pushFailures = 0;
+  private pushRefusedUntil = 0;
+  /** The newest stamp a push named that has not been read yet, and the timer that will read it. */
+  private wanted: string | null = null;
+  private wantedTimer: Timer | null = null;
+  /** The source's stamp for the newest state the room holds (AdapterGame.asOf). */
+  private asOf: string | null = null;
+  /** When the last read began, in ms. */
+  private readAt = 0;
+  /** A push can supersede a cache lifetime, but never a delay a source's robots.txt demands. */
+  private pushGapMs = PUSH_GAP_MS;
 
   // The platform hands a Durable Object the Worker's env as its second argument. Without one nothing is signed.
   constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string; READER?: RobotsKeeper }) {
     this.store = ctx.storage.kv;
     this.final = this.store.get<Final>('final') ?? null;
+    this.pushRefusedUntil = this.store.get<number>('push-refused-until') ?? 0;
     this.sign = requestSigner(env?.BOT_SIGNING_JWK);
     this.keeper = env?.READER;
   }
@@ -115,8 +144,23 @@ export class Room {
     const found = findGame(key, adapters);
     if (!found) return null;
     const { adapter, league, id } = found;
-    const fetcher = makeFetcher(adapter.hosts, { sign: this.sign, sharedRobots: readerRobots(this.keeper, adapter.hosts) });
-    this.game = { core: new RoomCore((phase) => adapter.cadence(phase)), pull: () => adapter.game(league, id, fetcher) };
+    const fetcher = makeFetcher(adapter.hosts, { sign: this.sign, sharedRobots: readerRobots(this.keeper, adapter.hosts),
+      sourceRefusals: readerSourceRefusals(this.keeper, adapter.hosts) });
+    const channel = adapter.push;
+    const refusals = channel && readerPushRefusals(this.keeper, channel.hosts);
+    let push: Game['push'] = null;
+    // No shared store: keep polling. A channel must never bypass another room's host refusal.
+    if (channel && refusals) {
+      const address = channel.url(id);
+      const host = new URL(address).hostname;
+      const pusher = makePusher(channel.hosts, { sign: this.sign, sharedRobots: readerRobots(this.keeper, channel.hosts), refusals });
+      push = { open: () => pusher(address), stamp: (data) => channel.stamp(data, id), held: () => refusals.check(host) };
+    }
+    this.game = {
+      core: new RoomCore((phase) => adapter.cadence(phase)),
+      pull: (at) => (at === undefined ? adapter.game(league, id, fetcher) : adapter.game(league, id, fetcher, at)),
+      push,
+    };
     return this.game;
   }
 
@@ -128,27 +172,36 @@ export class Room {
     return this.missing ? notFound() : sourceDown();
   }
 
-  /** One read of the source, shared by everyone waiting on it. It never throws. */
-  private read(game: Game): Promise<void> {
-    this.reading ??= this.readOnce(game).finally(() => {
+  /** One read of the source, shared by everyone waiting on it; `at`, a pushed stamp, to read as of. It never throws. */
+  private read(game: Game, at?: string): Promise<void> {
+    this.reading ??= this.readOnce(game, at).finally(() => {
       this.reading = null;
     });
     return this.reading;
   }
 
-  private async readOnce({ core, pull }: Game): Promise<void> {
+  private async readOnce({ core, pull }: Game, at?: string): Promise<void> {
+    this.readAt = Date.now();
     let patch: Patch | null;
     try {
-      const got = await pull();
+      const got = await pull(at);
       this.missing = false;
-      patch = core.ok(got, Date.now());
+      this.pushGapMs = Math.max(PUSH_GAP_MS, typeof got.minGap === 'number' && Number.isFinite(got.minGap) ? got.minGap * 1000 : 0);
+      const stamp = got.asOf ?? null;
+      // A cache can serve an older copy after a pushed read already had the newer one: it replaces nothing.
+      if (stamp !== null && this.asOf !== null && stamp < this.asOf) {
+        patch = core.unchanged(Date.now());
+      } else {
+        if (stamp !== null) this.asOf = stamp;
+        patch = core.ok(got, Date.now());
+      }
     } catch (err) {
       // Why it failed goes to the log. Listeners and callers only learn that the source is behind.
       console.warn('read failed:', err instanceof Error ? err.message : 'unknown error');
       this.missing = err instanceof NotFound;
       patch = core.fail(Date.now());
     }
-    this.nextAt = Date.now() + core.wait() * 1000;
+    this.nextAt = Math.max(Date.now() + core.wait() * 1000, this.readAt + this.pushGapMs);
     if (patch) this.send('patch', patch);
     if (core.done) this.finish(core);
   }
@@ -179,6 +232,7 @@ export class Room {
       this.drop(listener, true);
     }
     this.readTimer = stop(this.readTimer);
+    this.closePush();
   }
 
   private everyEvent(game: Game): GameEvent[] {
@@ -229,6 +283,7 @@ export class Room {
       // The new listener's state is not news to the others: their ping keeps its time.
       if (this.pingTimer === null) this.armPing();
       this.armRead(game);
+      this.armPush(game);
     }
     return new Response(body, { headers: SSE_HEADERS });
   }
@@ -288,7 +343,122 @@ export class Room {
     if (this.listeners.size === 0) {
       this.readTimer = stop(this.readTimer);
       this.pingTimer = stop(this.pingTimer);
+      this.closePush();
     }
+  }
+
+  /** Holds the source's push channel while someone listens, opening it when it is not open or being opened. */
+  private armPush(game: Game): void {
+    const push = game.push;
+    if (!push || this.socket || this.opening || this.pushTimer !== null || this.final || this.listeners.size === 0 || Date.now() < this.pushRefusedUntil) return;
+    if (this.pushRefusedUntil !== 0) {
+      this.pushRefusedUntil = 0;
+      try { this.store.delete('push-refused-until'); } catch { /* Its stored expiry already allows the channel. */ }
+    }
+    this.opening = true;
+    push.open().then(
+      (socket) => {
+        this.opening = false;
+        // Everyone left, or the game ended, while it was being opened.
+        if (this.final || this.listeners.size === 0) {
+          shut(socket);
+          return;
+        }
+        this.socket = socket;
+        this.pushFailures = 0;
+        socket.addEventListener('message', (event) => {
+          if (this.socket === socket) void this.pushed(game, event.data, socket);
+        });
+        const lost = (): void => {
+          if (this.socket !== socket) return; // closed by the room itself
+          this.socket = null;
+          shut(socket);
+          this.retryPush(game);
+        };
+        socket.addEventListener('close', lost);
+        socket.addEventListener('error', lost);
+      },
+      (err: unknown) => {
+        this.opening = false;
+        // Why goes to the log; listeners still get every change, at the pace of the polls.
+        console.warn('push channel not opened:', err instanceof Error ? err.message : 'unknown error');
+        if (err instanceof PushRefused) {
+          this.holdPush(err.until);
+        } else this.retryPush(game);
+      },
+    );
+  }
+
+  /** The channel closed or failed transiently: asked again later, for as long as someone listens. */
+  private retryPush(game: Game): void {
+    if (this.final || this.listeners.size === 0 || this.pushTimer !== null) return;
+    const waitMs = Math.min(PUSH_RETRY_MAX_MS, PUSH_RETRY_MS * 2 ** this.pushFailures);
+    this.pushFailures += 1;
+    this.pushTimer = setTimeout(() => {
+      this.pushTimer = null;
+      this.armPush(game);
+    }, waitMs);
+  }
+
+  /** A message on the channel. A stamp newer than any held or wanted is read, once PUSH_GAP_MS has passed. */
+  private async pushed(game: Game, data: unknown, socket: PushSocket): Promise<void> {
+    const at = game.push?.stamp(data) ?? null;
+    if (at === null || this.final) return;
+    let until: number | null;
+    try { until = await game.push!.held(); }
+    catch {
+      // A missing shared outcome is never permission to keep consuming the channel.
+      if (this.socket === socket) { this.closePush(); this.retryPush(game); }
+      return;
+    }
+    if (this.socket !== socket || this.final || this.listeners.size === 0) return;
+    if (until !== null) { this.holdPush(until); return; }
+    if ((this.asOf !== null && at <= this.asOf) || (this.wanted !== null && at <= this.wanted)) return;
+    this.wanted = at;
+    this.armWanted(game);
+  }
+
+  /** The shared host hold (or a refusal of this game's channel), at its original expiry. */
+  private holdPush(until: number): void {
+    this.closePush();
+    this.pushRefusedUntil = until;
+    try { this.store.put('push-refused-until', until); } catch { /* The in-memory hold still applies. */ }
+  }
+
+  private armWanted(game: Game): void {
+    if (this.wantedTimer !== null || this.wanted === null) return;
+    this.wantedTimer = setTimeout(async () => {
+      this.wantedTimer = null;
+      // One read at a time: a read under way is waited for, and the gap is counted from when it began.
+      if (this.reading) await this.reading;
+      if (this.wanted === null || this.final || this.listeners.size === 0) return;
+      if (Date.now() < this.readAt + this.pushGapMs) {
+        this.armWanted(game);
+        return;
+      }
+      // Another game may have received a host-wide refusal while this stamp waited for its turn.
+      let until: number | null;
+      try { until = await game.push!.held(); }
+      catch { this.closePush(); this.retryPush(game); return; }
+      if (until !== null) { this.holdPush(until); return; }
+      if (this.wanted === null || this.final || this.listeners.size === 0) return;
+      const at = this.wanted;
+      this.wanted = null;
+      if (this.asOf === null || at > this.asOf) await this.read(game, at);
+      // A newer stamp may have come in during the read.
+      this.armWanted(game);
+    }, Math.min(2_147_483_647, Math.max(0, this.readAt + this.pushGapMs - Date.now())));
+  }
+
+  /** Lets the push channel go: nobody listens, or the game is over. */
+  private closePush(): void {
+    this.pushTimer = stop(this.pushTimer);
+    this.wantedTimer = stop(this.wantedTimer);
+    this.wanted = null;
+    this.pushFailures = 0;
+    const socket = this.socket;
+    this.socket = null;
+    if (socket) shut(socket);
   }
 
   /** Reads go on for as long as someone listens, each one waiting out the source's pace. */
@@ -299,7 +469,7 @@ export class Room {
       // A snapshot may have read in the meantime and moved the time on: then only wait again.
       if (this.listeners.size > 0 && !this.final && Date.now() >= this.nextAt) await this.read(game);
       this.armRead(game);
-    }, Math.max(0, this.nextAt - Date.now()));
+    }, Math.min(2_147_483_647, Math.max(0, this.nextAt - Date.now())));
   }
 
   /** After fifteen quiet seconds listeners are told the room is still there. A message to all of them starts the wait again. */
@@ -337,4 +507,13 @@ function frame(event: string, data: unknown, retry?: number): Uint8Array {
 function stop(timer: Timer | null): null {
   if (timer !== null) clearTimeout(timer);
   return null;
+}
+
+/** Closes a push channel the room is done with. One already closed or failed is let go all the same. */
+function shut(socket: PushSocket): void {
+  try {
+    socket.close(1000, 'done');
+  } catch {
+    // Already closed.
+  }
 }

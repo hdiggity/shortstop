@@ -244,8 +244,26 @@ that listener only, so it does not put off the others' ping.
 - **A game's room** reads its source only while someone listens to the stream, or when a snapshot (`/api/game/{key}`,
   its `/events`, a text format) is asked for and what it holds is older than its wait. The wait is the adapter's cadence
   for the phase or the source's own pace (its cache `max-age`, or a wait hint in the answer), whichever is longer,
-  never under 3 seconds and never over 60. Each failed read in a row doubles it, up to 60. Both adapters' cadences:
+  never under 3 seconds and never over 60, unless robots.txt demands a longer gap. Each failed read in a row doubles
+  it, up to 60. Both adapters' cadences:
   3 s live, 10 s in a break, 30 s before the start, 300 s otherwise (so 60 s, the most a room waits).
+- **Baseball's push channel.** While a room has stream listeners, it also listens on
+  [MLB's Gameday channel](wss://ws.statsapi.mlb.com/api/v1/game/push/subscribe/gameday/{gamePk}). A message names a feed
+  timestamp; the room reads `feed/live?timecode={timeStamp}` for that moment instead of waiting for its next poll. Messages arriving
+  together are combined into one read of the newest timestamp, at most once every 3 seconds, or less often when
+  robots.txt asks for a longer gap. A read already under way finishes first. A poll returning a copy older than the
+  newest pushed read cannot take its place. Polling goes on at its usual pace if the channel stops answering.
+  One channel serves every viewer of a game and closes when its last viewer leaves or the final correction window
+  ends. Network failures and a closed channel reconnect after 5 seconds, doubling to 5 minutes. A challenge, usage
+  preference, sign-in page or `401`, `403` or `451` is held for the whole push host for a day in the shared Reader,
+  across every game and through eviction. A `429` pauses that host for its `Retry-After`, a minute at least,
+  including valid pauses longer than a day. Every connection checks that hold before contacting the source. An open channel checks
+  it before using a message, and a queued pushed read checks again before its turn; a newly held refusal closes the
+  channel and drops the queued read. A missing shared outcome stops push access and leaves polling as the fallback.
+  A refusal of one game's channel alone, such as a `404`, is kept for that game. Every
+  handshake checks its own fixed host, robots.txt and usage preferences, sends the declared bot identity and signature,
+  follows no redirect, and ends within 8 seconds. A non-upgrade body's first 32 KiB are checked for a bot block or
+  sign-in page within the same deadline. The channel is listened to only; nothing is sent on it.
 - **After the final**: a score or a play can still be corrected after the horn (the NHL calls a game `OVER`, then
   `FINAL`, then `OFF`; all three read `final`). So the room goes on reading for **ten minutes after the first final
   read**, once a minute while it is asked, and sends any correction as a patch. A read that is no longer final starts
@@ -274,7 +292,10 @@ that listener only, so it does not put off the others' ping.
   - **Refusals are kept a day, as wide as they were meant.** A challenge page, or a usage preference in a response
     header, holds the whole host and source for 24 hours. A `401`, `403` or `451`, or a sign-in page or redirect, holds
     only the address that answered it: for 24 hours, or 10 minutes when the address was built from a caller's values.
-    A host that answered `429` is left alone for as long as its `Retry-After` asks, a minute at least.
+    A host that answered `429` is left alone for as long as its `Retry-After` asks, a minute at least. The pause is
+    stored through eviction and checked before other paths or robots.txt can contact that host. Valid delays have
+    no one-day cap; a delay beyond the runtime's representable date range becomes a bounded hold that never expires
+    within that range.
   - **robots.txt outcomes for the whole Worker.** The reader keeps each origin's outcome in storage for a day (a
     file that could not be read for a minute), and every Room and the Board ask it before reading a robots.txt
     themselves (`POST https://reader/robots`, inside the Worker only), so one origin's file is read about once a day
@@ -285,9 +306,11 @@ Of it, one caller (an address, or an IPv6 /64) spends at most 6 reads a minute a
 
 ## What the server promises a source
 
-- **One reader.** A game's room reads its source once per wait no matter how many people are watching, and only while
-  someone is. Nobody watching and nobody asking means no reads.
-- **The source sets the pace.** Where a source says how long its answer may be reused, nothing reads faster than that.
+- **One reader.** A game's room reads its source once per wait no matter how many people are watching, or once for
+  the newest change named by its push channel (at least 3 seconds between reads), and only while someone is watching
+  or asking. Nobody watching and nobody asking means no reads or held source channel.
+- **The source sets the pace.** A poll waits out the source's cache lifetime. A change its own push channel names can
+  supersede that lifetime; it never supersedes a robots.txt delay.
 - **One honest user agent**, `ShortstopBot/0.1 (+https://shortstop.sh/bot)`, and only hosts that the
   [registry](../sources/README.md) lists as usable: `https` on the default port, no credentials in the address, and
   every redirect held to the same list (at most three). The reader of registry endpoints holds each read to the
@@ -309,6 +332,11 @@ Of it, one caller (an address, or an IPv6 /64) spends at most 6 reads a minute a
 - **A refusal is an answer.** Nothing retries a failed read early, and nothing changes a header to get past one. A read
   that fails waits twice as long before the next. A registry read that a source refuses (401, 403, 451, a challenge or
   a sign-in page) is not asked again for a day, at the width above.
+  Live-game feed reads share that refusal memory with the registry Reader: a plain `401`, `403` or `451`, sign-in
+  page or sign-in redirect holds only the original URL; a bot challenge or usage refusal holds its host. A `429`
+  pauses the host for the full `Retry-After`. Private binding checks admit only the compiled NHL and MLB hosts and
+  bounded canonical HTTPS addresses; URL hold identities are hashes, including long MLB field queries. A missing
+  refusal outcome stops access. Cached reads, redirect destinations and robots.txt lookups consult the same holds.
 - **Bounded reads.** Eight seconds for the whole read, redirects and body included; at most 6 MB of body for a game's
   feed, 2 MiB for a registry endpoint, whose HTML, XML and feeds are converted from their first 512 KiB only.
 

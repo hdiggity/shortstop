@@ -229,10 +229,31 @@ export interface AdapterGame {
   lag: Lag;
   /**
    * Seconds the source itself asks a reader to wait before the next read (its Cache-Control
-   * max-age, or a wait hint in the payload). Null when it gives none. The room never reads
-   * faster than this.
+   * max-age, or a wait hint in the payload). Null when it gives none. The room never polls
+   * faster than this; a read the source's push channel asks for (Adapter.push) is not a poll.
    */
   pace: number | null;
+  /** Minimum gap demanded by robots.txt, even for a read named by a push. Null or absent when none. */
+  minGap?: number | null;
+  /**
+   * The source's own stamp for the moment this state describes, written so that a later moment sorts after an
+   * earlier one as text. The room never lets a read with an older stamp replace a newer one (a cache can serve an
+   * older copy after a pushed read already had the newer). Absent when the source stamps none.
+   */
+  asOf?: string | null;
+}
+
+/**
+ * A channel the source itself uses to say a game has changed, as a WebSocket. While someone listens the room holds
+ * it, and reads the game as of each stamp a message names, instead of waiting out the pace for its next poll.
+ */
+export interface PushChannel {
+  /** The only hosts the channel may be on. Checked, and robots.txt asked, as for every read. */
+  hosts: string[];
+  /** The channel's address for one game, as https: the room asks for it to be upgraded to a WebSocket. */
+  url(gameId: string): string;
+  /** The stamp a message says the game changed at, for game(..., at); null for a message that is not about it. */
+  stamp(data: unknown, gameId: string): string | null;
 }
 
 export interface Adapter {
@@ -249,8 +270,13 @@ export interface Adapter {
    * Throws NotFound for a date that is not a real day, before anything is read.
    */
   board(date: string, fetcher: Fetcher): Promise<GameRef[]>;
-  /** One game in full. Throws NotFound for an unknown game. */
-  game(league: string, gameId: string, fetcher: Fetcher): Promise<AdapterGame>;
+  /**
+   * One game in full. Throws NotFound for an unknown game. `at`, a stamp from the push channel, asks for the game
+   * as of that moment, an address no cache has yet; an adapter with no push channel never gets one.
+   */
+  game(league: string, gameId: string, fetcher: Fetcher, at?: string): Promise<AdapterGame>;
+  /** The source's push channel, when it has one. */
+  push?: PushChannel;
   /** Seconds between reads of the source for a game in this phase. Never below 3. */
   cadence(phase: Phase): number;
   /** Strict check of a source game id before it is put in a URL. */
@@ -267,6 +293,8 @@ export interface Fetched {
    * (Cache-Control max-age), or the delay its robots.txt asks between requests when that is longer, or null.
    */
   maxAge: number | null;
+  /** A robots.txt delay, separately from a cache lifetime that a push can supersede. */
+  minGap?: number | null;
   /** Seconds the response had already spent in the source's cache (Age header), or null. */
   age: number | null;
 }

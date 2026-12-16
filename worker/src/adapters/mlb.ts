@@ -19,6 +19,7 @@
 // Where a scorer enters the game by hand it is the entry, and some leagues stamp no pitch at all.
 
 import { NotFound, SourceDown } from '../model.ts';
+import { PUSH_HOSTS } from '../push-refusals.ts';
 import type {
   Adapter, BaseballSituation, EVENT_TYPES, Fetched, Fetcher, GameEvent, GameRef, Phase, Side, SourceRef, Spot, TeamSide,
 } from '../model.ts';
@@ -30,6 +31,11 @@ type Extra = NonNullable<GameEvent['extra']>;
 
 const HOST = 'statsapi.mlb.com';
 const API = `https://${HOST}/api`;
+// The channel Gameday itself listens on: one message per change to a game, naming the feed's stamp for it.
+const PUSH_HOST = PUSH_HOSTS[0];
+// The feed's stamps: YYYYMMDD_HHMMSS in UTC, so a later one sorts after an earlier one as text.
+const STAMP = /^\d{8}_\d{6}$/;
+const PUSH_MESSAGE_MAX = 16_384;
 const SOURCE: SourceRef = { id: 'mlb-stats-api', name: 'MLB Stats API', url: 'https://www.mlb.com/' };
 
 /**
@@ -57,7 +63,7 @@ const SLATE_FIELDS =
  * not named; on a game with pitch tracking they are most of what is left.
  */
 const GAME_FIELDS =
-  'gamePk,metaData,wait,gameData,datetime,dateTime,status,abstractGameState,detailedState,reason,teams,home,away,id,name,abbreviation,' +
+  'gamePk,metaData,wait,timeStamp,gameData,datetime,dateTime,status,abstractGameState,detailedState,reason,teams,home,away,id,name,abbreviation,' +
   'sport,league,liveData,linescore,currentInning,inningState,isTopInning,innings,runs,balls,strikes,outs,offense,defense,batter,pitcher,' +
   'fullName,first,second,third,plays,allPlays,about,inning,startTime,isComplete,playEndTime,result,eventType,description,awayScore,' +
   'homeScore,matchup,count,playEvents,type,details,code,isInPlay,pitchData,startSpeed,strikeZoneTop,strikeZoneBottom,coordinates,' +
@@ -503,6 +509,9 @@ function paceOf(wait: unknown, maxAge: unknown): number | null {
   return asked.length ? Math.max(...asked) : null;
 }
 
+/** The feed's stamp for a moment, YYYYMMDD_HHMMSS, or null. */
+const stampOf = (v: unknown): string | null => (typeof v === 'string' && STAMP.test(v) ? v : null);
+
 /** A calendar date that exists, written YYYY-MM-DD. */
 function isDate(v: unknown): v is string {
   if (typeof v !== 'string' || !DATE.test(v)) return false;
@@ -543,9 +552,12 @@ export const mlb: Adapter = {
     return [...refs.values()];
   },
 
-  async game(league, gameId, fetcher) {
+  async game(league, gameId, fetcher, at) {
     if (typeof league !== 'string' || !LEVELS.has(league) || !validId(gameId)) throw new NotFound('no such game');
-    const got = await read(fetcher, `${API}/v1.1/game/${gameId}/feed/live?fields=${GAME_FIELDS}`);
+    // As of a pushed stamp: an address no cache holds yet, so the answer is the feed as it is now, not up to 40 s old.
+    const stamp = stampOf(at);
+    const timecode = stamp === null ? '' : `&timecode=${stamp}`;
+    const got = await read(fetcher, `${API}/v1.1/game/${gameId}/feed/live?fields=${GAME_FIELDS}${timecode}`);
     const root = obj(got.data);
     const data = obj(root?.gameData);
     const status = obj(data?.status);
@@ -577,7 +589,27 @@ export const mlb: Adapter = {
       // The room fills the seconds in from the newest event it saw arrive.
       lag: { basis: 'event-wall', seconds: null },
       pace: paceOf(obj(root?.metaData)?.wait, got.maxAge),
+      minGap: got.minGap ?? null,
+      asOf: stampOf(obj(root?.metaData)?.timeStamp),
     };
+  },
+
+  push: {
+    hosts: [PUSH_HOST],
+    url: (gameId) => `https://${PUSH_HOST}/api/v1/game/push/subscribe/gameday/${gameId}`,
+    stamp(data, gameId) {
+      if (typeof data !== 'string' || data.length > PUSH_MESSAGE_MAX) return null;
+      let message: unknown;
+      try {
+        message = JSON.parse(data);
+      } catch {
+        return null;
+      }
+      const m = obj(message);
+      // A message about another game says nothing about this one.
+      if (m?.gamePk !== undefined && String(m.gamePk) !== gameId) return null;
+      return stampOf(m?.timeStamp);
+    },
   },
 
   cadence: (phase) => (phase === 'live' ? 3 : phase === 'break' ? 10 : phase === 'pre' ? 30 : 300),

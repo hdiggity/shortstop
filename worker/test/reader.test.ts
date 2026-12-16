@@ -495,6 +495,53 @@ test('Retry-After as a date, or shorter than a minute', async (t) => {
   assert.equal(no(await w.read({ url: `https://${WWW}/short` }), 'busy').retryAfterS, 60);
 });
 
+test('a source pause longer than a day survives eviction and stops other paths before robots or source reads', async (t) => {
+  for (const header of ['259200', new Date(START + 259_200_000).toUTCString()]) {
+    let limited = true;
+    const w = world(t, { page: () => limited ? empty(429, { 'retry-after': header }) : json(STANDINGS) });
+    assert.equal(no(await w.read(), 'busy').retryAfterS, 259200);
+    w.evict();
+    w.advance(86_401_000);
+    limited = false;
+    assert.equal(no(await w.read({ url: `https://${API}/other` }), 'busy').retryAfterS, 172799);
+    assert.equal(w.pages().length, 1);
+    assert.equal(w.robotsReads().length, 1, 'even an expired robots copy cannot cause a request to the paused host');
+    w.advance(172_799_000);
+    w.evict();
+    ok(await w.read());
+    assert.equal(w.store.rows.has(`paused:host:${API}`), false);
+  }
+});
+
+test('huge numeric Retry-After stays bounded and held, while invalid delays get the minimum pause', async (t) => {
+  for (const [header, until] of [['9'.repeat(400), Number.MAX_SAFE_INTEGER], ['999999999', START + 999999999000],
+    ['Sunday, 06-Nov-50 08:49:37 GMT', Date.parse('2050-11-06T08:49:37Z')],
+    ['Fri Dec 18 12:00:00 2026', START + 259_200_000],
+    ['1.5', START + 60_000], ['1e3', START + 60_000], ['-1', START + 60_000], ['invalid', START + 60_000]] as const) {
+    const w = world(t, { page: () => empty(429, { 'retry-after': header }) });
+    const first = no(await w.read(), 'busy');
+    assert.equal(first.retryAfterS, Math.ceil((until - START) / 1000));
+    assert.equal(w.store.rows.get(`paused:host:${API}`), until);
+    w.evict();
+    assert.equal(no(await w.read({ url: `https://${API}/other` }), 'busy').retryAfterS, first.retryAfterS);
+    assert.equal(w.pages().length, 1);
+  }
+});
+
+test('a read queued behind the response that creates a host pause cannot ask the source next', { timeout: 1000 }, async (t) => {
+  let release: (response: Response) => void = () => {};
+  let started = false;
+  const w = world(t, { page: () => { started = true; return new Promise<Response>((done) => { release = done; }); } });
+  const first = w.read();
+  while (!started) await new Promise((done) => setImmediate(done));
+  const second = w.read({ url: `https://${API}/other` });
+  await new Promise((done) => setImmediate(done));
+  release(empty(429, { 'retry-after': '172800' }));
+  assert.equal(no(await first, 'busy').retryAfterS, 172800);
+  assert.equal(no(await second, 'busy').retryAfterS, 172800);
+  assert.equal(w.pages().length, 1);
+});
+
 test('a redirect to a host the source does not list is refused, and not followed', async (t) => {
   const w = world(t, { page: () => redirect('https://elsewhere.example/x') });
   assert.match(no(await w.read(), 'refused').reason, /redirected off this source's hosts/);

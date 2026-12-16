@@ -28,7 +28,7 @@
 //    the host paused until its Retry-After (at least a minute). 5xx or a timeout: source-down. A reason is in
 //    Shortstop's words: nothing a source wrote (a rule, a name, a time, a host) is repeated.
 // 8. The body converted here (convert.ts), not in the Worker, then cleaned (mcp/answer.ts cleanBody), picked and
-//    cut. Durable Object storage is written only for refusals and robots.txt outcomes, never for a read.
+//    cut. Durable Object storage keeps only refusals, host pauses and robots outcomes; successful copies use Cache API.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { USER_AGENT, allowHosts } from '../fetcher.ts';
@@ -36,6 +36,9 @@ import { cleanBody } from '../mcp/answer.ts';
 import { headerRefuses, inVisit, judge, makeRobotsReader, visitWords } from '../robots.ts';
 import type { ReadRobots, RobotsOutcome, Visit } from '../robots.ts';
 import { requestSigner } from '../sign.ts';
+import { PUSH_HOSTS, handlePushRefusal } from '../push-refusals.ts';
+import { MAX_HOLD_UNTIL, blockPage, retryAfterUntil, signInPage, signInUrl } from '../source-refusal.ts';
+import { SOURCE_HOSTS, handleSourceRefusal, sourceAddressKey } from '../source-refusals.ts';
 import { CONVERT_MAX, FORMATS, convert, outline, pickJson, slice } from './convert.ts';
 import type { BodyFormat } from './convert.ts';
 import { SourceCopies, copyKey, sourceLife } from './cache.ts';
@@ -117,6 +120,10 @@ export interface ReaderDeps {
   sign?: (url: URL) => Promise<Record<string, string>>;
   /** The platform cache, or a bounded in-memory fake in tests. Missing/unavailable caching is harmless. */
   openCache?: OpenCopyCache;
+  /** Test-only replacement of the compiled push-host list; no request can change it. */
+  pushHosts?: readonly string[];
+  /** Test-only replacement of the compiled live-adapter host list. */
+  sourceHosts?: readonly string[];
 }
 
 const DAY_MS = 86_400_000;
@@ -131,8 +138,6 @@ const ACCEPT: Record<BodyFormat, string> = {
   text: 'text/plain, */*;q=0.1',
 };
 const BINARY = /^(image|audio|video|font)\/|^application\/(pdf|zip|gzip|x-gzip|octet-stream|x-tar|x-7z-compressed|wasm|msword|vnd\.ms-|vnd\.openxmlformats|x-protobuf|protobuf)/;
-// The last part of a redirect's path that says it is a sign-in page.
-const SIGN_IN = /^(login|log-in|logon|signin|sign-in|sign_in|sso|oauth2?|authorize|auth)(\.\w{1,5})?$/i;
 
 /** A robots.txt outcome, as RobotsBook keeps it: the file's text, '' for none, null when it could not be had. */
 type RobotsEntry = RobotsOutcome;
@@ -328,6 +333,8 @@ export class Reader {
   private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly sign: ((url: URL) => Promise<Record<string, string>>) | undefined;
+  private readonly pushHosts: readonly string[];
+  private readonly sourceHosts: readonly string[];
   private readonly cache = new CopyCache();
   private readonly sharedCopies: SourceCopies;
   private readonly budget = new Budget();
@@ -349,10 +356,35 @@ export class Reader {
     this.sleep = deps.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
     this.sign = deps.sign ?? requestSigner(env?.BOT_SIGNING_JWK);
     this.sharedCopies = new SourceCopies(deps.openCache);
+    this.pushHosts = deps.pushHosts ?? PUSH_HOSTS;
+    this.sourceHosts = deps.sourceHosts ?? SOURCE_HOSTS;
   }
 
   async fetch(request: Request): Promise<Response> {
     const route = new URL(request.url).pathname;
+    if (route === '/source-refusal') return handleSourceRefusal(request, this.sourceHosts, {
+      now: this.now,
+      held: (key) => this.refusal(key),
+      hold: (key, value) => { this.refusals.set(key, value); this.store.put(`refused:${key}`, value); },
+      paused: (host) => {
+        const pace = this.pace(host);
+        return pace.pausedUntil > this.now() ? { until: pace.pausedUntil, reason: pace.pauseWhy } : null;
+      },
+      pause: (host, until) => this.pauseHost(host, until),
+    });
+    if (route === '/push-refusal') return handlePushRefusal(request, this.pushHosts, {
+      now: this.now,
+      held: (host) => {
+        const refusal = this.refusal(`host:${host}`);
+        const pace = this.pace(host);
+        return pace.pausedUntil > this.now() && pace.pausedUntil > (refusal?.until ?? 0)
+          ? { until: pace.pausedUntil, reason: pace.pauseWhy } : refusal;
+      },
+      hold: (host, value) => {
+        this.refusals.set(`host:${host}`, value);
+        this.store.put(`refused:host:${host}`, value);
+      },
+    });
     if (route !== '/read' && route !== '/robots') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read and POST /robots only' }, 404);
     if (request.method !== 'POST') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read and POST /robots only' }, 405);
     let body: unknown;
@@ -384,8 +416,10 @@ export class Reader {
     if (!allowHosts(asked.hosts)(target)) return refused(`${target.hostname || 'that address'} is not one of this source's hosts`);
 
     // 1. Refusal memory.
-    const held = this.refusal(`host:${target.hostname}`) ?? this.refusal(`source:${asked.sourceId}`) ?? this.refusal(`url:${target.href}`);
+    const held = this.refusal(`source:${asked.sourceId}`) ?? await this.heldAt(target);
     if (held) return refused(held.reason);
+    const paused = this.paused(target.hostname);
+    if (paused) return paused;
 
     // 2. A copy young enough.
     const key = copyKey(asked, target);
@@ -427,8 +461,10 @@ export class Reader {
     for (const address of copy.via ?? [...new Set([asked.url, copy.finalUrl])]) {
       const url = new URL(address);
       if (!allowHosts(asked.hosts)(url)) return refused('a held copy is off this source\'s hosts');
-      const held = this.refusal(`host:${url.hostname}`) ?? this.refusal(`url:${url.href}`);
+      const held = await this.heldAt(url);
       if (held) return refused(held.reason);
+      const paused = this.paused(url.hostname);
+      if (paused) return paused;
       const rules = await this.robotsCheck(url, asked);
       if ('code' in rules) return rules;
     }
@@ -442,8 +478,10 @@ export class Reader {
     let signal: AbortSignal | null = null;
     for (let hop = 0; ; hop++) {
       // A redirect never leads back to a host, or an address, that refused a read while it is held.
-      const held = hop > 0 ? (this.refusal(`host:${url.hostname}`) ?? this.refusal(`url:${url.href}`)) : null;
+      const held = hop > 0 ? await this.heldAt(url) : null;
       if (held) return refused(held.reason);
+      const paused = this.paused(url.hostname);
+      if (paused) return paused;
       const rules = await this.robotsCheck(url, asked);
       if ('code' in rules) return rules;
       via.push(url.href);
@@ -490,12 +528,10 @@ export class Reader {
           return this.refuse(url, asked, `${host} refused the read (it answered ${res.status})`, 'address');
         }
         if (res.status === 429) {
-          await discard(res);
-          const waitS = Math.min(LIMITS.refusalHoldS, Math.max(60, retryAfter(res.headers.get('retry-after'), this.now()) ?? 0));
+          void res.body?.cancel().catch(() => {});
+          this.pauseHost(host, retryAfterUntil(res.headers.get('retry-after'), this.now()));
           const pace = this.pace(host);
-          pace.pausedUntil = this.now() + waitS * 1000;
-          pace.pauseWhy = `${host} asked the reader to slow down`;
-          return { ok: false, code: 'busy', reason: pace.pauseWhy, retryAfterS: waitS };
+          return { ok: false, code: 'busy', reason: pace.pauseWhy, retryAfterS: seconds(pace.pausedUntil - this.now()) };
         }
         if (REDIRECTS.has(res.status)) {
           await discard(res);
@@ -507,8 +543,7 @@ export class Reader {
             next = null;
           }
           if (!next) return { ok: false, code: 'source-down', reason: `${host} redirected to no address` };
-          const last = next.pathname.split('/').filter(Boolean).pop() ?? '';
-          if (SIGN_IN.test(last)) return this.refuse(url, asked, `${host} sent the read to a sign-in page`, 'address');
+          if (signInUrl(next)) return this.refuse(url, asked, `${host} sent the read to a sign-in page`, 'address');
           if (!allowHosts(asked.hosts)(next)) return refused(`${host} redirected off this source's hosts`);
           if (hop >= LIMITS.maxHops) return refused(`${host} redirected more than ${LIMITS.maxHops} times`);
           url = next;
@@ -624,6 +659,11 @@ export class Reader {
   }
 
   private async robotsFile(origin: string, hosts: string[], client?: string): Promise<RobotsEntry | Failure> {
+    const host = new URL(origin).hostname;
+    const refusal = await this.heldAt(new URL(`${origin}/robots.txt`));
+    const paused = this.pace(host);
+    if (refusal || paused.pausedUntil > this.now()) return { text: null,
+      until: Math.max(refusal?.until ?? 0, paused.pausedUntil), why: refusal?.reason ?? paused.pauseWhy };
     let have = this.robots.get(origin);
     if (!have) {
       have = this.store.get<RobotsEntry>(`robots:${origin}`);
@@ -710,6 +750,11 @@ export class Reader {
     return null;
   }
 
+  private async heldAt(url: URL): Promise<Refusal | null> {
+    return this.refusal(`host:${url.hostname}`) ?? this.refusal(`url:${url.href}`)
+      ?? (this.sourceHosts.includes(url.hostname) ? this.refusal(await sourceAddressKey(url)) : null);
+  }
+
   /**
    * A refusal by the source itself, never retried around while held. A bot block or a usage refusal ('host') holds
    * the host and the source a day. Any other ('address') holds the address that answered: a day for a fixed call,
@@ -732,10 +777,33 @@ export class Reader {
   private pace(host: string): HostPace {
     let pace = this.hosts.get(host);
     if (!pace) {
-      pace = { nextAt: 0, tail: Promise.resolve(), pausedUntil: 0, pauseWhy: '' };
+      const held = this.store.get<number>(`paused:host:${host}`);
+      if (held !== undefined && (!Number.isSafeInteger(held) || held < 0 || held > MAX_HOLD_UNTIL)) throw new Error('invalid stored host pause');
+      const until = held !== undefined && held > this.now() ? held : 0;
+      if (held !== undefined && !until) this.store.delete(`paused:host:${host}`);
+      pace = { nextAt: 0, tail: Promise.resolve(), pausedUntil: until, pauseWhy: until ? `${host} asked the reader to slow down` : '' };
       this.hosts.set(host, pace);
     }
+    if (pace.pausedUntil && pace.pausedUntil <= this.now()) {
+      this.store.delete(`paused:host:${host}`);
+      pace.pausedUntil = 0;
+      pace.pauseWhy = '';
+    }
     return pace;
+  }
+
+  private paused(host: string): Failure | null {
+    const pace = this.pace(host);
+    return pace.pausedUntil > this.now()
+      ? { ok: false, code: 'busy', reason: pace.pauseWhy, retryAfterS: seconds(pace.pausedUntil - this.now()) } : null;
+  }
+
+  private pauseHost(host: string, until: number): void {
+    if (!Number.isSafeInteger(until) || until < 0 || until > MAX_HOLD_UNTIL) throw new Error('invalid host pause');
+    const pace = this.pace(host);
+    pace.pausedUntil = Math.max(pace.pausedUntil, until);
+    pace.pauseWhy = `${host} asked the reader to slow down`;
+    this.store.put(`paused:host:${host}`, pace.pausedUntil);
   }
 
   /**
@@ -758,6 +826,10 @@ export class Reader {
       end = done;
     });
     await before;
+    if (pace.pausedUntil > this.now()) {
+      end();
+      return { ok: false, code: 'busy', reason: pace.pauseWhy, retryAfterS: seconds(pace.pausedUntil - this.now()) };
+    }
     const left = start - this.now();
     if (left > 0) await this.sleep(left);
     return end;
@@ -837,23 +909,6 @@ async function readHead(res: Response, limit: number): Promise<string> {
   return text + decoder.decode();
 }
 
-/**
- * The marks of the pages bot defences answer a refused reader with: Cloudflare's block pages (error 1020 and its
- * kin, which carry its error-code span and Ray ID), Akamai's "Access Denied" with its reference number, Imperva's
- * incident id, DataDome's and HUMAN's captcha pages, AWS WAF's page through CloudFront, and Sucuri's firewall page.
- * A site's own 403 carries none of them. Every repeat is bounded: the page is the source's text.
- */
-const BLOCK_PAGES: readonly RegExp[] = [
-  /Sorry, you have been blocked|Attention Required! \| Cloudflare|\bcf-error-code\b|Cloudflare Ray ID/i,
-  /Access Denied[\s\S]{0,2000}Reference #\s{0,4}\d/i,
-  /Incapsula incident ID|_Incapsula_Resource/i,
-  /captcha-delivery\.com/i,
-  /px-captcha|perimeterx\.net/i,
-  /Request blocked\.[\s\S]{0,2000}Generated by cloudfront/i,
-  /Sucuri WebSite Firewall/i,
-];
-const blockPage = (head: string): boolean => BLOCK_PAGES.some((mark) => mark.test(head));
-
 /** The body as text, read as a stream and stopped past the limit. A NUL in its first KiB says it is not text. */
 async function readBody(res: Response, limit: number): Promise<string | 'too-big' | 'binary'> {
   if (Number(res.headers.get('content-length')) > limit) {
@@ -888,29 +943,9 @@ async function readBody(res: Response, limit: number): Promise<string | 'too-big
   return text + decoder.decode();
 }
 
-/**
- * A sign-in page where data was expected: a page with a password field, when the endpoint is not a page, or a
- * page whose title says sign in or log in. Any page may carry a sign-in box in its header, so a page alone is
- * not enough.
- */
-function signInPage(body: string, format: BodyFormat): boolean {
-  const head = body.slice(0, 65_536);
-  if (!/<input\b[^>]{0,400}\btype\s*=\s*["']?password/i.test(head)) return false;
-  if (format !== 'html') return /^\s*</.test(head);
-  return /<title\b[^>]{0,200}>[^<]{0,200}\b(sign|log)[\s-]?(in|on)\b/i.test(head);
-}
-
 /** Whether a body is a robots file at all, and not a page a site serves for every address (robots.ts's rule). */
 function hasDirectives(text: string): boolean {
   return /^\s*(user-agent|allow|disallow|sitemap|content-signal|content-usage)\s*:/im.test(text);
-}
-
-/** Retry-After in seconds from now: a number of seconds or an HTTP date. */
-function retryAfter(value: string | null, now: number): number | null {
-  if (!value) return null;
-  if (/^\s*\d{1,9}\s*$/.test(value)) return Number(value.trim());
-  const at = Date.parse(value);
-  return Number.isFinite(at) ? Math.max(0, Math.ceil((at - now) / 1000)) : null;
 }
 
 /** Seconds from now until a Visit-time window next opens. */

@@ -7,6 +7,7 @@ import { NotFound } from '../src/model.ts';
 import type { Adapter, AdapterGame, GameEvent, GameRef, Phase } from '../src/model.ts';
 
 export const HOST = 'feed.example.test';
+export const PUSH_HOST = 'push.example.test';
 export const HOCKEY_KEY = 'fake.ice.2026020532';
 export const BASEBALL_KEY = 'fake.ball.869914';
 
@@ -77,6 +78,8 @@ export interface Fake {
   slates: Map<string, GameRef[] | Error>;
   /** What game() answers, by id, in order. The last answer repeats. An id with no entry is not found. */
   reads: Map<string, Array<AdapterGame | Error>>;
+  /** Give this fake a channel, so tests can drive the room from push messages as well as polls. */
+  enablePush(): void;
   reset(): void;
 }
 
@@ -85,10 +88,24 @@ export function makeFake(): Fake {
     calls: [],
     slates: new Map(),
     reads: new Map(),
+    enablePush() {
+      fake.adapter.push = {
+        hosts: [PUSH_HOST],
+        url: (id) => `https://${PUSH_HOST}/game/${id}`,
+        stamp(data, id) {
+          if (typeof data !== 'string') return null;
+          try {
+            const message = JSON.parse(data);
+            return String(message.gamePk) === id && /^\d{8}_\d{6}$/.test(message.timeStamp) ? message.timeStamp : null;
+          } catch { return null; }
+        },
+      };
+    },
     reset() {
       fake.calls.length = 0;
       fake.slates.clear();
       fake.reads.clear();
+      delete fake.adapter.push;
     },
     adapter: {
       id: 'fake',
@@ -104,9 +121,9 @@ export function makeFake(): Fake {
         if (slate instanceof Error) throw slate;
         return slate.map((ref) => ({ ...ref, observed: received }));
       },
-      async game(league, id, fetcher) {
-        fake.calls.push(`game ${league} ${id}`);
-        const { received } = await fetcher(`https://${HOST}/game/${id}`);
+      async game(league, id, fetcher, at) {
+        fake.calls.push(`game ${league} ${id}${at === undefined ? '' : ` at ${at}`}`);
+        const { received } = await fetcher(`https://${HOST}/game/${id}${at === undefined ? '' : `?timecode=${at}`}`);
         const script = fake.reads.get(id);
         const next = script && script.length > 1 ? script.shift() : script?.[0];
         if (next === undefined) throw new NotFound('no such game');

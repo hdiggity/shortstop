@@ -35,7 +35,7 @@ const load = (name: string): any => JSON.parse(readFileSync(new URL(`./fixtures/
 
 // The two requests that recorded the fixtures, as they were sent.
 const FEED_FIELDS =
-  'gamePk,metaData,wait,gameData,datetime,dateTime,status,abstractGameState,detailedState,reason,teams,home,away,id,name,abbreviation,' +
+  'gamePk,metaData,wait,timeStamp,gameData,datetime,dateTime,status,abstractGameState,detailedState,reason,teams,home,away,id,name,abbreviation,' +
   'sport,league,liveData,linescore,currentInning,inningState,isTopInning,innings,runs,balls,strikes,outs,offense,defense,batter,pitcher,' +
   'fullName,first,second,third,plays,allPlays,about,inning,startTime,isComplete,playEndTime,result,eventType,description,awayScore,' +
   'homeScore,matchup,count,playEvents,type,details,code,isInPlay,pitchData,startSpeed,strikeZoneTop,strikeZoneBottom,coordinates,' +
@@ -108,9 +108,44 @@ test('a game is one request, for the fields that recorded the fixtures and no ot
   const { fetcher, urls } = answering(load('mlb-feed-869914-final.json'));
   await mlb.game('17', '869914', fetcher);
   assert.deepEqual(urls, [FEED_URL]);
-  assert.equal(FEED_FIELDS.length, 583);
-  assert.equal(FEED_FIELDS.split(',').length, 66);
-  assert.equal(new Set(FEED_FIELDS.split(',')).size, 66);
+  assert.equal(FEED_FIELDS.length, 593);
+  assert.equal(FEED_FIELDS.split(',').length, 67);
+  assert.equal(new Set(FEED_FIELDS.split(',')).size, 67);
+});
+
+test('a pushed stamp asks for the feed as of that moment, and the returned stamp is from the feed itself', async () => {
+  const data = load('mlb-feed-869914-live.json');
+  data.metaData.timeStamp = '20261215_000750';
+  const { fetcher, urls } = answering(data);
+  const game = await mlb.game('17', '869914', async (url) => ({ ...await fetcher(url), minGap: 12.5 }), '20261215_000749');
+  assert.deepEqual(urls, [`${FEED_URL}&timecode=20261215_000749`]);
+  assert.equal(game.asOf, '20261215_000750');
+  assert.equal(game.minGap, 12.5);
+  for (const at of ['../../other', '20261215_000749&extra=yes', '20261215_000749\n', '20261215-000749', 'tomorrow', '']) {
+    const one = answering(data);
+    await mlb.game('17', '869914', one.fetcher, at);
+    assert.deepEqual(one.urls, [FEED_URL], JSON.stringify(at));
+  }
+  data.metaData.timeStamp = 'tomorrow';
+  assert.equal((await winter(data)).asOf, null);
+});
+
+test('the MLB push channel is fixed, and reads only bounded JSON stamps for this game', () => {
+  const push = mlb.push;
+  assert.ok(push);
+  assert.deepEqual(push.hosts, ['ws.statsapi.mlb.com']);
+  assert.equal(push.url('869914'), 'https://ws.statsapi.mlb.com/api/v1/game/push/subscribe/gameday/869914');
+  const message = { gamePk: 869914, timeStamp: '20261215_000750', updateId: 'abc', changeEvent: true };
+  assert.equal(push.stamp(JSON.stringify(message), '869914'), '20261215_000750');
+  assert.equal(push.stamp(JSON.stringify({ ...message, gamePk: '869914' }), '869914'), '20261215_000750');
+  // The channel is already tied to the game; a message may omit its id, but may never name another.
+  assert.equal(push.stamp(JSON.stringify({ timeStamp: message.timeStamp }), '869914'), message.timeStamp);
+  for (const value of [null, {}, new Uint8Array([1]), 'not JSON', '{}', '[]', JSON.stringify({ ...message, gamePk: 869915 }),
+    JSON.stringify({ ...message, timeStamp: '20261215_000750&x=y' }), JSON.stringify({ ...message, timeStamp: '20261215_000750\n' }),
+    JSON.stringify({ ...message, timeStamp: '20261215-000750' }),
+    JSON.stringify({ ...message, padding: ' '.repeat(16_384) })]) {
+    assert.equal(push.stamp(value, '869914'), null, typeof value === 'string' ? value.slice(0, 100) : typeof value);
+  }
 });
 
 test('the final: 6 to 7, under the league\'s own name', async () => {
