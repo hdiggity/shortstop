@@ -6,11 +6,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { beforeEach, test } from 'node:test';
 import { ANSWER_SCHEMA } from '../src/mcp/answer.ts';
+import { makeAskSports } from '../src/mcp/ask.ts';
 import { findSportsSources, makeFindSportsSources, REGISTRY_CITE } from '../src/mcp/sources.ts';
 import type { McpEnv, ToolContext, ToolResult } from '../src/mcp/types.ts';
 import {
-  DATA, INDEX_URL, NEEDS_KEY, RegistryUnavailable, SPORTS, dataOf, loadRegistry, makeSportBook, matchSources,
-  resetRegistryCache, searchSources, sportOf,
+  DATA, INDEX_URL, NEEDS_KEY, RegistryUnavailable, SPORTS, competitionOf, dataOf, endpointFit, loadRegistry, makeSportBook, matchSources,
+  resetRegistryCache, searchSources, searchWant, sportOf,
 } from '../src/registry.ts';
 import type { SportsVocab } from '../src/registry.ts';
 import { assertSchema, dialectErrors } from './schema-check.ts';
@@ -365,4 +366,145 @@ test('the real registry stays inside the budgets: 170 a source, 4,500 a list, 4,
     longest = Math.max(longest, text.length);
   }
   assert.ok(longest > 0);
+});
+
+// ---- Search quality, on sources copied from the real registry (fixtures/registry-search.json) and the bundled sport list ----
+
+const SEARCH = fixture('registry-search.json');
+const SEARCH_BUILT = (JSON.parse(SEARCH) as Json).built as string;
+const searchWorld = () => assets({ '/data/registry.json': SEARCH, '/data/sources.json': INDEX });
+const find = (args: Record<string, unknown>) => call(args, searchWorld(), findSportsSources, SEARCH_BUILT);
+/** The line a list gives one source. */
+const lineOf = (text: string, id: string) => text.split('\n').find((l) => l.startsWith(`${id} · `)) ?? '';
+/** League values a call's parameters carry ('tag=nba' carries nba). */
+const LEAGUE_VALUES = new Set(['nba', 'wnba', 'nfl', 'nhl', 'mlb', 'mls', 'epl', 'ahl', 'khl', 'ufc', 'atp', 'wta', 'ipl', 'bbl', 'f1', 'nascar']);
+const leaguesIn = (args: Json | undefined) => ((args?.params ?? []) as string[]).map((p) => p.slice(p.indexOf('=') + 1).toLowerCase()).filter((v) => LEAGUE_VALUES.has(v));
+
+test('competitionOf, searchWant and endpointFit: competitions named as sports, and the endpoint for a kind of data', () => {
+  assert.equal(competitionOf('F1')?.sport, 'motorsport');
+  assert.equal(competitionOf('formula one')?.names[0], 'Formula 1');
+  assert.equal(competitionOf('Premier League')?.sport, 'soccer');
+  assert.equal(competitionOf('cricket'), null);
+  const w = searchWant({ sport: 'NBA', query: 'standings' });
+  assert.equal(w.sport, 'basketball');
+  assert.ok(w.comps.includes('nba') && w.comps.includes('national basketball association'));
+  assert.equal(w.kind, 'rankings');
+  assert.deepEqual(searchWant({ query: 'formula 1 lap times' }).words, ['lap', 'times']);
+  const ep = (name: string, about: string) => ({ name, url: 'https://x.example.org/', format: 'json', about, cadence_s: null, params: {} });
+  assert.ok(endpointFit(ep('standings', ''), { kind: 'rankings', words: [] }) > endpointFit(ep('scoreboard-now', 'Every game today'), { kind: 'rankings', words: [] }));
+  assert.equal(endpointFit(ep('injury-table', 'Injuries by club'), { kind: 'rankings', words: [] }), 0);
+  assert.ok(endpointFit(ep('laps', 'Every lap one driver drove: lap time, sector times'), { kind: null, words: ['lap', 'times'] }) >= 3);
+});
+
+test('an NHL standings search lists and reads a standings endpoint first, never scoreboard-now', async () => {
+  // The searches ask_sports makes for "NHL standings", narrowest first, and the same question as words.
+  for (const args of [{ sport: 'ice-hockey', data: 'rankings', competition: 'NHL' }, { sport: 'ice-hockey', data: 'rankings' }, { query: 'nhl standings' }]) {
+    const { text, sc } = await find(args);
+    const nhl = (sc.results as Json[]).find((h) => h.id === 'nhl-api-web');
+    assert.ok(nhl, JSON.stringify(args));
+    assert.deepEqual(nhl.call, { source: 'nhl-api-web', endpoint: 'standings' }, JSON.stringify(args));
+    assert.equal(nhl.endpoints[0].name, 'standings'); // ask_sports finds the call's endpoint among those listed
+    assert.match(lineOf(text, 'nhl-api-web'), /endpoints: standings(?:,| |$)/);
+  }
+  const { text, sc } = await find({ sport: 'ice-hockey', data: 'rankings', competition: 'NHL' });
+  assert.deepEqual(ids(sc).slice(0, 3), ['nhl-api-web', 'nhl-edge', 'nhl-stats-rest']);
+  assert.ok(text.includes('Example: read_sports_source {"source":"nhl-api-web","endpoint":"standings"}'), text);
+  assert.deepEqual(sc.next.arguments, { source: 'nhl-api-web', endpoint: 'standings' });
+  // A source whose standings need the league gets the league asked about from its own list of values.
+  assert.deepEqual((sc.results as Json[]).find((h) => h.id === 'cbs-sports')?.call, { source: 'cbs-sports', endpoint: 'standings', params: ['league=nhl'] });
+});
+
+test('ask_sports hands an NHL standings question to the standings endpoint', async () => {
+  const world = searchWorld();
+  const env = { ...world.env, BOARD: { getByName: () => ({ fetch: async () => Response.json({ error: 'source_down', message: 'down' }, { status: 502 }) }) } };
+  const r = await makeAskSports().run({ question: 'NHL standings' }, ctxOf(env));
+  const text = r.content[0].text;
+  const first = text.split('\n').find((l) => /^\d+\. /.test(l) && l.includes('"nhl-api-web"')) ?? '';
+  assert.match(first, /read_sports_source \{"source":"nhl-api-web","endpoint":"standings"\}$/, text);
+  assert.deepEqual((r.structuredContent as Json).next.arguments, { source: 'nhl-api-web', endpoint: 'standings' });
+});
+
+test('no ready call carries another competition\'s values: darts and table tennis never get Polymarket\'s NBA events', async () => {
+  const searches: Array<Record<string, unknown>> = [{ sport: 'darts' }, { sport: 'darts', data: 'odds' }, { sport: 'darts', data: 'markets' }, { sport: 'darts', data: 'scores' },
+    { sport: 'table tennis' }, { sport: 'table-tennis', data: 'odds' }, { sport: 'table-tennis', data: 'markets' }, { query: 'pdc darts' }, { data: 'odds', limit: 25 }];
+  for (const args of searches) {
+    const { r, text, sc } = await find(args);
+    if (r.isError) continue;
+    for (const h of sc.results as Json[]) assert.deepEqual(leaguesIn(h.call), [], `${JSON.stringify(args)}: ${h.id} ${JSON.stringify(h.call)}`);
+    if (sc.next?.tool === 'read_sports_source') assert.deepEqual(leaguesIn(sc.next.arguments), [], JSON.stringify(args));
+    assert.ok(!text.includes('tag=nba'), `${JSON.stringify(args)}\n${text}`);
+  }
+  // The read Polymarket needs a tag for is offered with a named placeholder, and the next step is the source in full.
+  const { text, sc } = await find({ sport: 'darts', data: 'odds' });
+  const gamma = (sc.results as Json[]).find((h) => h.id === 'polymarket-gamma-api');
+  assert.ok(gamma && gamma.usable && gamma.call === undefined, JSON.stringify(gamma));
+  const top = (sc.results as Json[]).find((h) => h.usable)!;
+  if (top.call === undefined) {
+    assert.match(text, new RegExp(`\\nExample, each <…> filled in first: read_sports_source \\{"source":"${top.id}",`));
+    assert.deepEqual(sc.next, { tool: 'find_sports_sources', arguments: { source: top.id }, why: sc.next.why });
+  }
+  // A value is filled from the competition asked about: the NBA's own tag for an NBA question, the NHL's in full.
+  const nba = await find({ sport: 'basketball', data: 'odds', competition: 'NBA' });
+  assert.deepEqual((nba.sc.results as Json[]).find((h) => h.id === 'polymarket-gamma-api')?.call, { source: 'polymarket-gamma-api', endpoint: 'events', params: ['tag=nba'] });
+  const nhl = await find({ source: 'polymarket-gamma-api', competition: 'NHL' });
+  assert.ok(nhl.text.includes('Example: read_sports_source {"source":"polymarket-gamma-api","endpoint":"events","params":["tag=nhl"]}'), nhl.text);
+  const bare = await find({ source: 'polymarket-gamma-api' });
+  assert.ok(bare.text.includes('Example, each <…> filled in first: read_sports_source {"source":"polymarket-gamma-api","endpoint":"events","params":["tag=<tag>"]}'), bare.text);
+  assert.equal(bare.sc.next, undefined);
+  assert.equal(bare.sc.results[0].call, undefined);
+});
+
+test('relevance before tier: the NBA\'s own sources lead "nba", Formula 1\'s lead "formula 1", wherever they are asked', async () => {
+  for (const args of [{ query: 'nba' }, { query: 'NBA' }, { sport: 'nba' }, { competition: 'NBA' }]) {
+    const { sc } = await find(args);
+    assert.equal(ids(sc)[0], 'nba-referee-assignments', JSON.stringify(args));
+    assert.ok(!ids(sc).slice(0, 3).includes('bal-site'), JSON.stringify(args)); // the Basketball Africa League, run with the NBA
+  }
+  const asSport = await find({ sport: 'NBA' });
+  assert.ok(asSport.text.startsWith('Sources for NBA: '), asSport.text.split('\n')[0]);
+  for (const args of [{ query: 'formula 1' }, { query: 'F1' }, { query: 'Formula One' }, { sport: 'formula 1' }, { competition: 'Formula 1' }]) {
+    const { sc } = await find(args);
+    assert.deepEqual(ids(sc).slice(0, 3).sort(), ['fia-documents', 'jolpica-f1', 'openf1'], JSON.stringify(args));
+  }
+  // 'formula 1' names a competition, not just motorsport: NASCAR, IMSA and DTM are not Formula 1's.
+  const f1 = await find({ query: 'formula 1', limit: 25 });
+  assert.ok(!ids(f1.sc).some((id) => ['nascar-cf-feeds', 'imsa-alkamel-results', 'dtm'].includes(id)), ids(f1.sc).join(' '));
+});
+
+test('words of a query match endpoints too: "formula 1 lap times" finds the laps endpoint', async () => {
+  const { text, sc } = await find({ query: 'formula 1 lap times' });
+  assert.equal(sc.results[0].id, 'openf1');
+  assert.equal(sc.results[0].endpoints[0].name, 'laps');
+  assert.match(lineOf(text, 'openf1'), /endpoints: laps\(sessionKey, driverNumber\)/);
+  // The laps read needs a session and a driver from the question: no ready call, a template naming where each comes from.
+  assert.equal(sc.results[0].call, undefined);
+  assert.ok(text.includes('Example, each <…> filled in first: read_sports_source {"source":"openf1","endpoint":"laps","params":["sessionKey=<sessionKey from sessions>","driverNumber=<driverNumber from session-result>"]}'), text);
+  assert.deepEqual(sc.next, { tool: 'find_sports_sources', arguments: { source: 'openf1' }, why: sc.next.why });
+  // Other words rank rather than filter once one matches: Premier League standings, never FIDE ratings or Liga ACB.
+  const pl = await find({ query: 'premier league standings', limit: 25 });
+  assert.equal(ids(pl.sc)[0], 'premier-league-pulselive');
+  assert.deepEqual(pl.sc.results[0].call, { source: 'premier-league-pulselive', endpoint: 'standings' });
+  for (const id of ['fide-ratings', 'acb-site', 'b-league-site', 'afl-api-v2', 'nrl-draw-data', 'pdc-darts', 'spfl-site']) assert.ok(!ids(pl.sc).includes(id), id);
+  assert.ok(ids(pl.sc).includes('fpl-api'));
+});
+
+test('names in a list are cut only at a word, near 45 characters, or before their first " ("', async () => {
+  let cut = 0;
+  for (const args of [{ data: 'odds', limit: 25 }, { sport: 'basketball', limit: 25 }, { sport: 'motorsport', limit: 25 }]) {
+    const { text, sc } = await find(args);
+    for (const h of sc.results as Json[]) {
+      const line = lineOf(text, h.id);
+      const shown = line.slice(`${h.id} · `.length, line.indexOf(` (${h.tier}) · `));
+      const full = (h.name as string).split(' (')[0];
+      if (shown === full) continue;
+      cut++;
+      assert.ok(shown.endsWith('…') && shown.length <= 46, `${h.id}: "${shown}"`);
+      const stem = shown.slice(0, -1);
+      assert.ok(full.startsWith(stem) && !/[\p{L}\p{N}]/u.test(full[stem.length] ?? ' '), `${h.id}: "${shown}" cuts a word of "${full}"`);
+    }
+  }
+  assert.ok(cut > 0, 'no name was long enough to be cut');
+  const { text } = await find({ data: 'odds', limit: 25 });
+  assert.match(lineOf(text, 'polymarket-gamma-api'), /^polymarket-gamma-api · Polymarket Gamma API \(market\) · /);
+  assert.match(lineOf(text, 'kambi-offering-api'), /^kambi-offering-api · Kambi offering API \(market\) · /);
 });

@@ -1,0 +1,3648 @@
+{
+ "built": "2026-12-16T01:29:10Z",
+ "sources": [
+  {
+   "id": "nhl-api-web",
+   "category": "us-pro-leagues",
+   "name": "NHL web API",
+   "operator": "National Hockey League",
+   "homepage": "https://www.nhl.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "NHL"
+   ],
+   "data": [
+    "live",
+    "play-by-play",
+    "scores",
+    "schedule",
+    "stats",
+    "history",
+    "rankings",
+    "odds"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "scoreboard-now",
+     "url": "https://api-web.nhle.com/v1/score/now",
+     "format": "json",
+     "about": "Every NHL game on the current game day: state, score, period and clock, start time, venue, broadcasts",
+     "cadence_s": 10,
+     "params": {}
+    },
+    {
+     "name": "scoreboard",
+     "url": "https://api-web.nhle.com/v1/score/{date}",
+     "format": "json",
+     "about": "Every NHL game on one date with final or live score, period, clock and goal scorers",
+     "cadence_s": null,
+     "params": {
+      "date": {
+       "type": "date",
+       "example": "2026-12-14",
+       "about": "The league's game day: a late game belongs to the day it started in North America"
+      }
+     }
+    },
+    {
+     "name": "play-by-play",
+     "url": "https://api-web.nhle.com/v1/gamecenter/{gameId}/play-by-play",
+     "format": "json",
+     "about": "Every play of one NHL game in order (goals, shots, hits, penalties, faceoffs) with rink coordinates, period and clock",
+     "cadence_s": 4,
+     "params": {
+      "gameId": {
+       "type": "int",
+       "example": "2026020532",
+       "about": "Game id from the scoreboard (games[].id)"
+      }
+     }
+    },
+    {
+     "name": "boxscore",
+     "url": "https://api-web.nhle.com/v1/gamecenter/{gameId}/boxscore",
+     "format": "json",
+     "about": "Player and team statistics for one NHL game: goals, assists, shots, hits, time on ice, goalie saves",
+     "cadence_s": 15,
+     "params": {
+      "gameId": {
+       "type": "int",
+       "example": "2026020532",
+       "about": "Game id from the scoreboard (games[].id)"
+      }
+     }
+    },
+    {
+     "name": "standings",
+     "url": "https://api-web.nhle.com/v1/standings/now",
+     "format": "json",
+     "about": "Current NHL standings: points, wins, losses, overtime losses, goal difference, streak, by division and conference",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "club-schedule",
+     "url": "https://api-web.nhle.com/v1/club-schedule-season/{team}/now",
+     "format": "json",
+     "about": "One NHL team's full season schedule, preseason included, with the results of games already played",
+     "cadence_s": null,
+     "params": {
+      "team": {
+       "type": "enum",
+       "values": [
+        "ANA",
+        "BOS",
+        "BUF",
+        "CGY",
+        "CAR",
+        "CHI",
+        "COL",
+        "CBJ",
+        "DAL",
+        "DET",
+        "EDM",
+        "FLA",
+        "LAK",
+        "MIN",
+        "MTL",
+        "NSH",
+        "NJD",
+        "NYI",
+        "NYR",
+        "OTT",
+        "PHI",
+        "PIT",
+        "SJS",
+        "SEA",
+        "STL",
+        "TBL",
+        "TOR",
+        "UTA",
+        "VAN",
+        "VGK",
+        "WSH",
+        "WPG"
+       ],
+       "example": "BOS",
+       "about": "Three-letter team code, as in standings (standings[].teamAbbrev.default)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "nhl-edge",
+   "category": "us-pro-leagues",
+   "name": "NHL EDGE tracking stats",
+   "operator": "National Hockey League",
+   "homepage": "https://edge.nhl.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "NHL"
+   ],
+   "data": [
+    "stats",
+    "rankings",
+    "history"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "skater-leaders",
+     "url": "https://api-web.nhle.com/v1/edge/skater-landing/now",
+     "format": "json",
+     "about": "NHL puck and player tracking leaders this season: hardest shot, top skating speed, most distance skated, offensive zone time, high-danger shots",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "skater-detail",
+     "url": "https://api-web.nhle.com/v1/edge/skater-detail/{playerId}/{season}/{gameType}",
+     "format": "json",
+     "about": "One NHL skater's tracking numbers for a season: hardest shot, top skating speed, speed bursts over 20 mph and distance skated, each with the league average and his percentile",
+     "cadence_s": null,
+     "params": {
+      "playerId": {
+       "type": "int",
+       "example": "8478402",
+       "about": "Player id, as in an NHL box score (nhl-api-web boxscore) or the skater stats of nhl-stats-rest (data[].playerId)"
+      },
+      "season": {
+       "type": "int",
+       "example": "20262027",
+       "about": "Season as its two years run together: 20262027 is 2026-27; tracking starts with 20212022"
+      },
+      "gameType": {
+       "type": "enum",
+       "values": [
+        "2",
+        "3"
+       ],
+       "default": "2",
+       "example": "2",
+       "about": "2 regular season, 3 playoffs"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "nhl-stats-rest",
+   "category": "us-pro-leagues",
+   "name": "NHL stats REST API",
+   "operator": "National Hockey League",
+   "homepage": "https://www.nhl.com/stats",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "NHL"
+   ],
+   "data": [
+    "stats",
+    "history",
+    "rankings",
+    "identity"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "skater-stats",
+     "url": "https://api.nhle.com/stats/rest/en/skater/summary?limit={limit}&sort=%5B%7B%22property%22:%22{sortBy}%22,%22direction%22:%22DESC%22%7D%5D&cayenneExp=seasonId={season}%20and%20gameTypeId={gameType}",
+     "format": "json",
+     "about": "NHL skater leaders for one season: goals, assists, points, plus-minus, penalty minutes, power-play and short-handed points, shots, time on ice, sorted by the statistic asked for",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "int",
+       "example": "20262027",
+       "about": "Season as its two years run together: 20262027 is 2026-27"
+      },
+      "gameType": {
+       "type": "enum",
+       "values": [
+        "2",
+        "3"
+       ],
+       "default": "2",
+       "example": "2",
+       "about": "2 regular season, 3 playoffs"
+      },
+      "limit": {
+       "type": "int",
+       "default": "20",
+       "example": "10",
+       "about": "How many rows, from the top of the sort"
+      },
+      "sortBy": {
+       "type": "enum",
+       "values": [
+        "points",
+        "goals",
+        "assists",
+        "plusMinus",
+        "penaltyMinutes",
+        "ppGoals",
+        "ppPoints",
+        "shGoals",
+        "shots",
+        "gameWinningGoals",
+        "timeOnIcePerGame",
+        "gamesPlayed"
+       ],
+       "default": "points",
+       "example": "points",
+       "about": "The statistic to rank by, highest first"
+      }
+     }
+    },
+    {
+     "name": "goalie-stats",
+     "url": "https://api.nhle.com/stats/rest/en/goalie/summary?limit={limit}&sort=%5B%7B%22property%22:%22wins%22,%22direction%22:%22DESC%22%7D%5D&cayenneExp=seasonId={season}%20and%20gameTypeId={gameType}",
+     "format": "json",
+     "about": "NHL goaltender statistics for one season, most wins first: games, wins, losses, overtime losses, goals against average, save percentage, saves, shutouts",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "int",
+       "example": "20262027",
+       "about": "Season as its two years run together: 20262027 is 2026-27"
+      },
+      "gameType": {
+       "type": "enum",
+       "values": [
+        "2",
+        "3"
+       ],
+       "default": "2",
+       "example": "2",
+       "about": "2 regular season, 3 playoffs"
+      },
+      "limit": {
+       "type": "int",
+       "default": "20",
+       "example": "10",
+       "about": "How many rows, from the top of the sort"
+      }
+     }
+    },
+    {
+     "name": "team-stats",
+     "url": "https://api.nhle.com/stats/rest/en/team/summary?sort=%5B%7B%22property%22:%22points%22,%22direction%22:%22DESC%22%7D%5D&cayenneExp=seasonId={season}%20and%20gameTypeId={gameType}",
+     "format": "json",
+     "about": "Every NHL team's statistics for one season, most points first: wins, losses, goals for and against per game, power-play and penalty-kill percentage, shots per game, faceoff percentage",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "int",
+       "example": "20262027",
+       "about": "Season as its two years run together: 20262027 is 2026-27"
+      },
+      "gameType": {
+       "type": "enum",
+       "values": [
+        "2",
+        "3"
+       ],
+       "default": "2",
+       "example": "2",
+       "about": "2 regular season, 3 playoffs"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "liiga-api",
+   "category": "international-and-minor-leagues",
+   "name": "Liiga API",
+   "operator": "Jääkiekon SM-liiga Oy",
+   "homepage": "https://liiga.fi",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "Liiga"
+   ],
+   "data": [
+    "live",
+    "scores",
+    "schedule",
+    "stats",
+    "rankings",
+    "officials",
+    "venues",
+    "odds"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "games-by-date",
+     "url": "https://liiga.fi/api/v2/games?tournament={tournament}&date={date}",
+     "format": "json",
+     "about": "Every Liiga game on one date: start time, clubs, score with each goal's scorer and assists, period, game clock, attendance, whether it has started or ended, and for current games Veikkaus betting odds; also the previous and next dates with games",
+     "cadence_s": 30,
+     "params": {
+      "date": {
+       "type": "date",
+       "example": "2026-12-15",
+       "about": "The day of the games, in Finnish time"
+      },
+      "tournament": {
+       "type": "enum",
+       "values": [
+        "runkosarja",
+        "playoffs",
+        "playout",
+        "qualifications",
+        "valmistavat_ottelut"
+       ],
+       "default": "runkosarja",
+       "example": "runkosarja",
+       "about": "Stage: runkosarja is the regular season, valmistavat_ottelut the pre-season games"
+      }
+     }
+    },
+    {
+     "name": "games",
+     "url": "https://liiga.fi/api/v2/games?tournament={tournament}&season={season}",
+     "format": "json",
+     "about": "Every Liiga game of one season and stage: start time, clubs, goals with scorers, state, game clock and attendance. A regular season is about 2.5 MB: prefer games-by-date for one day",
+     "cadence_s": null,
+     "params": {
+      "tournament": {
+       "type": "enum",
+       "values": [
+        "runkosarja",
+        "playoffs",
+        "playout",
+        "qualifications",
+        "valmistavat_ottelut"
+       ],
+       "default": "runkosarja",
+       "example": "runkosarja",
+       "about": "Stage: runkosarja is the regular season, valmistavat_ottelut the pre-season games"
+      },
+      "season": {
+       "type": "year",
+       "example": "2027",
+       "about": "The year the season ends: 2027 is 2026-27"
+      }
+     }
+    },
+    {
+     "name": "game",
+     "url": "https://liiga.fi/api/v2/games/{season}/{gameId}",
+     "format": "json",
+     "about": "One Liiga game in detail: goals with scorer and assists, penalties, goalkeeper events, power plays, expected goals, referees, both rosters and the game's awards",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "year",
+       "example": "2027",
+       "about": "The year the season ends: 2027 is 2026-27"
+      },
+      "gameId": {
+       "type": "int",
+       "example": "2701539",
+       "about": "Game id from games-by-date or games (id)"
+      }
+     }
+    },
+    {
+     "name": "standings",
+     "url": "https://liiga.fi/api/v2/standings/?season={season}",
+     "format": "json",
+     "about": "Liiga standings for a season: rank, games, wins, overtime wins, losses, points, goals for and against, power play and penalty figures, with live values during games, plus the play-off and pre-season tables",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "year",
+       "example": "2027",
+       "about": "The year the season ends: 2027 is 2026-27"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "czech-extraliga-hokej-cz",
+   "category": "international-and-minor-leagues",
+   "name": "Hokej.cz (Czech Extraliga)",
+   "operator": "Czech Ice Hockey Association with BPA sport marketing (hokej.cz)",
+   "homepage": "https://www.hokej.cz",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "Tipsport extraliga"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "rankings",
+    "stats"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "games",
+     "url": "https://www.hokej.cz/tipsport-extraliga/zapasy",
+     "format": "html",
+     "about": "Czech Tipsport Extraliga ice hockey results of the latest games (final and period scores) and the coming fixtures with start times, in Czech",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "standings",
+     "url": "https://www.hokej.cz/tipsport-extraliga/table",
+     "format": "html",
+     "about": "Czech Tipsport Extraliga ice hockey standings: games, wins, overtime wins and losses, losses, goals for and against, points, shots, power play and penalty kill for every club, with separate home and away tables, in Czech",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "eihl-site",
+   "category": "international-and-minor-leagues",
+   "name": "Elite Ice Hockey League website",
+   "operator": "Elite Ice Hockey League",
+   "homepage": "https://www.eliteleague.co.uk",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "Elite Ice Hockey League",
+    "Challenge Cup"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "stats",
+    "history",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "schedule",
+     "url": "https://www.eliteleague.co.uk/schedule",
+     "format": "html",
+     "about": "EIHL (UK Elite Ice Hockey League) gamecentre for the current month: every game with date, face-off time and game number, the final score once played (OT and SO marked), and a ticker of the latest results and next games",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "standings",
+     "url": "https://www.eliteleague.co.uk/standings",
+     "format": "html",
+     "about": "Current EIHL (UK Elite Ice Hockey League) table: games played, points, wins, overtime wins, losses, overtime and shootout losses, goals for and against, points percentage",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "game",
+     "url": "https://www.eliteleague.co.uk/game/{game}",
+     "format": "html",
+     "about": "One EIHL game: final score and score by period, date, arena and attendance, and every event in order (goals with scorer, assists and time, penalties, shootout attempts, goalie changes)",
+     "cadence_s": null,
+     "params": {
+      "game": {
+       "type": "slug",
+       "example": "7205-dun-gui",
+       "about": "Game path from the schedule page: the game number and both team codes, as in /game/7205-dun-gui"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "cbs-sports",
+   "category": "multi-sport-aggregators",
+   "name": "CBS Sports",
+   "operator": "CBS Interactive (Paramount)",
+   "homepage": "https://www.cbssports.com",
+   "docs": null,
+   "tier": "editorial",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey",
+    "soccer",
+    "golf",
+    "tennis",
+    "mma",
+    "motorsport"
+   ],
+   "competitions": [
+    "NFL",
+    "NBA",
+    "MLB",
+    "NHL",
+    "WNBA",
+    "NCAA football",
+    "NCAA basketball"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "news",
+    "stats",
+    "injuries",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "scoreboard",
+     "url": "https://www.cbssports.com/{league}/scoreboard/",
+     "format": "html",
+     "about": "Today's CBS Sports scoreboard page for one US league (NFL: the current week): every game with teams, score or start time, and status",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl",
+        "wnba",
+        "college-football",
+        "college-basketball"
+       ],
+       "example": "nba"
+      }
+     }
+    },
+    {
+     "name": "scoreboard-date",
+     "url": "https://www.cbssports.com/{league}/scoreboard/{date}/",
+     "format": "html",
+     "about": "CBS Sports scoreboard page for one NBA, NHL, MLB or WNBA game day: final scores, live scores or start times",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "nhl",
+        "mlb",
+        "wnba"
+       ],
+       "example": "nhl"
+      },
+      "date": {
+       "type": "date",
+       "format": "YYYYMMDD",
+       "example": "2026-12-14",
+       "about": "The game day, US Eastern"
+      }
+     }
+    },
+    {
+     "name": "standings",
+     "url": "https://www.cbssports.com/{league}/standings/",
+     "format": "html",
+     "about": "CBS Sports standings page for one league: wins, losses, percentage and games behind, by division and conference",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl",
+        "wnba"
+       ],
+       "example": "nfl"
+      }
+     }
+    },
+    {
+     "name": "injuries",
+     "url": "https://www.cbssports.com/{league}/injuries/",
+     "format": "html",
+     "about": "CBS Sports injury report for one league: injured players by team with position, injury and expected return",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl"
+       ],
+       "example": "nba"
+      }
+     }
+    },
+    {
+     "name": "news",
+     "url": "https://www.cbssports.com/rss/headlines/{league}/",
+     "format": "rss",
+     "about": "CBS Sports headlines RSS feed for one league: latest news stories with title, link, summary and time",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl",
+        "college-football",
+        "college-basketball"
+       ],
+       "example": "nba"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "nba-referee-assignments",
+   "category": "us-pro-leagues",
+   "name": "NBA referee assignments",
+   "operator": "National Basketball Association",
+   "homepage": "https://official.nba.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "NBA",
+    "NBA G League"
+   ],
+   "data": [
+    "officials"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "robots.txt asks for a crawl delay of 1 second",
+   "latency_s": null,
+   "crawl_delay_s": 1,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "referee-assignments",
+     "url": "https://official.nba.com/referee-assignments/",
+     "format": "html",
+     "about": "Today's NBA and G League referee crews for every game (crew chief, referee, umpire, alternate) and the replay center officials, posted about 9 a.m. ET each game day",
+     "cadence_s": 3600,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "gleague-stats-api",
+   "category": "us-pro-leagues",
+   "name": "NBA G League stats API (stats.gleague.nba.com)",
+   "operator": "National Basketball Association",
+   "homepage": "https://gleague.nba.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "NBA G League"
+   ],
+   "data": [
+    "live",
+    "scores",
+    "schedule",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "NBA.com",
+   "endpoints": [
+    {
+     "name": "scoreboard",
+     "url": "https://stats.gleague.nba.com/stats/scoreboardv2?GameDate={date}&LeagueID=20&DayOffset=0",
+     "format": "json",
+     "about": "Every NBA G League basketball game on one date: status, period and game clock, score by quarter, plus both conference standings and each team's leaders in points, rebounds and assists",
+     "cadence_s": 30,
+     "params": {
+      "date": {
+       "type": "date",
+       "example": "2026-12-15",
+       "about": "The game day in US Eastern time"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "bal-site",
+   "category": "international-and-minor-leagues",
+   "name": "Basketball Africa League site",
+   "operator": "Basketball Africa League (NBA and FIBA)",
+   "homepage": "https://bal.nba.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "Basketball Africa League"
+   ],
+   "data": [
+    "schedule",
+    "scores",
+    "venues"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "None published. The page is cached for 300 seconds (max-age=300).",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "schedule",
+     "url": "https://bal.nba.com/schedule",
+     "format": "html",
+     "about": "Basketball Africa League games of the latest season: both clubs with score, status, tip-off time (UTC) and arena, as JSON in the page data",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "basketball-reference",
+   "category": "history-identity-and-context",
+   "name": "Basketball-Reference",
+   "operator": "Sports Reference LLC",
+   "homepage": "https://www.basketball-reference.com",
+   "docs": null,
+   "tier": "aggregator",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "NBA",
+    "WNBA",
+    "ABA",
+    "BAA"
+   ],
+   "data": [
+    "scores",
+    "stats",
+    "history",
+    "schedule"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "robots.txt asks 3 s between requests. Sports Reference also limits fast readers on its own servers; one question is one page here.",
+   "latency_s": null,
+   "crawl_delay_s": 3,
+   "attribution": "Basketball-Reference.com",
+   "endpoints": [
+    {
+     "name": "season",
+     "url": "https://www.basketball-reference.com/leagues/NBA_{year}.html",
+     "format": "html",
+     "about": "One NBA season, named by the year it ends (2027 is 2026-27): standings by conference and division, team and opponent per-game, per-possession, advanced and shooting stats, league leaders",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2027",
+       "about": "The year the season ends"
+      }
+     }
+    },
+    {
+     "name": "scores-by-date",
+     "url": "https://www.basketball-reference.com/boxscores/?month={month}&day={day}&year={year}",
+     "format": "html",
+     "about": "Every NBA game on one date with the final score, line score and top performers, and a link to each box score",
+     "cadence_s": null,
+     "params": {
+      "month": {
+       "type": "int",
+       "example": "12",
+       "about": "Month number, 1 to 12, no leading zero"
+      },
+      "day": {
+       "type": "int",
+       "example": "14",
+       "about": "Day of the month, no leading zero"
+      },
+      "year": {
+       "type": "year",
+       "example": "2026"
+      }
+     }
+    },
+    {
+     "name": "player",
+     "url": "https://www.basketball-reference.com/players/{initial}/{playerId}.html",
+     "format": "html",
+     "about": "One NBA or ABA player's career page: per-game, totals, per-36, per-100, advanced, shooting and playoff stats by season, awards, salaries and contract",
+     "cadence_s": null,
+     "params": {
+      "initial": {
+       "type": "enum",
+       "values": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f",
+        "g",
+        "h",
+        "i",
+        "j",
+        "k",
+        "l",
+        "m",
+        "n",
+        "o",
+        "p",
+        "q",
+        "r",
+        "s",
+        "t",
+        "u",
+        "v",
+        "w",
+        "x",
+        "y",
+        "z"
+       ],
+       "example": "j",
+       "about": "The first letter of playerId (j for jamesle01)"
+      },
+      "playerId": {
+       "type": "slug",
+       "example": "jamesle01",
+       "about": "Basketball-Reference player id: five letters of the surname, two of the given name and a number"
+      }
+     }
+    },
+    {
+     "name": "schedule-month",
+     "url": "https://www.basketball-reference.com/leagues/NBA_{year}_games-{month}.html",
+     "format": "html",
+     "about": "One month of an NBA season's schedule and results: date, tip-off time, teams, scores, overtime, attendance, arena and links to box scores",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2027",
+       "about": "The year the season ends"
+      },
+      "month": {
+       "type": "enum",
+       "values": [
+        "october",
+        "november",
+        "december",
+        "january",
+        "february",
+        "march",
+        "april",
+        "may",
+        "june"
+       ],
+       "example": "december"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "pbpstats-api",
+   "category": "history-identity-and-context",
+   "name": "PBP Stats API",
+   "operator": "PBP Stats",
+   "homepage": "https://www.pbpstats.com",
+   "docs": "https://api.pbpstats.com/docs",
+   "tier": "community",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "NBA",
+    "WNBA",
+    "NBA G League"
+   ],
+   "data": [
+    "scores",
+    "stats",
+    "history"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "none published that were read today",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "PBP Stats",
+   "endpoints": [
+    {
+     "name": "games",
+     "url": "https://api.pbpstats.com/get-games/{league}?Season={season}&SeasonType={seasonType}",
+     "format": "json",
+     "about": "Every NBA, WNBA or G League game of a season so far: date, home and away teams, points, possessions and game ids",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "wnba",
+        "gleague"
+       ],
+       "default": "nba",
+       "example": "nba"
+      },
+      "season": {
+       "type": "slug",
+       "example": "2026-27",
+       "about": "NBA and G League seasons as 2026-27; WNBA seasons as a year, 2026"
+      },
+      "seasonType": {
+       "type": "enum",
+       "values": [
+        "Regular Season",
+        "Playoffs",
+        "PlayIn",
+        "All"
+       ],
+       "default": "Regular Season",
+       "example": "Regular Season"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "polymarket-clob-api",
+   "category": "prediction-markets-and-exchanges",
+   "name": "Polymarket CLOB API (order book, prices, market WebSocket)",
+   "operator": "Polymarket",
+   "homepage": "https://polymarket.com",
+   "docs": "https://docs.polymarket.com/market-data/prices-order-books",
+   "tier": "market",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey",
+    "soccer",
+    "tennis",
+    "cricket",
+    "rugby-union",
+    "golf",
+    "motorsport",
+    "boxing",
+    "handball",
+    "volleyball",
+    "lacrosse",
+    "table-tennis",
+    "darts",
+    "australian-football",
+    "esports"
+   ],
+   "competitions": [
+    "NBA"
+   ],
+   "data": [
+    "odds",
+    "markets"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "Cloudflare throttling per IP: /book, /price and /midpoint 1,500 requests per 10 s each; /books, /prices and /midpoints 500 per 10 s; 9,000 per 10 s across the API (docs.polymarket.com/api-reference/rate-limits). Order placement needs wallet credentials and is out of scope.",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "order-book",
+     "url": "https://clob.polymarket.com/book?token_id={tokenId}",
+     "format": "json",
+     "about": "Polymarket order book for one outcome token: every bid and ask price level with size, tick size and last trade price. Bids rise and asks fall through their lists, so the best bid and best ask are the last entries",
+     "cadence_s": 2,
+     "params": {
+      "tokenId": {
+       "type": "slug",
+       "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+       "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+      }
+     }
+    },
+    {
+     "name": "price",
+     "url": "https://clob.polymarket.com/price?token_id={tokenId}&side={side}",
+     "format": "json",
+     "about": "Best bid or best ask of one Polymarket outcome token, as a probability from 0 to 1: side BUY answers the best bid and SELL the best ask (the reverse of what Polymarket's docs say)",
+     "cadence_s": null,
+     "params": {
+      "tokenId": {
+       "type": "slug",
+       "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+       "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+      },
+      "side": {
+       "type": "enum",
+       "values": [
+        "BUY",
+        "SELL"
+       ],
+       "default": "BUY",
+       "example": "BUY",
+       "about": "BUY for the best bid, SELL for the best ask, as the API answered on 2026-12-15; the docs describe the reverse, so check against the order book if they disagree"
+      }
+     }
+    },
+    {
+     "name": "midpoint",
+     "url": "https://clob.polymarket.com/midpoint?token_id={tokenId}",
+     "format": "json",
+     "about": "Midpoint between the best bid and best ask of one Polymarket outcome token: the market's current implied probability",
+     "cadence_s": null,
+     "params": {
+      "tokenId": {
+       "type": "slug",
+       "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+       "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+      }
+     }
+    },
+    {
+     "name": "last-trade-price",
+     "url": "https://clob.polymarket.com/last-trade-price?token_id={tokenId}",
+     "format": "json",
+     "about": "Price and side of the last trade in one Polymarket outcome token",
+     "cadence_s": null,
+     "params": {
+      "tokenId": {
+       "type": "slug",
+       "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+       "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sx-bet-api",
+   "category": "prediction-markets-and-exchanges",
+   "name": "SX Bet API",
+   "operator": "SX Bet",
+   "homepage": "https://sx.bet",
+   "docs": "https://docs.sx.bet/api-reference/introduction",
+   "tier": "market",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "NBA"
+   ],
+   "data": [
+    "markets",
+    "schedule",
+    "odds"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "Public reads are limited per client IP at the edge (docs.sx.bet/developers/rate-limits, read 2026-12-15): /markets/*, /fixture/*, /leagues, /sports, /live-scores and /search share 500 requests per 60 s, /trades-v3/public allows 200 per 60 s, and all unauthenticated traffic shares one global bucket of 35,000 requests per 10 min. Over a limit the API answers 429 with Retry-After. Best odds and order-book snapshots need an SX Bet API key.",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "sports",
+     "url": "https://api.sx.bet/sports",
+     "format": "json",
+     "about": "Every sport on the SX Bet exchange with its id, for the markets endpoint",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "markets",
+     "url": "https://api.sx.bet/markets/active?sportIds={sportId}&onlyMainLine=true&pageSize={limit}",
+     "format": "json",
+     "about": "Active SX Bet markets in one sport, main lines only: each game's teams, league, market type, line, start time and whether it has volume, with the event id (sportXeventId) the trade tape takes",
+     "cadence_s": null,
+     "params": {
+      "sportId": {
+       "type": "int",
+       "example": "1",
+       "about": "Sport id from the sports endpoint; 1 is basketball"
+      },
+      "limit": {
+       "type": "int",
+       "default": "20",
+       "example": "3",
+       "about": "How many markets, up to 100"
+      }
+     }
+    },
+    {
+     "name": "trades",
+     "url": "https://api.sx.bet/trades-v3/public?eventId={eventId}&perPage={limit}",
+     "format": "json",
+     "about": "Recent bets matched on one SX Bet game, newest first: outcome, stake, implied odds and time",
+     "cadence_s": null,
+     "params": {
+      "eventId": {
+       "type": "slug",
+       "example": "L19767209",
+       "about": "Event id from the markets endpoint (sportXeventId), with its provider letter"
+      },
+      "limit": {
+       "type": "int",
+       "default": "20",
+       "example": "5",
+       "about": "How many trades, up to 100"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "espn-core-api",
+   "category": "multi-sport-aggregators",
+   "name": "ESPN core API",
+   "operator": "ESPN (The Walt Disney Company)",
+   "homepage": "https://www.espn.com",
+   "docs": null,
+   "tier": "editorial",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "all"
+   ],
+   "competitions": [
+    "NBA",
+    "NFL",
+    "MLB",
+    "NHL",
+    "WNBA",
+    "MLS",
+    "NCAA",
+    "Premier League"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "stats",
+    "play-by-play",
+    "odds",
+    "identity"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "league",
+     "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}",
+     "format": "json",
+     "about": "One ESPN league: name, abbreviation, the current season with its dates and season type, and links to its teams, events, groups (conferences and divisions), rankings and leaders",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "enum",
+       "values": [
+        "basketball",
+        "football",
+        "baseball",
+        "hockey",
+        "soccer"
+       ],
+       "example": "basketball",
+       "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+      },
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "wnba",
+        "mens-college-basketball",
+        "womens-college-basketball",
+        "nfl",
+        "college-football",
+        "mlb",
+        "nhl",
+        "eng.1",
+        "esp.1",
+        "ger.1",
+        "ita.1",
+        "fra.1",
+        "usa.1",
+        "uefa.champions"
+       ],
+       "example": "nba",
+       "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+      }
+     }
+    },
+    {
+     "name": "events",
+     "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events?dates={date}",
+     "format": "json",
+     "about": "Every game in one league on one date, as a list of ESPN event ids (links) to read with the event endpoint; NBA, NFL, MLB, NHL, college, WNBA, MLS, European soccer",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "enum",
+       "values": [
+        "basketball",
+        "football",
+        "baseball",
+        "hockey",
+        "soccer"
+       ],
+       "example": "basketball",
+       "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+      },
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "wnba",
+        "mens-college-basketball",
+        "womens-college-basketball",
+        "nfl",
+        "college-football",
+        "mlb",
+        "nhl",
+        "eng.1",
+        "esp.1",
+        "ger.1",
+        "ita.1",
+        "fra.1",
+        "usa.1",
+        "uefa.champions"
+       ],
+       "example": "nba",
+       "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+      },
+      "date": {
+       "type": "date",
+       "format": "YYYYMMDD",
+       "example": "2026-12-14",
+       "about": "The game day, US Eastern"
+      }
+     }
+    },
+    {
+     "name": "event",
+     "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{eventId}",
+     "format": "json",
+     "about": "One game in detail: name, start time, venue, the two competitors with home or away and winner, and links to score, status, odds and plays",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "enum",
+       "values": [
+        "basketball",
+        "football",
+        "baseball",
+        "hockey",
+        "soccer"
+       ],
+       "example": "basketball",
+       "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+      },
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "wnba",
+        "mens-college-basketball",
+        "womens-college-basketball",
+        "nfl",
+        "college-football",
+        "mlb",
+        "nhl",
+        "eng.1",
+        "esp.1",
+        "ger.1",
+        "ita.1",
+        "fra.1",
+        "usa.1",
+        "uefa.champions"
+       ],
+       "example": "nba",
+       "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+      },
+      "eventId": {
+       "type": "int",
+       "example": "401910104",
+       "about": "ESPN event (game) id, the number at the end of each items[].$ref from the events endpoint"
+      }
+     }
+    },
+    {
+     "name": "play-by-play",
+     "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{eventId}/competitions/{eventId}/plays?limit={limit}",
+     "format": "json",
+     "about": "Every play of one game in order: description, period, clock, scoring play, points and the running score",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "enum",
+       "values": [
+        "basketball",
+        "football",
+        "baseball",
+        "hockey",
+        "soccer"
+       ],
+       "example": "basketball",
+       "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+      },
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "wnba",
+        "mens-college-basketball",
+        "womens-college-basketball",
+        "nfl",
+        "college-football",
+        "mlb",
+        "nhl",
+        "eng.1",
+        "esp.1",
+        "ger.1",
+        "ita.1",
+        "fra.1",
+        "usa.1",
+        "uefa.champions"
+       ],
+       "example": "nba",
+       "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+      },
+      "eventId": {
+       "type": "int",
+       "example": "401910104",
+       "about": "ESPN event (game) id, the number at the end of each items[].$ref from the events endpoint"
+      },
+      "limit": {
+       "type": "int",
+       "example": "1000",
+       "default": "1000",
+       "about": "Plays per page; 1000 covers a whole game"
+      }
+     }
+    },
+    {
+     "name": "odds",
+     "url": "https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{eventId}/competitions/{eventId}/odds",
+     "format": "json",
+     "about": "Betting lines for one game from the providers ESPN shows: point spread, over/under total and moneyline for each team",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "enum",
+       "values": [
+        "basketball",
+        "football",
+        "baseball",
+        "hockey",
+        "soccer"
+       ],
+       "example": "basketball",
+       "about": "ESPN sport path, paired with league: basketball (nba, wnba, mens-college-basketball, womens-college-basketball), football (nfl, college-football), baseball (mlb), hockey (nhl), soccer (eng.1, esp.1, ger.1, ita.1, fra.1, usa.1, uefa.champions)"
+      },
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "wnba",
+        "mens-college-basketball",
+        "womens-college-basketball",
+        "nfl",
+        "college-football",
+        "mlb",
+        "nhl",
+        "eng.1",
+        "esp.1",
+        "ger.1",
+        "ita.1",
+        "fra.1",
+        "usa.1",
+        "uefa.champions"
+       ],
+       "example": "nba",
+       "about": "ESPN league path: eng.1 Premier League, esp.1 LaLiga, ger.1 Bundesliga, ita.1 Serie A, fra.1 Ligue 1, usa.1 MLS, uefa.champions Champions League; the others are the US leagues by name"
+      },
+      "eventId": {
+       "type": "int",
+       "example": "401910104",
+       "about": "ESPN event (game) id, the number at the end of each items[].$ref from the events endpoint"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "acb-site",
+   "category": "international-and-minor-leagues",
+   "name": "Liga ACB site",
+   "operator": "ACEB, S.A.U. (Asociación de Clubs de Baloncesto)",
+   "homepage": "https://acb.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "Liga Endesa (Liga ACB)"
+   ],
+   "data": [
+    "rankings",
+    "scores",
+    "schedule"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "Name acb.com (ACEB, S.A.U.) as the original source.",
+   "endpoints": [
+    {
+     "name": "standings",
+     "url": "https://acb.com/es/liga/clasificacion",
+     "format": "html",
+     "about": "Liga Endesa (Spain, Liga ACB) basketball standings: position, games, wins, losses, win percentage, points for and against, home and away records, each club's last and next game, in Spanish",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "games",
+     "url": "https://acb.com/es/liga/partidos",
+     "format": "html",
+     "about": "Liga Endesa (Spain, Liga ACB) basketball games of the current round: both clubs with their place and record, recent head-to-heads, status and the score once played, in Spanish; tip-off times (UTC) are only in the page data",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "b-league-site",
+   "category": "international-and-minor-leagues",
+   "name": "B.LEAGUE site",
+   "operator": "Japan Professional Basketball League (B.LEAGUE)",
+   "homepage": "https://www.bleague.jp",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "basketball"
+   ],
+   "competitions": [
+    "B.LEAGUE PREMIER",
+    "B.LEAGUE ONE",
+    "B.LEAGUE NEXT"
+   ],
+   "data": [
+    "schedule",
+    "scores",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "schedule",
+     "url": "https://www.bleague.jp/schedule/",
+     "format": "html",
+     "about": "B.LEAGUE (Japan) basketball games of the current game day: both clubs, tip-off time and arena, each with its ScheduleKey, in Japanese",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "standings",
+     "url": "https://www.bleague.jp/standings/",
+     "format": "html",
+     "about": "B.LEAGUE PREMIER (Japan) basketball standings by East and West conference: wins, losses, win percentage, games behind, points for and against, home and away records, streak, in Japanese",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "polymarket-gamma-api",
+   "category": "prediction-markets-and-exchanges",
+   "name": "Polymarket Gamma API (events, markets, sports metadata)",
+   "operator": "Polymarket",
+   "homepage": "https://polymarket.com",
+   "docs": "https://docs.polymarket.com/api-reference/introduction",
+   "tier": "market",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey",
+    "soccer",
+    "tennis",
+    "cricket",
+    "rugby-union",
+    "golf",
+    "motorsport",
+    "boxing",
+    "handball",
+    "volleyball",
+    "lacrosse",
+    "table-tennis",
+    "darts",
+    "australian-football",
+    "esports"
+   ],
+   "competitions": [
+    "NBA",
+    "UFL",
+    "college football",
+    "EuroLeague",
+    "AHL",
+    "La Liga",
+    "Bundesliga",
+    "Copa del Rey",
+    "ATP",
+    "WTA",
+    "Wimbledon",
+    "Davis Cup",
+    "Formula 1",
+    "NASCAR",
+    "IndyCar",
+    "MotoGP",
+    "IPL",
+    "LPGA",
+    "DP World Tour",
+    "Counter-Strike 2",
+    "Dota 2",
+    "League of Legends",
+    "Valorant"
+   ],
+   "data": [
+    "markets",
+    "odds",
+    "live",
+    "scores",
+    "schedule",
+    "identity",
+    "search"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "Cloudflare throttling per IP (requests are delayed, not rejected): 4,000 requests per 10 s across the API, /events 500 per 10 s, /markets 300 per 10 s, /markets plus /events listings 900 per 10 s, /public-search 350 per 10 s, /tags 200 per 10 s (docs.polymarket.com/api-reference/rate-limits).",
+   "latency_s": 61,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "events",
+     "url": "https://gamma-api.polymarket.com/events?tag_slug={tag}&closed=false&active=true&limit={limit}&order=volume24hr&ascending=false",
+     "format": "json",
+     "about": "Open Polymarket events under one tag (a league such as nba or nfl, or sports for all), busiest first: each game or futures event with its markets' outcome prices, best bid and ask, and for games the live score and period",
+     "cadence_s": 60,
+     "params": {
+      "tag": {
+       "type": "slug",
+       "example": "nba",
+       "about": "Polymarket tag slug: a league such as nba or nfl, or sports for every sport"
+      },
+      "limit": {
+       "type": "int",
+       "default": "3",
+       "example": "3",
+       "about": "How many events. Keep it low: one game with its prop markets runs to about 2 MB"
+      }
+     }
+    },
+    {
+     "name": "event",
+     "url": "https://gamma-api.polymarket.com/events/slug/{slug}",
+     "format": "json",
+     "about": "One Polymarket event by slug (a game or a futures question) with every market on it: outcomes, prices, best bid and ask, volume, and for games the score, period and teams",
+     "cadence_s": null,
+     "params": {
+      "slug": {
+       "type": "slug",
+       "example": "nba-sas-cle-2026-12-15",
+       "about": "Event slug from the events or search endpoint (slug)"
+      }
+     }
+    },
+    {
+     "name": "market",
+     "url": "https://gamma-api.polymarket.com/markets/slug/{slug}",
+     "format": "json",
+     "about": "One Polymarket market by slug: question, outcomes, outcome prices, best bid and ask, last trade price, volume and the order-book token ids",
+     "cadence_s": null,
+     "params": {
+      "slug": {
+       "type": "slug",
+       "example": "nba-sas-cle-2026-12-15",
+       "about": "Market slug from an event's markets (markets[].slug); a game's moneyline market shares the event's slug"
+      }
+     }
+    },
+    {
+     "name": "search",
+     "url": "https://gamma-api.polymarket.com/public-search?q={query}&events_status=active",
+     "format": "json",
+     "about": "Search open Polymarket events and markets by words, such as a team, player or league name (closed events are left out)",
+     "cadence_s": null,
+     "params": {
+      "query": {
+       "type": "text",
+       "example": "Spurs Cavaliers",
+       "about": "Words to search for"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "polymarket-data-api",
+   "category": "prediction-markets-and-exchanges",
+   "name": "Polymarket Data API v2 (trades, price history, open interest)",
+   "operator": "Polymarket",
+   "homepage": "https://polymarket.com",
+   "docs": "https://docs.polymarket.com/api-reference/data-api/overview",
+   "tier": "market",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey",
+    "soccer",
+    "tennis",
+    "cricket",
+    "rugby-union",
+    "golf",
+    "motorsport",
+    "boxing",
+    "handball",
+    "volleyball",
+    "lacrosse",
+    "table-tennis",
+    "darts",
+    "australian-football",
+    "esports"
+   ],
+   "competitions": [],
+   "data": [
+    "markets",
+    "odds",
+    "history"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "Cloudflare throttling per IP: 800 requests per 10 s across /v2, /v2/trades 300 per 10 s, /v2/prices-history 200 per 10 s, /v2/status 100 per 10 s (docs.polymarket.com/api-reference/rate-limits). A market filter takes at most 20 condition ids.",
+   "latency_s": 2,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "trades",
+     "url": "https://data-api.polymarket.com/v2/trades?event_id={eventId}&limit={limit}",
+     "format": "json",
+     "about": "Recent trades on every market of one Polymarket event (a game or futures question), newest first: outcome, side, price and size",
+     "cadence_s": 5,
+     "params": {
+      "eventId": {
+       "type": "int",
+       "example": "1488169",
+       "about": "Polymarket event id from polymarket-gamma-api (id of a game or futures event)"
+      },
+      "limit": {
+       "type": "int",
+       "default": "20",
+       "example": "5",
+       "about": "How many trades, up to 1000"
+      }
+     }
+    },
+    {
+     "name": "price-history",
+     "url": "https://data-api.polymarket.com/v2/prices-history?token_id={tokenId}&interval={interval}",
+     "format": "json",
+     "about": "Price history of one Polymarket outcome token over a window (last hour to whole life): how the odds moved",
+     "cadence_s": null,
+     "params": {
+      "tokenId": {
+       "type": "slug",
+       "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+       "about": "Outcome token id from a market's clobTokenIds in polymarket-gamma-api"
+      },
+      "interval": {
+       "type": "enum",
+       "values": [
+        "1h",
+        "6h",
+        "1d",
+        "1w",
+        "1m",
+        "max"
+       ],
+       "default": "1d",
+       "example": "1d",
+       "about": "Window back from now: 1m is one month, max the market's whole life"
+      }
+     }
+    },
+    {
+     "name": "live-volume",
+     "url": "https://data-api.polymarket.com/v2/live-volume?event_id={eventId}",
+     "format": "json",
+     "about": "Traded volume on each market of one Polymarket event, largest first, with the event total",
+     "cadence_s": null,
+     "params": {
+      "eventId": {
+       "type": "int",
+       "example": "1488169",
+       "about": "Polymarket event id from polymarket-gamma-api (id of a game or futures event)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "gemini-predictions-api",
+   "category": "prediction-markets-and-exchanges",
+   "name": "Gemini Predictions market data API",
+   "operator": "Gemini Titan, LLC (Gemini)",
+   "homepage": "https://www.gemini.com/predictions",
+   "docs": "https://developer.gemini.com/prediction-markets/market-data",
+   "tier": "market",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey",
+    "soccer",
+    "tennis",
+    "golf",
+    "cricket",
+    "mma",
+    "boxing",
+    "motorsport",
+    "esports",
+    "darts",
+    "rugby-union",
+    "australian-football",
+    "lacrosse",
+    "athletics",
+    "cycling",
+    "chess",
+    "sailing"
+   ],
+   "competitions": [
+    "NBA",
+    "NCAA men's basketball",
+    "NHL",
+    "EPL",
+    "NFL",
+    "MLB"
+   ],
+   "data": [
+    "markets",
+    "odds",
+    "live",
+    "schedule"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "none stated for the public market-data routes in the pages read; trading, positions and account streams need an account and an API key",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "sports-events",
+     "url": "https://api.gemini.com/v1/prediction-markets/events?status=active&sport={sport}&limit={limit}",
+     "format": "json",
+     "about": "Open sports prediction markets on Gemini for one sport: every game event with title, start time, live flag, contracts and their best bid, best ask and last price (0 to 1, the implied probability), plus child spread, total and player-prop events",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "enum",
+       "values": [
+        "american_football",
+        "athletics",
+        "australian_rules_football",
+        "baseball",
+        "basketball",
+        "boxing",
+        "chess",
+        "cricket",
+        "cycling",
+        "darts",
+        "esports",
+        "golf",
+        "hockey",
+        "lacrosse",
+        "mixed_martial_arts",
+        "motorsports",
+        "rugby",
+        "sailing",
+        "soccer",
+        "tennis"
+       ],
+       "example": "basketball",
+       "about": "Gemini's sport classification (sportsMarket.sport): hockey is ice hockey, rugby covers both codes, american_football covers the NFL and college football"
+      },
+      "limit": {
+       "type": "int",
+       "example": "5",
+       "default": "10",
+       "about": "Events per page, up to 500; each game event carries its child markets, so a page of 10 can run to a megabyte"
+      }
+     }
+    },
+    {
+     "name": "search-events",
+     "url": "https://api.gemini.com/v1/prediction-markets/events?status=active&search={query}&limit={limit}",
+     "format": "json",
+     "about": "Open Gemini prediction markets whose title matches words: game titles name the teams by city (San Antonio vs Cleveland), so search a city, player or event name, with current contract prices",
+     "cadence_s": null,
+     "params": {
+      "query": {
+       "type": "text",
+       "example": "Cleveland",
+       "about": "Words to find in event titles, such as a team's city"
+      },
+      "limit": {
+       "type": "int",
+       "example": "3",
+       "default": "5",
+       "about": "Events per page; each game event carries its child markets, so keep it small"
+      }
+     }
+    },
+    {
+     "name": "event",
+     "url": "https://api.gemini.com/v1/prediction-markets/events/{eventTicker}",
+     "format": "json",
+     "about": "One Gemini prediction market event in full: its contracts with best bid, best ask and last trade price, order-book depth where present, sportsMarket classification, and child events for one game",
+     "cadence_s": null,
+     "params": {
+      "eventTicker": {
+       "type": "slug",
+       "example": "NBA-2612160100-SAS-CLE-M",
+       "about": "Event ticker from sports-events (data[].ticker), such as NBA-2612160100-SAS-CLE-M for a game's moneyline"
+      }
+     }
+    },
+    {
+     "name": "recently-settled",
+     "url": "https://api.gemini.com/v1/prediction-markets/events/recently-settled?category=Sports&limit={limit}",
+     "format": "json",
+     "about": "Gemini sports prediction markets settled in the last 24 hours, every sport, most recently settled first (parlay combos included), each contract with its resolutionSide (yes or no): game results as the markets resolved them",
+     "cadence_s": null,
+     "params": {
+      "limit": {
+       "type": "int",
+       "example": "3",
+       "default": "20"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "draftkings-network-betting-splits",
+   "category": "odds-and-sportsbooks",
+   "name": "DraftKings Network betting splits",
+   "operator": "DraftKings Inc.",
+   "homepage": "https://dknetwork.draftkings.com",
+   "docs": null,
+   "tier": "market",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey",
+    "soccer",
+    "mma"
+   ],
+   "competitions": [
+    "NFL",
+    "NBA",
+    "NHL",
+    "MLB",
+    "WNBA",
+    "UFC",
+    "UFL",
+    "NCAA Football",
+    "NCAA Basketball",
+    "NCAA Women's Basketball",
+    "NCAA Baseball",
+    "NCAA Ice Hockey",
+    "Premier League",
+    "UEFA Champions League",
+    "UEFA Europa League",
+    "MLS"
+   ],
+   "data": [
+    "odds",
+    "markets"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "betting-splits",
+     "url": "https://dknetwork.draftkings.com/draftkings-sportsbook-betting-splits/?tb_eg={eventGroup}&tb_edate={dates}&tb_emt=0&tb_page={page}",
+     "format": "html",
+     "about": "DraftKings Sportsbook betting splits for one league: each game's moneyline, spread and total with the current price and each side's share of handle (money) and of bets, and on some league pages (the NFL's) how the line and the splits have moved since a stated time",
+     "cadence_s": null,
+     "params": {
+      "eventGroup": {
+       "type": "enum",
+       "values": [
+        "88808",
+        "42648",
+        "42133",
+        "84240",
+        "94682",
+        "9034",
+        "212333",
+        "87637",
+        "92483",
+        "36647",
+        "41151",
+        "84813",
+        "40253",
+        "40685",
+        "41410",
+        "89345"
+       ],
+       "example": "42648",
+       "about": "DraftKings league id: 88808 NFL, 42648 NBA, 42133 NHL, 84240 MLB, 94682 WNBA, 9034 UFC, 212333 UFL, 87637 NCAA football, 92483 NCAA men's basketball, 36647 NCAA women's basketball, 41151 NCAA baseball, 84813 NCAA ice hockey, 40253 English Premier League, 40685 UEFA Champions League, 41410 UEFA Europa League, 89345 MLS"
+      },
+      "dates": {
+       "type": "enum",
+       "values": [
+        "today",
+        "tomorrow",
+        "n7days",
+        "n30days"
+       ],
+       "default": "n7days",
+       "example": "n7days",
+       "about": "Which games: today, tomorrow, the next 7 days or the next 30 days"
+      },
+      "page": {
+       "type": "int",
+       "default": "1",
+       "example": "1",
+       "about": "Page of results, ten games to a page"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "kambi-offering-api",
+   "category": "odds-and-sportsbooks",
+   "name": "Kambi offering API (Unibet instance)",
+   "operator": "Kambi Group plc",
+   "homepage": "https://www.kambi.com",
+   "docs": null,
+   "tier": "market",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "all"
+   ],
+   "competitions": [
+    "NFL",
+    "Premier League"
+   ],
+   "data": [
+    "odds",
+    "markets",
+    "schedule"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "league-odds",
+     "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/{sport}/{league}.json?lang=en_GB&market=GB",
+     "format": "json",
+     "about": "Kambi's Unibet book for one league: games with start time and state, and the main bet offer (moneyline) in decimal, fractional and American odds",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "slug",
+       "example": "american_football",
+       "about": "Kambi's sport key, lower case with underscores, such as american_football"
+      },
+      "league": {
+       "type": "slug",
+       "example": "nfl",
+       "about": "Kambi's league key under the sport, such as nfl"
+      }
+     }
+    },
+    {
+     "name": "competition-odds",
+     "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/{sport}/{region}/{competition}.json?lang=en_GB&market=GB",
+     "format": "json",
+     "about": "Kambi's Unibet book for one soccer league or other competition filed under a country, such as the Premier League: matches with start time and full-time result (1X2) prices in decimal, fractional and American odds",
+     "cadence_s": null,
+     "params": {
+      "sport": {
+       "type": "slug",
+       "example": "football",
+       "about": "Kambi's sport key: football is soccer"
+      },
+      "region": {
+       "type": "slug",
+       "example": "england",
+       "about": "Kambi's country key, lower case with underscores, such as england"
+      },
+      "competition": {
+       "type": "slug",
+       "example": "premier_league",
+       "about": "Kambi's competition key under the country, such as premier_league"
+      }
+     }
+    },
+    {
+     "name": "event-odds",
+     "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/betoffer/event/{eventId}.json?lang=en_GB&market=GB",
+     "format": "json",
+     "about": "Every bet offer Kambi's Unibet book has on one game: moneyline, handicaps, totals and player props, each outcome in decimal, fractional and American odds",
+     "cadence_s": null,
+     "params": {
+      "eventId": {
+       "type": "int",
+       "example": "1028825060",
+       "about": "Event id from league-odds or competition-odds (events[].event.id)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "openf1",
+   "category": "motorsport-and-racing",
+   "name": "OpenF1",
+   "operator": "OpenF1 (community project, unofficial)",
+   "homepage": "https://openf1.org",
+   "docs": "https://openf1.org/docs/",
+   "tier": "community",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "motorsport"
+   ],
+   "competitions": [
+    "Formula 1"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "stats",
+    "history",
+    "play-by-play",
+    "rankings",
+    "weather"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "Free tier: up to 3 requests per second and 30 per minute, no login, every session from 2023 on. Data counts as live, and is closed to the free tier, from 30 minutes before a session starts until 30 minutes after it ends; live access is the paid sponsor tier (EUR 9.90 a month, see openf1-live).",
+   "latency_s": 1800,
+   "crawl_delay_s": null,
+   "attribution": "Not required; the FAQ says a link back to openf1.org is appreciated. CC BY-NC-SA 4.0 asks for credit and share-alike.",
+   "endpoints": [
+    {
+     "name": "sessions",
+     "url": "https://api.openf1.org/v1/sessions?year={year}&session_name={sessionName}",
+     "format": "json",
+     "about": "Formula 1 sessions of one season, 2023 on (races by default, or qualifying, sprint or a practice): session key, meeting key, circuit, country, start and end time. The session key is what every other OpenF1 endpoint asks for",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2026",
+       "about": "Season, 2023 or later"
+      },
+      "sessionName": {
+       "type": "enum",
+       "values": [
+        "Race",
+        "Qualifying",
+        "Sprint",
+        "Sprint Qualifying",
+        "Practice 1",
+        "Practice 2",
+        "Practice 3"
+       ],
+       "default": "Race",
+       "example": "Race"
+      }
+     }
+    },
+    {
+     "name": "session-result",
+     "url": "https://api.openf1.org/v1/session_result?session_key={sessionKey}",
+     "format": "json",
+     "about": "Final classification of one Formula 1 session (race, sprint, qualifying or practice): position, driver number, laps, time or gap to the winner, points, and whether the driver did not finish, start or qualify",
+     "cadence_s": null,
+     "params": {
+      "sessionKey": {
+       "type": "slug",
+       "example": "11234",
+       "about": "session_key from the sessions endpoint, or latest for the most recent session"
+      }
+     }
+    },
+    {
+     "name": "race-control",
+     "url": "https://api.openf1.org/v1/race_control?session_key={sessionKey}",
+     "format": "json",
+     "about": "Race control messages of one Formula 1 session in order: flags, safety car and virtual safety car, penalties, investigations, track limits, with lap and time",
+     "cadence_s": null,
+     "params": {
+      "sessionKey": {
+       "type": "slug",
+       "example": "11234",
+       "about": "session_key from the sessions endpoint, or latest for the most recent session"
+      }
+     }
+    },
+    {
+     "name": "drivers-championship",
+     "url": "https://api.openf1.org/v1/championship_drivers?session_key={sessionKey}",
+     "format": "json",
+     "about": "Formula 1 drivers' championship after one race (OpenF1 beta): each driver's position and points before and after that race. Race sessions only",
+     "cadence_s": null,
+     "params": {
+      "sessionKey": {
+       "type": "slug",
+       "example": "11234",
+       "about": "session_key of a race from the sessions endpoint, or latest"
+      }
+     }
+    },
+    {
+     "name": "laps",
+     "url": "https://api.openf1.org/v1/laps?session_key={sessionKey}&driver_number={driverNumber}",
+     "format": "json",
+     "about": "Every lap one driver drove in one Formula 1 session: lap time, the three sector times, speed-trap speeds, and whether it was a pit-out lap",
+     "cadence_s": null,
+     "params": {
+      "sessionKey": {
+       "type": "slug",
+       "example": "11234",
+       "about": "session_key from the sessions endpoint, or latest for the most recent session"
+      },
+      "driverNumber": {
+       "type": "int",
+       "example": "63",
+       "about": "The driver's race number, as in session-result (driver_number)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "jolpica-f1",
+   "category": "motorsport-and-racing",
+   "name": "Jolpica F1 (Ergast successor)",
+   "operator": "Jolpica (volunteer project)",
+   "homepage": "https://github.com/jolpica/jolpica-f1",
+   "docs": "https://github.com/jolpica/jolpica-f1/tree/main/docs",
+   "tier": "community",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "motorsport"
+   ],
+   "competitions": [
+    "Formula 1"
+   ],
+   "data": [
+    "schedule",
+    "scores",
+    "stats",
+    "history",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "Unauthenticated: burst 4 requests/s, sustained 500 requests/hour, HTTP 429 with Retry-After. The rate-limit doc says these will decrease once API tokens arrive.",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "Required by CC BY-NC-SA 4.0: credit Jolpica-F1 and name the licence.",
+   "endpoints": [
+    {
+     "name": "last-race-results",
+     "url": "https://api.jolpi.ca/ergast/f1/current/last/results.json",
+     "format": "json",
+     "about": "Full classification of the most recent Formula 1 Grand Prix: position, driver, team, grid, laps, time or status, points and fastest lap",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "race-results",
+     "url": "https://api.jolpi.ca/ergast/f1/{season}/{round}/results.json",
+     "format": "json",
+     "about": "Full classification of one Formula 1 Grand Prix, any season since 1950: position, driver, team, grid, laps, time or status, points and fastest lap",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "slug",
+       "example": "2026",
+       "about": "A year from 1950 on, or current"
+      },
+      "round": {
+       "type": "slug",
+       "example": "23",
+       "about": "Round number within the season (schedule gives each race's round), or last"
+      }
+     }
+    },
+    {
+     "name": "schedule",
+     "url": "https://api.jolpi.ca/ergast/f1/{season}/races.json",
+     "format": "json",
+     "about": "The Formula 1 calendar of one season: every round with Grand Prix name, circuit, country, race date and time, and practice, qualifying and sprint times",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "slug",
+       "example": "2026",
+       "about": "A year from 1950 on, or current"
+      }
+     }
+    },
+    {
+     "name": "driver-standings",
+     "url": "https://api.jolpi.ca/ergast/f1/{season}/driverstandings.json",
+     "format": "json",
+     "about": "Formula 1 drivers' championship standings for one season (after its last race so far): position, driver, team, points and wins",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "slug",
+       "example": "2026",
+       "about": "A year from 1950 on, or current"
+      }
+     }
+    },
+    {
+     "name": "constructor-standings",
+     "url": "https://api.jolpi.ca/ergast/f1/{season}/constructorstandings.json",
+     "format": "json",
+     "about": "Formula 1 constructors' (teams') championship standings for one season: position, team, points and wins",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "slug",
+       "example": "2026",
+       "about": "A year from 1958 on, or current"
+      }
+     }
+    },
+    {
+     "name": "driver-season-results",
+     "url": "https://api.jolpi.ca/ergast/f1/{season}/drivers/{driverId}/results.json",
+     "format": "json",
+     "about": "Every race result of one Formula 1 driver in one season: round, Grand Prix, grid, finishing position, laps, time or status and points",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "slug",
+       "example": "2026",
+       "about": "A year from 1950 on, or current"
+      },
+      "driverId": {
+       "type": "slug",
+       "example": "russell",
+       "about": "Driver id as in results and standings (Driver.driverId), such as russell or max_verstappen"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fia-documents",
+   "category": "motorsport-and-racing",
+   "name": "FIA event documents",
+   "operator": "Federation Internationale de l'Automobile",
+   "homepage": "https://www.fia.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "motorsport"
+   ],
+   "competitions": [
+    "Formula 1"
+   ],
+   "data": [
+    "officials",
+    "scores"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": 10,
+   "attribution": "Name fia.com and the FIA document as the source.",
+   "endpoints": [
+    {
+     "name": "f1-documents",
+     "url": "https://www.fia.com/documents/championships/fia-formula-one-world-championship-14",
+     "format": "html",
+     "about": "FIA Formula 1 documents for the latest Grand Prix: stewards' summonses and decisions, infringements, classifications, scrutineering and race director's notes, as links to PDFs with their publication times",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "nascar-cf-feeds",
+   "category": "motorsport-and-racing",
+   "name": "NASCAR cacher and live feeds",
+   "operator": "NASCAR",
+   "homepage": "https://www.nascar.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "motorsport"
+   ],
+   "competitions": [
+    "NASCAR Cup Series",
+    "NASCAR O'Reilly Auto Parts Series (formerly Xfinity Series)",
+    "NASCAR Craftsman Truck Series"
+   ],
+   "data": [
+    "live",
+    "play-by-play",
+    "schedule",
+    "scores",
+    "stats",
+    "history"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": 31,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "race-list",
+     "url": "https://cf.nascar.com/cacher/{year}/race_list_basic.json",
+     "format": "json",
+     "about": "Every NASCAR Cup, O'Reilly Auto Parts (formerly Xfinity) and Craftsman Truck Series race of one season (series_1, series_2, series_3): race id, name, track, date and, once run, the winner, lead changes, cautions and margin of victory",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2026"
+      }
+     }
+    },
+    {
+     "name": "live-feed",
+     "url": "https://cf.nascar.com/live/feeds/live-feed.json",
+     "format": "json",
+     "about": "The NASCAR national-series race on track now: running order with each car's position, laps, gap, last and best lap and pit stops, plus flag state and laps to go. Idle between races (race_id -1, no vehicles)",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "weekend-feed",
+     "url": "https://cf.nascar.com/cacher/{year}/{seriesId}/{raceId}/weekend-feed.json",
+     "format": "json",
+     "about": "One NASCAR race weekend in detail: practice, qualifying and race results, stage results, leaders and cautions",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2026"
+      },
+      "seriesId": {
+       "type": "enum",
+       "values": [
+        "1",
+        "2",
+        "3"
+       ],
+       "example": "1",
+       "about": "1 Cup Series, 2 O'Reilly Auto Parts (formerly Xfinity) Series, 3 Craftsman Truck Series"
+      },
+      "raceId": {
+       "type": "int",
+       "example": "5593",
+       "about": "race_id from race-list (series_N[].race_id)"
+      }
+     }
+    },
+    {
+     "name": "lap-times",
+     "url": "https://cf.nascar.com/cacher/{year}/{seriesId}/{raceId}/lap-times.json",
+     "format": "json",
+     "about": "Lap-by-lap times and running positions of every car in one NASCAR race",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2026"
+      },
+      "seriesId": {
+       "type": "enum",
+       "values": [
+        "1",
+        "2",
+        "3"
+       ],
+       "example": "1",
+       "about": "1 Cup Series, 2 O'Reilly Auto Parts (formerly Xfinity) Series, 3 Craftsman Truck Series"
+      },
+      "raceId": {
+       "type": "int",
+       "example": "5593",
+       "about": "race_id from race-list (series_N[].race_id)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "imsa-alkamel-results",
+   "category": "motorsport-and-racing",
+   "name": "IMSA timing results",
+   "operator": "International Motor Sports Association (IMSA), published by its timing provider Al Kamel Systems",
+   "homepage": "https://imsa.results.alkamelcloud.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "motorsport"
+   ],
+   "competitions": [
+    "IMSA WeatherTech SportsCar Championship"
+   ],
+   "data": [
+    "scores",
+    "stats",
+    "history",
+    "play-by-play",
+    "weather"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": 250,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "index",
+     "url": "https://imsa.results.alkamelcloud.com/",
+     "format": "html",
+     "about": "IMSA's official results archive (WeatherTech SportsCar Championship and support series): the seasons from 2016 on and the latest event's sessions, with links to each session's results, results by class, sector times, time cards and weather files",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "dtm",
+   "category": "motorsport-and-racing",
+   "name": "DTM results and standings (api.dtm.com)",
+   "operator": "ADAC (DTM)",
+   "homepage": "https://www.dtm.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "motorsport"
+   ],
+   "competitions": [
+    "DTM"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "rankings",
+    "stats"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published; responses carry cache-control max-age=120",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "standings",
+     "url": "https://api.dtm.com/data?query=wigeStandings&raceSeries=DTM&startDate={year}-01-01&endDate={year}-12-31&lang=en",
+     "format": "json",
+     "about": "DTM championship standings for one season: drivers, teams and manufacturers with position, total points and points per race; the table is a JSON string in wigeStandingses[].jsonText",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2026",
+       "about": "Season"
+      }
+     }
+    },
+    {
+     "name": "results",
+     "url": "https://api.dtm.com/data?query=wigeResults&raceSeries=DTM&startDate={from}&endDate={to}&lang=en",
+     "format": "json",
+     "about": "Classification of every DTM session (practice, qualifying, races) at events between two dates: position, number, driver, team, car, laps, time, gap, best lap and sectors; each session is a JSON string in wigeResultses[].jsonText",
+     "cadence_s": null,
+     "params": {
+      "from": {
+       "type": "date",
+       "example": "2026-10-09",
+       "about": "First day, such as an event's Friday"
+      },
+      "to": {
+       "type": "date",
+       "example": "2026-10-11",
+       "about": "Last day; a whole season is YYYY-01-01 to YYYY-12-31 (about 600 KB)"
+      }
+     }
+    },
+    {
+     "name": "events",
+     "url": "https://api.dtm.com/data?query=events&lang=en",
+     "format": "json",
+     "about": "DTM event calendar, every event since 2022: name, slug, track, country, start and end times and whether it has ended",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "pdc-darts",
+   "category": "individual-sports",
+   "name": "PDC",
+   "operator": "Professional Darts Corporation",
+   "homepage": "https://www.pdc.tv",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "darts"
+   ],
+   "competitions": [
+    "PDC World Championship",
+    "Premier League Darts",
+    "Players Championship",
+    "PDC Order of Merit"
+   ],
+   "data": [
+    "rankings",
+    "identity",
+    "stats"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "order-of-merit",
+     "url": "https://participants.darts.web.gc.pdcservices.co.uk/v2/?page.size=128&filter=isCurrentTourCardHolder:eq:1",
+     "format": "json",
+     "about": "The 128 PDC tour card holders with their PDC Order of Merit rank (the darts world ranking), two-year ranking prize money, total prize money, nickname, birth date and country",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "player",
+     "url": "https://participants.darts.web.gc.pdcservices.co.uk/v2/{playerId}",
+     "format": "json",
+     "about": "One PDC darts player: name, nickname, birth date, country, Order of Merit rank, ranking and total prize money, tour card years",
+     "cadence_s": null,
+     "params": {
+      "playerId": {
+       "type": "int",
+       "example": "40676",
+       "about": "PDC participant id, as in order-of-merit (data[].id); 40676 is Luke Littler"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "wtt",
+   "category": "individual-sports",
+   "name": "World Table Tennis",
+   "operator": "World Table Tennis",
+   "homepage": "https://www.worldtabletennis.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "table-tennis"
+   ],
+   "competitions": [
+    "WTT Finals",
+    "WTT Grand Smash",
+    "WTT Champions",
+    "WTT Contender",
+    "WTT Feeder"
+   ],
+   "data": [
+    "schedule"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "events",
+     "url": "https://wtt-web-frontdoor-cthahjeqhbh6aqe3.a01.azurefd.net/websitestaticapifiles/general/wtt_all_events_only_name.json",
+     "format": "json",
+     "about": "Every World Table Tennis and ITTF table tennis event from 2021 to the published calendar (WTT Finals, Grand Smash, Champions, Contender, Feeder, ITTF World Championships and World Cup, youth events): event id, name with its dates, and venue",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "premier-league-pulselive",
+   "category": "soccer",
+   "name": "Premier League match API (Pulselive)",
+   "operator": "Premier League",
+   "homepage": "https://www.premierleague.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "soccer"
+   ],
+   "competitions": [
+    "Premier League"
+   ],
+   "data": [
+    "live",
+    "scores",
+    "schedule",
+    "history",
+    "rankings",
+    "venues",
+    "officials"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "None published. Responses carried cache-control max-age=5 (current API) and max-age=30 (older API).",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "Credit the Premier League as the source and give the address www.premierleague.com",
+   "endpoints": [
+    {
+     "name": "season-matches",
+     "url": "https://sdp-prem-prod.premier-league-prod.pulselive.com/api/v2/matches?competition=8&season={season}&_limit={limit}",
+     "format": "json",
+     "about": "Premier League matches of one season in kickoff order: kickoff time, matchweek, period, clock, half-time and full-time score, ground",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "year",
+       "default": "2026",
+       "example": "2026",
+       "about": "The year the season starts: 2026 is 2026/27"
+      },
+      "limit": {
+       "type": "int",
+       "default": "20",
+       "example": "10",
+       "about": "How many matches, counted from the first match of the season (this endpoint takes no page token)"
+      }
+     }
+    },
+    {
+     "name": "matchweek",
+     "url": "https://sdp-prem-prod.premier-league-prod.pulselive.com/api/v2/matches?competition=8&season={season}&matchweek={matchweek}&_limit=20",
+     "format": "json",
+     "about": "Every Premier League match of one matchweek (round): kickoff, period, clock, half-time and full-time score, ground",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "year",
+       "default": "2026",
+       "example": "2026",
+       "about": "The year the season starts: 2026 is 2026/27"
+      },
+      "matchweek": {
+       "type": "int",
+       "example": "15",
+       "about": "Matchweek number, 1 to 38"
+      }
+     }
+    },
+    {
+     "name": "results",
+     "url": "https://footballapi.pulselive.com/football/fixtures?comps=1&pageSize={limit}&sort=desc&statuses=C&page={page}",
+     "format": "json",
+     "about": "The newest finished Premier League matches, latest first: final score, kickoff, matchweek, ground, attendance",
+     "cadence_s": null,
+     "params": {
+      "limit": {
+       "type": "int",
+       "default": "10",
+       "example": "5",
+       "about": "How many matches per page"
+      },
+      "page": {
+       "type": "int",
+       "default": "0",
+       "example": "0",
+       "about": "Page number, 0 for the newest; later pages go back through earlier seasons"
+      }
+     }
+    },
+    {
+     "name": "fixtures",
+     "url": "https://footballapi.pulselive.com/football/fixtures?comps=1&pageSize={limit}&sort=asc&statuses=U&page=0",
+     "format": "json",
+     "about": "The next scheduled Premier League matches, soonest first: kickoff time, teams, matchweek, ground",
+     "cadence_s": null,
+     "params": {
+      "limit": {
+       "type": "int",
+       "default": "10",
+       "example": "5",
+       "about": "How many matches"
+      }
+     }
+    },
+    {
+     "name": "standings",
+     "url": "https://footballapi.pulselive.com/football/standings?compSeasons={compSeason}&altIds=true&detail=2",
+     "format": "json",
+     "about": "The Premier League table for one season: position, played, won, drawn, lost, goals for and against, goal difference, points",
+     "cadence_s": null,
+     "params": {
+      "compSeason": {
+       "type": "int",
+       "default": "841",
+       "example": "841",
+       "about": "Premier League season id: 841 is 2026/27; results carry it as content[].gameweek.compSeason.id"
+      }
+     }
+    },
+    {
+     "name": "match",
+     "url": "https://footballapi.pulselive.com/football/fixtures/{fixtureId}?altIds=true",
+     "format": "json",
+     "about": "One Premier League match in detail: final and half-time score, clock, ground, attendance, match officials and both teams' line-ups",
+     "cadence_s": null,
+     "params": {
+      "fixtureId": {
+       "type": "int",
+       "example": "129068",
+       "about": "Match id from results or fixtures (content[].id)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fpl-api",
+   "category": "soccer",
+   "name": "Fantasy Premier League API",
+   "operator": "Premier League",
+   "homepage": "https://fantasy.premierleague.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "soccer"
+   ],
+   "competitions": [
+    "Premier League"
+   ],
+   "data": [
+    "live",
+    "scores",
+    "schedule",
+    "stats",
+    "injuries",
+    "identity"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "None published. The players file is served with cache-control max-age=300.",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "Credit the Premier League as the source and give the address www.premierleague.com",
+   "endpoints": [
+    {
+     "name": "bootstrap",
+     "url": "https://fantasy.premierleague.com/api/bootstrap-static/",
+     "format": "json",
+     "about": "Every Premier League player with club, position, fantasy price, availability status, injury or suspension news and chance of playing, plus season minutes, goals, assists and points; every club; every gameweek with its deadline. Large (about 1.8 MB)",
+     "cadence_s": 300,
+     "params": {}
+    },
+    {
+     "name": "fixtures",
+     "url": "https://fantasy.premierleague.com/api/fixtures/?event={gameweek}",
+     "format": "json",
+     "about": "Premier League matches of one gameweek: kickoff time, home and away club ids, score, started and finished flags, minutes played, and per-match goals, assists, cards, saves and bonus by player id",
+     "cadence_s": null,
+     "params": {
+      "gameweek": {
+       "type": "int",
+       "example": "15",
+       "about": "Gameweek number, 1 to 38 (events[].id in bootstrap; the current one has is_current true)"
+      }
+     }
+    },
+    {
+     "name": "gameweek-live",
+     "url": "https://fantasy.premierleague.com/api/event/{gameweek}/live/",
+     "format": "json",
+     "about": "Every Premier League player's numbers in one gameweek, updated while matches are played: minutes, goals, assists, expected goals and assists, clean sheets, saves, cards, bonus and fantasy points, by player id",
+     "cadence_s": null,
+     "params": {
+      "gameweek": {
+       "type": "int",
+       "example": "15",
+       "about": "Gameweek number, 1 to 38 (events[].id in bootstrap; the current one has is_current true)"
+      }
+     }
+    },
+    {
+     "name": "player",
+     "url": "https://fantasy.premierleague.com/api/element-summary/{playerId}/",
+     "format": "json",
+     "about": "One Premier League player's match-by-match numbers this season (minutes, goals, assists, expected goals, points, price), his coming fixtures with difficulty, and his totals for past seasons",
+     "cadence_s": null,
+     "params": {
+      "playerId": {
+       "type": "int",
+       "example": "166",
+       "about": "Player id from bootstrap (elements[].id) or from gameweek-live"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "premierinjuries",
+   "category": "soccer",
+   "name": "Premier Injuries",
+   "operator": "Premier Injuries",
+   "homepage": "https://www.premierinjuries.com",
+   "docs": null,
+   "tier": "editorial",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "soccer"
+   ],
+   "competitions": [
+    "Premier League"
+   ],
+   "data": [
+    "injuries"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "injury-table",
+     "url": "https://www.premierinjuries.com/injury-table.php",
+     "format": "html",
+     "about": "Premier League injuries and suspensions, club by club: player, injury or reason, latest detail (often a dated quote from the manager), expected return date, condition and status",
+     "cadence_s": null,
+     "params": {}
+    }
+   ]
+  },
+  {
+   "id": "rsssf",
+   "category": "soccer",
+   "name": "RSSSF archive",
+   "operator": "Rec.Sport.Soccer Statistics Foundation (RSSSF)",
+   "homepage": "https://www.rsssf.org",
+   "docs": null,
+   "tier": "community",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "soccer"
+   ],
+   "competitions": [
+    "Premier League",
+    "Championship",
+    "League One",
+    "League Two",
+    "National League",
+    "FA Cup",
+    "EFL Cup",
+    "Bundesliga",
+    "2. Bundesliga",
+    "3. Liga",
+    "DFB-Pokal",
+    "La Liga",
+    "Segunda División",
+    "Primera RFEF",
+    "Copa del Rey",
+    "Serie A",
+    "Serie B",
+    "Coppa Italia"
+   ],
+   "data": [
+    "history",
+    "scores",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "Acknowledge the page's author and RSSSF",
+   "endpoints": [
+    {
+     "name": "england-season",
+     "url": "https://www.rsssf.org/tablese/eng{year}.html",
+     "format": "html",
+     "about": "One season of English football as plain text: final tables of the Premier League, Championship, League One, League Two and National League, and FA Cup and League Cup results",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2026",
+       "about": "The year the season ends: 2026 is 2025/26"
+      }
+     }
+    },
+    {
+     "name": "germany-season",
+     "url": "https://www.rsssf.org/tablesd/duit{year}.html",
+     "format": "html",
+     "about": "One season of German football as plain text: Bundesliga and lower-division final tables and DFB-Pokal results",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2025",
+       "about": "The year the season ends: 2025 is 2024/25"
+      }
+     }
+    },
+    {
+     "name": "spain-season",
+     "url": "https://www.rsssf.org/tabless/span{year}.html",
+     "format": "html",
+     "about": "One season of Spanish football as plain text: La Liga and Segunda final tables and Copa del Rey results",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2025",
+       "about": "The year the season ends: 2025 is 2024/25"
+      }
+     }
+    },
+    {
+     "name": "italy-season",
+     "url": "https://www.rsssf.org/tablesi/ital{year}.html",
+     "format": "html",
+     "about": "One season of Italian football as plain text: Serie A and Serie B final tables and Coppa Italia results",
+     "cadence_s": null,
+     "params": {
+      "year": {
+       "type": "year",
+       "example": "2025",
+       "about": "The year the season ends: 2025 is 2024/25"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "spfl-site",
+   "category": "soccer",
+   "name": "SPFL official site",
+   "operator": "Scottish Professional Football League",
+   "homepage": "https://spfl.co.uk",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "soccer"
+   ],
+   "competitions": [
+    "Scottish Premiership",
+    "Scottish Championship",
+    "Scottish League One",
+    "Scottish League Two"
+   ],
+   "data": [
+    "rankings",
+    "scores",
+    "schedule"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "tables",
+     "url": "https://spfl.co.uk/league/{league}/table",
+     "format": "html",
+     "about": "All four Scottish league tables (Premiership, Championship, League One, League Two: position, team, played, goal difference, points), with one division's last three results and next three fixtures",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "premiership",
+        "championship",
+        "league-one",
+        "league-two"
+       ],
+       "default": "premiership",
+       "example": "championship",
+       "about": "The division whose latest results and next fixtures come with the tables; the four tables are the same on every page"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "statsbomb-open-data",
+   "category": "soccer",
+   "name": "StatsBomb Open Data",
+   "operator": "Hudl StatsBomb",
+   "homepage": "https://github.com/hudl/open-data",
+   "docs": "https://github.com/hudl/open-data",
+   "tier": "licensed",
+   "kind": "bulk",
+   "status": "verified",
+   "sports": [
+    "soccer"
+   ],
+   "competitions": [
+    "La Liga",
+    "Premier League",
+    "1. Bundesliga",
+    "Serie A",
+    "Ligue 1",
+    "Champions League",
+    "UEFA Europa League",
+    "Copa del Rey",
+    "FIFA World Cup",
+    "FIFA U20 World Cup",
+    "Women's World Cup",
+    "UEFA Euro",
+    "UEFA Women's Euro",
+    "Copa America",
+    "African Cup of Nations",
+    "FA Women's Super League",
+    "NWSL",
+    "Major League Soccer",
+    "North American League",
+    "Liga F",
+    "Frauen Bundesliga",
+    "Serie A Women",
+    "Indian Super league",
+    "Liga Profesional"
+   ],
+   "data": [
+    "play-by-play",
+    "stats",
+    "history"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "documented-api",
+   "limits": "none published beyond those of GitHub raw file hosting",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "State the data source as StatsBomb and use its logo",
+   "endpoints": [
+    {
+     "name": "competitions",
+     "url": "https://raw.githubusercontent.com/hudl/open-data/master/data/competitions.json",
+     "format": "json",
+     "about": "Every competition season in StatsBomb's free event data (World Cups, Euros, Champions League finals, past La Liga and Bundesliga seasons, women's leagues), with competition_id and season_id",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "matches",
+     "url": "https://raw.githubusercontent.com/hudl/open-data/master/data/matches/{competitionId}/{seasonId}.json",
+     "format": "json",
+     "about": "Every match StatsBomb released for one competition season: date, teams, score, stage, stadium, referee, managers and match_id",
+     "cadence_s": null,
+     "params": {
+      "competitionId": {
+       "type": "int",
+       "example": "43",
+       "about": "competition_id from the competitions endpoint (43 is the FIFA World Cup)"
+      },
+      "seasonId": {
+       "type": "int",
+       "example": "106",
+       "about": "season_id from the competitions endpoint (106 is 2022 for the World Cup)"
+      }
+     }
+    },
+    {
+     "name": "events",
+     "url": "https://raw.githubusercontent.com/hudl/open-data/master/data/events/{matchId}.json",
+     "format": "json",
+     "about": "Every on-ball event of one past match in order (passes, shots with expected goals, carries, pressures, tackles, fouls) with pitch coordinates, player and minute",
+     "cadence_s": null,
+     "params": {
+      "matchId": {
+       "type": "int",
+       "example": "3857276",
+       "about": "match_id from the matches endpoint (3857276 is Canada v Morocco at the 2022 World Cup)"
+      }
+     }
+    },
+    {
+     "name": "lineups",
+     "url": "https://raw.githubusercontent.com/hudl/open-data/master/data/lineups/{matchId}.json",
+     "format": "json",
+     "about": "Both teams' line-ups for one past match: players, shirt numbers, positions played with times, cards",
+     "cadence_s": null,
+     "params": {
+      "matchId": {
+       "type": "int",
+       "example": "3857276",
+       "about": "match_id from the matches endpoint (3857276 is Canada v Morocco at the 2022 World Cup)"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fide-ratings",
+   "category": "combat-and-esports",
+   "name": "FIDE rating lists",
+   "operator": "FIDE (International Chess Federation)",
+   "homepage": "https://ratings.fide.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "chess"
+   ],
+   "competitions": [
+    "FIDE-rated players worldwide"
+   ],
+   "data": [
+    "rankings",
+    "identity",
+    "history"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": 2678400,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "top-100",
+     "url": "https://ratings.fide.com/a_top.php?list={list}",
+     "format": "html",
+     "about": "FIDE's top 100 chess players by standard rating this month, overall or women: rank, name, federation, rating and birth year",
+     "cadence_s": null,
+     "params": {
+      "list": {
+       "type": "enum",
+       "values": [
+        "open",
+        "women"
+       ],
+       "default": "open",
+       "example": "open",
+       "about": "open for the overall list, women for the women's list"
+      }
+     }
+    },
+    {
+     "name": "player",
+     "url": "https://ratings.fide.com/profile/{fideId}",
+     "format": "html",
+     "about": "One FIDE-rated chess player: standard, rapid and blitz ratings, world and national rank, title, federation, birth year",
+     "cadence_s": null,
+     "params": {
+      "fideId": {
+       "type": "int",
+       "example": "1503014",
+       "about": "FIDE id, from the top-100 list (/profile/<fideId>) or a broadcast's player data; 1503014 is Magnus Carlsen"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "afl-api-v2",
+   "category": "cricket-rugby-and-commonwealth",
+   "name": "AFL match API (aflapi.afl.com.au)",
+   "operator": "Australian Football League",
+   "homepage": "https://www.afl.com.au",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "australian-football"
+   ],
+   "competitions": [
+    "Toyota AFL Premiership",
+    "NAB AFLW",
+    "VFL Premiership",
+    "VFLW",
+    "WAFL Premiership",
+    "SANFL Premiership",
+    "Talent League"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "history",
+    "venues",
+    "identity",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "competitions",
+     "url": "https://aflapi.afl.com.au/afl/v2/competitions?pageSize=50",
+     "format": "json",
+     "about": "Every competition on the AFL's own match API with its competitionId: 1 AFL Premiership, 3 AFLW, 7 VFL, 11 VFLW, 12 WAFL, 14 SANFL, Talent League and more",
+     "cadence_s": null,
+     "params": {}
+    },
+    {
+     "name": "seasons",
+     "url": "https://aflapi.afl.com.au/afl/v2/competitions/{competitionId}/compseasons",
+     "format": "json",
+     "about": "The ten most recent seasons of one AFL competition, newest first, each with the compSeasonId the round-matches and ladder endpoints need",
+     "cadence_s": null,
+     "params": {
+      "competitionId": {
+       "type": "int",
+       "example": "1",
+       "default": "1",
+       "about": "Competition id from the competitions endpoint: 1 AFL Premiership, 3 AFLW, 7 VFL, 11 VFLW"
+      }
+     }
+    },
+    {
+     "name": "round-matches",
+     "url": "https://aflapi.afl.com.au/afl/v2/matches?competitionId={competitionId}&compSeasonId={compSeasonId}&roundNumber={round}&pageSize=50",
+     "format": "json",
+     "about": "AFL fixture and results for one round of one season: teams, goals, behinds and total score, venue, start time (UTC) and match status",
+     "cadence_s": 60,
+     "params": {
+      "competitionId": {
+       "type": "int",
+       "example": "1",
+       "default": "1",
+       "about": "Competition id from the competitions endpoint: 1 AFL Premiership, 3 AFLW"
+      },
+      "compSeasonId": {
+       "type": "int",
+       "example": "85",
+       "about": "Season id from the seasons endpoint (compSeasons[].id): 85 is the 2026 AFL Premiership, 102 the 2027"
+      },
+      "round": {
+       "type": "int",
+       "example": "1",
+       "about": "Round number; finals continue the count after the last home-and-away round"
+      }
+     }
+    },
+    {
+     "name": "ladder",
+     "url": "https://aflapi.afl.com.au/afl/v2/compseasons/{compSeasonId}/ladders",
+     "format": "json",
+     "about": "AFL ladder for one season after its latest round: position, played, wins, losses, draws, points, points for and against, percentage and form for every club",
+     "cadence_s": null,
+     "params": {
+      "compSeasonId": {
+       "type": "int",
+       "example": "85",
+       "about": "Season id from the seasons endpoint (compSeasons[].id): 85 is the 2026 AFL Premiership"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "nrl-draw-data",
+   "category": "cricket-rugby-and-commonwealth",
+   "name": "NRL.com draw data",
+   "operator": "National Rugby League",
+   "homepage": "https://www.nrl.com",
+   "docs": null,
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "rugby-league"
+   ],
+   "competitions": [
+    "Telstra Premiership",
+    "Telstra Women's Premiership",
+    "Ampol State of Origin",
+    "Pre-Season Challenge",
+    "Pacific Championships",
+    "Rugby League World Cup",
+    "The Knock On Effect NSW Cup",
+    "Hostplus Cup"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "live",
+    "venues",
+    "rankings",
+    "stats",
+    "play-by-play",
+    "officials"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "round-fixtures",
+     "url": "https://www.nrl.com/draw/data?competition={competition}&season={season}&round={round}",
+     "format": "json",
+     "about": "NRL fixture and results for one round of one competition and season (Telstra Premiership, NRLW, State of Origin, NSW Cup and more): teams, scores, match state, game clock, venue, kick-off and matchCentreUrl",
+     "cadence_s": 60,
+     "params": {
+      "competition": {
+       "type": "int",
+       "example": "111",
+       "default": "111",
+       "about": "NRL competition id: 111 Telstra Premiership, 161 NRLW, 116 State of Origin, 113 NSW Cup, 114 Hostplus Cup; every answer lists all 24 in filterCompetitions[]"
+      },
+      "season": {
+       "type": "year",
+       "example": "2026"
+      },
+      "round": {
+       "type": "int",
+       "example": "10",
+       "about": "Round number; finals continue the count after the last regular round"
+      }
+     }
+    },
+    {
+     "name": "match",
+     "url": "https://www.nrl.com/draw/{competitionSlug}/{season}/{roundSlug}/{matchSlug}/data",
+     "format": "json",
+     "about": "One NRL match in detail from the match centre: score, try and goal scorers by minute, both teams, team and player statistics, play-by-play timeline and match officials",
+     "cadence_s": null,
+     "params": {
+      "competitionSlug": {
+       "type": "slug",
+       "example": "nrl-premiership",
+       "default": "nrl-premiership",
+       "about": "First part of a fixture's matchCentreUrl from the round-fixtures endpoint"
+      },
+      "season": {
+       "type": "year",
+       "example": "2026"
+      },
+      "roundSlug": {
+       "type": "slug",
+       "example": "round-10",
+       "about": "Round part of matchCentreUrl, such as round-10 or finals-week-1"
+      },
+      "matchSlug": {
+       "type": "slug",
+       "example": "storm-v-wests-tigers",
+       "about": "Match part of matchCentreUrl (home-v-away nicknames), from the round-fixtures endpoint"
+      }
+     }
+    },
+    {
+     "name": "ladder",
+     "url": "https://www.nrl.com/ladder/data?competition={competition}&season={season}",
+     "format": "json",
+     "about": "NRL ladder for one competition and season: position, played, wins, draws, losses, byes, points for and against, home and away records, points",
+     "cadence_s": null,
+     "params": {
+      "competition": {
+       "type": "int",
+       "example": "111",
+       "default": "111",
+       "about": "NRL competition id: 111 Telstra Premiership, 161 NRLW"
+      },
+      "season": {
+       "type": "year",
+       "example": "2026"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

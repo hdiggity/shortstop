@@ -5,13 +5,17 @@
 
 import { annotations, cleanBody, cleanOutside, fail, ok, outputSchema, readArgs, stamp } from './answer.ts';
 import type { IndexSource, Registry, RegistryEndpoint, RegistryParam, RegistrySource, SourceCite, Tool, ToolDef, ToolResult } from './types.ts';
-import { DATA, INDEX_URL, RegistryUnavailable, SPORTS, TIERS, endpointReadable, indexReason, matchSources, nearest, usability } from '../registry.ts';
-import type { SourceHit, SportBook } from '../registry.ts';
+import {
+  DATA, INDEX_URL, RegistryUnavailable, SPORTS, TIERS, competitionOf, endpointFit, endpointReadable, fold, indexReason, matchSources, nearest,
+  searchWant, usability,
+} from '../registry.ts';
+import type { SearchWant, SourceHit, SportBook } from '../registry.ts';
 
 const TITLE = 'Find sports data sources';
 const BUDGET_FULL = 4000; // characters of one source in full (A3)
 const BUDGET_LIST = 4500; // characters of a list at the most (A3: 170 a source)
 const LINE_MAX = 160; // characters of one source's line in a list
+const NAME_MAX = 45; // characters of a source's name in a list line, clipped at a word
 const LIST_ENDPOINTS = 8; // endpoints per source in a list's structuredContent
 const PARAM_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,39}$/;
 const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -119,9 +123,17 @@ const signature = (ep: RegistryEndpoint) => {
   return names.length ? `${ep.name}(${names.join(', ')})` : ep.name;
 };
 
-/** Readable endpoints with their parameters, as many as fit in `room` characters, then how many more. */
-function endpointsLine(src: RegistrySource, room: number): string {
-  const eps = src.endpoints.filter(endpointReadable);
+/** A source's readable endpoints, those that best give what is wanted first, else in the registry's order. */
+function rankedEndpoints(src: RegistrySource, want: SearchWant): RegistryEndpoint[] {
+  return src.endpoints
+    .filter(endpointReadable)
+    .map((ep, i) => ({ ep, i, fit: endpointFit(ep, want) }))
+    .sort((a, b) => b.fit - a.fit || a.i - b.i)
+    .map((x) => x.ep);
+}
+
+/** Readable endpoints with their parameters, in the order given, as many as fit in `room` characters, then how many more. */
+function endpointsLine(eps: RegistryEndpoint[], room: number): string {
   let out = '';
   let n = 0;
   for (const ep of eps) {
@@ -137,29 +149,119 @@ function endpointsLine(src: RegistrySource, room: number): string {
 }
 
 const shown = (v: unknown) => (typeof v === 'string' || typeof v === 'number') && SAFE_VALUE.test(String(v)) ? String(v) : null;
+const SEASON = /^\d{4}(?:[-_/]\d{2,4})?$/; // a season written as a slug: 2026, 2026-27
 
-/** A read of one endpoint, every required parameter set to the manifest's example; null when one has none. */
-function callFor(src: RegistrySource, ep: RegistryEndpoint): Call | null {
-  if (!endpointReadable(ep)) return null;
-  const params: string[] = [];
-  for (const n of required(ep)) {
-    const v = shown(ep.params[n].example);
-    if (v === null) return null;
-    params.push(`${n}=${v}`);
-  }
-  return { source: src.id, endpoint: ep.name, ...(params.length ? { params } : {}) };
+/** Whether a value names the sport asked about: its id or name first (exact), else one of its aliases. */
+function namesSport(v: string, want: SearchWant, book: SportBook, alias: boolean): boolean {
+  if (!want.sport) return false;
+  const f = fold(v);
+  return alias ? book.of(v) === want.sport : f === fold(want.sport) || f === fold(book.name(want.sport));
 }
 
-/** The example read for a source: its first readable endpoint that needs nothing, else the first that can be filled. */
-function exampleCall(src: RegistrySource): Call | null {
-  const eps = src.endpoints.filter(endpointReadable);
-  const plain = eps.find((ep) => required(ep).length === 0);
-  if (plain) return callFor(src, plain);
-  for (const ep of eps) {
-    const call = callFor(src, ep);
-    if (call) return call;
+/**
+ * A league written as the source writes it ('nba', 'premier-league'), filled with the competition asked about, in
+ * the example's spelling: the source's own name for it when it lists it, else the competition's one-word name
+ * ('nhl', 'epl') when the source covers its sport. Null when the example is not a league, no competition was asked
+ * about, the source does not cover it, or its name cannot be spelt the example's way.
+ */
+function leagueValue(src: RegistrySource, example: string, want: SearchWant, book: SportBook): string | null {
+  const ex = fold(example);
+  if (want.comps.includes(ex) || namesSport(example, want, book, false)) return example; // it names what was asked already
+  const comps = src.competitions.map(fold);
+  if (!comps.includes(ex) && !competitionOf(example)) return null; // not a league: an id, a name, a path
+  // A name in the example's spelling: its separator, and capitals when the example is in capitals.
+  const spell = (name: string): string | null => {
+    const sep = example.includes('-') ? '-' : example.includes('_') ? '_' : name.includes(' ') ? null : '';
+    if (sep === null) return null;
+    const value = name.replace(/ /g, sep);
+    return shown(/[A-Z]/.test(example) && example === example.toUpperCase() ? value.toUpperCase() : value);
+  };
+  const own = comps.find((c) => want.comps.includes(c)); // the source's own name for the competition asked about
+  const value = own ? spell(own) : null;
+  if (value !== null) return value;
+  const comp = want.comps.map((c) => competitionOf(c)).find((c) => c !== null);
+  const sports = new Set(src.sports.map((s) => book.of(s) ?? s));
+  if (!comp || (!own && !sports.has(comp.sport))) return null;
+  const word = comp.names.map(fold).filter((n) => !n.includes(' ')).sort((a, b) => a.length - b.length)[0];
+  return word ? spell(word) : null;
+}
+
+/**
+ * The value a required parameter can take without asking the question again: a day or a season (the manifest's
+ * example; ask_sports sets the day asked about), an enum value or a league that names the sport or competition
+ * asked about, or a value the query itself names. Null when it depends on the question: an id, a name, words, or
+ * another competition's value.
+ */
+function valueFor(src: RegistrySource, p: RegistryParam, want: SearchWant, book: SportBook): string | null {
+  const example = shown(p.example);
+  if (p.type === 'date' || p.type === 'year') return example;
+  if (p.type === 'slug' && example && SEASON.test(example)) return example;
+  if (p.type === 'enum') {
+    const values = (p.values ?? []).filter((v): v is string => typeof v === 'string');
+    const comp = values.find((v) => want.comps.includes(fold(v)));
+    const pick = comp ?? values.find((v) => namesSport(v, want, book, false)) ?? values.find((v) => namesSport(v, want, book, true)) ?? values.find((v) => want.words.includes(fold(v)));
+    return pick === undefined ? null : shown(pick);
   }
+  if (p.type === 'slug' && example) return leagueValue(src, example, want, book);
   return null;
+}
+
+/** Where a parameter's value comes from, when what it is about names another endpoint of the source: 'gameId from scoreboard'. */
+function placeholder(src: RegistrySource, name: string, p: RegistryParam): string {
+  const about = typeof p.about === 'string' ? p.about.slice(0, 300) : '';
+  const names = new Set(src.endpoints.map((ep) => ep.name).filter((n) => ENDPOINT_NAME.test(n)));
+  const from = [...about.matchAll(/\b(?:[Ff]rom|[Ii]n) (?:the |an? )?([a-z0-9][a-z0-9_-]{0,63})/g)].map((m) => m[1]).find((n) => names.has(n));
+  return `<${name}${from ? ` from ${from}` : ''}>`;
+}
+
+/** A read of one endpoint: ready when every required parameter can be filled, else a template with a <placeholder> for each that cannot. */
+function readOf(src: RegistrySource, ep: RegistryEndpoint, want: SearchWant, book: SportBook): { call: Call | null; template: Call } {
+  const params: string[] = [];
+  let ready = true;
+  for (const n of required(ep)) {
+    const v = valueFor(src, ep.params[n], want, book);
+    if (v === null) ready = false;
+    params.push(`${n}=${v ?? placeholder(src, n, ep.params[n])}`);
+  }
+  const call: Call = { source: src.id, endpoint: ep.name, ...(params.length ? { params } : {}) };
+  return { call: ready ? call : null, template: call };
+}
+
+/** A source's readable endpoints in the order to list them, and the read to offer. */
+interface Plan { eps: RegistryEndpoint[]; call: Call | null; template: Call | null }
+
+/**
+ * The read to offer for a source, and its endpoints in the order to list them. The endpoints that best give the
+ * kind of data and the words asked for come first, and the read is one of those only: a source never offers a read
+ * of another kind of data than the one asked for. Among them, one that needs nothing, else the first whose
+ * parameters can all be filled. With nothing asked, or nothing that fits, any readable endpoint that needs nothing,
+ * else the first that can be filled. `call` is null when no read can be offered whole; `template` then holds the
+ * best one with a <placeholder> for each value to find. The endpoint read is listed first.
+ */
+function planOf(src: RegistrySource, want: SearchWant, book: SportBook): Plan {
+  const ranked = rankedEndpoints(src, want);
+  if (!ranked.length) return { eps: ranked, call: null, template: null };
+  const best = endpointFit(ranked[0], want);
+  const pool = best > 0 ? ranked.filter((ep) => endpointFit(ep, want) === best) : ranked;
+  const reads = pool.map((ep) => readOf(src, ep, want, book));
+  const plain = pool.findIndex((ep) => required(ep).length === 0);
+  const call = plain >= 0 ? reads[plain].call : (reads.find((r) => r.call)?.call ?? null);
+  const template = call ? null : reads[0].template;
+  const lead = (call ?? template)!.endpoint;
+  return { eps: [...ranked.filter((ep) => ep.name === lead), ...ranked.filter((ep) => ep.name !== lead)], call, template };
+}
+
+/** A name for a list line: up to its first ' (', then clipped at a word near `max` characters, never inside one. */
+function shortName(text: string, max: number): string {
+  let t = cleanOutside(text, 120);
+  const paren = t.indexOf(' (');
+  if (paren > 0) t = t.slice(0, paren);
+  if (t.length <= max) return t;
+  const cut = t.lastIndexOf(' ', max - 1);
+  const end = t.indexOf(' ', max);
+  // The whole first word when it alone runs past `max`, unless it is past all reason.
+  const kept = cut >= max / 3 ? t.slice(0, cut) : end > 0 && end <= max + 15 ? t.slice(0, end) : t.slice(0, max - 1);
+  return `${kept.replace(/[\s,;:·&/–—-]+$/, '')}…`;
 }
 
 function typeWords(p: RegistryParam): string {
@@ -199,9 +301,9 @@ function listEndpoint(ep: RegistryEndpoint) {
   return { name: ep.name, format: ep.format, params: Object.fromEntries(paramNames(ep).map((n) => [n, ep.params[n].type])) };
 }
 
-function fullEndpoint(src: RegistrySource, ep: RegistryEndpoint) {
+function fullEndpoint(src: RegistrySource, ep: RegistryEndpoint, want: SearchWant, book: SportBook) {
   const readable = endpointReadable(ep);
-  const call = readable ? callFor(src, ep) : null;
+  const call = readable ? readOf(src, ep, want, book).call : null;
   return {
     name: cleanOutside(ep.name, 64), format: cleanOutside(ep.format, 12), readable, about: prose(ep.about, 300),
     cadence_s: ep.cadence_s, url: safeUrl(ep.url),
@@ -219,7 +321,7 @@ function fullEndpoint(src: RegistrySource, ep: RegistryEndpoint) {
   };
 }
 
-function item(hit: SourceHit, book: SportBook, full: boolean) {
+function item(hit: SourceHit, book: SportBook, full: boolean, want: SearchWant) {
   const f = (hit.source ?? hit.entry) as RegistrySource | IndexSource;
   const base = {
     id: hit.id, name: cleanOutside(f.name, 120), tier: tierOf(f.tier), status: hit.status, usable: hit.usable,
@@ -231,8 +333,9 @@ function item(hit: SourceHit, book: SportBook, full: boolean) {
   const src = hit.source;
   if (!full) {
     if (!src) return base;
-    const eps = src.endpoints.filter(endpointReadable);
-    const call = hit.usable ? exampleCall(src) : null;
+    // The endpoints that best give what was asked first, so the read offered is always among those listed.
+    const { eps, call: ready } = planOf(src, want, book);
+    const call = hit.usable ? ready : null;
     return { ...base, endpoints: eps.slice(0, LIST_ENDPOINTS).map(listEndpoint), ...(eps.length > LIST_ENDPOINTS ? { more_endpoints: eps.length - LIST_ENDPOINTS } : {}), ...(call ? { call } : {}) };
   }
   const extra = {
@@ -243,10 +346,10 @@ function item(hit: SourceHit, book: SportBook, full: boolean) {
     const e = hit.entry!;
     return { ...base, ...extra, robots: cleanOutside(e.robots, 20), checked: typeof e.checked === 'string' ? cleanOutside(e.checked, 10) : null };
   }
-  const call = hit.usable ? exampleCall(src) : null;
+  const call = hit.usable ? planOf(src, want, book).call : null;
   return {
     ...base, ...extra, docs: safeUrl(src.docs), attribution: typeof src.attribution === 'string' ? cleanOutside(src.attribution, 300) : '',
-    basis: src.basis, endpoints: src.endpoints.map((ep) => fullEndpoint(src, ep)), ...(call ? { call } : {}),
+    basis: src.basis, endpoints: src.endpoints.map((ep) => fullEndpoint(src, ep, want, book)), ...(call ? { call } : {}),
   };
 }
 
@@ -272,15 +375,19 @@ export function makeFindSportsSources(book: SportBook = SPORTS): Tool {
         const why = err instanceof RegistryUnavailable ? err.message : 'the registry could not be read';
         return fail('source-down', `${why[0].toUpperCase()}${why.slice(1)}.`, 'The registry is built before every deploy.', findText(args), now);
       }
-      if (given(a.source)) return one(reg, book, a.source!.trim(), a.include_unusable === true, now);
-      return many(reg, book, a, now);
+      const want = searchWant({ sport: a.sport, data: a.data, competition: a.competition, query: a.query }, book);
+      if (given(a.source)) return one(reg, book, a.source!.trim(), a.include_unusable === true, now, want);
+      return many(reg, book, a, now, want);
     },
   };
 }
 
 export const findSportsSources: Tool = makeFindSportsSources();
 
-async function one(reg: Registry, book: SportBook, id: string, unusable: boolean, now: number): Promise<ToolResult> {
+/** How a read that cannot be offered whole is shown: the call with a <placeholder> for each value to find. */
+const templateText = (t: Call) => `Example, each <…> filled in first: ${callText(t)}`;
+
+async function one(reg: Registry, book: SportBook, id: string, unusable: boolean, now: number, want: SearchWant): Promise<ToolResult> {
   const src = reg.byId.get(id);
   let entry: IndexSource | undefined;
   let indexMissing = false;
@@ -309,17 +416,18 @@ async function one(reg: Registry, book: SportBook, id: string, unusable: boolean
     `Covers: ${sportsPart(f.sports, book, all, 6)}${f.competitions.length ? ` · ${f.competitions.slice(0, 6).map((c) => cleanOutside(c, 40)).join(', ')}${f.competitions.length > 6 ? ` +${f.competitions.length - 6}` : ''}` : ''} · ${dataPart(f.data, null, 20)}`,
   ];
   let call: Call | null = null;
+  let template: Call | null = null;
   if (src) {
     const access = src.auth === 'none' && src.env.length === 0 ? 'no key' : 'a key';
     const limits = typeof src.limits === 'string' ? cleanOutside(src.limits, 100) : '';
     lines.push(`Freshness: ${lagText(src.latency_s)} · Access: ${access}${src.basis ? ` (${src.basis})` : ''}${limits ? ` · Limits: ${limits}` : ''}`);
     const attribution = typeof src.attribution === 'string' ? cleanOutside(src.attribution, 200) : '';
     lines.push(`Attribution: ${attribution || 'none asked'}`);
-    call = hit.usable ? exampleCall(src) : null;
+    if (hit.usable) ({ call, template } = planOf(src, want, book));
   } else {
     lines.push(`Freshness: ${lagText(entry!.latency_s)} · robots.txt: ${cleanOutside(entry!.robots, 20) || 'not recorded'}${entry!.checked ? ` · checked ${cleanOutside(entry!.checked, 10)}` : ''}`);
   }
-  const tail = [...(call ? [`Example: ${callText(call)}`] : []), footer(reg.built)];
+  const tail = [...(call ? [`Example: ${callText(call)}`] : template ? [templateText(template)] : []), footer(reg.built)];
   if (src && src.endpoints.length) {
     // Endpoints in full while they fit the budget, then the rest by name.
     const room = BUDGET_FULL - [...lines, ...tail].join('\n').length - 120;
@@ -343,16 +451,18 @@ async function one(reg: Registry, book: SportBook, id: string, unusable: boolean
   return ok({
     type: 'sources', as_of: reg.built, stale: false, sources: [REGISTRY_CITE],
     ...(call ? { next: { tool: 'read_sports_source', arguments: { ...call }, why: `An example read of ${id}.` } } : {}),
-    results: [item(hit, book, true)], total: 1, shown: 1,
+    results: [item(hit, book, true, want)], total: 1, shown: 1,
   }, text);
 }
 
-async function many(reg: Registry, book: SportBook, a: FindArgs, now: number): Promise<ToolResult> {
+async function many(reg: Registry, book: SportBook, a: FindArgs, now: number, want: SearchWant): Promise<ToolResult> {
   const limit = a.limit ?? 10;
   const unusable = a.include_unusable === true;
   let sport: string | null = null;
   if (a.sport?.trim()) {
-    sport = book.of(a.sport);
+    // A competition people name as a sport ('nba', 'formula 1') stands for its sport, and ranks its own sources first.
+    const comp = competitionOf(a.sport);
+    sport = book.of(a.sport) ?? (comp && book.ids.includes(comp.sport) ? comp.sport : null);
     if (!sport) {
       const near = book.nearest(a.sport, 3);
       return fail('bad-argument', `sport "${cleanOutside(a.sport, 40)}" is not in Shortstop's list of sports.`,
@@ -372,14 +482,16 @@ async function many(reg: Registry, book: SportBook, a: FindArgs, now: number): P
   const usableCount = m.hits.filter((h) => h.usable).length;
   const first = sport ? book.family(sport) : new Set<string>();
   const everySport = sport ? m.hits.filter((h) => h.match === 'every-sport').length : 0;
-  const lines = hits.map((h) => listLine(h, book, first, a.data ?? null));
+  const lines = hits.map((h) => listLine(h, book, first, a.data ?? want.kind, want));
+  // The example is the first readable source's: a whole read when nothing in it depends on the question, else the
+  // read with a <placeholder> for each value to find, and that source in full as the next step.
   const top = hits.find((h) => h.usable && h.source);
-  const call = top?.source ? exampleCall(top.source) : null;
+  const { call, template } = top?.source ? planOf(top.source, want, book) : { call: null, template: null };
   const compose = (n: number) => {
     const header = `Sources for ${what}: ${m.hits.length} ${match(m.hits.length)}${unusable ? `, ${usableCount} readable now` : ''}${everySport ? ` (${m.hits.length - everySport} name ${book.name(sport!).toLowerCase()}, ${everySport} cover every sport)` : ''}${n < m.hits.length ? `; the first ${n} shown` : ''}.`;
     const notes = [
       ...(n < m.hits.length ? [`${m.hits.length - n} more: narrow with sport, data, competition or query${limit < 25 ? ', or raise limit (most 25)' : ''}.`] : []),
-      ...(call ? [`Example: ${callText(call)}`] : []),
+      ...(call ? [`Example: ${callText(call)}`] : template ? [templateText(template)] : []),
       ...(m.hidden ? [`${plural(m.hidden, 'more source')} ${match(m.hidden)} but cannot be read now: include_unusable true lists them.`] : []),
       ...(m.indexMissing ? ['The index of blocked, dead and unchecked sources could not be read this time; only the callable registry was searched.'] : []),
     ];
@@ -389,25 +501,31 @@ async function many(reg: Registry, book: SportBook, a: FindArgs, now: number): P
   let n = lines.length;
   let text = compose(n);
   while (text.length > BUDGET_LIST && n > 1) text = compose(--n);
+  const next = call
+    ? { tool: 'read_sports_source', arguments: { ...call }, why: `An example read of ${call.source}, the first source listed that can be read now.` }
+    : template
+      ? { tool: 'find_sports_sources', arguments: { source: template.source }, why: `${template.source} in full: what each parameter of its read takes.` }
+      : null;
   return ok({
     type: 'sources', as_of: reg.built, stale: false, sources: [REGISTRY_CITE],
-    ...(call ? { next: { tool: 'read_sports_source', arguments: { ...call }, why: `An example read of ${call.source}, the first source listed that can be read now.` } } : {}),
-    results: hits.slice(0, n).map((h) => item(h, book, false)), total: m.hits.length, shown: n,
+    ...(next ? { next } : {}),
+    results: hits.slice(0, n).map((h) => item(h, book, false, want)), total: m.hits.length, shown: n,
   }, text);
 }
 
 /** One source on one line of at most LINE_MAX characters: the name, sports and kinds of data give way first. */
-function listLine(h: SourceHit, book: SportBook, first: Set<string>, data: string | null): string {
+function listLine(h: SourceHit, book: SportBook, first: Set<string>, data: string | null, want: SearchWant): string {
   const f = (h.source ?? h.entry) as RegistrySource | IndexSource;
+  const eps = h.usable && h.source ? planOf(h.source, want, book).eps : [];
   const make = (name: number, sports: number, kinds: number) => {
-    const head = `${h.id} · ${cleanOutside(f.name, name)} (${tierOf(f.tier)}) · ${sportsPart(f.sports, book, first, sports)}: ${dataPart(f.data, data, kinds)}`;
+    const head = `${h.id} · ${shortName(f.name, name)} (${tierOf(f.tier)}) · ${sportsPart(f.sports, book, first, sports)}: ${dataPart(f.data, data, kinds)}`;
     if (!h.usable || !h.source) return `${head} · ${h.reason}`;
     const pre = `${head} · ${lagText(f.latency_s)} · endpoints: `;
-    return pre + endpointsLine(h.source, LINE_MAX - pre.length);
+    return pre + endpointsLine(eps, LINE_MAX - pre.length);
   };
-  let line = make(36, 2, 3);
-  if (line.length > LINE_MAX) line = make(28, 1, 2);
-  if (line.length > LINE_MAX) line = make(20, 1, 1);
+  let line = make(NAME_MAX, 2, 3);
+  if (line.length > LINE_MAX) line = make(36, 1, 2);
+  if (line.length > LINE_MAX) line = make(28, 1, 1);
   return line;
 }
 
@@ -417,8 +535,9 @@ function strip(a: FindArgs): Record<string, unknown> {
 }
 
 function describe(a: FindArgs, sport: string | null, book: SportBook): string {
+  const comp = a.sport ? competitionOf(a.sport) : null; // 'nba' or 'formula 1' given as the sport names a competition
   const parts = [
-    sport ? book.name(sport).toLowerCase() : '',
+    comp ? comp.names[0] : sport ? book.name(sport).toLowerCase() : '',
     a.data ?? '',
     a.competition?.trim() ? `competition "${cleanOutside(a.competition, 60)}"` : '',
     a.query?.trim() ? `"${cleanOutside(a.query, 80)}"` : '',

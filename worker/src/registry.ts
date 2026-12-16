@@ -190,6 +190,101 @@ export function dataOf(word: string): string | null {
   return DATA.includes(kebab) ? kebab : (DATA_WORDS[w] ?? null);
 }
 
+// ---- Competitions people name as if they were sports ----
+
+/** A competition by the names the registry and people give it (the first as manifests most often write it), and its sport. */
+export interface Competition { sport: string; names: string[] }
+
+const COMPETITIONS: readonly Competition[] = [
+  { sport: 'basketball', names: ['NBA', 'National Basketball Association'] },
+  { sport: 'basketball', names: ['WNBA', "Women's National Basketball Association"] },
+  { sport: 'basketball', names: ['NBA G League', 'G League'] },
+  { sport: 'basketball', names: ['EuroLeague', 'Euroleague Basketball'] },
+  { sport: 'american-football', names: ['NFL', 'National Football League'] },
+  { sport: 'ice-hockey', names: ['NHL', 'National Hockey League'] },
+  { sport: 'ice-hockey', names: ['AHL', 'American Hockey League'] },
+  { sport: 'ice-hockey', names: ['KHL', 'Kontinental Hockey League'] },
+  { sport: 'baseball', names: ['MLB', 'Major League Baseball'] },
+  { sport: 'baseball', names: ['NPB', 'Nippon Professional Baseball'] },
+  { sport: 'baseball', names: ['KBO', 'KBO League'] },
+  { sport: 'soccer', names: ['Premier League', 'English Premier League', 'EPL'] },
+  { sport: 'soccer', names: ['MLS', 'Major League Soccer'] },
+  { sport: 'soccer', names: ['UEFA Champions League', 'Champions League', 'UCL'] },
+  { sport: 'soccer', names: ['La Liga', 'LaLiga'] },
+  { sport: 'soccer', names: ['Serie A'] },
+  { sport: 'soccer', names: ['Bundesliga'] },
+  { sport: 'soccer', names: ['Ligue 1'] },
+  { sport: 'motorsport', names: ['Formula 1', 'Formula One', 'F1'] },
+  { sport: 'motorsport', names: ['NASCAR', 'NASCAR Cup Series'] },
+  { sport: 'motorsport', names: ['IndyCar', 'IndyCar Series'] },
+  { sport: 'motorcycle-racing', names: ['MotoGP'] },
+  { sport: 'cricket', names: ['Big Bash League', 'BBL', 'Big Bash'] },
+  { sport: 'cricket', names: ['Indian Premier League', 'IPL'] },
+  { sport: 'australian-football', names: ['AFL', 'Australian Football League'] },
+  { sport: 'rugby-league', names: ['NRL', 'National Rugby League'] },
+  { sport: 'tennis', names: ['ATP', 'ATP Tour'] },
+  { sport: 'tennis', names: ['WTA', 'WTA Tour'] },
+  { sport: 'golf', names: ['PGA Tour'] },
+  { sport: 'golf', names: ['LPGA', 'LPGA Tour'] },
+  { sport: 'mma', names: ['UFC', 'Ultimate Fighting Championship'] },
+];
+const COMPETITION_WORDS = new Map<string, Competition>();
+for (const c of COMPETITIONS) for (const n of c.names) COMPETITION_WORDS.set(fold(n), c);
+
+/** The competition a word or phrase names ('nba', 'F1', 'premier league'), with its sport; null when it names none. */
+export function competitionOf(text: string): Competition | null {
+  if (typeof text !== 'string' || text.length > 80) return null;
+  return COMPETITION_WORDS.get(fold(text)) ?? null;
+}
+
+// ---- Which endpoint answers a kind of data ----
+
+/** Words in an endpoint's name or what it is about that say it gives a kind of data. */
+const KIND_FIT: Record<string, RegExp> = {
+  live: /\b(?:live|scoreboard|now|in progress)\b/,
+  'play-by-play': /\b(?:play by play|plays|pbp|timeline|race control)\b/,
+  scores: /\b(?:scoreboard|scores?|results?|finals?|classification)\b/,
+  schedule: /\b(?:schedules?|fixtures?|calendar|draw|games)\b/,
+  stats: /\b(?:stats?|statistics|leaders?|box ?scores?|splits|laps?)\b/,
+  history: /\b(?:history|historical|archive|records?|all time)\b/,
+  odds: /\b(?:odds|lines?|markets?|events?|prices?|betting|spreads?|moneylines?)\b/,
+  markets: /\b(?:markets?|odds|events?|prices?|trades?|order ?books?)\b/,
+  news: /\b(?:news|stories|articles?|headlines|rss)\b/,
+  injuries: /\b(?:injur\w*|lineups?|availability|news)\b/,
+  transactions: /\b(?:transactions?|transfers?|trades?|signings?)\b/,
+  social: /\b(?:social|posts?)\b/,
+  video: /\b(?:videos?|highlights?|clips?)\b/,
+  identity: /\b(?:teams?|players?|rosters?|athletes?|clubs?|drivers?|ids?)\b/,
+  venues: /\b(?:venues?|stadiums?|arenas?|grounds?|circuits?|tracks?|ballparks?)\b/,
+  weather: /\b(?:weather|forecasts?)\b/,
+  officials: /\b(?:officials?|referees?|umpires?|assignments?)\b/,
+  tickets: /\btickets?\b/,
+  rankings: /\b(?:standings?|(?<!injury )tables?|rankings?|ladder|order of merit|leaderboards?|championship)\b/,
+  search: /\b(?:search|ask)\b/,
+};
+
+/** What a caller wants of an endpoint: a kind of data, and other words from the query. */
+export interface EndpointWant { kind: string | null; words: string[] }
+
+/** Whether folded text holds a word, or the word less a plural s, at the start of one of its words. */
+function holds(text: string, word: string): boolean {
+  if (` ${text}`.includes(` ${word}`)) return true;
+  return word.length >= 4 && word.endsWith('s') && ` ${text}`.includes(` ${word.slice(0, -1)}`);
+}
+
+/**
+ * How well an endpoint gives what is wanted: 4 when its name says the kind of data, 2 when what it is about does,
+ * then 2 for each query word in its name and 1 for each in what it is about. 0 when nothing fits.
+ */
+export function endpointFit(ep: RegistryEndpoint, want: EndpointWant): number {
+  const name = fold(ep.name);
+  const about = fold(ep.about ?? '');
+  const re = want.kind ? KIND_FIT[want.kind] : undefined;
+  let fit = re ? (re.test(name) ? 4 : re.test(about) ? 2 : 0) : 0;
+  for (const w of want.words) fit += holds(name, w) ? 2 : holds(about, w) ? 1 : 0;
+  return fit;
+}
+
 // ---- Sports ----
 
 export interface Sport { name: string; aliases?: string[]; parent?: string }
@@ -270,11 +365,25 @@ export interface SourceMatches {
 
 /** The fields a source is matched on, the same in the registry and in the index. */
 type Facts = Pick<RegistrySource, 'id' | 'name' | 'operator' | 'homepage' | 'tier' | 'sports' | 'competitions' | 'data' | 'latency_s'>;
-interface Word { text: string; sports: Set<string> | null; data: string | null }
-interface Wanted { sport: string | null; family: Set<string>; data: string | null; competition: string; words: Word[] }
+/**
+ * One part of a query: a sport ('hockey'), a competition ('nba', 'formula 1'), a kind of data ('standings') or any
+ * other word. Sports and competitions must match; the other words rank, and at least one of them must match when
+ * the query names no sport or competition.
+ */
+interface Term { text: string; kind: 'sport' | 'competition' | 'data' | 'word'; sports: Set<string> | null; data: string | null; names: string[] }
+interface Wanted {
+  sport: string | null; family: Set<string>; explicit: boolean; // the sport filter; explicit when the caller gave sport
+  data: string | null;
+  competition: string[]; // the competition filter: what the caller gave, and its other names, folded
+  comps: Set<string>; // every competition asked for, by all its names, folded: a source listing one ranks first
+  terms: Term[];
+  kind: string | null; // the kind of data wanted of an endpoint: data, else a data word in the query
+  words: string[]; // query words that are not a sport, a competition or a kind of data
+}
 
 const STOP = new Set(['a', 'an', 'the', 'of', 'and', 'or', 'in', 'on', 'for', 'to', 'with', 'by', 'at', 'from', 'about', 'data', 'source', 'sources', 'feed', 'feeds']);
-const HAYS = new WeakMap<object, { hay: string; comps: string[] }>();
+interface Hay { hay: string; comps: string[]; idName: string; opHost: string; compText: string; epNames: string | null; endpoints: string | null }
+const HAYS = new WeakMap<object, Hay>();
 
 function host(url: string): string {
   try {
@@ -284,35 +393,115 @@ function host(url: string): string {
   }
 }
 
-function hay(f: Facts): { hay: string; comps: string[] } {
+function hay(f: Facts): Hay {
   let h = HAYS.get(f);
   if (!h) {
-    h = { hay: ` ${fold([f.id, f.name, f.operator, host(f.homepage), ...f.competitions].join(' '))} `, comps: f.competitions.map(fold).filter(Boolean) };
+    const comps = f.competitions.map(fold).filter(Boolean);
+    const eps = (f as Partial<RegistrySource>).endpoints;
+    h = {
+      hay: ` ${fold([f.id, f.name, f.operator, host(f.homepage), ...f.competitions].join(' '))} `, comps,
+      idName: ` ${fold(`${f.id} ${f.name}`)} `, opHost: ` ${fold(`${f.operator} ${host(f.homepage)}`)} `, compText: ` ${comps.join(' ')} `,
+      epNames: Array.isArray(eps) ? ` ${eps.map((ep) => fold(ep.name)).join(' ')} ` : null,
+      endpoints: Array.isArray(eps) ? ` ${eps.map((ep) => fold(`${ep.name} ${ep.about ?? ''}`)).join(' ')} ` : null,
+    };
     HAYS.set(f, h);
   }
   return h;
 }
 
-function wanted(q: SourceQuery, book: SportBook): Wanted {
-  const sport = q.sport?.trim() ? (book.of(q.sport) ?? fold(q.sport).replace(/ /g, '-')) : null;
-  const words: Word[] = [];
-  const query = q.query ? fold(q.query) : '';
-  const phrase = query ? book.of(query) : null;
-  if (phrase) words.push({ text: query, sports: book.family(phrase), data: null });
-  else {
-    const t = query.split(' ').filter((w) => w && !STOP.has(w));
-    for (let i = 0; i < t.length; i++) {
-      const pair = i + 1 < t.length ? book.of(`${t[i]} ${t[i + 1]}`) : null;
-      const text = pair ? `${t[i]} ${t[++i]}` : t[i];
-      const id = pair ?? book.of(text);
-      words.push({ text, sports: id ? book.family(id) : null, data: dataOf(text) });
+/** A query read as its terms: competitions and sports first (up to four words each), then kinds of data, then words. */
+function termsOf(query: string, book: SportBook): Term[] {
+  const t = fold(query).split(' ').filter(Boolean).slice(0, 24);
+  const terms: Term[] = [];
+  for (let i = 0; i < t.length;) {
+    let took = 0;
+    for (let len = Math.min(4, t.length - i); len >= 1 && !took; len--) {
+      const text = t.slice(i, i + len).join(' ');
+      if (len === 1 && STOP.has(text)) break;
+      const comp = competitionOf(text);
+      const sport = comp ? null : book.of(text);
+      const data = comp || sport ? null : dataOf(text);
+      if (comp) terms.push({ text, kind: 'competition', sports: book.ids.includes(comp.sport) ? book.family(comp.sport) : null, data: null, names: comp.names.map(fold) });
+      else if (sport) terms.push({ text, kind: 'sport', sports: book.family(sport), data: null, names: [] });
+      else if (data) terms.push({ text, kind: 'data', sports: null, data, names: [] });
+      if (comp || sport || data) took = len;
     }
+    if (!took) {
+      if (!STOP.has(t[i])) terms.push({ text: t[i], kind: 'word', sports: null, data: null, names: [] });
+      took = 1;
+    }
+    i += took;
   }
-  return { sport, family: sport ? book.family(sport) : new Set(), data: q.data?.trim() || null, competition: q.competition ? fold(q.competition) : '', words };
+  return terms;
 }
 
-/** null when the source does not match; else how closely it meets the sport filter (0 names it, 1 related, 2 every sport). */
-function relate(f: Facts, w: Wanted, book: SportBook): number | null {
+function wanted(q: SourceQuery, book: SportBook): Wanted {
+  const comps = new Set<string>();
+  const addComp = (c: Competition | null) => c?.names.forEach((n) => comps.add(fold(n)));
+  // A competition given as the sport or as the competition is matched and ranked as one named in the query: it must
+  // match, and a source with it in its id or name, then its operator or host, comes first.
+  const given: Term[] = [];
+  const termOf = (text: string, names: string[], sport: string | undefined): Term =>
+    ({ text, kind: 'competition', sports: sport && book.ids.includes(sport) ? book.family(sport) : null, data: null, names });
+  let sport: string | null = null;
+  if (q.sport?.trim()) {
+    const named = competitionOf(q.sport); // 'formula 1' and 'nba' name a competition as well as a sport: both
+    addComp(named);
+    sport = book.of(q.sport) ?? (named && book.ids.includes(named.sport) ? named.sport : fold(q.sport).replace(/ /g, '-'));
+    if (named) given.push(termOf(fold(q.sport), named.names.map(fold), named.sport));
+  }
+  const competition: string[] = [];
+  if (q.competition?.trim()) {
+    const named = competitionOf(q.competition);
+    addComp(named);
+    competition.push(...new Set([fold(q.competition), ...(named?.names.map(fold) ?? [])].filter(Boolean)));
+    competition.forEach((c) => comps.add(c));
+    if (competition.length) given.push(termOf(competition[0], competition, named?.sport));
+  }
+  const terms = [...given, ...(q.query ? termsOf(q.query, book) : [])];
+  for (const t of terms) if (t.kind === 'competition') t.names.forEach((n) => comps.add(n));
+  // A competition named in the query with no sport anywhere stands for its sport: 'premier league' is soccer's.
+  let explicit = sport !== null;
+  if (!sport && !terms.some((t) => t.kind === 'sport')) {
+    const of = [...new Set(terms.filter((t) => t.kind === 'competition').map((t) => competitionOf(t.text)?.sport))];
+    if (of.length === 1 && of[0] && book.ids.includes(of[0])) sport = of[0];
+    explicit = false;
+  }
+  return {
+    sport, family: sport ? book.family(sport) : new Set(), explicit, data: q.data?.trim() || null, competition, comps, terms,
+    kind: q.data?.trim() || terms.find((t) => t.kind === 'data')?.data || null,
+    words: terms.filter((t) => t.kind === 'word').map((t) => t.text),
+  };
+}
+
+/** What a search asks of a source's endpoints and parameters: the sport, the competitions, the kind of data, the other words. */
+export interface SearchWant extends EndpointWant { sport: string | null; comps: string[] }
+
+/** The search as find_sports_sources reads it, for choosing a source's endpoint and filling its parameters. */
+export function searchWant(q: Omit<SourceQuery, 'limit'>, book: SportBook = SPORTS): SearchWant {
+  const w = wanted({ ...q, limit: 0 }, book);
+  return { sport: w.sport, comps: [...w.comps], kind: w.kind, words: w.words };
+}
+
+/** A source's competitions hold one, or its names and operator do, as whole words either way. */
+function compMatch(h: Hay, c: string): boolean {
+  const pad = ` ${c} `;
+  return h.comps.some((x) => ` ${x} `.includes(pad) || (x.length > 1 && pad.includes(` ${x} `))) || h.hay.includes(pad);
+}
+
+/** How a source meets a search, or null when it does not. */
+interface Fit {
+  rank: number; // the sport filter: 0 names the sport, 1 a sport above or under it, 2 every sport
+  exact: boolean; // lists a competition asked for, by one of its names
+  met: number; // kinds of data and other words of the query it has anywhere: names, competitions, data, endpoints
+  weight: number; // where it has them: 4 a word in its id or name, 3 operator, host or competitions, 2 an endpoint's name, 1 what an endpoint is about or a kind of data
+  b: number; // query terms in its id or name
+  c: number; // query terms in its operator, host or competitions
+  spec: number; // with exact: 0 lists that competition alone, 1 up to 4, 2 up to 10, 3 more; else 4
+  d: number; // query words in its endpoints, kinds of data it has
+}
+
+function relate(f: Facts, w: Wanted, book: SportBook): Fit | null {
   const sports = new Set(f.sports.map((s) => book.of(s) ?? s)); // a manifest may use an alias, such as rugby
   let rank = 0;
   if (w.sport) {
@@ -323,17 +512,44 @@ function relate(f: Facts, w: Wanted, book: SportBook): number | null {
   }
   if (w.data && !f.data.includes(w.data)) return null;
   const h = hay(f);
-  if (w.competition) {
-    const c = ` ${w.competition} `;
-    if (!h.comps.some((x) => ` ${x} `.includes(c) || (x.length > 1 && c.includes(` ${x} `))) && !h.hay.includes(c)) return null;
+  if (w.competition.length && !w.competition.some((c) => compMatch(h, c))) return null;
+  let b = 0;
+  let c = 0;
+  let d = 0;
+  let needed = 0; // sports and competitions, which must each match
+  let loose = 0; // kinds of data and other words
+  let met = 0;
+  let weight = 0;
+  for (const t of w.terms) {
+    if (t.kind === 'sport') {
+      needed++;
+      if (![...sports].some((s) => t.sports!.has(s)) && !h.hay.includes(` ${t.text}`)) return null;
+    } else if (t.kind === 'competition') {
+      needed++;
+      if (!t.names.some((n) => compMatch(h, n))) return null;
+      if (t.names.some((n) => h.idName.includes(` ${n} `))) b++;
+      else if (t.names.some((n) => h.opHost.includes(` ${n} `))) c++;
+    } else {
+      loose++;
+      const inId = holds(h.idName, t.text);
+      const inOp = !inId && (holds(h.opHost, t.text) || holds(h.compText, t.text));
+      const inData = t.data !== null && f.data.includes(t.data);
+      const epName = h.epNames !== null && holds(h.epNames, t.text);
+      const epAbout = !epName && h.endpoints !== null && holds(h.endpoints, t.text);
+      if (inId) b++;
+      else if (inOp) c++;
+      if (inData || epName || epAbout) d++;
+      const at = inId ? 4 : inOp ? 3 : epName ? 2 : epAbout || inData ? 1 : 0;
+      if (at) {
+        met++;
+        weight += at;
+      }
+    }
   }
-  for (const word of w.words) {
-    if (h.hay.includes(` ${word.text}`)) continue;
-    if (word.data && f.data.includes(word.data)) continue;
-    if (word.sports && [...sports].some((s) => word.sports!.has(s))) continue;
-    return null;
-  }
-  return rank;
+  if (!needed && loose && !met) return null;
+  const exact = f.competitions.some((x) => w.comps.has(fold(x)));
+  const n = f.competitions.length;
+  return { rank, exact, met, weight, b, c, spec: exact ? (n <= 1 ? 0 : n <= 4 ? 1 : n <= 10 ? 2 : 3) : 4, d };
 }
 
 const MATCH = ['sport', 'related', 'every-sport'] as const;
@@ -342,36 +558,43 @@ const GROUP: Record<string, number> = { candidate: 2, blocked: 3, dead: 4 };
 const tierRank = (t: string) => (TIERS.includes(t) ? TIERS.indexOf(t) : TIERS.length);
 
 /**
- * Every source that matches, ranked: readable now first; then how closely it names the sport (the sport itself,
- * a sport above or under it, every sport); then tier; then lower latency_s; then id. Reads the index of every
- * manifest only when includeUnusable is true.
+ * Every source that matches, ranked by how readable it is, then how relevant, then how good: readable now first;
+ * then the sources that list a competition asked for, by any of its names; then those that have more of the
+ * query's other words and kinds of data anywhere (an endpoint about laps counts for 'lap times'), and have them in a
+ * better place (the id or name, then the operator, host or competitions, then an endpoint's name, then what an
+ * endpoint is about); then query terms in the id or name, then in the operator, host or competitions; then how
+ * closely it names the sport (the sport itself, a sport above or under it, every sport); then those listing fewer
+ * competitions; then query words in its endpoints and kinds of data it has; then tier; then lower latency_s; then
+ * id. Reads the index of every manifest only when includeUnusable is true.
  */
 export async function matchSources(reg: Registry, q: SourceQuery, book: SportBook = SPORTS): Promise<SourceMatches> {
   const w = wanted(q, book);
-  const ranked: Array<{ hit: SourceHit; group: number; rank: number; tier: number; lag: number }> = [];
+  const ranked: Array<{ hit: SourceHit; group: number; fit: Fit; tier: number; lag: number }> = [];
   let hidden = 0;
-  const add = (f: Facts, hit: Omit<SourceHit, 'id' | 'name' | 'tier'>, group: number, rank: number) =>
-    ranked.push({ hit: { id: f.id, name: f.name, tier: f.tier, ...hit, ...(w.sport ? { match: MATCH[rank] } : {}) }, group, rank, tier: tierRank(f.tier), lag: f.latency_s ?? Infinity });
+  const add = (f: Facts, hit: Omit<SourceHit, 'id' | 'name' | 'tier'>, group: number, fit: Fit) =>
+    ranked.push({ hit: { id: f.id, name: f.name, tier: f.tier, ...hit, ...(w.sport && w.explicit ? { match: MATCH[fit.rank] } : {}) }, group, fit, tier: tierRank(f.tier), lag: f.latency_s ?? Infinity });
   for (const s of reg.sources) {
-    const rank = relate(s, w, book);
-    if (rank === null) continue;
+    const fit = relate(s, w, book);
+    if (fit === null) continue;
     const u = usability(s);
     if (!u.usable && !q.includeUnusable) { hidden++; continue; }
-    add(s, { status: s.status, usable: u.usable, ...(u.reason ? { reason: u.reason } : {}), source: s }, u.usable ? 0 : 1, rank);
+    add(s, { status: s.status, usable: u.usable, ...(u.reason ? { reason: u.reason } : {}), source: s }, u.usable ? 0 : 1, fit);
   }
   let indexMissing = false;
   if (q.includeUnusable) {
     try {
       for (const e of await reg.index()) {
         if (reg.byId.has(e.id)) continue;
-        const rank = relate(e, w, book);
-        if (rank !== null) add(e, { status: e.status, usable: false, reason: indexReason(e), entry: e }, GROUP[e.status] ?? 1, rank);
+        const fit = relate(e, w, book);
+        if (fit !== null) add(e, { status: e.status, usable: false, reason: indexReason(e), entry: e }, GROUP[e.status] ?? 1, fit);
       }
     } catch {
       indexMissing = true; // the registry's own sources still answer; the caller says the rest could not be read
     }
   }
-  ranked.sort((a, b) => a.group - b.group || a.rank - b.rank || a.tier - b.tier || a.lag - b.lag || (a.hit.id < b.hit.id ? -1 : 1));
+  ranked.sort((x, y) =>
+    x.group - y.group || Number(y.fit.exact) - Number(x.fit.exact) || y.fit.met - x.fit.met || y.fit.weight - x.fit.weight || y.fit.b - x.fit.b || y.fit.c - x.fit.c ||
+    x.fit.rank - y.fit.rank || x.fit.spec - y.fit.spec || y.fit.d - x.fit.d || x.tier - y.tier || x.lag - y.lag || (x.hit.id < y.hit.id ? -1 : 1));
   return { hits: ranked.map((r) => r.hit), hidden, indexMissing };
 }
 

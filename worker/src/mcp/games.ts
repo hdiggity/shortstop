@@ -10,6 +10,8 @@ import { findGame, slateDate, slateDateOk } from '../http.ts';
 import type { GameEvent, GameRef, GameState, Phase, Side, Sport, SourceRef, TeamSide } from '../model.ts';
 import { renderLine, renderMarkdown, renderText } from '../text.ts';
 import { addressLine, annotations, cleanOutside, fail, ok, outputSchema, readArgs, stamp } from './answer.ts';
+import { TEAMS, TEAM_LEAGUES, teamsNamed } from '../teams.ts';
+import type { Team } from '../teams.ts';
 import { GAME_VIEW_URI, VIEW_META_KEY } from './types.ts';
 import type { AnswerLag, Next, SourceCite, Tool, ToolContext, ToolDef, ToolResult } from './types.ts';
 
@@ -293,7 +295,7 @@ function checkZone(zone: string | undefined, now: number): ToolResult | null {
 
 // ---- Finding a game ----
 
-/** How well a query names one team: 100 its code, 90 its full name, 70 whole words of it, 40 the start of a word. */
+/** How well a query names one team as the board names it: 100 its code, 90 its name, 70 whole words of it, 40 the start of a word. */
 function teamScore(query: string, team: TeamSide): number {
   if (!query) return 0;
   const code = fold(team.code);
@@ -305,16 +307,70 @@ function teamScore(query: string, team: TeamSide): number {
   return 0;
 }
 
+/** The team vocabulary by league and code as the board's keys and sides give them: 'nhl.nhl.BOS' is the Bruins. */
+const TEAM_BY_KEY = new Map<string, Team>();
+for (const team of TEAMS) {
+  const m = /^team:([a-z0-9-]+\.[a-z0-9-]+)\.[A-Za-z0-9_-]+$/.exec(team.id);
+  const league = m ? m[1] : TEAM_LEAGUES[team.league]?.id.replace(/^league:/, '');
+  if (league) TEAM_BY_KEY.set(`${league}.${team.code}`, team);
+}
+
+/** The vocabulary's team for one side of a game: the same league (the key's first two parts) and the same code. */
+function teamFor(game: GameRef, side: TeamSide): Team | undefined {
+  const [adapter, league] = game.key.split('.');
+  return TEAM_BY_KEY.get(`${adapter}.${league}.${side.code}`);
+}
+
+const holdsWords = (text: string, words: string) => words !== '' && ` ${text} `.includes(` ${words} `);
+
+/**
+ * How well a query names a team of the vocabulary, which knows what the board leaves out (the NHL board names a club
+ * 'Bruins' only): 100 its code, 90 its full name, nickname or another name, 85 a query holding its full name ('the
+ * Boston Bruins game'), 80 one holding its nickname or another name, 70 its city (every club of a city ties, so
+ * 'New York' lists each), 70 whole words of a name, 50 named some other way (its code inside the text). Only a team
+ * the query names (teamsNamed) is found by the words around its name: 'Sacramento Kings' is not Los Angeles's.
+ */
+function vocabScore(q: string, team: Team, named: Set<Team>): number {
+  if (!q) return 0;
+  const name = fold(team.name);
+  const others = [team.nickname, ...team.alt].map(fold).filter(Boolean);
+  if (q === fold(team.code)) return 100;
+  if (q === name || others.includes(q)) return 90;
+  if (q === fold(team.city)) return 70;
+  if (named.has(team)) {
+    if (holdsWords(q, name)) return 85;
+    if (others.some((o) => o.length >= 3 && holdsWords(q, o))) return 80;
+    if (holdsWords(q, fold(team.city))) return 70;
+    return 50;
+  }
+  return [name, ...others].some((n) => holdsWords(n, q)) ? 70 : 0;
+}
+
+/** A side the vocabulary does not know: a query that holds its whole name of two words or more ('Tiburones de La Guaira tonight'). */
+const holdsBoardName = (q: string, side: TeamSide) => {
+  const name = fold(side.name);
+  return name.includes(' ') && holdsWords(q, name) ? 80 : 0;
+};
+
 function scored(query: string, games: GameRef[]): Array<{ game: GameRef; score: number }> {
   const q = fold(query);
+  const named = new Set(typeof query === 'string' ? teamsNamed(query) : []);
+  const sideScore = (game: GameRef, side: TeamSide) => {
+    const team = teamFor(game, side);
+    return Math.max(teamScore(q, side), team ? vocabScore(q, team, named) : holdsBoardName(q, side));
+  };
   return games
-    .map((game, i) => ({ game, i, score: Math.max(teamScore(q, game.home), teamScore(q, game.away)) }))
+    .map((game, i) => ({ game, i, score: Math.max(sideScore(game, game.home), sideScore(game, game.away)) }))
     .filter((one) => one.score > 0)
     .sort((a, b) => b.score - a.score || a.i - b.i)
     .map(({ game, score: s }) => ({ game, score: s }));
 }
 
-/** Games with a team the query names, by code, name, city or nickname; best first, then in the slate's order. */
+/**
+ * Games with a team the query names, by code, full name, city or nickname, as the board names the team or as the
+ * team vocabulary does ('Boston Bruins' and 'Boston' find the game the NHL board lists as 'Bruins'); best first, then
+ * in the slate's order.
+ */
 export function matchTeam(query: string, games: GameRef[]): GameRef[] {
   return scored(query, games).map((one) => one.game);
 }
@@ -546,7 +602,13 @@ async function listRun(args: Record<string, unknown>, ctx: ToolContext): Promise
   ].filter(Boolean);
   if (filters.length) lines.push(matching.length ? `Matching ${filters.join(', ')}: ${matching.length} game${matching.length === 1 ? '' : 's'}.` : `No games match ${filters.join(', ')}.`);
   lines.push(...shown.map((ref) => slateLine(ref, a.timezone)));
-  if (shown.length < matching.length) lines.push(`${shown.length} of ${matching.length} shown. Narrow with league or team.`);
+  if (shown.length < matching.length) {
+    // Only the filters not set yet: never 'narrow with league' when the league is already one.
+    const narrow = [a.league === undefined && 'league', a.team === undefined && 'team'].filter(Boolean);
+    if (!narrow.length && phase === 'all') narrow.push('phase');
+    const hint = narrow.length ? ` Narrow with ${narrow.join(' or ')}.` : limit < 60 ? ' Raise limit (most 60).' : '';
+    lines.push(`${shown.length} of ${matching.length} shown.${hint}`);
+  }
 
   const ids = Object.keys(adapters).filter((id) => !slate.missing.includes(id));
   const sources = ids.map((id) => {

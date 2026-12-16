@@ -334,6 +334,59 @@ test('team lookup with 0, 1, 2 and 4 matches', async () => {
   assert.deepEqual(await resolveGame('EDM', undefined, world({ slate: { ...SLATE, games: both } }).ctx), { key: 'nhl.nhl.2026020533' });
 });
 
+test('NHL teams by full name and by city, though the NHL board names them by nickname only; an ambiguous city lists every match', async () => {
+  // The slate as the live board names NHL clubs ('Bruins'), with a winter-league club that shares the Maple Leafs' code.
+  const side = (ref: GameRef, which: 'away' | 'home', code: string, name: string) => ({ ...ref, [which]: { ...ref[which], code, name } });
+  const games = SLATE.games.map((ref, i) =>
+    i === 1 ? side(ref, 'home', 'TOR', 'Toros del Este')
+      : i === 3 ? side(side(ref, 'away', 'BOS', 'Bruins'), 'home', 'TOR', 'Maple Leafs')
+        : i === 4 ? side(ref, 'away', 'NYR', 'Rangers')
+          : i === 5 ? side(ref, 'away', 'NYI', 'Islanders')
+            : i === 6 ? side(ref, 'away', 'LAK', 'Kings')
+              : ref);
+  const slate: Slate = { ...SLATE, games };
+  const keys = (query: string) => matchTeam(query, games).map((ref) => ref.key);
+  for (const query of ['Boston Bruins', 'boston bruins', 'Boston', 'Bruins', 'BOS', 'the Boston Bruins game tonight', 'Bs']) {
+    assert.deepEqual(keys(query), ['nhl.nhl.2026020533'], query);
+  }
+  assert.deepEqual(keys('Toronto Maple Leafs'), ['nhl.nhl.2026020533']);
+  assert.deepEqual(keys('Toronto'), ['nhl.nhl.2026020533']); // not Toros del Este
+  assert.deepEqual(keys('Leafs'), ['nhl.nhl.2026020533']);
+  assert.deepEqual(keys('New York Rangers'), ['nhl.nhl.2026020534']);
+  assert.deepEqual(keys('Los Angeles'), ['nhl.nhl.2026020531']);
+  assert.deepEqual(keys('Sacramento Kings'), []); // another league's Kings, not Los Angeles's
+  assert.deepEqual(keys('New York'), ['nhl.nhl.2026020534', 'nhl.nhl.2026020535']);
+  // The board's own names still count: a winter-league club by its whole name inside other words.
+  assert.deepEqual(keys('Tiburones de La Guaira tonight'), ['mlb.17.869914']);
+
+  const { ctx } = world({ slate, rooms: { [games[3].key]: notStarted(games[3]) } });
+  const bruins = await run(getGame, { game: 'Boston Bruins' }, ctx);
+  assert.equal(bruins.sc.key, 'nhl.nhl.2026020533', bruins.text);
+  const boston = await run(listGames, { team: 'Boston' }, ctx);
+  assert.deepEqual(boston.sc.games.map((g: Json) => g.key), ['nhl.nhl.2026020533']);
+  const york = await run(getGame, { game: 'New York' }, ctx);
+  assert.equal(york.result.isError, undefined);
+  assert.deepEqual(york.text.split('\n').slice(0, 3).map((line) => line.split('  ').at(-1)), ['Two games match "New York". Use a key.', 'nhl.nhl.2026020534', 'nhl.nhl.2026020535']);
+  // A code two leagues share stays two matches.
+  const tor = await run(getGame, { game: 'TOR' }, ctx);
+  assert.ok(tor.text.startsWith('Two games match "TOR". Use a key.\n'), tor.text);
+  assert.deepEqual(tor.text.split('\n').slice(1, 3).map((line) => line.split('  ').at(-1)), ['mlb.17.872056', 'nhl.nhl.2026020533']);
+});
+
+test('the slate hint names only the filters not set yet', async () => {
+  const { ctx } = world();
+  const hint = async (args: Record<string, unknown>) => (await run(listGames, args, ctx)).text.split('\n').find((line) => / of \d+ shown\./.test(line));
+  assert.equal(await hint({ limit: 2 }), '2 of 7 shown. Narrow with league or team.');
+  assert.equal(await hint({ league: 'NHL', limit: 2 }), '2 of 5 shown. Narrow with team.');
+  assert.equal(await hint({ team: 'NHL', limit: 1 }), undefined); // no team is called NHL: nothing matches, nothing is cut
+  assert.equal(await hint({ league: 'NHL', team: 'Flyers', limit: 1 }), undefined); // one game, all shown
+  const both = await run(listGames, { league: 'NHL', team: 'Canadiens Flyers', limit: 1 }, ctx);
+  assert.ok(!/Narrow with league/.test(both.text), both.text);
+  assert.ok(/1 of 2 shown\. Narrow with phase\./.test(both.text), both.text);
+  const all = await run(listGames, { league: 'NHL', team: 'Canadiens Flyers', phase: 'live', limit: 1 }, ctx);
+  assert.ok(/1 of 2 shown\. Raise limit \(most 60\)\./.test(all.text), all.text);
+});
+
 test('a key the adapter refuses never reaches an object; one the board never listed is no-match', async () => {
   for (const tool of [getGame, getPlays, showGame]) {
     for (const game of ['nhl.nhl.12', 'zzz.nhl.2026020532', 'mlb.99.869914']) {
