@@ -57,8 +57,9 @@ Both eras are answered on the same address, and neither keeps state between requ
   `params._meta`: `io.modelcontextprotocol/protocolVersion` and `io.modelcontextprotocol/clientCapabilities` (and
   `io.modelcontextprotocol/clientInfo` if it likes). The headers repeat them: `MCP-Protocol-Version`, `Mcp-Method`,
   and on `tools/call` and `resources/read` `Mcp-Name`, the tool name or resource URI (a value that is not plain ASCII
-  travels as `=?base64?...?=`). Methods: `server/discover`, `tools/list`, `tools/call`, `resources/list`,
-  `resources/read`, `resources/templates/list`. Every result carries `resultType: "complete"` and the server's
+  travels as `=?base64?...?=`, the marker in lower case as the specification writes it). Methods: `server/discover`,
+  `tools/list`, `tools/call`, `resources/list`, `resources/read`, `resources/templates/list`. Every result carries
+  `resultType: "complete"` and the server's
   description in `_meta["io.modelcontextprotocol/serverInfo"]`; `server/discover` returns `supportedVersions`,
   `capabilities` and `instructions` and has no `serverInfo` of its own. `server/discover` and the list results carry
   `ttlMs: 3600000` and `cacheScope: "public"`, and `resources/read` `ttlMs: 86400000` (the view's URI carries its
@@ -69,9 +70,11 @@ Both eras are answered on the same address, and neither keeps state between requ
   listChanged: false } }`, `serverInfo` and `instructions`. Methods: `initialize`, `ping`, `tools/list`, `tools/call`,
   `resources/list`, `resources/read`, `resources/templates/list`. A request with no version header is read as
   `2025-03-26`, the one revision with JSON-RPC batches.
-- **Which era a request is.** `2026-07-28` in the `MCP-Protocol-Version` header or in `_meta` makes it modern. No
-  version in either makes it legacy (an `initialize`, or a `2025-03-26` client). A legacy version makes it legacy.
-  Any other version is read as modern, and the modern checks refuse it.
+- **Which era a request is.** An `initialize` is always legacy, whatever version its header carries. Otherwise
+  `2026-07-28` in the `MCP-Protocol-Version` header or in `_meta` makes it modern, no version in either makes it
+  legacy (a `2025-03-26` client), and a legacy version makes it legacy. A header version that is not taken, with no
+  version in `_meta`, is refused with `-32022` in either era; any other version in `_meta` is read as modern, and the
+  modern checks refuse it.
 - **No sessions.** No `Mcp-Session-Id` is issued; one a client sends is ignored, as is `Last-Event-ID`.
 - `tools/list` and `resources/list` are one page each, in the same order on every call, and the same for every client.
 
@@ -84,24 +87,25 @@ follows this list). The first rule a request breaks answers it.
 |---|---|---|---|
 | 1 | `OPTIONS` | 204 | No body. `Access-Control-Allow-Methods: POST, OPTIONS`, `Access-Control-Allow-Headers: *`, `Access-Control-Max-Age: 86400` |
 | 2 | A `Host` (its port ignored) other than `shortstop.sh`, `www.shortstop.sh`, `localhost`, `127.0.0.1` or `[::1]` | 403 | `-32600` |
-| 3 | An `Origin` that is not an `http` or `https` page (`null` included), or, on a local host, one that is not local | 403 | `-32600` |
+| 3 | On a local host only: an `Origin` that is not a local `http` or `https` page (`null` included). On `shortstop.sh` any `Origin` or none is taken: the server is public, read-only and sets no cookie, and hosts send `null`, `file://`, extension and app origins | 403 | `-32600` |
 | 4 | Any method but `POST` | 405 | `-32600`, `Allow: POST, OPTIONS` |
 | 5 | A body over 64 KiB | 413 | `-32600` |
 | 6 | A body that is not JSON in UTF-8 | 400 | `-32700` |
 | 7 | A batch (a JSON array): taken only with no version header or `2025-03-26`, at most 10 messages, run in order | 200 | The array of answers, or 202 and no body when it held only notifications. Otherwise 400 `-32600` |
 | 8 | Not a JSON-RPC 2.0 message, or an `id` that is not a string or a number | 400 | `-32600` |
 | 9 | A notification (no `id`), or a response posted back | 202 | No body |
-| 10 | Modern: a method it does not have | 404 | `-32601` |
-| 11 | Modern: `_meta` without the protocol version or the client capabilities | 400 | `-32602` |
-| 12 | Modern: no `MCP-Protocol-Version` header, or one that differs from `_meta` | 400 | `-32020` |
-| 13 | Modern: a version not taken | 400 | `-32022`, `data: { supported, requested }` |
-| 14 | Modern: `Mcp-Method` missing or not the method; on `tools/call` and `resources/read`, `Mcp-Name` missing or not the tool name or URI | 400 | `-32020` |
-| 15 | Legacy: a method it does not have (`server/discover` included) | 200 | `-32601` |
-| 16 | `params` that is not an object | 200 | `-32602` |
-| 17 | `tools/call` with an unknown tool, or `arguments` that is not an object | 200 | `-32602` (`Unknown tool: <name>`) |
-| 18 | `resources/read` of a URI it does not have | 200 | Modern `-32602`, legacy `-32002` (`Resource not found`) |
-| 19 | A tool call it refuses: a bad argument, no match, a source's trouble, [the limit](#limits) | 200 | A tool result with `isError: true` ([errors](#errors)) |
-| 20 | A fault in the server itself | 500 | `-32603`, with nothing of the fault in it |
+| 10 | An `MCP-Protocol-Version` header that is not taken when `_meta` names no version (`initialize` included) | 400 | `-32022`, `data: { supported, requested }` |
+| 11 | Modern: a method it does not have | 404 | `-32601` |
+| 12 | Modern: `_meta` without the protocol version or the client capabilities | 400 | `-32602` |
+| 13 | Modern: no `MCP-Protocol-Version` header, or one that differs from `_meta` | 400 | `-32020` |
+| 14 | Modern: a version not taken | 400 | `-32022`, `data: { supported, requested }` |
+| 15 | Modern: `Mcp-Method` missing or not the method; on `tools/call` and `resources/read`, `Mcp-Name` missing or not the tool name or URI | 400 | `-32020` |
+| 16 | Legacy: a method it does not have (`server/discover` included) | 200 | `-32601` |
+| 17 | `params` that is not an object | 200 | `-32602` |
+| 18 | `tools/call` with an unknown tool, or `arguments` that is not an object | 200 | `-32602` (`Unknown tool: <name>`) |
+| 19 | `resources/read` of a URI it does not have | 200 | Modern `-32602`, legacy `-32002` (`Resource not found`) |
+| 20 | A tool call it refuses: a bad argument, no match, a source's trouble, [the limit](#limits) | 200 | A tool result with `isError: true` ([errors](#errors)) |
+| 21 | A fault in the server itself | 500 | `-32603`, with nothing of the fault in it |
 
 Every reply carries `Cache-Control: no-store`, `Access-Control-Allow-Origin: *` and `X-Content-Type-Options:
 nosniff`, every reply with a body `Content-Type: application/json`, and none `Access-Control-Allow-Credentials`. Any web page may call the public

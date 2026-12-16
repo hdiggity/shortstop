@@ -134,7 +134,15 @@ async function settle(msg: unknown, headers: Headers, server: McpServer, ctx: To
 
   const params = msg.params === undefined ? {} : msg.params;
   const meta = isObject(params) && isObject(params._meta) ? params._meta : undefined;
-  const era: Era = inBatch ? 'legacy' : eraOf(meta?.[PROTOCOL_VERSION], headers.get('mcp-protocol-version'));
+  const header = headers.get('mcp-protocol-version');
+  // A version header this server does not take, with no version in _meta to judge it by, is refused before the era is
+  // chosen: both eras' transports answer an unsupported MCP-Protocol-Version with 400 (a request with _meta is judged
+  // the modern way, below, in the conformance suite's order).
+  if (!inBatch && meta?.[PROTOCOL_VERSION] === undefined && header !== null && !SUPPORTED.includes(header)) {
+    return failure(trace, 400, id, -32022, 'Unsupported protocol version', { supported: SUPPORTED, requested: clip(header, 64) });
+  }
+  // initialize opens the legacy handshake whatever version header or _meta a dual-era client keeps on it.
+  const era: Era = inBatch || method === 'initialize' ? 'legacy' : eraOf(meta?.[PROTOCOL_VERSION], header);
   trace.era = era;
   if (era === 'modern') {
     const refused = checkModern(method, id, params, meta, headers, trace);
@@ -327,10 +335,13 @@ function hostOf(request: Request): string {
 }
 
 /**
- * A browser's Origin must be a web page. A server on this machine takes only pages on this machine (DNS rebinding);
- * the public one takes any web page, since it holds no cookie, no login and only read-only tools.
+ * The public host takes any Origin, web page or not (an extension, a webview, an app, a sandboxed page's "null"): it
+ * holds no cookie, no login and only read-only tools, every reply is Access-Control-Allow-Origin * without credentials,
+ * and DNS rebinding is already stopped by the Host check, since a rebound request carries the attacker's Host. A
+ * server on this machine takes only web pages on this machine.
  */
 function originOk(origin: string, host: string): boolean {
+  if (!LOCAL.has(host)) return true;
   let url: URL;
   try {
     url = new URL(origin);
@@ -338,7 +349,7 @@ function originOk(origin: string, host: string): boolean {
     return false; // "null" (a sandboxed page or a file) included
   }
   if (url.protocol !== 'https:' && url.protocol !== 'http:') return false;
-  return !LOCAL.has(host) || LOCAL.has(url.hostname);
+  return LOCAL.has(url.hostname);
 }
 
 /** The body, read no further than max bytes; null when it is longer. */
@@ -370,7 +381,7 @@ async function readCapped(request: Request, max: number): Promise<Uint8Array | n
 /** A header value as sent, or decoded from the =?base64?...?= form a non-ASCII value travels in; null when absent or not decodable. */
 function headerValue(raw: string | null): string | null {
   if (raw === null) return null;
-  const encoded = /^=\?base64\?(.*)\?=$/i.exec(raw);
+  const encoded = /^=\?base64\?(.*)\?=$/.exec(raw); // the markers are case-sensitive: lowercase only
   if (!encoded) return raw;
   const text = encoded[1];
   if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text) || text.length % 4 !== 0) return null;

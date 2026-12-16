@@ -193,16 +193,16 @@ test('a host other than shortstop.sh, www.shortstop.sh or this machine is 403 -3
   assert.deepEqual(result(await post(PING, { host: 'localhost:8787' }, 'http://localhost:8787/mcp')), {}); // the port is ignored
 });
 
-test('an Origin that is not a web page is 403 -32600; on this machine only a page on this machine passes', async () => {
-  for (const origin of ['null', 'file://', 'chrome-extension://abcdef', 'not a url']) {
-    assert.equal(rpcError(await post(PING, { origin }), 403, -32600, null).message, 'Forbidden origin');
-  }
-  for (const origin of ['https://claude.ai', 'http://example.com', 'https://865d54f8fcc17c6a0cbfb4f4b18b56c3.claudemcpcontent.com']) {
-    assert.deepEqual(result(await post(PING, { origin })), {});
+test('the public host takes any Origin; on this machine only a page on this machine passes, else 403 -32600', async () => {
+  // Extension, webview and app clients send origins that are not web pages; the public server holds no cookie or login.
+  const unusual = ['null', 'file://', 'chrome-extension://abcdefghijklmnop', 'vscode-webview://abc', 'tauri://localhost', 'app://obsidian.md', 'not a url'];
+  for (const origin of [...unusual, 'https://claude.ai', 'http://example.com', 'https://865d54f8fcc17c6a0cbfb4f4b18b56c3.claudemcpcontent.com']) {
+    assert.deepEqual(result(await post(PING, { origin })), {}, origin);
+    assert.deepEqual(result(await post(PING, { origin }, 'https://www.shortstop.sh/mcp')), {}, origin);
   }
   const local = 'http://localhost:8787/mcp';
-  for (const origin of ['https://evil.example', 'http://localhost.evil.example', 'https://shortstop.sh']) {
-    assert.equal(rpcError(await post(PING, { origin }, local), 403, -32600, null).message, 'Forbidden origin');
+  for (const origin of [...unusual, 'https://evil.example', 'http://localhost.evil.example', 'https://shortstop.sh']) {
+    assert.equal(rpcError(await post(PING, { origin }, local), 403, -32600, null).message, 'Forbidden origin', origin);
   }
   for (const origin of ['http://localhost:6274', 'http://127.0.0.1:3000', 'http://[::1]:3000']) {
     assert.deepEqual(result(await post(PING, { origin }, local)), {});
@@ -327,7 +327,7 @@ test('the era: a modern version in the header or in _meta is modern; a legacy ve
 });
 
 test('modern: a method the revision does not have is 404 -32601', async () => {
-  for (const method of ['initialize', 'ping', 'prompts/list', 'subscriptions/listen', 'logging/setLevel', 'no/such']) {
+  for (const method of ['ping', 'prompts/list', 'subscriptions/listen', 'logging/setLevel', 'no/such']) {
     rpcError(await modern(method), 404, -32601);
   }
 });
@@ -584,4 +584,36 @@ test('one log line per message: method, tool, error code, era and milliseconds, 
   assert.equal(fields[5].code, 'threw');
   assert.deepEqual(fields[7], { mcp: 'http', tool: null, code: 'parse-error', era: null, ms: 0 });
   assert.equal(fields[9].code, -32022);
+});
+
+// ---- Fixes after the 2026-12-16 review ----
+
+test('a version header this server does not take, on a request with no _meta version, is 400 -32022 whatever the method', async () => {
+  for (const [method, version] of [['ping', '2099-01-01'], ['tools/list', '2099-01-01'], ['tools/list', 'garbage'], ['initialize', '2099-01-01']]) {
+    const params = method === 'initialize' ? { protocolVersion: '2025-11-25', capabilities: {} } : undefined;
+    const error = rpcError(await legacy(method, params, version), 400, -32022);
+    assert.equal(error.message, 'Unsupported protocol version');
+    assert.deepEqual(error.data, { supported: [...SUPPORTED], requested: version });
+  }
+  assert.deepEqual(runs, []);
+});
+
+test('initialize is the legacy handshake whatever version header or _meta comes with it', async () => {
+  const init = { protocolVersion: '2026-07-28', capabilities: {}, clientInfo: { name: 'test', version: '1' } };
+  const viaHeader = result(await legacy('initialize', init, '2026-07-28'));
+  assert.equal(viaHeader.protocolVersion, '2025-11-25');
+  assert.equal(viaHeader.resultType, undefined);
+  assert.deepEqual(viaHeader.serverInfo, SERVER.info);
+  const viaModern = result(await modern('initialize', init));
+  assert.equal(viaModern.protocolVersion, '2025-11-25');
+  assert.equal(result(await legacy('initialize', { ...init, protocolVersion: '2025-06-18' }, '2026-07-28')).protocolVersion, '2025-06-18');
+});
+
+test('modern: the =?base64?...?= markers are lowercase only; any other case is a literal name that does not match', async () => {
+  const call = { name: 'get_score', arguments: { team: 'BOS' } };
+  const encoded = Buffer.from('get_score', 'utf8').toString('base64');
+  rpcError(await modern('tools/call', call, { 'mcp-name': `=?BASE64?${encoded}?=` }), 400, -32020);
+  rpcError(await modern('tools/call', call, { 'mcp-name': `=?Base64?${encoded}?=` }), 400, -32020);
+  assert.deepEqual(runs, []);
+  modernResult(await modern('tools/call', call, { 'mcp-name': `=?base64?${encoded}?=` }));
 });
