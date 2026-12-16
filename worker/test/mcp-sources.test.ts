@@ -136,10 +136,10 @@ test('registry text is cleaned: no link or bidi control from an attribution reac
   assert.ok(text.includes('read_sports_source reads 1'));
 });
 
-test('ordering: readable now first, then registry sources that cannot be read, then unchecked, blocked, dead; tier, then latency', async () => {
+test('ordering: readability first, then endpoints for the requested data, then tier and latency', async () => {
   const { text, sc } = await call({ data: 'scores', include_unusable: true });
-  // Three official readable sources by latency (15, 30, 60 s); then the source with no endpoint; then the index's.
-  assert.deepEqual(ids(sc), ['mlb-stats-api', 'nhl-api-web', 'cricket-live-site', 'bbl-site', 'all-sports-wire', 'candidate-darts-api', 'blocked-cricket-site']);
+  // Direct score endpoints precede MLB's generic feed; unreadable sources still follow all readable ones.
+  assert.deepEqual(ids(sc), ['nhl-api-web', 'cricket-live-site', 'mlb-stats-api', 'bbl-site', 'all-sports-wire', 'candidate-darts-api', 'blocked-cricket-site']);
   assert.ok(text.startsWith('Sources for scores: 7 match, 3 readable now.'));
   const usable = (sc.results as Json[]).map((x) => x.usable);
   assert.deepEqual(usable, [true, true, true, false, false, false, false]);
@@ -277,13 +277,13 @@ test('competition and query filters', async () => {
 
 test('limit cuts the list and says how many more match', async () => {
   const { text, sc } = await call({ data: 'scores', limit: 1 });
-  assert.deepEqual(ids(sc), ['mlb-stats-api']);
+  assert.deepEqual(ids(sc), ['nhl-api-web']);
   assert.equal(sc.total, 3);
   assert.equal(sc.shown, 1);
   assert.ok(text.startsWith('Sources for scores: 3 match; the first 1 shown.'));
   assert.ok(text.includes('2 more: narrow with sport, data, competition or query, or raise limit (most 25).'));
   const top = await searchSources(await loadRegistry(assets().env), { data: 'scores', limit: 2 }, BOOK);
-  assert.deepEqual(top.map((h) => h.id), ['mlb-stats-api', 'nhl-api-web']);
+  assert.deepEqual(top.map((h) => h.id), ['nhl-api-web', 'cricket-live-site']);
 });
 
 test('the sport list: ids, names, aliases, accents, plurals and families', () => {
@@ -407,21 +407,39 @@ test('an NHL standings search lists and reads a standings endpoint first, never 
     assert.match(lineOf(text, 'nhl-api-web'), /endpoints: standings(?:,| |$)/);
   }
   const { text, sc } = await find({ sport: 'ice-hockey', data: 'rankings', competition: 'NHL' });
-  assert.deepEqual(ids(sc).slice(0, 3), ['nhl-api-web', 'nhl-edge', 'nhl-stats-rest']);
+  assert.deepEqual(ids(sc).slice(0, 3), ['nhl-api-web', 'cbs-sports', 'nhl-edge']);
   assert.ok(text.includes('Example: read_sports_source {"source":"nhl-api-web","endpoint":"standings"}'), text);
   assert.deepEqual(sc.next.arguments, { source: 'nhl-api-web', endpoint: 'standings' });
   // A source whose standings need the league gets the league asked about from its own list of values.
   assert.deepEqual((sc.results as Json[]).find((h) => h.id === 'cbs-sports')?.call, { source: 'cbs-sports', endpoint: 'standings', params: ['league=nhl'] });
 });
 
-test('ask_sports hands an NHL standings question to the standings endpoint', async () => {
+test('ask_sports keeps the NHL standings endpoint in its fallback when the Reader cannot answer', async () => {
   const world = searchWorld();
   const env = { ...world.env, BOARD: { getByName: () => ({ fetch: async () => Response.json({ error: 'source_down', message: 'down' }, { status: 502 }) }) } };
   const r = await makeAskSports().run({ question: 'NHL standings' }, ctxOf(env));
   const text = r.content[0].text;
-  const first = text.split('\n').find((l) => /^\d+\. /.test(l) && l.includes('"nhl-api-web"')) ?? '';
-  assert.match(first, /read_sports_source \{"source":"nhl-api-web","endpoint":"standings"\}$/, text);
-  assert.deepEqual((r.structuredContent as Json).next.arguments, { source: 'nhl-api-web', endpoint: 'standings' });
+  assert.match(text, /The reader did not answer this time\. Nothing was read\./);
+  assert.match(text, /Next: read_sports_source \{"source":"nhl-api-web","endpoint":"standings",/, text);
+  const next = (r.structuredContent as Json).next;
+  assert.equal(next.tool, 'read_sports_source');
+  assert.equal(next.arguments.source, 'nhl-api-web');
+  assert.equal(next.arguments.endpoint, 'standings');
+  assert.match(next.arguments.pick, /standings\.points/);
+  assert.equal(next.arguments.max_chars, 12000);
+});
+
+test('NBA standings put a direct standings endpoint before a generic fantasy season endpoint', async () => {
+  for (const args of [{ sport: 'NBA', data: 'rankings' }, { sport: 'basketball', competition: 'NBA', data: 'rankings' }, { query: 'nba standings' }]) {
+    const world = assets({ '/data/registry.json': fixture('source-ranking.json'), '/data/sources.json': INDEX });
+    const { sc } = await call({ ...args, limit: 25 }, world, findSportsSources, SEARCH_BUILT);
+    const results = sc.results as Json[];
+    const cbs = results.findIndex((hit) => hit.id === 'cbs-sports');
+    const fantasy = results.findIndex((hit) => hit.id === 'espn-fantasy-api');
+    assert.ok(cbs >= 0 && fantasy >= 0, JSON.stringify(args));
+    assert.ok(cbs < fantasy, JSON.stringify(results.map((hit) => hit.id)));
+    assert.deepEqual(results[cbs].call, { source: 'cbs-sports', endpoint: 'standings', params: ['league=nba'] });
+  }
 });
 
 test('no ready call carries another competition\'s values: darts and table tennis never get Polymarket\'s NBA events', async () => {

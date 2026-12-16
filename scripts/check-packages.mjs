@@ -11,14 +11,18 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const MCP_URL = 'https://shortstop.sh/mcp';
-// The seven tools, in the server's order.
-export const TOOL_NAMES = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source'];
+// The twelve tools, in the server's order: eight sports tools, then the four that read or change the caller's profile.
+export const TOOL_NAMES = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source',
+  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile'];
 // Argument and answer fields of those tools, which a skill or a context file may name beside them.
 export const TOOL_FIELDS = ['question', 'timezone', 'date', 'league', 'sport', 'team', 'phase', 'limit', 'game', 'format',
   'after_seq', 'last', 'only', 'period', 'data', 'competition', 'query', 'source', 'include_unusable', 'endpoint', 'params',
   'pick', 'offset', 'max_chars', 'answer', 'as_of', 'stale', 'lag', 'sources', 'next', 'error', 'answered', 'route', 'games',
   'key', 'situation', 'last_seq', 'event_count', 'plays', 'more', 'seq', 'stream', 'results', 'total_chars',
-  'returned_chars', 'truncated', 'next_offset', 'fields', 'cache_age_s', 'retry_after_s', 'after_s', 'total', 'shown'];
+  'returned_chars', 'truncated', 'next_offset', 'fields', 'cache_age_s', 'retry_after_s', 'after_s', 'total', 'shown',
+  // get_odds and show_game's display arguments, the profile tools' arguments and the profile's setting names.
+  'market', 'odds_format', 'movement', 'width', 'charset', 'add', 'remove', 'code', 'replace', 'confirm', 'locale', 'odds',
+  'units', 'spoilers', 'charts', 'card', 'color', 'board', 'profile'];
 
 const PLUGIN = 'plugins/shortstop';
 const REFERENCE = `${PLUGIN}/plugin.json`;   // the portable Agent Plugins manifest: every other one agrees with it
@@ -32,7 +36,8 @@ const AP_PLUGIN_KEYS = ['$schema', 'name', 'version', 'description', 'author', '
 const MCP_FILES = [`${PLUGIN}/mcp.json`, `${PLUGIN}/.mcp.json`, `${PLUGIN}/mcp_config.json`, 'gemini-extension.json', 'packages/mcp-registry/server.json'];
 const JSON_ROOTS = ['plugins', '.claude-plugin', '.agents', 'packages', 'gemini-extension.json'];
 const SKILL_KEYS = ['name', 'description', 'license'];
-// Keys a server entry never carries: the server takes no header, key or token, so no package ever holds a secret.
+// Keys a server entry never carries: no package ever holds a secret. A host that signs in to a profile gets its own token
+// through OAuth; a key is the person's own and goes only in their own requests.
 const SECRET_KEY = /^(headers|http_headers|env|env_vars|env_http_headers|environment|token|bearer_token|bearer_token_env_var|authorization|authorization_token|api_key|apikey|password|secret)$/i;
 const SERVER_LISTS = new Set(['mcpServers', 'mcp_servers', 'context_servers', 'servers', 'remotes']);
 const URL_KEYS = ['url', 'httpUrl', 'serverUrl', 'server_url', 'baseUrl'];
@@ -162,7 +167,7 @@ export function checkPackages(root) {
     check('server.json: one streamable-http remote', Array.isArray(reg.remotes) && reg.remotes.length > 0 && reg.remotes.every((r) => r.type === 'streamable-http' && r.url === MCP_URL), `remotes ${JSON.stringify(reg.remotes)}`);
   }
 
-  // 7. Skills: frontmatter with name, description and license only; the name is the folder's; only the seven tools.
+  // 7. Skills: frontmatter with name, description and license only; the name is the folder's; only the server's tools.
   const skillsDir = abs(`${PLUGIN}/skills`);
   const skills = existsSync(skillsDir) ? readdirSync(skillsDir).filter((d) => lstatSync(join(skillsDir, d)).isDirectory()) : [];
   check('skills present', skills.length >= 2, `${skills.length} skills`);
@@ -181,12 +186,12 @@ export function checkPackages(root) {
     namesOnlyTools(check, file, body, true);
   }
 
-  // 8. Context file and README name the seven tools and no other.
+  // 8. Context file and README name every tool and no other.
   for (const f of ['GEMINI.md', `${PLUGIN}/README.md`]) {
     if (!check(`${f}: exists`, existsSync(abs(f)), 'missing')) continue;
     const text = read(f);
     const missing = TOOL_NAMES.filter((t) => !text.includes(t));
-    check(`${f}: names the seven tools`, missing.length === 0, `missing ${missing.join(', ')}`);
+    check(`${f}: names every tool`, missing.length === 0, `missing ${missing.join(', ')}`);
     namesOnlyTools(check, f, text, false);
   }
   if (existsSync(abs(`${PLUGIN}/README.md`))) {
@@ -291,14 +296,14 @@ function checkDoc(check, doc) {
   check('docs/install.md: no Authorization header for the server', !/authorization_token|Authorization:\s*Bearer/i.test(doc), 'a token or Authorization value is there');
 }
 
-// Words that look like tool names (snake_case) must be one of the seven tools or their fields; with ticks, so must every
-// word quoted in backticks.
+// Words that look like tool names (snake_case) must be one of the tools or their fields; with ticks, so must every word
+// quoted in backticks.
 function namesOnlyTools(check, file, text, ticks) {
   const known = new Set([...TOOL_NAMES, ...TOOL_FIELDS]);
   const plain = text.replace(/https?:\/\/\S+/g, ' ');
   const odd = new Set([...plain.matchAll(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g)].map((m) => m[0]).filter((w) => !known.has(w)));
   if (ticks) for (const m of text.matchAll(/`([^`\n]+)`/g)) if (!known.has(m[1])) odd.add(m[1]);
-  check(`${file}: names only the seven tools`, odd.size === 0, `unknown ${[...odd].join(', ')}`);
+  check(`${file}: names only the server's tools`, odd.size === 0, `unknown ${[...odd].join(', ')}`);
   if (ticks) check(`${file}: names a tool`, TOOL_NAMES.some((t) => text.includes(t)), 'no tool named');
 }
 
@@ -387,7 +392,7 @@ export async function checkServer(base, fetchImpl = fetch) {
     check('server: initialize', init.status === 200 && init.body?.result?.serverInfo?.name === 'shortstop', `status ${init.status}, ${JSON.stringify(init.body).slice(0, 160)}`);
     const list = await call(2, 'tools/list', {}, init.body?.result?.protocolVersion ?? '2025-11-25');
     const names = (list.body?.result?.tools ?? []).map((t) => t.name);
-    check('server: tools/list names the seven tools in order', same(names, TOOL_NAMES), `server has ${names.join(', ') || 'no tools'}`);
+    check('server: tools/list names every tool in order', same(names, TOOL_NAMES), `server has ${names.join(', ') || 'no tools'}`);
   } catch (e) {
     check('server: answers', false, `${url}: ${e.message}`);
   }

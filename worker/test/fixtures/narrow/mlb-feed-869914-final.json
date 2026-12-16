@@ -1,0 +1,1619 @@
+{
+ "key": "mlb.17.869914",
+ "sport": "baseball",
+ "league": "Liga Venezuela Beisbol Profesional",
+ "start": "2026-12-14T23:00:00Z",
+ "phase": "final",
+ "clock": null,
+ "period": "Final",
+ "home": {
+  "id": "698",
+  "code": "LAG",
+  "name": "Tiburones de La Guaira",
+  "score": 7
+ },
+ "away": {
+  "id": "696",
+  "code": "MAG",
+  "name": "Navegantes del Magallanes",
+  "score": 6
+ },
+ "source": {
+  "id": "mlb-stats-api",
+  "name": "MLB Stats API",
+  "url": "https://www.mlb.com/"
+ },
+ "observed": "2026-12-15T21:30:00Z",
+ "situation": {
+  "kind": "baseball",
+  "half": "top",
+  "inning": 9,
+  "balls": 0,
+  "strikes": 0,
+  "outs": 3,
+  "bases": {
+   "first": false,
+   "second": false,
+   "third": false
+  },
+  "batter": null,
+  "pitcher": null,
+  "lastPitch": {
+   "px": 0.282,
+   "pz": 2.455,
+   "type": null,
+   "mph": null,
+   "call": "Called Strike"
+  },
+  "zone": {
+   "top": 3.43,
+   "bottom": 1.64
+  },
+  "line": {
+   "home": [
+    0,
+    0,
+    0,
+    3,
+    0,
+    3,
+    1,
+    0,
+    null
+   ],
+   "away": [
+    0,
+    2,
+    2,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "events": [
+  {
+   "seq": 359,
+   "id": "65",
+   "type": "walk",
+   "text": "Gabriel Arias walks. Luis Lara to 3rd. Símon Muzziotti to 2nd.",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:36:56.910Z",
+   "team": "home",
+   "player": "Gabriel Arias",
+   "score": {
+    "home": 6,
+    "away": 6
+   },
+   "extra": {
+    "outs": 0
+   }
+  },
+  {
+   "seq": 360,
+   "id": "66.0",
+   "type": "other",
+   "text": "Mound Visit.",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:37:48.398Z",
+   "team": "away",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 361,
+   "id": "66.1",
+   "type": "substitution",
+   "text": "Pitching Change: Felipe Vázquez replaces Daison Acosta.",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:38:14.445Z",
+   "team": "away",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 362,
+   "id": "66.2",
+   "type": "in-play",
+   "text": "In play, run(s)",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:39:29.643Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0,
+    "call": "E",
+    "px": 0.017,
+    "pz": 2.246,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 363,
+   "id": "66",
+   "type": "out",
+   "text": "Brayan Rocchio out on a sacrifice fly to center fielder Jhostynxon Garcia. Luis Lara scores.",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:39:42.200Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "scoring": true,
+   "at": {
+    "x": 0.5533,
+    "y": 0.2474
+   },
+   "extra": {
+    "outs": 1,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 364,
+   "id": "67.0",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:40:09.422Z",
+   "team": "home",
+   "player": "Jadher Areinamo",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 1,
+    "call": "X",
+    "px": 0.098,
+    "pz": 2.054,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 365,
+   "id": "67",
+   "type": "out",
+   "text": "Jadher Areinamo lines out to center fielder Jhostynxon Garcia.",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:40:18.817Z",
+   "team": "home",
+   "player": "Jadher Areinamo",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.5148,
+    "y": 0.3346
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "line_drive",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 366,
+   "id": "68.0",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:40:47.735Z",
+   "team": "home",
+   "player": "Juniel Querecuto",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 2,
+    "call": "F",
+    "px": 0.236,
+    "pz": 2.35,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 367,
+   "id": "68.1",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:41:08.575Z",
+   "team": "home",
+   "player": "Juniel Querecuto",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 2,
+    "call": "S",
+    "px": 0.224,
+    "pz": 1.879,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 368,
+   "id": "68.2",
+   "type": "other",
+   "text": "Batter Timeout.",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:41:24.841Z",
+   "team": "home",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 2
+   }
+  },
+  {
+   "seq": 369,
+   "id": "68.3",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:41:34.168Z",
+   "team": "home",
+   "player": "Juniel Querecuto",
+   "extra": {
+    "balls": 0,
+    "strikes": 3,
+    "outs": 2,
+    "call": "S",
+    "px": -0.167,
+    "pz": 2.647,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 370,
+   "id": "68",
+   "type": "strikeout",
+   "text": "Juniel Querecuto strikes out swinging.",
+   "period": "Bot 7",
+   "clock": null,
+   "wall": "2026-12-15T02:41:35.472Z",
+   "team": "home",
+   "player": "Juniel Querecuto",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "extra": {
+    "outs": 3
+   }
+  },
+  {
+   "seq": 371,
+   "id": "top-8",
+   "type": "half-start",
+   "text": "Top of the 8th",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:43:50.696Z",
+   "team": "away"
+  },
+  {
+   "seq": 372,
+   "id": "69.0",
+   "type": "substitution",
+   "text": "Pitching Change: Bradgley Rodriguez replaces Jorge Alcala.",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:43:50.696Z",
+   "team": "home",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 373,
+   "id": "69.1",
+   "type": "substitution",
+   "text": "Offensive Substitution: Pinch-hitter Luis Torrens replaces Sandy León.",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:44:27.268Z",
+   "team": "away",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 374,
+   "id": "69.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:44:42.978Z",
+   "team": "away",
+   "player": "Luis Torrens",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": 0.937,
+    "pz": 4.462,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 375,
+   "id": "69.3",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:45:06.684Z",
+   "team": "away",
+   "player": "Luis Torrens",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 0,
+    "call": "F",
+    "px": -0.063,
+    "pz": 2.176,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 376,
+   "id": "69.4",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:46:04.743Z",
+   "team": "away",
+   "player": "Luis Torrens",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "F",
+    "px": 0.098,
+    "pz": 2.176,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 377,
+   "id": "69.5",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:46:22.483Z",
+   "team": "away",
+   "player": "Luis Torrens",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "X",
+    "px": 0.063,
+    "pz": 1.653,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 378,
+   "id": "69",
+   "type": "out",
+   "text": "Luis Torrens flies out to right fielder Símon Muzziotti.",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:46:27.502Z",
+   "team": "away",
+   "player": "Luis Torrens",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.7013,
+    "y": 0.4421
+   },
+   "extra": {
+    "outs": 1,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 379,
+   "id": "70.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:46:55.878Z",
+   "team": "away",
+   "player": "Jhostynxon Garcia",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 1,
+    "call": "B",
+    "px": -1.156,
+    "pz": 2.438,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 380,
+   "id": "70.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:47:32.617Z",
+   "team": "away",
+   "player": "Jhostynxon Garcia",
+   "extra": {
+    "balls": 2,
+    "strikes": 0,
+    "outs": 1,
+    "call": "B",
+    "px": -1.282,
+    "pz": 3.101,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 381,
+   "id": "70.2",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:47:42.037Z",
+   "team": "away",
+   "player": "Jhostynxon Garcia",
+   "extra": {
+    "balls": 2,
+    "strikes": 0,
+    "outs": 1,
+    "call": "X",
+    "px": 0.144,
+    "pz": 2.734,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 382,
+   "id": "70",
+   "type": "out",
+   "text": "Jhostynxon Garcia flies out to right fielder Símon Muzziotti.",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:47:47.767Z",
+   "team": "away",
+   "player": "Jhostynxon Garcia",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.679,
+    "y": 0.3812
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 383,
+   "id": "71.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:48:21.708Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 2,
+    "call": "B",
+    "px": 0.914,
+    "pz": 0.483,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 384,
+   "id": "71.1",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:49:01.460Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "F",
+    "px": -0.178,
+    "pz": 2.211,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 385,
+   "id": "71.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:49:14.098Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 2,
+    "call": "B",
+    "px": 1.075,
+    "pz": 1.844,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 386,
+   "id": "71.3",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:49:55.022Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 3,
+    "strikes": 1,
+    "outs": 2,
+    "call": "B",
+    "px": -0.626,
+    "pz": 4.654,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 387,
+   "id": "71.4",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:50:23.713Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 3,
+    "strikes": 1,
+    "outs": 2,
+    "call": "X",
+    "px": -0.132,
+    "pz": 2.106,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 388,
+   "id": "71",
+   "type": "out",
+   "text": "Thairo Estrada flies out to shortstop Brayan Rocchio.",
+   "period": "Top 8",
+   "clock": null,
+   "wall": "2026-12-15T02:50:29.437Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.4134,
+    "y": 0.5516
+   },
+   "extra": {
+    "outs": 3,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 389,
+   "id": "bot-8",
+   "type": "half-start",
+   "text": "Bottom of the 8th",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:51:35.108Z",
+   "team": "home"
+  },
+  {
+   "seq": 390,
+   "id": "72.0",
+   "type": "substitution",
+   "text": "Defensive Substitution: Rusber Estrada replaces Luis Torrens, batting 9th, playing catcher.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:51:35.108Z",
+   "team": "away",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 391,
+   "id": "72.1",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:53:08.394Z",
+   "team": "home",
+   "player": "Maximo Acosta",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "C",
+    "px": 0.995,
+    "pz": 3.066,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 392,
+   "id": "72.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:54:28.653Z",
+   "team": "home",
+   "player": "Maximo Acosta",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 0,
+    "call": "B",
+    "px": -0.937,
+    "pz": 3.921,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 393,
+   "id": "72.3",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:54:32.190Z",
+   "team": "home",
+   "player": "Maximo Acosta",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "C",
+    "px": 0.408,
+    "pz": 2.473,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 394,
+   "id": "72.4",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:54:34.994Z",
+   "team": "home",
+   "player": "Maximo Acosta",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": 0.144,
+    "pz": 3.939,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 395,
+   "id": "72.5",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:54:49.892Z",
+   "team": "home",
+   "player": "Maximo Acosta",
+   "extra": {
+    "balls": 2,
+    "strikes": 3,
+    "outs": 0,
+    "call": "C",
+    "px": 0.132,
+    "pz": 2.368,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 396,
+   "id": "72",
+   "type": "strikeout",
+   "text": "Maximo Acosta called out on strikes.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:54:51.424Z",
+   "team": "home",
+   "player": "Maximo Acosta",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "extra": {
+    "outs": 1
+   }
+  },
+  {
+   "seq": 397,
+   "id": "73.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:55:19.774Z",
+   "team": "home",
+   "player": "Sebastián Rivero",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 1,
+    "call": "B",
+    "px": 1.11,
+    "pz": 1.53,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 398,
+   "id": "73.1",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:55:36.752Z",
+   "team": "home",
+   "player": "Sebastián Rivero",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 1,
+    "call": "X",
+    "px": 0.328,
+    "pz": 2.141,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 399,
+   "id": "73",
+   "type": "out",
+   "text": "Sebastián Rivero flies out to right fielder Angel Reyes.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:55:42.829Z",
+   "team": "home",
+   "player": "Sebastián Rivero",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.7256,
+    "y": 0.4035
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 400,
+   "id": "74.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:56:29.919Z",
+   "team": "home",
+   "player": "Jorge Barrosa",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 2,
+    "call": "B",
+    "px": 0.04,
+    "pz": 2.193,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 401,
+   "id": "74.1",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:56:39.084Z",
+   "team": "home",
+   "player": "Jorge Barrosa",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "S",
+    "px": 0.052,
+    "pz": 2.246,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 402,
+   "id": "74.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:56:46.389Z",
+   "team": "home",
+   "player": "Jorge Barrosa",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 2,
+    "call": "B",
+    "px": -1.385,
+    "pz": 3.258,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 403,
+   "id": "74.3",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:57:02.677Z",
+   "team": "home",
+   "player": "Jorge Barrosa",
+   "extra": {
+    "balls": 3,
+    "strikes": 1,
+    "outs": 2,
+    "call": "B",
+    "px": 1.156,
+    "pz": 1.827,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 404,
+   "id": "74.4",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:57:23.059Z",
+   "team": "home",
+   "player": "Jorge Barrosa",
+   "extra": {
+    "balls": 4,
+    "strikes": 1,
+    "outs": 2,
+    "call": "B",
+    "px": 1.248,
+    "pz": 1.478,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 405,
+   "id": "74",
+   "type": "walk",
+   "text": "Jorge Barrosa walks.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:57:49.624Z",
+   "team": "home",
+   "player": "Jorge Barrosa",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "extra": {
+    "outs": 2
+   }
+  },
+  {
+   "seq": 406,
+   "id": "75.0",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:57:54.033Z",
+   "team": "home",
+   "player": "Luis Lara",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 2,
+    "call": "F",
+    "px": 0.213,
+    "pz": 2.263,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 407,
+   "id": "75.1",
+   "type": "other",
+   "text": "Batter Timeout.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:58:16.921Z",
+   "team": "home",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 2
+   }
+  },
+  {
+   "seq": 408,
+   "id": "75.2",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T02:58:43.971Z",
+   "team": "home",
+   "player": "Luis Lara",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 2,
+    "call": "S",
+    "px": -0.086,
+    "pz": 2.455,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 409,
+   "id": "75.3",
+   "type": "in-play",
+   "text": "In play, no out",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:00:15.293Z",
+   "team": "home",
+   "player": "Luis Lara",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 2,
+    "call": "D",
+    "px": 0.029,
+    "pz": 2.211,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 410,
+   "id": "75",
+   "type": "other",
+   "text": "Luis Lara reaches on a throwing error by third baseman Rougned Odor. Jorge Barrosa to 3rd.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:00:30.110Z",
+   "team": "home",
+   "player": "Luis Lara",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.4336,
+    "y": 0.6651
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "ground_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 411,
+   "id": "76.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:00:40.466Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 2,
+    "call": "B",
+    "px": -1.156,
+    "pz": 3.38,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 412,
+   "id": "76.1",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:00:44.588Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "F",
+    "px": 0.017,
+    "pz": 2.49,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 413,
+   "id": "76.2",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:00:57.688Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 2,
+    "call": "S",
+    "px": -0.971,
+    "pz": 1.478,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 414,
+   "id": "76.3",
+   "type": "steal",
+   "text": "Luis Lara steals (2) 2nd base.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:01:02.329Z",
+   "team": "home",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 2
+   }
+  },
+  {
+   "seq": 415,
+   "id": "76.4",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:01:41.435Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 2,
+    "call": "B",
+    "px": -1.328,
+    "pz": 2.281,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 416,
+   "id": "76.5",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:01:51.275Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 2,
+    "call": "X",
+    "px": -0.109,
+    "pz": 2.438,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 417,
+   "id": "76",
+   "type": "out",
+   "text": "Símon Muzziotti grounds out, shortstop Orlando Arcia to first baseman Renato Núñez.",
+   "period": "Bot 8",
+   "clock": null,
+   "wall": "2026-12-15T03:02:28.999Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.4519,
+    "y": 0.6448
+   },
+   "extra": {
+    "outs": 3,
+    "trajectory": "ground_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 418,
+   "id": "top-9",
+   "type": "half-start",
+   "text": "Top of the 9th",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:03:27.335Z",
+   "team": "away"
+  },
+  {
+   "seq": 419,
+   "id": "77.0",
+   "type": "substitution",
+   "text": "Pitching Change: Ramon Santos replaces Bradgley Rodriguez.",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:03:27.335Z",
+   "team": "home",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 420,
+   "id": "77.1",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:05:09.081Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "C",
+    "px": -0.109,
+    "pz": 2.525,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 421,
+   "id": "77.2",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:05:13.132Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 0,
+    "call": "S",
+    "px": 0.098,
+    "pz": 2.316,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 422,
+   "id": "77.3",
+   "type": "other",
+   "text": "Batter Timeout.",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:05:19.236Z",
+   "team": "away",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 423,
+   "id": "77.4",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:05:39.827Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": -1.535,
+    "pz": 4.305,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 424,
+   "id": "77.5",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:06:06.199Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "X",
+    "px": -0.339,
+    "pz": 2.42,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 425,
+   "id": "77",
+   "type": "out",
+   "text": "Eliezer Alfonzo pops out to first baseman Juniel Querecuto.",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:06:11.693Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "at": {
+    "x": 0.5654,
+    "y": 0.6631
+   },
+   "extra": {
+    "outs": 1,
+    "trajectory": "popup",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 426,
+   "id": "78.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:06:43.659Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 1,
+    "call": "B",
+    "px": 0.604,
+    "pz": 0.099,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 427,
+   "id": "78.1",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:07:09.432Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 1,
+    "call": "S",
+    "px": -0.236,
+    "pz": 2.071,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 428,
+   "id": "78.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:07:36.818Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 1,
+    "call": "B",
+    "px": -1.282,
+    "pz": 4.009,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 429,
+   "id": "78.3",
+   "type": "other",
+   "text": "Batter Timeout.",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:07:48.512Z",
+   "team": "away",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 1
+   }
+  },
+  {
+   "seq": 430,
+   "id": "78.4",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:07:58.597Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 1,
+    "call": "S",
+    "px": -0.052,
+    "pz": 2.036,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 431,
+   "id": "78.5",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:08:22.456Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 2,
+    "strikes": 3,
+    "outs": 1,
+    "call": "S",
+    "px": 0.178,
+    "pz": 1.862,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 432,
+   "id": "78",
+   "type": "strikeout",
+   "text": "Rougned Odor strikes out swinging.",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:08:23.894Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "extra": {
+    "outs": 2
+   }
+  },
+  {
+   "seq": 433,
+   "id": "79.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:08:55.360Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 2,
+    "call": "B",
+    "px": 1.121,
+    "pz": 0.099,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 434,
+   "id": "79.1",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:09:14.904Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "C",
+    "px": 0.029,
+    "pz": 2.787,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 435,
+   "id": "79.2",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:09:34.367Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 2,
+    "call": "F",
+    "px": -0.086,
+    "pz": 2.106,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 436,
+   "id": "79.3",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:10:09.940Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 1,
+    "strikes": 3,
+    "outs": 2,
+    "call": "C",
+    "px": 0.282,
+    "pz": 2.455,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 437,
+   "id": "79",
+   "type": "strikeout",
+   "text": "Renato Núñez called out on strikes.",
+   "period": "Top 9",
+   "clock": null,
+   "wall": "2026-12-15T03:10:11.505Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "score": {
+    "home": 7,
+    "away": 6
+   },
+   "extra": {
+    "outs": 3
+   }
+  },
+  {
+   "seq": 438,
+   "id": "end",
+   "type": "game-end",
+   "text": "Final",
+   "period": "Top 9",
+   "clock": null,
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 7,
+    "away": 6
+   }
+  }
+ ],
+ "eventCount": 438,
+ "lag": {
+  "basis": "event-wall",
+  "seconds": null
+ },
+ "stale": false
+}

@@ -8,27 +8,36 @@
 
 import { adapters } from './adapters/index.ts';
 import { AI_CATALOG_PATH, API_CATALOG_PATH, SERVER_CARD_PATH, aiCatalog, apiCatalog, serverCard } from './discovery.ts';
+import { chooseForm } from './display.ts';
+import { cachePublic } from './edge-cache.ts';
 import { FORMATS, ask, boardOf, roomOf } from './engine.ts';
 import type { Env } from './engine.ts';
 import { CACHE, SSE_HEADERS, badDate, badFormat, findGame, json, methodNotAllowed, notFound, slateDateOk, unavailable } from './http.ts';
-import { askSports } from './mcp/ask.ts';
 import { fail } from './mcp/answer.ts';
-import { makeAdmit } from './mcp/limit.ts';
+import { ODDS_OBJECT, PROFILES_OBJECT, personal } from './mcp/contracts.ts';
+import type { Caller, DoNamespace, PersonalContext, ProfileEnv, Surface } from './mcp/contracts.ts';
+import { clientTag, makeAdmit, readerTag } from './mcp/limit.ts';
 import { handleMcp } from './mcp/protocol.ts';
 import { readSportsSource } from './mcp/read.ts';
 import { SERVER } from './mcp/server.ts';
 import { findSportsSources } from './mcp/sources.ts';
-import type { ErrorCode, McpEnv, Tool, ToolContext, ToolResult } from './mcp/types.ts';
+import type { ErrorCode, McpEnv, Tool, ToolResult } from './mcp/types.ts';
+import { handleProfileApi, isProfileApiPath } from './profile/api.ts';
+import { bearer, forget, gate, storeOp, surfaceOf, toolAdmit } from './profile/gate.ts';
+import { handleOAuth, isOAuthPath } from './profile/oauth.ts';
 import { loadRegistry } from './registry.ts';
 import { DIRECTORY_PATH, directory } from './sign.ts';
+import { draw } from './viz/rule.ts';
 
 export { Board } from './board.ts';
 export { Reader } from './reader/reader.ts';
 export { Room } from './room.ts';
+export { Profiles } from './profile/store.ts';
+export { OddsBook } from './odds/book.ts';
 export type { Env } from './engine.ts';
 
-/** The Worker's bindings: the engine's, and the MCP server's (wrangler.jsonc). Code that drives only the engine may leave those out. */
-export type WorkerEnv = Env & Partial<Omit<McpEnv, keyof Env>>;
+/** The engine, MCP and profile bindings (wrangler.jsonc). Code that drives only the engine may leave the others out. */
+export type WorkerEnv = Env & Partial<Omit<ProfileEnv, keyof Env>>;
 
 const GAME = /^\/api\/game\/([^/]+)(?:\/(events|stream))?$/;
 const SOURCE_ONE = /^\/api\/sources\/([^/]+)$/;
@@ -58,8 +67,19 @@ export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
+    const profileEnv = env as ProfileEnv;
+    const now = (): number => Date.now();
     // protocol.ts writes the MCP endpoint's own log lines.
-    if (path === '/mcp' || path === '/mcp/') return handleMcp(request, SERVER, contextOf(env, request));
+    if (path === '/mcp' || path === '/mcp/') {
+      const auth = await gate(request, profileEnv, now);
+      return auth.refusal ?? handleMcp(auth.request, SERVER, await contextOf(env, request, auth));
+    }
+    // These handlers own their method and privacy rules, including POST; keep them before static routing and GET-only mirrors.
+    if (isOAuthPath(path)) return handleOAuth(request, profileEnv, now);
+    if (isProfileApiPath(path)) {
+      const auth = await bearer(request, profileEnv, now);
+      return auth.refusal ?? handleProfileApi(request, profileEnv, auth.caller, now, forget);
+    }
     // Static files are served before this Worker runs. What is left outside these is a missing page.
     const documents = path.startsWith('/mcp/') || path.startsWith('/.well-known/');
     if (!documents && !path.startsWith('/api/')) return env.ASSETS.fetch(request);
@@ -92,7 +112,9 @@ async function route(request: Request, url: URL, env: WorkerEnv, head: boolean, 
   const path = url.pathname;
   if (path === '/api/ask') {
     trace.route = path;
-    return mirror(askSports, { question: query(url, 'q'), timezone: query(url, 'tz') }, request, env);
+    const auth = await bearer(request, env as ProfileEnv, () => Date.now());
+    if (auth.refusal) return auth.refusal;
+    return mirror(SERVER.tools[0], { question: query(url, 'q'), timezone: query(url, 'tz') }, request, env, auth.caller);
   }
   if (path === '/api/sources') {
     trace.route = path;
@@ -116,16 +138,22 @@ async function route(request: Request, url: URL, env: WorkerEnv, head: boolean, 
     return mirror(readSportsSource, readArgsOf(url, segment(read[1]), segment(read[2])), request, env);
   }
 
-  const board = boardOf(env);
   if (path === '/api/health') {
     trace.route = path;
-    return board.fetch('https://board/health');
+    const refusal = await engineAdmission(request, env, 'health');
+    if (refusal) return refusal;
+    const res = await boardOf(env).fetch('https://board/health');
+    if (!res.ok) return res;
+    return json({ ...await res.json() as Record<string, unknown>, profiles: await profilesHealth(env, Date.now()) }, CACHE.none);
   }
   if (path === '/api/board') {
     trace.route = path;
+    const refusal = await engineAdmission(request, env, 'board');
+    if (refusal) return refusal;
     const date = url.searchParams.get('date');
-    if (date === null) return board.fetch('https://board/slate');
-    return slateDateOk(date, Date.now()) ? board.fetch(`https://board/slate?date=${date}`) : badDate();
+    const board = boardOf(env);
+    if (date !== null && !slateDateOk(date, Date.now())) return badDate();
+    return cachePublic(request, () => board.fetch(date === null ? 'https://board/slate' : `https://board/slate?date=${date}`));
   }
 
   const [, key, view = 'state'] = GAME.exec(path) ?? [];
@@ -135,36 +163,75 @@ async function route(request: Request, url: URL, env: WorkerEnv, head: boolean, 
   if (key === undefined || !findGame(key, adapters)) return notFound();
   const format = view === 'state' ? url.searchParams.get('format') : null;
   if (format !== null && !FORMATS.has(format)) return badFormat();
-  if (!(await roomOf(env, key))) return notFound();
+  const refusal = await engineAdmission(request, env, view, view === 'stream' && !head ? 5 : 1);
+  if (refusal) return refusal;
 
   // A HEAD request must not hold a stream open.
-  if (view === 'stream' && head) return new Response(null, { headers: SSE_HEADERS });
-  return ask(env, key, view === 'events' || view === 'stream' ? view : 'state', format ?? undefined);
+  if (view === 'stream' && head) return await roomOf(env, key) ? new Response(null, { headers: SSE_HEADERS }) : notFound();
+  if (view === 'stream') return ask(env, key, 'stream', undefined, await clientTag(request));
+  return cachePublic(request, () => ask(env, key, view === 'events' ? 'events' : 'state', format ?? undefined));
 }
 
-/** The same context a tool gets on /mcp: the bindings, the clock, the registry, and this request's admission. */
-function contextOf(env: WorkerEnv, request: Request): ToolContext {
+/** The same plain context over MCP and HTTP; spreads inside ask_sports retain the whole personal layer. */
+async function contextOf(env: WorkerEnv, request: Request, auth?: { caller: Caller | null; surface?: Surface }): Promise<PersonalContext> {
   const mcpEnv = env as McpEnv;
   const now = (): number => Date.now();
-  return { env: mcpEnv, now, registry: () => loadRegistry(mcpEnv), admit: makeAdmit(mcpEnv, request, now) };
+  const caller = auth?.caller ?? null;
+  const surface = auth?.surface ?? surfaceOf(undefined, request, 'api');
+  const base = personal({ env: mcpEnv, now, registry: () => loadRegistry(mcpEnv), admit: toolAdmit(env as ProfileEnv, request, now), client: await readerTag(request) });
+  return {
+    ...base, caller, surface,
+    choose: (req) => chooseForm(req, caller?.prefs ?? null, surface),
+    draw,
+    profiles: env.PROFILES?.getByName(PROFILES_OBJECT) ?? base.profiles,
+    odds: env.ODDS?.getByName(ODDS_OBJECT) ?? base.odds,
+    forget: () => { if (caller) forget(caller.profileId); },
+  };
+}
+
+/** The live routes are admissions too; a new stream spends five calls before it reaches an object. */
+async function engineAdmission(request: Request, env: WorkerEnv, name: string, weight = 1): Promise<Response | null> {
+  const admit = makeAdmit(env as McpEnv, request, () => Date.now());
+  for (let i = 0; i < weight; i++) if (!(await admit(name))) return tooMany(Date.now());
+  return null;
+}
+
+function tooMany(now: number): Response {
+  const refused = fail('busy', 'Too many calls came from this address in the last minute.', 'Calls are limited per address per minute.',
+    `make the same request again in ${BUSY_S} seconds.`, now, BUSY_S);
+  return json(refused.structuredContent, CACHE.none, 429, { 'retry-after': String(BUSY_S) });
+}
+
+interface ProfileHealth { sweep_age_s: number | null; rows_today: number | null }
+interface HealthRecord { lastSweep: string | null; rowsToday: number }
+const healthCache = new WeakMap<DoNamespace, { until: number; reply: Promise<HealthRecord | null> }>();
+
+/** One health op a minute, including a failed one; callers never pay one store request per health probe. */
+async function profilesHealth(env: WorkerEnv, now: number): Promise<ProfileHealth> {
+  const store = env.PROFILES;
+  if (!store) return { sweep_age_s: null, rows_today: null };
+  let cached = healthCache.get(store);
+  if (!cached || cached.until <= now) {
+    const reply = storeOp<HealthRecord>(env as ProfileEnv, { op: 'health' }).then((result) => result.ok ? result.value : null);
+    cached = { until: now + 60_000, reply };
+    healthCache.set(store, cached);
+  }
+  const result = await cached.reply;
+  const swept = typeof result?.lastSweep === 'string' ? Date.parse(result.lastSweep) : NaN;
+  return {
+    sweep_age_s: Number.isFinite(swept) ? Math.max(0, Math.floor((now - swept) / 1_000)) : null,
+    rows_today: typeof result?.rowsToday === 'number' && Number.isFinite(result.rowsToday) ? Math.max(0, Math.floor(result.rowsToday)) : null,
+  };
 }
 
 /**
  * A tool over GET: one admission, one run, the tool's structuredContent as JSON. A tool error answers with the
  * status its code means; over the per-client limit it is 429 with Retry-After, as a plain HTTP client expects.
  */
-async function mirror(tool: Tool, args: Record<string, unknown>, request: Request, env: WorkerEnv): Promise<Response> {
-  const ctx = contextOf(env, request);
+async function mirror(tool: Tool, args: Record<string, unknown>, request: Request, env: WorkerEnv, caller: Caller | null = null): Promise<Response> {
+  const ctx = await contextOf(env, request, { caller });
   if (!(await ctx.admit(tool.def.name))) {
-    const refused = fail(
-      'busy',
-      'Too many calls came from this address in the last minute.',
-      'Calls are limited per address per minute.',
-      `make the same request again in ${BUSY_S} seconds.`,
-      ctx.now(),
-      BUSY_S,
-    );
-    return json(refused.structuredContent, CACHE.none, 429, { 'retry-after': String(BUSY_S) });
+    return tooMany(ctx.now());
   }
   let result: ToolResult;
   try {

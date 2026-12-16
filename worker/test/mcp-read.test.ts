@@ -363,6 +363,9 @@ test('a cached copy says its age; one past an hour is flagged first; a page over
   assert.match(older.text.split('\n')[1], /, read 22:59:40Z \(cached 2 h\)\./);
   const hour = await call({ source: 'nhl-api-web', endpoint: 'standings' }, world((req) => okReply('{}', req, { ageS: 3600 })));
   assert.equal(hour.sc.stale, false, 'an hour old is the longest a copy is kept, not stale');
+  const expired = await call({ source: 'nhl-api-web', endpoint: 'standings' }, world((req) => okReply('{}', req, { ageS: 31, stale: true })));
+  assert.equal(expired.sc.stale, true, 'the copy expired at its own source lifetime, not a fixed hour');
+  assert.match(expired.text.split('\n')[0], /last copy read, 31 s ago/);
   const big = await call({ source: 'cricket-live-site', endpoint: 'scoreboard', params: ['date=2026-12-14'] }, world((req) => okReply('text', req, { partial: true })));
   assert.ok(big.text.includes('\nThe page is over 512 KiB: only its first 512 KiB were converted.'), big.text);
 });

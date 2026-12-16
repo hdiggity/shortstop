@@ -559,7 +559,8 @@ const tierRank = (t: string) => (TIERS.includes(t) ? TIERS.indexOf(t) : TIERS.le
 
 /**
  * Every source that matches, ranked by how readable it is, then how relevant, then how good: readable now first;
- * then the sources that list a competition asked for, by any of its names; then those that have more of the
+ * then the sources that list a competition asked for, by any of its names; then readable endpoints that name the
+ * requested kind of data; then those that have more of the
  * query's other words and kinds of data anywhere (an endpoint about laps counts for 'lap times'), and have them in a
  * better place (the id or name, then the operator, host or competitions, then an endpoint's name, then what an
  * endpoint is about); then query terms in the id or name, then in the operator, host or competitions; then how
@@ -569,10 +570,14 @@ const tierRank = (t: string) => (TIERS.includes(t) ? TIERS.indexOf(t) : TIERS.le
  */
 export async function matchSources(reg: Registry, q: SourceQuery, book: SportBook = SPORTS): Promise<SourceMatches> {
   const w = wanted(q, book);
-  const ranked: Array<{ hit: SourceHit; group: number; fit: Fit; tier: number; lag: number }> = [];
+  const ranked: Array<{ hit: SourceHit; group: number; fit: Fit; kindFit: number; tier: number; lag: number }> = [];
   let hidden = 0;
-  const add = (f: Facts, hit: Omit<SourceHit, 'id' | 'name' | 'tier'>, group: number, fit: Fit) =>
-    ranked.push({ hit: { id: f.id, name: f.name, tier: f.tier, ...hit, ...(w.sport && w.explicit ? { match: MATCH[fit.rank] } : {}) }, group, fit, tier: tierRank(f.tier), lag: f.latency_s ?? Infinity });
+  const add = (f: Facts, hit: Omit<SourceHit, 'id' | 'name' | 'tier'>, group: number, fit: Fit) => {
+    const kindFit = w.kind && hit.source ? Math.max(0, ...hit.source.endpoints.filter(endpointReadable)
+      .map((ep) => endpointFit(ep, { kind: w.kind, words: [] }))) : 0;
+    ranked.push({ hit: { id: f.id, name: f.name, tier: f.tier, ...hit, ...(w.sport && w.explicit ? { match: MATCH[fit.rank] } : {}) },
+      group, fit, kindFit, tier: tierRank(f.tier), lag: f.latency_s ?? Infinity });
+  };
   for (const s of reg.sources) {
     const fit = relate(s, w, book);
     if (fit === null) continue;
@@ -593,7 +598,7 @@ export async function matchSources(reg: Registry, q: SourceQuery, book: SportBoo
     }
   }
   ranked.sort((x, y) =>
-    x.group - y.group || Number(y.fit.exact) - Number(x.fit.exact) || y.fit.met - x.fit.met || y.fit.weight - x.fit.weight || y.fit.b - x.fit.b || y.fit.c - x.fit.c ||
+    x.group - y.group || Number(y.fit.exact) - Number(x.fit.exact) || y.kindFit - x.kindFit || y.fit.met - x.fit.met || y.fit.weight - x.fit.weight || y.fit.b - x.fit.b || y.fit.c - x.fit.c ||
     x.fit.rank - y.fit.rank || x.fit.spec - y.fit.spec || y.fit.d - x.fit.d || x.tier - y.tier || x.lag - y.lag || (x.hit.id < y.hit.id ? -1 : 1));
   return { hits: ranked.map((r) => r.hit), hidden, indexMissing };
 }

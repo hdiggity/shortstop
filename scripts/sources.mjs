@@ -9,11 +9,16 @@
 import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parsePrefs, prefsRefuse, robotsAllows as workerAllows, robotsPace as workerPace, robotsSignals as workerSignals, fetcherMakersRefusing, inVisit } from '../worker/src/robots.ts';
+export { parsePrefs, prefsRefuse, fetcherMakersRefusing };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = join(ROOT, 'sources');
 export const UA = 'ShortstopBot/0.1 (+https://shortstop.sh/bot)';
 const AGENT = 'ShortstopBot';
+export const robotsAllows = (text, path, agent = AGENT) => workerAllows(text, path, agent);
+export const robotsPace = (text, agent = AGENT) => workerPace(text, agent);
+export const robotsSignals = (text, path, agent = AGENT) => workerSignals(text, path, agent);
 
 const KINDS = ['stream', 'poll', 'crawl', 'bulk', 'search'];
 const TIERS = ['official', 'licensed', 'market', 'aggregator', 'editorial', 'community', 'social', 'search'];
@@ -290,129 +295,8 @@ async function call(id, endpointName, pairs) {
   return res.status >= 200 && res.status < 300 ? 0 : 1;
 }
 
-// ---- robots.txt (RFC 9309) ----
-function parseRobots(text) {
-  const groups = [];
-  let cur = null, lastWasAgent = false;
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.replace(/#.*$/, '').trim();
-    const i = line.indexOf(':');
-    if (!line || i < 0) continue;
-    const k = line.slice(0, i).trim().toLowerCase(), v = line.slice(i + 1).trim();
-    if (k === 'user-agent') {
-      if (!lastWasAgent) { cur = { agents: [], rules: [], pace: {}, signals: [] }; groups.push(cur); }
-      cur.agents.push(v.toLowerCase());
-      lastWasAgent = true;
-    } else if ((k === 'allow' || k === 'disallow') && cur) {
-      cur.rules.push({ allow: k === 'allow', pattern: v });
-      lastWasAgent = false;
-    } else if (['crawl-delay', 'request-rate', 'visit-time'].includes(k) && cur) {
-      // Not in RFC 9309, but a site that writes them means them.
-      cur.pace[k] = v;
-      lastWasAgent = false;
-    } else if (k === 'content-signal' || k === 'content-usage') {
-      // What the content may be used for (Content Signals; the IETF AI-preferences draft). Written above
-      // every group, it is taken to speak to every reader.
-      if (!cur) { cur = { agents: ['*'], rules: [], pace: {}, signals: [] }; groups.push(cur); }
-      const path = /^([/*]\S*)\s+(.*)$/.exec(v);
-      cur.signals.push({ pattern: path ? path[1] : '', prefs: parsePrefs(path ? path[2] : v) });
-      lastWasAgent = false;
-    } else lastWasAgent = false;
-  }
-  return groups;
-}
-/** "search=yes, ai-train=no" or "train-ai=n" as { search: true, 'ai-train': false }. Unknown values are left out. */
-export function parsePrefs(text) {
-  const prefs = {};
-  for (const part of String(text ?? '').split(',')) {
-    const m = /^\s*([a-z0-9_.*-]+)\s*=\s*([^;\s]+)/i.exec(part);
-    if (!m) continue;
-    const v = m[2].toLowerCase();
-    if (['y', 'yes', 'true', '?1'].includes(v)) prefs[m[1].toLowerCase()] ??= true;
-    else if (['n', 'no', 'false', '?0'].includes(v)) prefs[m[1].toLowerCase()] = false;
-  }
-  return prefs;
-}
-/**
- * Does a stated preference refuse this reader? It reads one response to answer one question: content as
- * input to an AI answer. It does not train on anything, so a line about training says nothing about it.
- * A source that says yes to AI input has answered. One that says no to it, or says no to search or to
- * bots and is silent on AI input, has refused.
- */
-export function prefsRefuse(prefs) {
-  const input = prefs['ai-input'] ?? prefs['ai-use'] ?? prefs['ai-output'];
-  if (input !== undefined) return input ? null : 'AI input';
-  const no = Object.keys(prefs).find((k) => prefs[k] === false && !k.includes('train'));
-  return no ?? null;
-}
-const prefsText = (prefs) => Object.entries(prefs).map(([k, v]) => `${k}=${v ? 'yes' : 'no'}`).join(', ');
-/** The usage preferences robots.txt states for a path: the longest matching rule, a "no" winning a tie. */
-export function robotsSignals(text, path, agent = AGENT) {
-  const groups = parseRobots(text), a = agent.toLowerCase();
-  const own = groups.filter((g) => g.agents.includes(a));
-  const rules = (own.length ? own : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.signals)
-    .filter((r) => r.pattern === '' || patternRegex(r.pattern).test(path));
-  if (!rules.length) return { prefs: {}, text: '', refuses: null };
-  const longest = Math.max(...rules.map((r) => r.pattern.length));
-  const prefs = {};
-  for (const r of rules.filter((x) => x.pattern.length === longest)) {
-    for (const [k, v] of Object.entries(r.prefs)) prefs[k] = prefs[k] === false ? false : v;
-  }
-  return { prefs, text: prefsText(prefs), refuses: prefsRefuse(prefs) };
-}
-function patternRegex(p) {
-  const anchored = p.endsWith('$');
-  const body = (anchored ? p.slice(0, -1) : p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, '.*');
-  return new RegExp(`^${body}${anchored ? '$' : ''}`);
-}
-export function robotsAllows(text, path, agent = AGENT) {
-  const groups = parseRobots(text), a = agent.toLowerCase();
-  const own = groups.filter((g) => g.agents.includes(a));
-  const rules = (own.length ? own : groups.filter((g) => g.agents.includes('*'))).flatMap((g) => g.rules).filter((r) => r.pattern);
-  let best = null;
-  for (const r of rules) {
-    if (!patternRegex(r.pattern).test(path)) continue;
-    if (!best || r.pattern.length > best.pattern.length || (r.pattern.length === best.pattern.length && r.allow)) best = r;
-  }
-  return { allowed: !best || best.allow, rule: best ? `${best.allow ? 'Allow' : 'Disallow'}: ${best.pattern}` : 'no rule matches', group: own.length ? agent : '*', ...robotsPace(text, agent) };
-}
-// The agents that fetch a page for a person's question in an AI assistant, by maker. A file that refuses them by name
-// for a path across three or more makers refuses this kind of reader, and so ShortstopBot, though it is not named
-// (AGENTS.md, 2026-12-15). One or two makers named is about those makers.
-const FETCHER_MAKERS = { 'chatgpt-user': 'OpenAI', 'claude-user': 'Anthropic', 'claude-web': 'Anthropic', 'perplexity-user': 'Perplexity',
-  'mistralai-user': 'Mistral', 'duckassistbot': 'DuckDuckGo', 'meta-externalfetcher': 'Meta', 'amzn-user': 'Amazon',
-  'gemini-deep-research': 'Google', 'googleagent-mariner': 'Google', 'google-notebooklm': 'Google' };
-export function fetcherMakersRefusing(text, path) {
-  const makers = new Set();
-  for (const [agent, maker] of Object.entries(FETCHER_MAKERS)) {
-    const r = robotsAllows(text, path, agent);
-    if (r.group !== '*' && !r.allowed) makers.add(maker);
-  }
-  return [...makers];
-}
-/** What the file asks of a reader's pace: seconds between requests, and the UTC hours it may visit. */
-export function robotsPace(text, agent = AGENT) {
-  const groups = parseRobots(text), a = agent.toLowerCase();
-  const own = groups.filter((g) => g.agents.includes(a));
-  const pace = Object.assign({}, ...(own.length ? own : groups.filter((g) => g.agents.includes('*'))).map((g) => g.pace));
-  let delay = null;
-  const cd = Number.parseFloat(pace['crawl-delay']);
-  if (Number.isFinite(cd) && cd > 0) delay = cd;
-  // Request-rate: <requests>/<seconds>, optionally with a unit, e.g. 1/5 or 1/10s or 6/1m.
-  const rr = /^(\d+)\s*\/\s*(\d+)\s*([smh]?)/i.exec(pace['request-rate'] ?? '');
-  if (rr && Number(rr[1]) > 0) {
-    const per = Number(rr[2]) * ({ m: 60, h: 3600 }[rr[3].toLowerCase()] ?? 1) / Number(rr[1]);
-    if (per > (delay ?? 0)) delay = per;
-  }
-  const vt = /^(\d{2})(\d{2})\s*-\s*(\d{2})(\d{2})/.exec(pace['visit-time'] ?? '');
-  const visit = vt ? { from: Number(vt[1]) * 60 + Number(vt[2]), to: Number(vt[3]) * 60 + Number(vt[4]), text: pace['visit-time'] } : null;
-  return { delay, visit };
-}
-const inVisitTime = (visit, now = new Date()) => {
-  if (!visit) return true;
-  const m = now.getUTCHours() * 60 + now.getUTCMinutes();
-  return visit.from <= visit.to ? m >= visit.from && m <= visit.to : m >= visit.from || m <= visit.to;
-};
+// ---- robots.txt (RFC 9309): one parser and matcher, shared with the Worker ----
+const inVisitTime = (visit, now = new Date()) => !visit || inVisit(visit, now.getTime());
 const robotsFiles = new Map();
 /** One read of a host's robots.txt per run, however many of its URLs are checked. */
 function robotsFile(origin) {

@@ -4,6 +4,7 @@
   "name": "shortstop",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": false,
   "preview_urls": false,
   "routes": [
@@ -16,23 +17,29 @@
     // The API, the MCP endpoint and /.well-known/ run the Worker first. Every other path is a static file, served
     // without it; the Worker hands a /.well-known/ path it does not answer itself to the static files. "/mcp/*"
     // also covers "/mcp/", and wrangler refuses a rule another one makes redundant, so "/mcp/" is not listed.
-    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/.well-known/*"],
+    "run_worker_first": ["/api/*", "/mcp", "/mcp/*", "/.well-known/*", "/oauth/*"],
     "not_found_handling": "404-page"
   },
   "durable_objects": {
     "bindings": [
       { "name": "BOARD", "class_name": "Board" },
       { "name": "ROOM", "class_name": "Room" },
-      { "name": "READER", "class_name": "Reader" }
+      { "name": "READER", "class_name": "Reader" },
+      { "name": "PROFILES", "class_name": "Profiles" },
+      { "name": "ODDS", "class_name": "OddsBook" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Board", "Room"] },
-    { "tag": "v2", "new_sqlite_classes": ["Reader"] }
+    { "tag": "v2", "new_sqlite_classes": ["Reader"] },
+    { "tag": "v3", "new_sqlite_classes": ["Profiles", "OddsBook"] }
   ],
-  // The per-client limit on tool calls (worker/src/mcp/limit.ts): 60 a minute per address. The namespace id is any
-  // positive integer unique in the account.
-  "ratelimits": [{ "name": "CALLS", "namespace_id": "6060", "simple": { "limit": 60, "period": 60 } }],
+  // The per-client limits (worker/src/mcp/limit.ts): 60 a minute per address or IPv6 /64, also 240 per IPv6 /48.
+  // Each namespace id is a positive integer unique in the account.
+  "ratelimits": [
+    { "name": "CALLS", "namespace_id": "6060", "simple": { "limit": 60, "period": 60 } },
+    { "name": "CALLS_WIDE", "namespace_id": "6061", "simple": { "limit": 240, "period": 60 } }
+  ],
   // Public by design: the MCP Registry's proof line for the domain, filled once it is made. Not a secret.
   // BOT_SIGNING_JWK is a Worker secret (scripts/secret.sh push BOT_SIGNING_JWK), never a var.
   "vars": { "MCP_REGISTRY_AUTH": "" },

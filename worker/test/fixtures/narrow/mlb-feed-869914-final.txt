@@ -1,0 +1,12 @@
+FINAL
+MAG  6  Navegantes del Magallanes
+LAG  7  Tiburones de La Guaira
+
+     1  2  3  4  5  6  7  8  9   R
+MAG  0  2  2  2  0  0  0  0  0   6
+LAG  0  0  0  3  0  3  1  0  -   7
+
+Last: Final
+
+Source: MLB Stats API
+Last play 2026-12-15 03:10 UTC

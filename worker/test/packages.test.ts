@@ -85,9 +85,9 @@ const BREAKS: Array<[string, (root: string) => void, RegExp]> = [
   ['a skill name that is not its folder', (r) => editText(r, `${PLUGIN}/skills/live-game/SKILL.md`, (s) => s.replace('name: live-game', 'name: live-games')), /live-game\/SKILL\.md: name equals its folder/],
   ['a reserved word in a skill', (r) => editText(r, `${PLUGIN}/skills/sports-lookup/SKILL.md`, (s) => s.replace('description: Answer', 'description: Claude answers')), /sports-lookup\/SKILL\.md: no claude or anthropic/],
   ['a description over 1,024 characters', (r) => editText(r, `${PLUGIN}/skills/sports-lookup/SKILL.md`, (s) => s.replace('description: Answer', `description: ${'a'.repeat(1025)}`)), /description 1 to 1,024 characters/],
-  ['an unknown tool name', (r) => editText(r, `${PLUGIN}/skills/live-game/SKILL.md`, (s) => s.replace('call `get_plays`', 'call `game_events`')), /live-game\/SKILL\.md: names only the seven tools/],
-  ['a placeholder tool name', (r) => editText(r, `${PLUGIN}/skills/sports-lookup/SKILL.md`, (s) => s.replace('call `list_games`', 'call `board`')), /sports-lookup\/SKILL\.md: names only the seven tools/],
-  ['a context file missing a tool', (r) => editText(r, 'GEMINI.md', (s) => s.replaceAll('read_sports_source', 'the reader')), /GEMINI\.md: names the seven tools/],
+  ['an unknown tool name', (r) => editText(r, `${PLUGIN}/skills/live-game/SKILL.md`, (s) => s.replace('call `get_plays`', 'call `game_events`')), /live-game\/SKILL\.md: names only the server's tools/],
+  ['a placeholder tool name', (r) => editText(r, `${PLUGIN}/skills/sports-lookup/SKILL.md`, (s) => s.replace('`find_sports_sources`', '`lookup_scores`')), /sports-lookup\/SKILL\.md: names only the server's tools/],
+  ['a context file missing a tool', (r) => editText(r, 'GEMINI.md', (s) => s.replaceAll('read_sports_source', 'the reader')), /GEMINI\.md: names every tool/],
   ['a README under 40 words', (r) => writeFileSync(join(r, `${PLUGIN}/README.md`), '# Shortstop\n\nask_sports list_games get_game get_plays show_game find_sports_sources read_sports_source\n'), /README\.md: at least 40 words outside code/],
   ['no LICENSE in the plugin', (r) => unlinkSync(join(r, `${PLUGIN}/LICENSE`)), /LICENSE: a copy of the repository's/],
   ['a LICENSE that is a link', (r) => { unlinkSync(join(r, `${PLUGIN}/LICENSE`)); symlinkSync('../../LICENSE', join(r, `${PLUGIN}/LICENSE`)); }, /LICENSE: a copy of the repository's/],
@@ -135,7 +135,7 @@ function fakeServer(names: string[], seen: Array<{ method: string; version: stri
   }) as typeof fetch;
 }
 
-test('--server passes when the server lists the seven tools in order', async () => {
+test('--server passes when the server lists every tool in order', async () => {
   const seen: Array<{ method: string; version: string | null }> = [];
   const results = await check.checkServer('http://localhost:8824', fakeServer(check.TOOL_NAMES, seen));
   assert.deepEqual(failures(results), []);
@@ -148,7 +148,7 @@ test('--server fails on a missing, extra or reordered tool, and on no answer', a
   for (const names of [check.TOOL_NAMES.slice(0, 6), [...check.TOOL_NAMES, 'get_odds'], swapped]) {
     const failed = failures(await check.checkServer('http://localhost:8824', fakeServer(names)));
     assert.equal(failed.length, 1);
-    assert.match(failed[0].name, /tools\/list names the seven tools in order/);
+    assert.match(failed[0].name, /tools\/list names every tool in order/);
   }
   const down = (async () => { throw new Error('connection refused'); }) as typeof fetch;
   const failed = failures(await check.checkServer('http://localhost:8824', down));

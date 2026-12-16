@@ -242,7 +242,8 @@ interface Recording { dir: string; name: string; note: Note; reply: string | nul
 
 const DIRS = ['odds', RECIPES];
 const recordings: Recording[] = DIRS.flatMap((dir) => {
-  const files = readdirSync(fixture(dir));
+  // Other packages keep the registry snapshot beside these recordings.
+  const files = readdirSync(fixture(dir)).filter((file) => file !== 'registry.json');
   for (const file of files) assert.match(file, /^[a-z0-9-]+\.(note\.json|reply\.txt)$/, `${dir}/${file}`);
   for (const file of files.filter((f) => f.endsWith('.reply.txt'))) {
     assert.ok(files.includes(file.replace(/\.reply\.txt$/, '.note.json')), `${dir}/${file} has no note`);

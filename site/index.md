@@ -11,8 +11,10 @@ The full site is on its way. What already answers:
 
 ## For AI agents
 
-- MCP server: `https://shortstop.sh/mcp` (Streamable HTTP, no sign-in, read-only tools).
+- MCP server: `https://shortstop.sh/mcp` (Streamable HTTP). Twelve tools: eight sports tools, including `get_odds`, need no sign-in; four optional profile tools keep your favourites and settings across apps.
 - HTTP API: [`/openapi.json`](https://shortstop.sh/openapi.json).
 - An index of all of it: [`/llms.txt`](https://shortstop.sh/llms.txt).
+
+[What a profile keeps](https://shortstop.sh/privacy) · [Profile and sign-in guide](https://github.com/hdiggity/shortstop/blob/main/docs/profiles.md).
 
 Apache 2.0, on [GitHub](https://github.com/hdiggity/shortstop).

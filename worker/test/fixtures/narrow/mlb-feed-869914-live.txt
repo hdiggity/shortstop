@@ -1,0 +1,20 @@
+LIVE  Top 3
+MAG  3  Navegantes del Magallanes
+LAG  0  Tiburones de La Guaira
+
+        [x] 2B        3 balls
+       /   \          1 strike
+3B [ ]       [x] 1B   0 outs
+       \   /
+       plate
+
+     1  2  3   R
+MAG  0  2  1   3
+LAG  0  0  -   0
+
+Batting: Gabriel Rincones Jr.
+Pitching: Rafael Cova
+
+Last: Ball
+
+MLB Stats API, last play 00:07 UTC

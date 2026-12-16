@@ -1,8 +1,12 @@
 // ask_sports, the front door: a plain-language sports question, routed without a model to the tool that answers it.
-// It reads date words and team names itself, then runs list_games, get_game, get_plays, show_game or
-// find_sports_sources and hands back that tool's answer with the route it took. It reads no source and makes no
-// request of its own beyond the slate the game tools read, and one call is one admission: the tools it runs
-// inside are never admitted again.
+// It reads date words and team names itself. Part A's routes take live games, plays, drawings and slates (list_games,
+// get_game, get_plays, show_game); the question router (worker/src/route/) takes every other type: odds for one game
+// go to get_odds, settled rules need no read, and standings, stats, injuries, news, history and the rest are read
+// in-process from the registry endpoint the coverage map chose (a recipe's rows as a table, an injuries or news read
+// kept to the lines about the team or person asked). A team with no game on the asked day gets its next one. One
+// call is one admission: the tools it runs inside are never admitted again. What it needs of the profile and of
+// pictures arrives through ctx (caller, choose, draw) or through makeAskSports' tools: it imports nothing from
+// profile/, viz/, odds/ or mcp/odds.ts.
 
 import { adapters } from '../adapters/index.ts';
 import { EngineError, getBoard } from '../engine.ts';
@@ -11,14 +15,29 @@ import { findGame, slateDate, slateDateOk } from '../http.ts';
 import type { GameRef, TeamSide } from '../model.ts';
 import { SPORTS as SPORT_BOOK, dataOf } from '../registry.ts';
 import type { SportBook } from '../registry.ts';
-import { annotations, cleanOutside, cutText, fail, looksLikeAddress, ok, outputSchema, readArgs, stamp } from './answer.ts';
+import { DATA_OF, LEAGUE_COMPETITION, LIVE_TEAM_LEAGUES, askedDay, classify, favoriteTeams, fillParams, namedIn, plan as routePlan, sameTeam, sentenceName, zoneOf } from '../route/router.ts';
+import type { Named } from '../route/router.ts';
+import { coverageCell } from '../route/coverage.ts';
+import { recipeOf, recipeTable } from '../route/recipes.ts';
+import type { Recipe, RecipeTable } from '../route/recipes.ts';
+import { HOW_DOING, NEXT, OURS, PICK, SLATE_ASK } from '../route/words.ts';
+import { TEAMS, teamsNamed } from '../teams.ts';
+import type { Team } from '../teams.ts';
+import { annotations, cleanOutside, cutText, fail, looksLikeAddress, ok, outputSchema, readArgs, sourceText, stamp } from './answer.ts';
+import { personal } from './contracts.ts';
+import type { PersonalContext, Picture, Prefs, QuestionType, RoutePlan } from './contracts.ts';
 import { SPORTS as LIVE_SPORTS, getGame, getPlays, listGames, matchTeam, showGame } from './games.ts';
+import { readSportsSource } from './read.ts';
 import { REGISTRY_CITE, makeFindSportsSources } from './sources.ts';
 import type { AnswerLag, McpEnv, Next, Registry, Tool, ToolContext, ToolDef, ToolResult } from './types.ts';
 
 const TITLE = 'Ask a sports question';
 const CAP = 4_000; // characters of one answer at the most (A3: budget 1,500, cap 4,000)
-const SLATE_LIMIT = 10; // games in a slate answer: about 1,100 characters
+const SLATE_LIMIT = 10; // games in a slate answer with no filter: about 1,100 characters
+const SLATE_FILTERED = 25; // with a league, sport or team filter, every match up to list_games' default (an NHL night is 16 at most)
+const PLAIN_READ = 2_800; // body characters of a registry read shown as it is, so the whole answer stays under CAP
+const WIDE_READ = 12_000; // body characters of a read that is kept to its lines about a team or person, or drawn as a table
+const NEXT_DAYS = 7; // days after the asked one the next route looks at: as far as the slates reach
 const PLAYS_LAST = 8; // plays in a plays answer: about 1,200 characters
 const SOURCES_SHOWN = 3; // registry sources named in a hand-off
 const FIND_LIMIT = 10; // sources asked of find_sports_sources, so that SOURCES_SHOWN are left after ask_sports' filters
@@ -35,7 +54,7 @@ const DEF: ToolDef = {
   name: 'ask_sports',
   title: TITLE,
   description:
-    "Answers a plain-language sports question from live data: a score, what is happening in a game, whether and when a team plays, who won. It reads team names and words like 'tonight' or 'tomorrow' itself, so no game key is needed. The answer is one to three lines with the time it was true, how far behind the play it is, and the source's name and address. For a question no live feed here covers, it names registry sources that do, each with a ready read_sports_source call. It states facts only: no picks or predictions. It takes no web address.",
+    "Answers a plain-language sports question: a score, what is happening in a game, whether and when a team plays and its next game, who won, standings, stats, injuries, news, history, odds for one game, a venue. It reads team names and words like 'tonight' or 'tomorrow' itself, so no game key is needed. Live games come from the live feed; other questions are read from the registry source that covers them, standings as a table; odds for one game go to get_odds. The answer says when it was true, how far behind it is, and the source's name and address; when nothing readable covers a question, it names the sources that do with a ready call. With a Shortstop profile, a question that names no team ('score?', 'when do we play') is about the profile's favourite team, and the answer says so. It states facts only: no picks or predictions. It takes no web address.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -56,7 +75,7 @@ const DEF: ToolDef = {
   },
   outputSchema: outputSchema({
     answered: { type: 'boolean' },
-    route: { type: 'string', enum: ['game', 'plays', 'slate', 'drawing', 'sources', 'refused'] },
+    route: { type: 'string', enum: ['game', 'plays', 'slate', 'drawing', 'sources', 'refused', 'odds', 'read', 'next'] },
     games: { type: 'array', items: { type: 'string' } },
   }),
   annotations: annotations(TITLE),
@@ -87,7 +106,7 @@ export interface RouteOptions {
 
 type SlatePhase = 'live' | 'upcoming' | 'final';
 type CueKind = 'game' | 'plays' | 'slate' | 'drawing' | 'pick';
-type RouteName = 'game' | 'plays' | 'slate' | 'drawing' | 'sources' | 'refused';
+type RouteName = 'game' | 'plays' | 'slate' | 'drawing' | 'sources' | 'refused' | 'odds' | 'read' | 'next';
 
 /** Everything route() decides, and what the run needs beyond it. */
 interface Plan {
@@ -670,9 +689,9 @@ function gameArg(p: Plan): Record<string, unknown> {
 }
 
 /** One game's line, several games' lines (each team's own game), or get_game's answer for a team it must look up. */
-async function gameAnswer(p: Plan, inner: ToolContext): Promise<{ r: ToolResult; games: string[] }> {
+async function gameAnswer(p: Plan, inner: ToolContext, tools: AskTools): Promise<{ r: ToolResult; games: string[] }> {
   if (p.keys.length > 1) {
-    const results = await Promise.all(p.keys.map((game) => getGame.run({ game, format: 'line' }, inner)));
+    const results = await Promise.all(p.keys.map((game) => tools.getGame.run({ game, format: 'line' }, inner)));
     const good = results.filter((r) => !r.isError);
     if (!good.length) return { r: results[0], games: [] };
     const scs = good.map((r) => r.structuredContent);
@@ -688,7 +707,7 @@ async function gameAnswer(p: Plan, inner: ToolContext): Promise<{ r: ToolResult;
     );
     return { r, games: scs.map((sc) => sc.key).filter((k): k is string => typeof k === 'string') };
   }
-  const r = await getGame.run({ ...gameArg(p), format: 'line' }, inner);
+  const r = await tools.getGame.run({ ...gameArg(p), format: 'line' }, inner);
   return { r, games: gamesOf1(r, p) };
 }
 
@@ -778,10 +797,12 @@ function subjectOf(p: Plan, book: SportBook): string {
   return what || 'this';
 }
 
-async function sourcesAnswer(p: Plan, inner: ToolContext, find: Tool, book: SportBook, date: string, notes: string[]): Promise<ToolResult> {
+async function sourcesAnswer(
+  p: Plan, inner: ToolContext, find: Tool, book: SportBook, date: string, notes: string[],
+  attempts: Array<Record<string, unknown>> = attemptsFor(p), lead?: string,
+): Promise<ToolResult> {
   // A question about games is pointed only at sources with game data: one with only odds covers the sport, not this.
   const keep = (h: Hit) => !!p.hardData || !Array.isArray(h.data) || h.data.some((d) => LIVE_DATA.has(d));
-  const attempts = attemptsFor(p);
   const { hits, r } = await registryHits(find, attempts, inner, keep);
   if (!r || !hits.length) {
     if (r) return finish(r, 'sources', [], false);
@@ -793,20 +814,27 @@ async function sourcesAnswer(p: Plan, inner: ToolContext, find: Tool, book: Spor
   const { lines, next } = sourceLines(hits, date);
   const readable = hits.some((h) => h.usable);
   const text = [
-    `No live feed here covers ${subjectOf(p, book)}. ${readable ? 'Sources that do:' : 'Registry sources that do, none of them readable here now:'}`,
+    `${lead ?? `No live feed here covers ${subjectOf(p, book)}.`} ${readable ? 'Sources that do:' : 'Registry sources that do, none of them readable here now:'}`,
     ...lines,
     registryLine(r.structuredContent.as_of),
   ].join('\n');
   return finish(ok({ type: 'handoff', as_of: r.structuredContent.as_of, stale: false, sources: [REGISTRY_CITE], next }, text), 'sources', [], false, notes);
 }
 
-/** Odds then market sources, readable ones first; unreadable ones only when no readable one lists either. */
+/**
+ * Odds then market sources, readable ones first; unreadable ones only when no readable one lists either. A game's
+ * league goes with the search as its competition, and no search leaves it out: another league's book is no answer.
+ */
 async function priceSources(p: Plan, inner: ToolContext, find: Tool): Promise<{ hits: Hit[]; built?: string }> {
+  const g = p.matches[0];
+  const competition = p.competition ?? (g ? cleanOutside(g.league, 60) || undefined : undefined);
   for (const unusable of [false, true]) {
     const hits: Hit[] = [];
     let built: string | undefined;
     for (const data of ['odds', 'markets']) {
-      const r = await find.run({ ...(p.sport ? { sport: p.sport } : {}), data, limit: FIND_LIMIT, ...(unusable ? { include_unusable: true } : {}) }, inner);
+      const r = await find.run({
+        ...(p.sport ? { sport: p.sport } : {}), data, ...(competition ? { competition } : {}), limit: FIND_LIMIT, ...(unusable ? { include_unusable: true } : {}),
+      }, inner);
       if (r.isError) continue;
       built ??= r.structuredContent.as_of;
       for (const h of callable(r)) if (!hits.some((x) => x.id === h.id)) hits.push(h);
@@ -816,27 +844,38 @@ async function priceSources(p: Plan, inner: ToolContext, find: Tool): Promise<{ 
   return { hits: [] };
 }
 
-/** A pick request: the facts there are, where odds and market prices are, and no pick. */
-async function pickAnswer(p: Plan, inner: ToolContext, find: Tool, book: SportBook, date: string, notes: string[]): Promise<ToolResult> {
+/**
+ * A pick request: the facts there are, where the prices are, and no pick. With get_odds passed and one game matched,
+ * the next step is get_odds for that game (its prices are facts); else the registry's odds and market sources.
+ */
+async function pickAnswer(p: Plan, inner: ToolContext, find: Tool, book: SportBook, date: string, notes: string[], tools: AskTools): Promise<ToolResult> {
   const lines = ['Shortstop gives no picks or predictions, only facts.'];
   let facts: ToolResult | null = null;
   let games: string[] = [];
   if (p.keys.length || p.matches.length) {
-    const g = await gameAnswer(p, inner);
+    const g = await gameAnswer(p, inner, tools);
     if (!g.r.isError) {
       facts = g.r;
       games = g.games;
       lines.push(g.r.content[0].text);
     }
   }
-  const { hits, built } = await priceSources(p, inner, find);
   let next: Next | undefined = facts?.structuredContent.next;
-  if (hits.length) {
-    const shown = sourceLines(hits, date);
-    lines.push("Odds and market prices are in these registry sources (Shortstop reads no price itself):", ...shown.lines);
-    next = shown.next;
+  let built: string | undefined;
+  if (games.length === 1 && tools.getOdds) {
+    const args = { game: games[0] };
+    lines.push(`The prices for this game, facts and no pick: get_odds ${JSON.stringify(args)}.`);
+    next = { tool: 'get_odds', arguments: args, why: "this game's prices from a book and a market that publish them openly: facts, not a pick" };
   } else {
-    lines.push(`No source in Shortstop's registry lists odds or market prices${p.sport ? ` for ${sportWords(book.name(p.sport))}` : ''}.`);
+    const found = await priceSources(p, inner, find);
+    built = found.built;
+    if (found.hits.length) {
+      const shown = sourceLines(found.hits, date);
+      lines.push("Odds and market prices are in these registry sources (Shortstop reads no price itself):", ...shown.lines);
+      next = shown.next;
+    } else {
+      lines.push(`No source in Shortstop's registry lists odds or market prices${p.sport ? ` for ${sportWords(book.name(p.sport))}` : ''}.`);
+    }
   }
   if (built) lines.push(registryLine(built));
   const sc = facts?.structuredContent;
@@ -867,11 +906,399 @@ async function within(read: Promise<GameRef[]>, ms: number): Promise<GameRef[]> 
   }
 }
 
-async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportBook, find: Tool): Promise<ToolResult> {
+// ---- The router's routes ----
+
+/** The tools ask_sports runs inside itself: Part A's game tools, and get_odds when the Worker passes it. */
+export interface AskTools { getGame: Tool; getPlays: Tool; showGame: Tool; listGames: Tool; getOdds?: Tool }
+const PART_A_TOOLS: AskTools = { getGame, getPlays, showGame, listGames };
+
+/** What a route needs besides its plan. */
+interface Run {
+  question: string;
+  timezone?: string;
+  now: number;
+  inner: ToolContext;
+  pctx: PersonalContext;
+  tools: AskTools;
+  find: Tool;
+  book: SportBook;
+  registry: Registry;
+  named: Named;
+  notes: string[];
+}
+
+const DATE_WORD = /\b(?:today|tonight|tomorrow|yesterday|last night|this (?:morning|afternoon|evening))\b/i;
+const iso = (now: number) => new Date(now).toISOString();
+const capital = (text: string) => (text ? text[0].toUpperCase() + text.slice(1) : text);
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** 'Toronto time' for America/Toronto; US Eastern without a zone. */
+const zoneLabel = (zone: string | undefined) => (zone ? `${(zone.split('/').pop() ?? zone).replace(/_/g, ' ')} time` : 'US Eastern time');
+
+/** "20:00 EST" in a zone. */
+function clockAt(isoTime: string, zone: string): string {
+  const at = Date.parse(isoTime);
+  if (!Number.isFinite(at)) return 'start time not given';
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).formatToParts(at);
+  const part = (type: string) => parts.find((one) => one.type === type)?.value ?? '';
+  return `${part('hour')}:${part('minute')} ${part('timeZoneName')}`;
+}
+
+/** The body a read_sports_source answer quotes, between its nonce lines; null when there is none. */
+function bodyOf(text: string): string | null {
+  const begin = /^Source text begins \[([0-9a-f]{8,32})\]$/m.exec(text);
+  if (!begin) return null;
+  const from = begin.index + begin[0].length + 1;
+  const end = text.indexOf(`\nSource text ends [${begin[1]}]`, from - 1);
+  return end < 0 ? null : text.slice(from, Math.max(from, end));
+}
+
+/** The read's own first line: 'Source: <name> (<tier>), <endpoint>, read <time>. Address: ...'. */
+const sourceLineOf = (text: string) => text.split('\n').find((line) => line.startsWith('Source: ')) ?? '';
+
+/** A read's arguments as read_sports_source takes them: params as 'name=value' items. */
+function readCall(args: Record<string, unknown>, maxChars: number): Record<string, unknown> {
+  const params = args.params && typeof args.params === 'object' && !Array.isArray(args.params)
+    ? Object.entries(args.params as Record<string, unknown>).map(([k, v]) => `${k}=${String(v)}`)
+    : Array.isArray(args.params) ? args.params : undefined;
+  return {
+    source: args.source, endpoint: args.endpoint, ...(params?.length ? { params } : {}),
+    ...(typeof args.pick === 'string' ? { pick: args.pick } : {}), max_chars: maxChars,
+  };
+}
+
+/** The line that says a profile's favourite team answered a question that named none. */
+const favouriteNote = (rp: RoutePlan, team: Team | undefined) =>
+  rp.profile.includes('teams') && team ? [`Answered for ${sentenceName(team)}, your team from your Shortstop profile.`] : [];
+
+/** The note on the day a read was asked for, when the asker gave no zone: whose day it is. */
+function dayNote(x: Run, args: Record<string, unknown>): string[] {
+  if (x.timezone !== undefined) return [];
+  const src = x.registry.byId.get(String(args.source));
+  const ep = src?.endpoints.find((e) => e.name === args.endpoint);
+  const params = (args.params ?? {}) as Record<string, string>;
+  const date = Object.keys(ep?.params ?? {}).find((n) => ep?.params[n].type === 'date' && params[n] !== undefined);
+  if (!date) return [];
+  const zone = zoneOf(undefined, x.named);
+  const word = DATE_WORD.exec(x.question)?.[0];
+  const where = zone === 'America/New_York' ? 'US Eastern time' : `${zoneLabel(zone)}, where the ${x.named.competition} is played`;
+  return [`${word ? `"${word}"` : 'The day'} taken as ${params[date]} in ${where}, since no timezone was given.`];
+}
+
+/** Runs the router's plan: get_odds, a read, a hand-off, no read for a rule, or a live tool for a favourite. */
+async function runPlan(rp: RoutePlan, x: Run, teams: GameRef[]): Promise<ToolResult> {
+  const favourites = favoriteTeams(x.pctx.caller?.prefs ?? null);
+  const chosen = String(rp.arguments.game ?? rp.arguments.team ?? '');
+  const team = rp.profile.includes('teams')
+    ? favourites.find((t) => t.name === chosen || t.nickname === chosen) ?? favourites[0] : x.named.teams[0];
+  const notes = [...favouriteNote(rp, team), ...x.notes];
+  switch (rp.tool) {
+    case 'get_odds':
+      return oddsAnswer(rp, x, notes);
+    case 'read_sports_source':
+      return readAnswer(rp, x, notes);
+    case 'find_sports_sources':
+      return handAnswer(rp, x, notes);
+    case 'none':
+      return rp.type === 'rules' ? ruleAnswer(x, notes) : finish(fail('bad-argument', 'No question type was found.',
+        'Ask for a score, schedule, standings, stats, news or another sports fact.', 'find_sports_sources {"query":"sports"}', x.now), 'refused', [], false);
+    default:
+      return favouriteAnswer(rp, x, teams, team, notes);
+  }
+}
+
+/** One game's odds: get_odds in-process when it was passed, else a hand-off to it with the arguments. */
+async function oddsAnswer(rp: RoutePlan, x: Run, notes: string[]): Promise<ToolResult> {
+  const args = { ...rp.arguments, ...(x.timezone ? { timezone: x.timezone } : {}) };
+  if (x.tools.getOdds) {
+    const r = await x.tools.getOdds.run(args, x.inner);
+    const key = (r.structuredContent.board as { game?: { key?: unknown } } | undefined)?.game?.key;
+    return finish(r, 'odds', typeof key === 'string' ? [key] : [], !r.isError, notes);
+  }
+  const text = `Odds for one game come from get_odds, which reads a book and a market that publish them openly: get_odds ${JSON.stringify(args)}.`;
+  const next: Next = { tool: 'get_odds', arguments: args, why: rp.why };
+  return finish(ok({ type: 'handoff', as_of: iso(x.now), stale: false, sources: [], next }, text), 'odds', [], false, notes);
+}
+
+/** A rule: general knowledge, no read; news of a rule change is the next step if one is meant. */
+function ruleAnswer(x: Run, notes: string[]): ToolResult {
+  const args = { ...(x.named.sport ? { sport: x.named.sport } : {}), data: 'news' };
+  const text = `A settled rule is general knowledge: Shortstop reads no source for it. For news of a rule change: find_sports_sources ${JSON.stringify(args)}.`;
+  const next: Next = { tool: 'find_sports_sources', arguments: args, why: 'news of a rule change, if one is meant' };
+  return finish(ok({ type: 'handoff', as_of: iso(x.now), stale: false, sources: [], next }, text), 'sources', [], false, notes);
+}
+
+/** The words for a type in a sentence: 'standings', 'stats', 'injuries'. */
+const TYPE_WORDS: Readonly<Record<QuestionType, string>> = Object.freeze({
+  live: 'scores', schedule: 'schedules', standings: 'standings', box: 'play-by-play', stats: 'stats', compare: 'stats', history: 'history',
+  odds: 'odds', markets: 'market prices', injuries: 'injuries', news: 'news', fantasy: 'fantasy data', rules: 'rules', venue: 'venues', social: 'posts',
+});
+
+/**
+ * A hand-off: the one source whose endpoint needs what the question does not give, or the registry's sources for the
+ * type and place. A named competition stays in every search: a search that cannot name it answers another league.
+ */
+async function handAnswer(rp: RoutePlan, x: Run, notes: string[]): Promise<ToolResult> {
+  const a = rp.arguments;
+  if (typeof a.source === 'string') {
+    const r = await x.find.run({ source: a.source, limit: FIND_LIMIT }, x.inner);
+    if (r.isError) return finish(r, 'sources', [], false, notes);
+    const sc = r.structuredContent;
+    const text = `${capital(rp.why)}. ${r.content[0].text}`;
+    return finish(ok({ type: sc.type, as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...(sc.next ? { next: sc.next } : {}) }, text), 'sources', [], false, notes);
+  }
+  const type = rp.type === 'unknown' ? null : rp.type;
+  const sport = typeof a.sport === 'string' ? a.sport : undefined;
+  const data = typeof a.data === 'string' ? a.data : undefined;
+  const competition = typeof a.competition === 'string' ? a.competition : undefined;
+  const p: Plan = {
+    kind: 'sources', keys: [], matches: [], sportStrong: true, liveSport: false, hardData: !!data, only: 'scoring',
+    ...(sport ? { sport } : {}), ...(data ? { data, dataWord: type ? TYPE_WORDS[type] : data } : {}), ...(competition ? { competition } : {}),
+  };
+  const s = sport ? { sport } : {};
+  const d = data ? { data } : {};
+  const c = competition ? { competition } : {};
+  const q = typeof a.query === 'string' ? { query: a.query } : {};
+  const base = competition ? [{ ...s, ...d, ...c, ...q }, { ...d, ...c, ...q }, { ...s, ...d, ...c }] : [{ ...s, ...d, ...q }, { ...s, ...d }];
+  const seen = new Set<string>();
+  const readable = base.filter((one) => {
+    const id = JSON.stringify(one);
+    if (!Object.keys(one).length || seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+  const attempts = [...readable, ...readable.map((one) => ({ ...one, include_unusable: true }))];
+  return sourcesAnswer(p, x.inner, x.find, x.book, askedDay(x.now, zoneOf(x.timezone, x.named)), notes, attempts, `${capital(rp.why)}.`);
+}
+
+/** A registry endpoint read in-process: a recipe's rows as a table, an injuries or news read kept to its lines about
+ *  the team or person asked, anything else as the read gives it. */
+async function readAnswer(rp: RoutePlan, x: Run, notes: string[]): Promise<ToolResult> {
+  const a = rp.arguments;
+  const type = rp.type === 'unknown' ? null : rp.type;
+  const recipe = type ? recipeOf({ source: String(a.source), endpoint: String(a.endpoint), params: null, type, competition: x.named.competition }) : null;
+  const terms = type === 'injuries' || type === 'news' ? termsOf(x.named) : null;
+  const all = [...dayNote(x, a), ...notes];
+  if (recipe || terms) {
+    const r = await readSportsSource.run(readCall(a, WIDE_READ), x.inner);
+    if (r.isError) return finish(r, 'read', [], false, all);
+    const body = bodyOf(r.content[0].text);
+    if (body !== null && recipe) {
+      const table = recipeTable(recipe, body);
+      if (table && table.rows.length >= 3) return tableAnswer(r, recipe, table, x, all);
+    }
+    if (body !== null && terms) return keptAnswer(r, body, terms, x, all);
+    if (body !== null) {
+      // A changed table shape still gives a bounded, delimited read from this one response, without a second DO call.
+      let end = Math.min(PLAIN_READ, body.length);
+      if (end < body.length && /[\uD800-\uDBFF]/.test(body[end - 1])) end--;
+      const more = end < body.length;
+      const next = more ? { tool: 'read_sports_source', arguments: { ...readCall(a, PLAIN_READ), offset: end }, why: 'the next part of the source reply' } : r.structuredContent.next;
+      const text = [sourceLineOf(r.content[0].text), sourceText(body.slice(0, end)), ...(more ? [`The first ${end} source characters are shown; continue with offset=${end}.`] : [])].join('\n');
+      return finish(ok({ ...r.structuredContent, ...(next ? { next } : {}) }, text), 'read', [], true, all);
+    }
+  }
+  let r = await readSportsSource.run(readCall(a, PLAIN_READ), x.inner);
+  if (!r.isError && rp.type === 'live') {
+    r = ok({ ...r.structuredContent, lag: { basis: 'none', seconds: null } }, `${r.content[0].text}\nHow far behind the play: not measured.`);
+  }
+  return finish(r, 'read', [], !r.isError, all);
+}
+
+/** A recipe's rows: a first line in words, then the table, drawn through ctx.draw when the form draws, else as text. */
+function tableAnswer(r: ToolResult, recipe: Recipe, table: RecipeTable, x: Run, notes: string[]): ToolResult {
+  const rows = table.rows.map((row) => row.map((cell) => cleanOutside(cell, 40)));
+  const header = table.header.map((h) => cleanOutside(h, 12));
+  const title = `${recipe.competition} standings`;
+  const col = (label: string) => header.indexOf(label);
+  const num = (text: string | undefined) => Number(String(text ?? '').replace(/[^\d.-]/g, '')) || 0;
+  const best = (at: number) => rows.reduce((top, row) => (num(row[at]) > num(top[at]) ? row : top), rows[0]);
+  const [pts, pct, w, l] = [col('PTS'), col('PCT'), col('W'), col('L')];
+  const knownTeam = (row: string[]) => TEAMS.find((t) => LEAGUE_COMPETITION[t.league] === recipe.competition &&
+    [t.code, t.name, t.nickname, ...t.alt].some((name) => fold(name) === fold(row[0])))?.code;
+  let lead = '';
+  if (pts >= 0 && knownTeam(best(pts))) lead = `; most points: ${knownTeam(best(pts))} (${num(best(pts)[pts])})`;
+  else if (pct >= 0 && w >= 0 && l >= 0 && knownTeam(best(pct))) lead = `; best record: ${knownTeam(best(pct))} (${num(best(pct)[w])}-${num(best(pct)[l])})`;
+  const first = `${title}, ${rows.length} teams${lead}.`;
+  const picture: Picture = { kind: 'table', title, header, rows, keep: 1, align: header.map((_, i) => (i === 0 ? 'left' : 'right')) };
+  const form = x.pctx.choose({ tool: 'ask_sports', forms: ['text', 'narrow', 'md', 'line', 'json'] });
+  const drawn = form.card ? null : x.pctx.draw(picture, form, { kind: 'table', count: rows.length, asked: false });
+  const widths = header.map((h, i) => Math.max(h.length, ...rows.map((row) => (row[i] ?? '').length)));
+  const line = (cells: string[]) => cells.map((cell, i) => (i === 0 ? cell.padEnd(widths[i]) : cell.padStart(widths[i]))).join('  ').trimEnd();
+  const shown = drawn && drawn.lines.length ? ['```text', ...drawn.lines, '```'] : [line(header), ...rows.map(line)];
+  const sc = r.structuredContent;
+  // The first line uses a catalogued team id and numbers. Every cell still came from a source, so even the drawn
+  // table stays inside a fresh source frame; cleaning controls alone cannot turn outside prose into trusted text.
+  const text = [first, sourceText(shown.join('\n')), sourceLineOf(r.content[0].text)].filter(Boolean).join('\n');
+  return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...(sc.lag ? { lag: sc.lag } : {}) }, text), 'read', [], true, notes);
+}
+
+/** The words a line must name to be about the question: the person's name and surname, the team's names and code. */
+interface Terms { words: string[]; codes: string[]; label: string[] }
+
+function termsOf(named: Named): Terms | null {
+  const words: string[] = [];
+  const codes: string[] = [];
+  const label: string[] = [];
+  if (named.person) {
+    const last = named.person.split(' ').at(-1) ?? named.person;
+    words.push(named.person, ...(last !== named.person && last.length >= 4 ? [last] : []));
+    label.push(last.length >= 4 ? last : named.person);
+  }
+  for (const t of named.teams.slice(0, 2)) {
+    words.push(t.name, ...(t.nickname ? [t.nickname] : []), ...t.alt.filter((n) => n.length >= 4));
+    codes.push(t.code);
+    label.push(t.code);
+  }
+  return words.length || codes.length ? { words, codes, label } : null;
+}
+
+function names(line: string, t: Terms): boolean {
+  return t.words.some((w) => new RegExp(`(?<![\\p{L}\\p{N}])${escaped(w)}(?![\\p{L}\\p{N}])`, 'iu').test(line)) ||
+    t.codes.some((code) => new RegExp(`(?<![\\p{L}\\p{N}])${escaped(code)}(?![\\p{L}\\p{N}])`, 'u').test(line));
+}
+
+/** A body's items: a JSON body's longest list, one item a line; else its lines (a feed gives one an item). */
+function itemsOf(body: string): string[] {
+  const text = body.trim();
+  if (text.startsWith('{') || text.startsWith('[')) {
+    try {
+      let longest: unknown[] = [];
+      const visit = (v: unknown, depth: number) => {
+        if (depth > 4 || !v || typeof v !== 'object') return;
+        if (Array.isArray(v)) {
+          if (v.length > longest.length) longest = v;
+          v.slice(0, 50).forEach((one) => visit(one, depth + 1));
+        } else Object.values(v).forEach((one) => visit(one, depth + 1));
+      };
+      visit(JSON.parse(text), 0);
+      if (longest.length) return longest.map((one) => JSON.stringify(one));
+    } catch {
+      // not JSON after all: its lines
+    }
+  }
+  return text.split('\n').map((one) => one.trim()).filter(Boolean);
+}
+
+/**
+ * An injuries or news read kept to the items that name the team or person asked: 'Kept 3 of 41 items that mention
+ * Mahomes or KC.' A person's team, as the lines about the person name it ('Patrick Mahomes (KC)'), is kept too.
+ */
+function keptAnswer(r: ToolResult, body: string, terms: Terms, x: Run, notes: string[]): ToolResult {
+  const items = itemsOf(body);
+  let kept = items.filter((one) => names(one, terms));
+  if (x.named.person && !x.named.teams.length && kept.length) {
+    // The team code every line about the person names: those lines are about the person's team.
+    const shared = kept.map((one) => new Set(teamsNamed(one).map((t) => t.code).filter((code) => new RegExp(`\\b${code}\\b`).test(one))));
+    const codes = [...shared[0]].filter((code) => shared.every((set) => set.has(code))).slice(0, 1);
+    if (codes.length) {
+      terms = { ...terms, codes: [...terms.codes, ...codes], label: [...terms.label, ...codes] };
+      kept = items.filter((one) => names(one, terms));
+    }
+  }
+  const sc = r.structuredContent;
+  const about = [...new Set(terms.label)].join(' or ');
+  const src = sc.sources[0];
+  if (!kept.length) {
+    const args = { ...(x.named.sport ? { sport: x.named.sport } : {}), data: DATA_OF.injuries, ...(x.named.competition ? { competition: x.named.competition } : {}) };
+    const next: Next = { tool: 'find_sports_sources', arguments: args, why: `other sources for ${about}` };
+    const text = [`None of the ${items.length} items ${src?.name ?? 'the source'} gave mention ${about}.`, sourceLineOf(r.content[0].text)].filter(Boolean).join('\n');
+    return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, next }, text), 'read', [], false, notes);
+  }
+  let shown = kept;
+  let block = sourceText(shown.join('\n'));
+  while (block.length > CAP - 600 && shown.length > 1) {
+    shown = shown.slice(0, Math.max(1, Math.floor(shown.length * 0.75)));
+    block = sourceText(shown.join('\n'));
+  }
+  const count = `Kept ${kept.length} of ${items.length} items that mention ${about}.${shown.length < kept.length ? ` The first ${shown.length} are shown.` : ''}`;
+  const text = [sourceLineOf(r.content[0].text), count, block].filter(Boolean).join('\n');
+  return finish(ok({ type: 'read', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, ...(sc.lag ? { lag: sc.lag } : {}) }, text), 'read', [], true, notes);
+}
+
+/** A favourite team's game, plays, card or schedule (the router's fill): today's game, else its next one. */
+async function favouriteAnswer(rp: RoutePlan, x: Run, teams: GameRef[], team: Team | undefined, notes: string[]): Promise<ToolResult> {
+  const day = anchorDate(x.question, zoneOf(x.timezone, x.named), x.now) ?? askerDay(x.now, x.timezone);
+  const theirs = team ? teams.filter((g) => sameTeam(g, team)) : [];
+  if (!team || (!theirs.length && rp.tool !== 'list_games') || (rp.tool === 'list_games' && !theirs.some((g) => g.phase !== 'final'))) {
+    return team ? nextAnswer(team, day, x, notes) : finish(fail('no-match', 'No team was found for this question.', 'Name a team.', 'list_games {}', x.now), 'refused', [], false);
+  }
+  const p: Plan = { kind: 'game', keys: [theirs[0].key], matches: theirs, sportStrong: false, liveSport: true, hardData: false, only: 'scoring', team: team.name };
+  if (rp.tool === 'get_plays') {
+    const r = await x.tools.getPlays.run({ game: theirs[0].key, only: 'scoring', last: PLAYS_LAST }, x.inner);
+    return finish(r, 'plays', gamesOf1(r, p), !r.isError, notes);
+  }
+  if (rp.tool === 'show_game') {
+    const r = await x.tools.showGame.run({ game: theirs[0].key }, x.inner);
+    return finish(r, 'drawing', gamesOf1(r, p), !r.isError, notes);
+  }
+  if (rp.tool === 'list_games') {
+    const r = await x.tools.listGames.run({ date: day, team: team.name, ...(x.timezone ? { timezone: x.timezone } : {}), limit: SLATE_FILTERED }, x.inner);
+    const shown = r.structuredContent.games;
+    const games = Array.isArray(shown) ? shown.map((g: { key: string }) => g.key) : [];
+    return finish(r, 'slate', games, games.length > 0, notes);
+  }
+  const { r, games } = await gameAnswer(p, x.inner, x.tools);
+  return finish(r, 'game', games, games.length > 0, notes);
+}
+
+interface SlateGame { key: string; phase: string; start: string; home: { code: string }; away: { code: string } }
+
+/**
+ * The next route: a team with no game on the asked day, and its next one from the slates forward (list_games a day at
+ * a time, as far as the slates reach), else a hand-off to its league's schedule.
+ */
+async function nextAnswer(team: Team, asked: string, x: Run, notes: string[]): Promise<ToolResult> {
+  const zone = x.timezone ?? LEAGUE_ZONE;
+  const today = askerDay(x.now, x.timezone);
+  const Name = capital(sentenceName(team));
+  for (let i = 0; i <= NEXT_DAYS; i++) {
+    const date = shift(today, i);
+    if (date === asked) continue;
+    if (!slateDateOk(date, x.now)) break;
+    const r = await x.tools.listGames.run({ date, team: team.name, ...(x.timezone ? { timezone: x.timezone } : {}), limit: SLATE_FILTERED }, x.inner);
+    if (r.isError) continue;
+    const games = (Array.isArray(r.structuredContent.games) ? r.structuredContent.games : []) as SlateGame[];
+    const g = games.find((one) => one.phase !== 'final' && one.phase !== 'postponed');
+    if (!g) continue;
+    const local = localDay(Date.parse(g.start), zone);
+    const evening = local.hour >= 17;
+    const when = date === today ? (evening ? 'tonight' : 'today') : date === shift(today, 1) ? `tomorrow${evening ? ' night' : ''}` :
+      `on ${WEEKDAYS[new Date(`${date}T12:00:00Z`).getUTCDay()].replace(/^./, (c) => c.toUpperCase())} ${date}`;
+    const sc = r.structuredContent;
+    const source = r.content[0].text.split('\n').find((line) => line.startsWith('Source: ')) ?? '';
+    const text = [
+      `${Name} have no game on ${asked} (${zoneLabel(x.timezone)}). Their next: ${cleanOutside(g.away.code, 8)} at ${cleanOutside(g.home.code, 8)} ${when}, ${clockAt(g.start, zone)}.`,
+      source,
+    ].filter(Boolean).join('\n');
+    const next: Next = { tool: 'get_game', arguments: { game: g.key }, why: 'that game, once it starts' };
+    return finish(ok({ type: 'slate', as_of: sc.as_of, stale: sc.stale, sources: sc.sources, next }, text), 'next', [g.key], true, notes);
+  }
+  // Past the slates' reach: the league's season schedule, read for the team when its endpoint takes one.
+  const competition = LEAGUE_COMPETITION[team.league];
+  const named: Named = { teams: [team], league: team.league, competition, sport: null, person: null, year: null, sources: [] };
+  const cell = coverageCell(x.registry, 'schedule', { competition, team: true });
+  const src = cell.source ? x.registry.byId.get(cell.source) : undefined;
+  const ep = src?.endpoints.find((e) => e.name === cell.endpoint);
+  const filled = ep ? fillParams(ep, x.question, named, asked, x.now) : null;
+  const next: Next = src && ep && filled && !filled.missing.length
+    ? { tool: 'read_sports_source', arguments: readCall({ source: src.id, endpoint: ep.name, params: filled.params }, PLAIN_READ), why: `${team.name}'s schedule` }
+    : { tool: 'find_sports_sources', arguments: { data: 'schedule', competition }, why: `${competition} schedules` };
+  const { max_chars: _wide, ...shown } = next.arguments as Record<string, unknown>;
+  const text = `${Name} have no game on ${asked} (${zoneLabel(x.timezone)}) or in the ${NEXT_DAYS} days the slates reach. Their schedule: ${next.tool} ${JSON.stringify(shown)}.`;
+  return finish(ok({ type: 'handoff', as_of: iso(x.now), stale: false, sources: [], next: { ...next, arguments: shown } }, text), 'next', [], false, notes);
+}
+
+// ---- The call ----
+
+/** A teams.ts team of a live league the question names, if any. */
+const liveTeamOf = (named: Named) => named.teams.find((t) => LIVE_TEAM_LEAGUES.has(t.league));
+
+async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportBook, find: Tool, tools: AskTools): Promise<ToolResult> {
   const now = ctx.now();
   const read = readArgs<AskArgs>(args, DEF, now);
   if (!read.ok) return finish(read.result, 'refused', [], false);
-  const { question, timezone } = read.value;
+  const { question } = read.value;
+  let { timezone } = read.value;
   if (timezone !== undefined && !zoneOk(timezone)) {
     return finish(
       fail('bad-argument', `timezone "${cleanOutside(timezone, 40)}" is not an IANA time zone.`, 'A name such as "America/New_York", or leave timezone out for UTC.', again(question), now),
@@ -880,20 +1307,65 @@ async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportB
       false,
     );
   }
+  const pctx = personal(ctx);
+  const prefs: Prefs | null = pctx.caller?.prefs ?? null;
+  // Without a zone in the call: this app's hint, else the profile's.
+  timezone ??= [pctx.surface.hints.timezone, prefs?.timezone].find((z): z is string => typeof z === 'string' && zoneOk(z));
   // The tools run inside this call were admitted with it: none of them is admitted again.
   const inner: ToolContext = { ...ctx, env: sharedBoard(ctx.env), admit: async () => true };
   const opts: RouteOptions = { ...(timezone ? { timezone } : {}), now, teams: [], book };
 
-  // Words first. The slate is read unless nothing in the question could be a team on it: a sport named that no
-  // live feed covers, or a registry question with no words left over once the registry's competitions are read.
+  // Words first. An address is refused; a pick request is refused with the facts (Part A's, never overridden).
   let first = plan(question, opts);
-  if (first.kind === 'refuse') return refuse(first, question, now);
+  if (first.kind === 'refuse' && first.refusal?.code === 'refused') return refuse(first, question, now);
+  const c = classify(question);
+  const isPick = PICK.test(question);
+  if (first.kind === 'refuse' && c.type === 'unknown' && !isPick) return refuse(first, question, now);
+  const liveType = !c.futures && (c.type === 'live' || c.type === 'box' || c.type === 'schedule' || c.type === 'unknown');
   let registry: Registry | undefined;
+  const loadRegistry = async () => (registry ??= await ctx.registry().catch(() => undefined));
+
+  // Every type but live games, plays and slates goes to the router; so does a live question about a team, competition,
+  // sport or person the live feeds do not carry, and one that names nothing when the caller has a favourite team.
+  if (!isPick) {
+    const reg = await loadRegistry();
+    if (reg) {
+      const named = namedIn(question, reg, liveType);
+      const favourites = favoriteTeams(prefs);
+      const nothing = !named.teams.length && !named.league && !named.competition && !named.sport && !named.person && !named.sources.length;
+      const fills = nothing && favourites.length > 0 && (OURS.test(question) || !SLATE_ASK.test(question)) &&
+        !c.futures && (c.type === 'live' || c.type === 'box' || c.type === 'schedule' || c.type === 'odds');
+      const elsewhere = (named.teams.length > 0 && !liveTeamOf(named)) ||
+        (named.competition !== null && !(named.league && LIVE_TEAM_LEAGUES.has(named.league)) && first.league === undefined) ||
+        (named.sport !== null && !LIVE_SPORTS.includes(named.sport) && !liveTeamOf(named) && first.league === undefined) ||
+        (named.person !== null && !named.teams.length && first.league === undefined);
+      if (!liveType || fills || elsewhere) {
+        const zone = zoneOf(timezone, named);
+        const day = anchorDate(question, zone, now);
+        const x: Run = { question, ...(timezone ? { timezone } : {}), now, inner, pctx, tools, find, book, registry: reg, named, notes: [] };
+        let teams: GameRef[] = [];
+        if (fills && favourites.some((t) => LIVE_TEAM_LEAGUES.has(t.league))) {
+          try {
+            const asked = day ?? askerDay(now, timezone);
+            teams = (await getBoard(inner.env, asked === slateDate(now) ? undefined : asked)).games;
+          } catch (err) {
+            return finish(boardFail(err, question, timezone, now), 'game', [], false);
+          }
+        }
+        const rp = routePlan(question, { prefs, registry: reg, teams, now, ...(timezone ? { timezone } : {}), ...(day ? { day } : {}) });
+        return runPlan(rp, x, teams);
+      }
+    }
+  }
+
+  // Part A's routes. The slate is read unless nothing in the question could be a team on it: a sport named that no
+  // live feed covers, or a registry question with no words left over once the registry's competitions are read.
   if (first.phrase !== undefined && !first.league && !first.liveSport) {
-    registry = await ctx.registry().catch(() => undefined);
+    registry ??= await loadRegistry();
     const named = registry ? plan(question, { ...opts, registry }) : null;
     if (named && (named.kind === 'sources' || named.kind === 'pick') && named.phrase === undefined && !named.liveSport) first = named;
   }
+  if (isPick) first.kind = 'pick';
   const dateOk = first.date === undefined || slateDateOk(first.date, now);
   const elsewhere = first.sport !== undefined && first.sportStrong && !first.liveSport && !first.league;
   const registryOnly = (first.kind === 'sources' || first.kind === 'pick') && first.phrase === undefined;
@@ -915,57 +1387,90 @@ async function ask(args: Record<string, unknown>, ctx: ToolContext, book: SportB
   let p = plan(question, { ...opts, teams });
   if (!p.matches.length && p.phrase !== undefined) {
     // Words that are no team on the slate may name a competition the registry lists.
-    registry ??= await ctx.registry().catch(() => undefined);
+    registry ??= await loadRegistry();
     if (registry) p = plan(question, { ...opts, teams, registry });
   }
+  if (isPick) p.kind = 'pick';
   if (p.date === undefined && slateDay !== undefined) p.date = slateDay;
   if (p.kind === 'refuse') return refuse(p, question, now);
-  if (!dateOk && LIVE_KINDS.has(p.kind)) return finish(await listGames.run({ date: p.date }, inner), routeName(p), [], false);
+  if (!dateOk && LIVE_KINDS.has(p.kind)) return finish(await tools.listGames.run({ date: p.date }, inner), routeName(p), [], false);
 
   const notes = p.dateWord && timezone === undefined ? [`"${cleanOutside(p.dateWord, 30)}" taken as ${p.date} in US Eastern time, since no timezone was given.`] : [];
   const day = p.date ?? asked;
+  const named = registry || LIVE_KINDS.has(p.kind) ? namedIn(question, registry ?? null, true) : null;
+  const live = named ? liveTeamOf(named) : undefined;
+  const run = (reg: Registry): Run => ({ question, ...(timezone ? { timezone } : {}), now, inner, pctx, tools, find, book, registry: reg, named: named!, notes });
+  // 'How are the Bruins doing' on a day they do not play: where they stand.
+  if (live && HOW_DOING.test(question) && !teams.some((g) => sameTeam(g, live) && (g.phase === 'live' || g.phase === 'break')) && LIVE_KINDS.has(p.kind)) {
+    const reg = await loadRegistry();
+    if (reg) return runPlan(routePlan(question, { prefs, registry: reg, teams, now, ...(timezone ? { timezone } : {}) }), run(reg), teams);
+  }
+  if ((p.kind === 'game' || p.kind === 'plays' || p.kind === 'drawing') && !p.matches.length && !live && p.phrase) {
+    const reg = await loadRegistry();
+    if (reg) {
+      const data = c.type === 'unknown' ? {} : { data: DATA_OF[c.type] };
+      const query = { query: clip(p.phrase, 80), ...data };
+      const rp: RoutePlan = { type: c.type, kind: c.kind, tool: 'find_sports_sources', arguments: query, picture: false,
+        movement: false, futures: false, profile: [], why: `no game on the live slate matches "${cleanOutside(p.phrase, 40)}"; name its sport or league to narrow the registry` };
+      return handAnswer(rp, run(reg), notes);
+    }
+  }
   switch (p.kind) {
     case 'game': {
-      const { r, games } = await gameAnswer(p, inner);
+      const { r, games } = await gameAnswer(p, inner, tools);
       return finish(r, 'game', games, games.length > 0, notes);
     }
     case 'plays': {
-      const r = await getPlays.run({ ...gameArg(p), only: p.only, last: PLAYS_LAST }, inner);
+      const r = await tools.getPlays.run({ ...gameArg(p), only: p.only, last: PLAYS_LAST }, inner);
       const games = gamesOf1(r, p);
       return finish(r, 'plays', games, games.length > 0, notes);
     }
     case 'drawing': {
       // show_game's view state rides in its _meta for apps that draw its card; ask_sports has no card, so finish
       // leaves it out and the answer names the call that draws one.
-      const r = await showGame.run(gameArg(p), inner);
+      const r = await tools.showGame.run(gameArg(p), inner);
       const games = gamesOf1(r, p);
       const card = games.length === 1 ? `For the live card in apps that draw one: show_game ${JSON.stringify({ game: games[0] })}.` : '';
       return finish(r, 'drawing', games, games.length > 0, [card, ...notes]);
     }
     case 'slate': {
-      const r = await listGames.run(
-        {
-          ...(p.date ? { date: p.date } : {}), ...(p.league ? { league: p.league } : {}),
-          ...(p.liveSport && p.sport ? { sport: p.sport } : {}), ...(p.team ? { team: clip(p.team, 40) } : {}),
-          ...(p.phase ? { phase: p.phase } : {}), ...(timezone ? { timezone } : {}), limit: SLATE_LIMIT,
-        },
-        inner,
-      );
+      // Filtered by league, sport or team: every match up to 25. Unfiltered: ten, and the exact call for the rest.
+      const filtered = p.league !== undefined || (p.liveSport && p.sport !== undefined) || p.team !== undefined;
+      const listArgs = {
+        ...(p.date ? { date: p.date } : {}), ...(p.league ? { league: p.league } : {}),
+        ...(p.liveSport && p.sport ? { sport: p.sport } : {}), ...(p.team ? { team: clip(p.team, 40) } : {}),
+        ...(p.phase ? { phase: p.phase } : {}), ...(timezone ? { timezone } : {}),
+      };
+      const r = await tools.listGames.run({ ...listArgs, limit: filtered ? SLATE_FILTERED : SLATE_LIMIT }, inner);
       const shown = r.structuredContent.games;
       const games = Array.isArray(shown) ? shown.map((g: { key: string }) => g.key) : [];
-      return finish(r, 'slate', games, games.length > 0 || p.team === undefined, notes);
+      // A team with no game that day: its next one, from the slates forward.
+      if (!r.isError && !games.length && p.team !== undefined && live) {
+        const reg = await loadRegistry();
+        if (reg) return nextAnswer(live, day, run(reg), notes);
+      }
+      const total = r.structuredContent.total;
+      const more = !filtered && typeof total === 'number' && total > games.length
+        ? [`The other ${total - games.length}: list_games ${JSON.stringify({ ...listArgs, limit: Math.min(60, total) })}.`] : [];
+      return finish(r, 'slate', games, games.length > 0 || p.team === undefined, [...more, ...notes]);
     }
     case 'sources':
       return sourcesAnswer(p, inner, find, book, day, notes);
     case 'pick':
-      return pickAnswer(p, inner, find, book, day, notes);
+      return pickAnswer(p, inner, find, book, day, notes, tools);
   }
 }
 
-/** The tool over a sport vocabulary: the bundled sources/sports.json in the Worker, a fixture in tests. */
-export function makeAskSports(book: SportBook = SPORT_BOOK): Tool {
+/**
+ * The tool over a sport vocabulary (the bundled sources/sports.json in the Worker, a fixture in tests) and the tools it
+ * runs inside itself: Part A's own by default and no get_odds, so a bare build answers as Part A did; the Worker passes
+ * the personalized ones and get_odds.
+ */
+export function makeAskSports(book: SportBook = SPORT_BOOK, tools: Partial<AskTools> = {}): Tool {
   const find = makeFindSportsSources(book);
-  return { def: DEF, run: (args, ctx) => ask(args, ctx, book, find) };
+  const given = Object.fromEntries(Object.entries(tools).filter(([, tool]) => tool !== undefined)) as Partial<AskTools>;
+  const all: AskTools = { ...PART_A_TOOLS, ...given };
+  return { def: DEF, run: (args, ctx) => ask(args, ctx, book, find, all) };
 }
 
 export const askSports: Tool = makeAskSports();

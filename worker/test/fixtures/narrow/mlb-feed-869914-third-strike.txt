@@ -1,0 +1,20 @@
+LIVE  Top 4
+MAG  6  Navegantes del Magallanes
+LAG  0  Tiburones de La Guaira
+
+        [ ] 2B        0 balls
+       /   \          3 strikes
+3B [ ]       [ ] 1B   2 outs
+       \   /
+       plate
+
+     1  2  3  4   R
+MAG  0  2  2  2   6
+LAG  0  0  0  -   0
+
+Batting: Gabriel Rincones Jr.
+Pitching: Douglas Orellana
+
+Last: Swinging Strike
+
+MLB Stats API, last play 00:48 UTC

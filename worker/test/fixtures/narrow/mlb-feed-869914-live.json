@@ -1,0 +1,1666 @@
+{
+ "key": "mlb.17.869914",
+ "sport": "baseball",
+ "league": "Liga Venezuela Beisbol Profesional",
+ "start": "2026-12-14T23:00:00Z",
+ "phase": "live",
+ "clock": null,
+ "period": "Top 3",
+ "home": {
+  "id": "698",
+  "code": "LAG",
+  "name": "Tiburones de La Guaira",
+  "score": 0
+ },
+ "away": {
+  "id": "696",
+  "code": "MAG",
+  "name": "Navegantes del Magallanes",
+  "score": 3
+ },
+ "source": {
+  "id": "mlb-stats-api",
+  "name": "MLB Stats API",
+  "url": "https://www.mlb.com/"
+ },
+ "observed": "2026-12-15T21:30:00Z",
+ "situation": {
+  "kind": "baseball",
+  "half": "top",
+  "inning": 3,
+  "balls": 3,
+  "strikes": 1,
+  "outs": 0,
+  "bases": {
+   "first": true,
+   "second": true,
+   "third": false
+  },
+  "batter": "Gabriel Rincones Jr.",
+  "pitcher": "Rafael Cova",
+  "lastPitch": {
+   "px": -1.109,
+   "pz": 1.181,
+   "type": null,
+   "mph": null,
+   "call": "Ball"
+  },
+  "zone": {
+   "top": 3.33,
+   "bottom": 1.68
+  },
+  "line": {
+   "home": [
+    0,
+    0,
+    null
+   ],
+   "away": [
+    0,
+    2,
+    1
+   ]
+  }
+ },
+ "events": [
+  {
+   "seq": 55,
+   "id": "7.5",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-12-14T23:27:51.004Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 3,
+    "strikes": 2,
+    "outs": 2,
+    "call": "B",
+    "px": -1.247,
+    "pz": 1.879,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 56,
+   "id": "7.6",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-12-14T23:28:11.569Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 3,
+    "strikes": 2,
+    "outs": 2,
+    "call": "F",
+    "px": 0.017,
+    "pz": 2.229,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 57,
+   "id": "7.7",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-12-14T23:28:41.295Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "extra": {
+    "balls": 3,
+    "strikes": 2,
+    "outs": 2,
+    "call": "X",
+    "px": 0.259,
+    "pz": 2.403,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 58,
+   "id": "7",
+   "type": "out",
+   "text": "Símon Muzziotti flies out to left fielder Gabriel Rincones Jr.",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-12-14T23:28:46.691Z",
+   "team": "home",
+   "player": "Símon Muzziotti",
+   "score": {
+    "home": 0,
+    "away": 0
+   },
+   "at": {
+    "x": 0.3383,
+    "y": 0.4157
+   },
+   "extra": {
+    "outs": 3,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 59,
+   "id": "top-2",
+   "type": "half-start",
+   "text": "Top of the 2nd",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:31:02.840Z",
+   "team": "away"
+  },
+  {
+   "seq": 60,
+   "id": "8.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:31:38.420Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": -1.282,
+    "pz": 3.397,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 61,
+   "id": "8.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:31:52.587Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 2,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": 1.075,
+    "pz": 3.781,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 62,
+   "id": "8.2",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:32:11.837Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 0,
+    "call": "F",
+    "px": 0.201,
+    "pz": 2.804,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 63,
+   "id": "8.3",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:32:38.337Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "C",
+    "px": 0.19,
+    "pz": 2.577,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 64,
+   "id": "8.4",
+   "type": "in-play",
+   "text": "In play, run(s)",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:33:11.818Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "E",
+    "px": -0.075,
+    "pz": 2.734,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 65,
+   "id": "8",
+   "type": "home-run",
+   "text": "Gabriel Rincones Jr. homers (3) on a fly ball to right center field.",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:33:20.371Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "score": {
+    "home": 0,
+    "away": 1
+   },
+   "scoring": true,
+   "at": {
+    "x": 0.7946,
+    "y": 0.2616
+   },
+   "extra": {
+    "outs": 0,
+    "trajectory": "fly_ball",
+    "hardness": "hard"
+   }
+  },
+  {
+   "seq": 66,
+   "id": "9.0",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:33:57.450Z",
+   "team": "away",
+   "player": "Angel Reyes",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "C",
+    "px": 0.213,
+    "pz": 2.386,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 67,
+   "id": "9.1",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:34:18.192Z",
+   "team": "away",
+   "player": "Angel Reyes",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 0,
+    "call": "S",
+    "px": 0.155,
+    "pz": 2.507,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 68,
+   "id": "9.2",
+   "type": "in-play",
+   "text": "In play, no out",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:34:59.338Z",
+   "team": "away",
+   "player": "Angel Reyes",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 0,
+    "call": "D",
+    "px": 0.178,
+    "pz": 2.577,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 69,
+   "id": "9",
+   "type": "hit",
+   "text": "Angel Reyes singles on a line drive to center fielder Luis Lara. Angel Reyes to 2nd.",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:35:11.953Z",
+   "team": "away",
+   "player": "Angel Reyes",
+   "score": {
+    "home": 0,
+    "away": 1
+   },
+   "at": {
+    "x": 0.6101,
+    "y": 0.3184
+   },
+   "extra": {
+    "outs": 0,
+    "trajectory": "line_drive",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 70,
+   "id": "10.0",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:35:57.994Z",
+   "team": "away",
+   "player": "Orlando Arcia",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "F",
+    "px": -0.006,
+    "pz": 2.455,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 71,
+   "id": "10.1",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:36:30.907Z",
+   "team": "away",
+   "player": "Orlando Arcia",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "X",
+    "px": 0.063,
+    "pz": 1.81,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 72,
+   "id": "10",
+   "type": "out",
+   "text": "Orlando Arcia out on a sacrifice bunt to first baseman Juniel Querecuto. Angel Reyes to 3rd.",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:36:46.199Z",
+   "team": "away",
+   "player": "Orlando Arcia",
+   "score": {
+    "home": 0,
+    "away": 1
+   },
+   "at": {
+    "x": 0.5918,
+    "y": 0.6874
+   },
+   "extra": {
+    "outs": 1,
+    "trajectory": "bunt_grounder",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 73,
+   "id": "11.0",
+   "type": "pitch",
+   "text": "Foul Bunt",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:37:13.293Z",
+   "team": "away",
+   "player": "Sandy León",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 1,
+    "call": "L",
+    "px": 0.19,
+    "pz": 2.35,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 74,
+   "id": "11.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:37:43.653Z",
+   "team": "away",
+   "player": "Sandy León",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 1,
+    "call": "B",
+    "px": 0.995,
+    "pz": 2.787,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 75,
+   "id": "11.2",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:38:09.286Z",
+   "team": "away",
+   "player": "Sandy León",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 1,
+    "call": "S",
+    "px": -0.017,
+    "pz": 2.525,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 76,
+   "id": "11.3",
+   "type": "other",
+   "text": "Batter Timeout.",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:38:23.086Z",
+   "team": "away",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 1
+   }
+  },
+  {
+   "seq": 77,
+   "id": "11.4",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:38:47.378Z",
+   "team": "away",
+   "player": "Sandy León",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 1,
+    "call": "F",
+    "px": -0.04,
+    "pz": 2.281,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 78,
+   "id": "11.5",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:39:34.416Z",
+   "team": "away",
+   "player": "Sandy León",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 1,
+    "call": "B",
+    "px": -1.225,
+    "pz": 4.375,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 79,
+   "id": "11.6",
+   "type": "in-play",
+   "text": "In play, run(s)",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:39:58.163Z",
+   "team": "away",
+   "player": "Sandy León",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 1,
+    "call": "E",
+    "px": -0.213,
+    "pz": 2.507,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 80,
+   "id": "11",
+   "type": "out",
+   "text": "Sandy León out on a sacrifice fly to left fielder Jorge Barrosa. Angel Reyes scores.",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:40:11.704Z",
+   "team": "away",
+   "player": "Sandy León",
+   "score": {
+    "home": 0,
+    "away": 2
+   },
+   "scoring": true,
+   "at": {
+    "x": 0.314,
+    "y": 0.4177
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 81,
+   "id": "12.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:40:50.388Z",
+   "team": "away",
+   "player": "Carlos Rodríguez",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 2,
+    "call": "B",
+    "px": -1.167,
+    "pz": 3.956,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 82,
+   "id": "12.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:41:10.334Z",
+   "team": "away",
+   "player": "Carlos Rodríguez",
+   "extra": {
+    "balls": 2,
+    "strikes": 0,
+    "outs": 2,
+    "call": "B",
+    "px": 0.523,
+    "pz": 0.239,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 83,
+   "id": "12.2",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:41:31.596Z",
+   "team": "away",
+   "player": "Carlos Rodríguez",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 2,
+    "call": "F",
+    "px": 0.385,
+    "pz": 2.089,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 84,
+   "id": "12.3",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:41:56.316Z",
+   "team": "away",
+   "player": "Carlos Rodríguez",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 2,
+    "call": "F",
+    "px": 0.017,
+    "pz": 2.159,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 85,
+   "id": "12.4",
+   "type": "in-play",
+   "text": "In play, no out",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:42:24.121Z",
+   "team": "away",
+   "player": "Carlos Rodríguez",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 2,
+    "call": "D",
+    "px": -0.109,
+    "pz": 1.81,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 86,
+   "id": "12",
+   "type": "hit",
+   "text": "Carlos Rodríguez singles on a sharp line drive to left fielder Jorge Barrosa.",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:42:32.897Z",
+   "team": "away",
+   "player": "Carlos Rodríguez",
+   "score": {
+    "home": 0,
+    "away": 2
+   },
+   "at": {
+    "x": 0.3383,
+    "y": 0.4867
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "line_drive",
+    "hardness": "hard"
+   }
+  },
+  {
+   "seq": 87,
+   "id": "13.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:43:00.491Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 2,
+    "call": "B",
+    "px": 0.615,
+    "pz": 0.815,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 88,
+   "id": "13.1",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:43:22.727Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "F",
+    "px": 0.236,
+    "pz": 2.577,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 89,
+   "id": "13.2",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:43:50.120Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "X",
+    "px": 0.362,
+    "pz": 1.984,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 90,
+   "id": "13",
+   "type": "out",
+   "text": "Thairo Estrada flies out sharply to center fielder Luis Lara.",
+   "period": "Top 2",
+   "clock": null,
+   "wall": "2026-12-14T23:43:56.738Z",
+   "team": "away",
+   "player": "Thairo Estrada",
+   "score": {
+    "home": 0,
+    "away": 2
+   },
+   "at": {
+    "x": 0.4985,
+    "y": 0.219
+   },
+   "extra": {
+    "outs": 3,
+    "trajectory": "fly_ball",
+    "hardness": "hard"
+   }
+  },
+  {
+   "seq": 91,
+   "id": "bot-2",
+   "type": "half-start",
+   "text": "Bottom of the 2nd",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:46:23.364Z",
+   "team": "home"
+  },
+  {
+   "seq": 92,
+   "id": "14.0",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:46:39.858Z",
+   "team": "home",
+   "player": "Gabriel Arias",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "C",
+    "px": -0.063,
+    "pz": 2.543,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 93,
+   "id": "14.1",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:46:52.189Z",
+   "team": "home",
+   "player": "Gabriel Arias",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 0,
+    "call": "S",
+    "px": -0.213,
+    "pz": 2.438,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 94,
+   "id": "14.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:47:05.951Z",
+   "team": "home",
+   "player": "Gabriel Arias",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": 1.558,
+    "pz": 0.92,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 95,
+   "id": "14.3",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:47:22.615Z",
+   "team": "home",
+   "player": "Gabriel Arias",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": 1.225,
+    "pz": 1.251,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 96,
+   "id": "14.4",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:47:43.729Z",
+   "team": "home",
+   "player": "Gabriel Arias",
+   "extra": {
+    "balls": 2,
+    "strikes": 3,
+    "outs": 0,
+    "call": "S",
+    "px": 0.339,
+    "pz": 1.879,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 97,
+   "id": "14",
+   "type": "strikeout",
+   "text": "Gabriel Arias strikes out swinging.",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:47:45.435Z",
+   "team": "home",
+   "player": "Gabriel Arias",
+   "score": {
+    "home": 0,
+    "away": 2
+   },
+   "extra": {
+    "outs": 1
+   }
+  },
+  {
+   "seq": 98,
+   "id": "15.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:48:14.610Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 1,
+    "call": "B",
+    "px": 1.052,
+    "pz": 1.617,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 99,
+   "id": "15.1",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:48:30.436Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 1,
+    "call": "C",
+    "px": 0.144,
+    "pz": 1.949,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 100,
+   "id": "15.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:48:46.954Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 1,
+    "call": "B",
+    "px": 1.133,
+    "pz": 3.101,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 101,
+   "id": "15.3",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:49:07.244Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 1,
+    "call": "F",
+    "px": 0.178,
+    "pz": 1.931,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 102,
+   "id": "15.4",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:49:37.723Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 1,
+    "call": "X",
+    "px": -0.144,
+    "pz": 1.931,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 103,
+   "id": "15",
+   "type": "out",
+   "text": "Brayan Rocchio flies out to left fielder Gabriel Rincones Jr.",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:49:43.117Z",
+   "team": "home",
+   "player": "Brayan Rocchio",
+   "score": {
+    "home": 0,
+    "away": 2
+   },
+   "at": {
+    "x": 0.3282,
+    "y": 0.4279
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 104,
+   "id": "16.0",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:50:08.607Z",
+   "team": "home",
+   "player": "Jadher Areinamo",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 2,
+    "call": "C",
+    "px": -0.017,
+    "pz": 1.897,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 105,
+   "id": "16.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:50:22.426Z",
+   "team": "home",
+   "player": "Jadher Areinamo",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "B",
+    "px": -0.305,
+    "pz": 4.096,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 106,
+   "id": "16.2",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:50:39.748Z",
+   "team": "home",
+   "player": "Jadher Areinamo",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 2,
+    "call": "C",
+    "px": -0.121,
+    "pz": 2.316,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 107,
+   "id": "16.3",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:51:02.749Z",
+   "team": "home",
+   "player": "Jadher Areinamo",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 2,
+    "call": "X",
+    "px": 0.339,
+    "pz": 2.595,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 108,
+   "id": "16",
+   "type": "out",
+   "text": "Jadher Areinamo flies out to center fielder Carlos Rodríguez.",
+   "period": "Bot 2",
+   "clock": null,
+   "wall": "2026-12-14T23:51:07.563Z",
+   "team": "home",
+   "player": "Jadher Areinamo",
+   "score": {
+    "home": 0,
+    "away": 2
+   },
+   "at": {
+    "x": 0.4864,
+    "y": 0.2535
+   },
+   "extra": {
+    "outs": 3,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 109,
+   "id": "top-3",
+   "type": "half-start",
+   "text": "Top of the 3rd",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:53:35.106Z",
+   "team": "away"
+  },
+  {
+   "seq": 110,
+   "id": "17.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:54:00.391Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": -1.363,
+    "pz": 1.408,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 111,
+   "id": "17.1",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:54:21.923Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 0,
+    "call": "C",
+    "px": -0.029,
+    "pz": 2.124,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 112,
+   "id": "17.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:54:39.980Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 0,
+    "call": "B",
+    "px": -1.052,
+    "pz": 2.577,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 113,
+   "id": "17.3",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:54:59.529Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "C",
+    "px": 0.098,
+    "pz": 2.961,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 114,
+   "id": "17.4",
+   "type": "in-play",
+   "text": "In play, no out",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:55:32.349Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "D",
+    "px": -0.167,
+    "pz": 2.176,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 115,
+   "id": "17",
+   "type": "hit",
+   "text": "Eliezer Alfonzo doubles (4) on a fly ball to right fielder Símon Muzziotti.",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:55:41.132Z",
+   "team": "away",
+   "player": "Eliezer Alfonzo",
+   "score": {
+    "home": 0,
+    "away": 2
+   },
+   "at": {
+    "x": 0.7175,
+    "y": 0.3366
+   },
+   "extra": {
+    "outs": 0,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 116,
+   "id": "18.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:56:07.537Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": -1.19,
+    "pz": 1.146,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 117,
+   "id": "18.1",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:56:24.915Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 0,
+    "call": "S",
+    "px": 0.259,
+    "pz": 1.46,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 118,
+   "id": "18.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:56:47.335Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 0,
+    "call": "B",
+    "px": -1.294,
+    "pz": 0.151,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 119,
+   "id": "18.3",
+   "type": "other",
+   "text": "Mound Visit.",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:57:17.097Z",
+   "team": "home",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 120,
+   "id": "18.4",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:58:39.083Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "F",
+    "px": -0.04,
+    "pz": 2.141,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 121,
+   "id": "18.5",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-14T23:59:10.262Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "F",
+    "px": 0.144,
+    "pz": 2.42,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 122,
+   "id": "18.6",
+   "type": "in-play",
+   "text": "In play, run(s)",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:00:00.441Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "E",
+    "px": 0.293,
+    "pz": 1.844,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 123,
+   "id": "18",
+   "type": "hit",
+   "text": "Rougned Odor doubles (10) on a ground ball to right fielder Símon Muzziotti, deflected by second baseman Jadher Areinamo. Eliezer Alfonzo scores.",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:00:14.644Z",
+   "team": "away",
+   "player": "Rougned Odor",
+   "score": {
+    "home": 0,
+    "away": 3
+   },
+   "scoring": true,
+   "at": {
+    "x": 0.6263,
+    "y": 0.6063
+   },
+   "extra": {
+    "outs": 0,
+    "trajectory": "ground_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 124,
+   "id": "19.0",
+   "type": "other",
+   "text": "Mound Visit.",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:00:32.189Z",
+   "team": "home",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 125,
+   "id": "19.1",
+   "type": "substitution",
+   "text": "Pitching Change: Rafael Cova replaces Stiven Cruz.",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:01:29.665Z",
+   "team": "home",
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 126,
+   "id": "19.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:03:17.358Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": 1.42,
+    "pz": 3.537,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 127,
+   "id": "19.3",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:03:39.014Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 2,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": 0.914,
+    "pz": 0.536,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 128,
+   "id": "19.4",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:03:56.432Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 3,
+    "strikes": 0,
+    "outs": 0,
+    "call": "B",
+    "px": -1.064,
+    "pz": 1.81,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 129,
+   "id": "19.5",
+   "type": "pitch",
+   "text": "Hit By Pitch",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:04:19.986Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "extra": {
+    "balls": 4,
+    "strikes": 0,
+    "outs": 0,
+    "call": "H",
+    "px": -1.937,
+    "pz": 5.684,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 130,
+   "id": "19",
+   "type": "other",
+   "text": "Renato Núñez hit by pitch.",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:04:20.005Z",
+   "team": "away",
+   "player": "Renato Núñez",
+   "score": {
+    "home": 0,
+    "away": 3
+   },
+   "extra": {
+    "outs": 0
+   }
+  },
+  {
+   "seq": 131,
+   "id": "20.0",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:06:31.655Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "F",
+    "px": 0.04,
+    "pz": 2.368,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 132,
+   "id": "20.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:07:11.052Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 0,
+    "call": "B",
+    "px": 1.052,
+    "pz": 1.321,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 133,
+   "id": "20.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:07:25.992Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 2,
+    "strikes": 1,
+    "outs": 0,
+    "call": "B",
+    "px": -1.501,
+    "pz": 1.914,
+    "pxEstimated": true
+   }
+  },
+  {
+   "seq": 134,
+   "id": "20.3",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 3",
+   "clock": null,
+   "wall": "2026-12-15T00:07:44.756Z",
+   "team": "away",
+   "player": "Gabriel Rincones Jr.",
+   "extra": {
+    "balls": 3,
+    "strikes": 1,
+    "outs": 0,
+    "call": "B",
+    "px": -1.109,
+    "pz": 1.181,
+    "pxEstimated": true
+   }
+  }
+ ],
+ "eventCount": 134,
+ "lag": {
+  "basis": "event-wall",
+  "seconds": null
+ },
+ "stale": false
+}

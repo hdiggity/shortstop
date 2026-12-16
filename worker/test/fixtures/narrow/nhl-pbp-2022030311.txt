@@ -1,0 +1,19 @@
+FINAL  4OT
+FLA  3  Florida Panthers
+CAR  2  Carolina Hurricanes
+
++<- FLA --------+-------- CAR ->+
+|         a     |    h          |
+|               |               |
+|  [            |            ]  |
+|     A         |       h       |
+|               |        h      |
++---------------+---------------+
+a/A FLA shot/goal, 60 on goal
+h/H CAR shot/goal, 65 on goal
+Newest 8 marked, 3 hidden
+
+Last: End of game
+
+Source: NHL
+Feed written 2026-12-15 21:29 UTC

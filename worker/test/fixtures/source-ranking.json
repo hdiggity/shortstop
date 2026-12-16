@@ -1,0 +1,265 @@
+{
+ "built": "2026-12-16T01:29:10Z",
+ "sources": [
+  {
+   "id": "cbs-sports",
+   "category": "multi-sport-aggregators",
+   "name": "CBS Sports",
+   "operator": "CBS Interactive (Paramount)",
+   "homepage": "https://www.cbssports.com",
+   "docs": null,
+   "tier": "editorial",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey",
+    "soccer",
+    "golf",
+    "tennis",
+    "mma",
+    "motorsport"
+   ],
+   "competitions": [
+    "NFL",
+    "NBA",
+    "MLB",
+    "NHL",
+    "WNBA",
+    "NCAA football",
+    "NCAA basketball"
+   ],
+   "data": [
+    "scores",
+    "schedule",
+    "news",
+    "stats",
+    "injuries",
+    "rankings"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-page",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "scoreboard",
+     "url": "https://www.cbssports.com/{league}/scoreboard/",
+     "format": "html",
+     "about": "Today's CBS Sports scoreboard page for one US league (NFL: the current week): every game with teams, score or start time, and status",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl",
+        "wnba",
+        "college-football",
+        "college-basketball"
+       ],
+       "example": "nba"
+      }
+     }
+    },
+    {
+     "name": "scoreboard-date",
+     "url": "https://www.cbssports.com/{league}/scoreboard/{date}/",
+     "format": "html",
+     "about": "CBS Sports scoreboard page for one NBA, NHL, MLB or WNBA game day: final scores, live scores or start times",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nba",
+        "nhl",
+        "mlb",
+        "wnba"
+       ],
+       "example": "nhl"
+      },
+      "date": {
+       "type": "date",
+       "format": "YYYYMMDD",
+       "example": "2026-12-14",
+       "about": "The game day, US Eastern"
+      }
+     }
+    },
+    {
+     "name": "standings",
+     "url": "https://www.cbssports.com/{league}/standings/",
+     "format": "html",
+     "about": "CBS Sports standings page for one league: wins, losses, percentage and games behind, by division and conference",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl",
+        "wnba"
+       ],
+       "example": "nfl"
+      }
+     }
+    },
+    {
+     "name": "injuries",
+     "url": "https://www.cbssports.com/{league}/injuries/",
+     "format": "html",
+     "about": "CBS Sports injury report for one league: injured players by team with position, injury and expected return",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl"
+       ],
+       "example": "nba"
+      }
+     }
+    },
+    {
+     "name": "news",
+     "url": "https://www.cbssports.com/rss/headlines/{league}/",
+     "format": "rss",
+     "about": "CBS Sports headlines RSS feed for one league: latest news stories with title, link, summary and time",
+     "cadence_s": null,
+     "params": {
+      "league": {
+       "type": "enum",
+       "values": [
+        "nfl",
+        "nba",
+        "mlb",
+        "nhl",
+        "college-football",
+        "college-basketball"
+       ],
+       "example": "nba"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "espn-fantasy-api",
+   "category": "odds-and-sportsbooks",
+   "name": "ESPN Fantasy API",
+   "operator": "ESPN (The Walt Disney Company)",
+   "homepage": "https://fantasy.espn.com",
+   "docs": null,
+   "tier": "aggregator",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "american-football",
+    "basketball",
+    "baseball",
+    "ice-hockey"
+   ],
+   "competitions": [
+    "NFL",
+    "NBA",
+    "MLB",
+    "NHL"
+   ],
+   "data": [
+    "stats",
+    "rankings",
+    "injuries",
+    "schedule",
+    "identity"
+   ],
+   "auth": "none",
+   "env": [],
+   "basis": "public-endpoint",
+   "limits": "none published",
+   "latency_s": null,
+   "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    {
+     "name": "season",
+     "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}/seasons/{season}",
+     "format": "json",
+     "about": "State of one ESPN fantasy season (NFL, NBA, MLB or NHL fantasy): name, whether it is active, current scoring period (the week in football), start and end dates",
+     "cadence_s": null,
+     "params": {
+      "game": {
+       "type": "enum",
+       "values": [
+        "ffl",
+        "fba",
+        "flb",
+        "fhl"
+       ],
+       "default": "ffl",
+       "example": "ffl",
+       "about": "ESPN fantasy game: ffl football (NFL), fba basketball (NBA), flb baseball (MLB), fhl hockey (NHL)"
+      },
+      "season": {
+       "type": "year",
+       "example": "2026",
+       "about": "The season, named by the year it ends in for NBA and NHL (2027 for 2026-27)"
+      }
+     }
+    },
+    {
+     "name": "pro-team-schedules",
+     "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/{game}/seasons/{season}?view=proTeamSchedules_wl",
+     "format": "json",
+     "about": "Every pro team in one ESPN fantasy game (NFL, NBA, MLB or NHL) with its games by scoring period, and its bye week in football",
+     "cadence_s": null,
+     "params": {
+      "game": {
+       "type": "enum",
+       "values": [
+        "ffl",
+        "fba",
+        "flb",
+        "fhl"
+       ],
+       "default": "ffl",
+       "example": "ffl",
+       "about": "ESPN fantasy game: ffl football (NFL), fba basketball (NBA), flb baseball (MLB), fhl hockey (NHL)"
+      },
+      "season": {
+       "type": "year",
+       "example": "2026",
+       "about": "The season, named by the year it ends in for NBA and NHL (2027 for 2026-27)"
+      }
+     }
+    },
+    {
+     "name": "players",
+     "url": "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{season}/segments/0/leaguedefaults/3?view=kona_player_info",
+     "format": "json",
+     "about": "50 NFL players with ESPN fantasy football's default league scoring: name, NFL team, position, injury status, percent owned, draft ranks, ratings and fantasy stats",
+     "cadence_s": null,
+     "params": {
+      "season": {
+       "type": "year",
+       "example": "2026",
+       "about": "The NFL season"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -2,13 +2,11 @@
 // builds: a caller's value checked against its parameter's declared type (paramValue), the address of one call
 // (callUrl), and the outline of a JSON value (shape). Two checks the script does not need are added here: the
 // hosts a source may be read from (hostsOf), and that a built address kept its template's host and climbs no
-// directory (builtUrlOk). Robots and usage rules are worker/src/robots.ts and are not ported; the one piece it
-// lacks is the usage signals alone (signalsRefuse), for a documented API whose path robots.txt disallows, where
-// judge() stops at the disallow and never reads the signals. worker/test/reader-rules.test.ts holds every
-// function here to the script's results.
+// directory (builtUrlOk). Robots and usage rules share worker/src/robots.ts with the script; signalsRefuse asks
+// only about usage preferences, independent of an Allow or Disallow. worker/test/reader-rules.test.ts holds
+// every function here to the script's results.
 
-import { AGENT, parseRobots, patternMatches, prefsRefuse } from '../robots.ts';
-import type { Prefs } from '../robots.ts';
+import { robotsSignals } from '../robots.ts';
 import type { RegistryEndpoint, RegistryParam, RegistrySource } from '../mcp/types.ts';
 
 /** The names in an address's {placeholders}, in order, repeats included. */
@@ -166,16 +164,5 @@ function isDotSegment(segment: string): boolean {
  * longest matching line decides, a no winning a tie. Disallow and Allow lines are not read here.
  */
 export function signalsRefuse(robotsText: string, path: string): string | null {
-  const groups = parseRobots(String(robotsText ?? ''));
-  const named = groups.filter((g) => g.agents.includes(AGENT));
-  const lines = (named.length > 0 ? named : groups.filter((g) => g.agents.includes('*')))
-    .flatMap((g) => g.signals)
-    .filter((s) => s.pattern === '' || patternMatches(s.pattern, path));
-  if (lines.length === 0) return null;
-  const longest = Math.max(...lines.map((s) => s.pattern.length));
-  const prefs: Prefs = {};
-  for (const line of lines.filter((s) => s.pattern.length === longest)) {
-    for (const [key, said] of Object.entries(line.prefs)) prefs[key] = prefs[key] === false ? false : said;
-  }
-  return prefsRefuse(prefs);
+  return robotsSignals(String(robotsText ?? ''), path).refuses;
 }

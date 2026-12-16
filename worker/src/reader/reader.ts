@@ -6,7 +6,8 @@
 //    holds the host and the source a day; any other refusal (401, 403, 451, a sign-in page) holds only the address
 //    that answered it, a day, or ten minutes when a caller's value is in it, since anyone can write a value a
 //    firewall refuses.
-// 2. A copy younger than its time to live is served, with its age. Copies live in memory only, never in storage.
+// 2. A copy younger than its time to live is served, with its original age. Public source copies may also live in
+//    the data center's Cache API through an idle object's eviction; caller-valued addresses stay in memory only.
 // 3. robots.txt for the address's origin, kept as worker/src/robots.ts's RobotsBook keeps it: a day for a file
 //    (or for a 4xx, which means there is none), a minute after a 429 (no file for now), and after a 5xx, no answer
 //    or a redirect off the source's hosts nothing is read for a minute unless an earlier copy is held. A disallowed
@@ -27,7 +28,7 @@
 //    the host paused until its Retry-After (at least a minute). 5xx or a timeout: source-down. A reason is in
 //    Shortstop's words: nothing a source wrote (a rule, a name, a time, a host) is repeated.
 // 8. The body converted here (convert.ts), not in the Worker, then cleaned (mcp/answer.ts cleanBody), picked and
-//    cut. Storage is written only for refusals and robots.txt outcomes, never for a read.
+//    cut. Durable Object storage is written only for refusals and robots.txt outcomes, never for a read.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { USER_AGENT, allowHosts } from '../fetcher.ts';
@@ -37,6 +38,8 @@ import type { ReadRobots, RobotsOutcome, Visit } from '../robots.ts';
 import { requestSigner } from '../sign.ts';
 import { CONVERT_MAX, FORMATS, convert, outline, pickJson, slice } from './convert.ts';
 import type { BodyFormat } from './convert.ts';
+import { SourceCopies, copyKey, sourceLife } from './cache.ts';
+import type { OpenCopyCache } from './cache.ts';
 
 export const LIMITS = {
   perMinute: 20,
@@ -99,6 +102,7 @@ export type ReadReply =
       partial: boolean;
       readAt: string;
       ageS: number;
+      stale?: boolean; // an expired source copy returned because a fresh read was busy; absent on older replies
       finalUrl: string;
       contentType: string;
     }
@@ -111,6 +115,8 @@ export interface ReaderDeps {
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   sign?: (url: URL) => Promise<Record<string, string>>;
+  /** The platform cache, or a bounded in-memory fake in tests. Missing/unavailable caching is harmless. */
+  openCache?: OpenCopyCache;
 }
 
 const DAY_MS = 86_400_000;
@@ -152,6 +158,10 @@ export interface Copy {
   expires: number;
   finalUrl: string;
   contentType: string;
+  /** Every checked redirect hop, so a cached copy cannot go around a later refusal or visit window. */
+  via?: string[];
+  /** A source's explicit max-age is a hard bound, including when the Reader is busy. */
+  staleAllowed?: boolean;
 }
 
 /**
@@ -187,7 +197,7 @@ export class CopyCache {
     return { entries: this.copies.size, chars: this.size };
   }
 
-  private drop(key: string): void {
+  drop(key: string): void {
     const copy = this.copies.get(key);
     if (!copy) return;
     this.copies.delete(key);
@@ -309,7 +319,7 @@ interface HostPace {
 }
 
 /** Fetched, then converted: the copy, or why there is none. */
-type Load = { copy: Copy } | Failure;
+type Load = { copy: Copy; fresh?: boolean } | Failure;
 
 // A plain class with a fetch method, like Room and Board, so node tests can run it.
 export class Reader {
@@ -319,6 +329,7 @@ export class Reader {
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly sign: ((url: URL) => Promise<Record<string, string>>) | undefined;
   private readonly cache = new CopyCache();
+  private readonly sharedCopies: SourceCopies;
   private readonly budget = new Budget();
   private readonly shares = new Shares();
   private readonly robots = new Map<string, RobotsEntry>();
@@ -337,6 +348,7 @@ export class Reader {
     this.now = deps.now ?? Date.now;
     this.sleep = deps.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
     this.sign = deps.sign ?? requestSigner(env?.BOT_SIGNING_JWK);
+    this.sharedCopies = new SourceCopies(deps.openCache);
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -376,26 +388,57 @@ export class Reader {
     if (held) return refused(held.reason);
 
     // 2. A copy young enough.
-    const key = target.href;
+    const key = copyKey(asked, target);
     const copy = this.cache.get(key);
-    if (copy && this.now() < copy.expires) return this.reply(copy, asked);
+    if (copy) {
+      const policy = await this.copyPolicy(copy, asked);
+      if (policy) return policy;
+      if (this.now() < copy.expires) return this.reply(copy, asked);
+    }
 
     // 3 to 8, shared by every caller asking for the same address at once.
     let pending = this.loading.get(key);
     if (!pending) {
-      pending = this.load(target, asked).finally(() => this.loading.delete(key));
+      pending = this.restoreOrLoad(target, asked, key).finally(() => this.loading.delete(key));
       this.loading.set(key, pending);
     }
     const got = await pending;
-    if ('copy' in got) return this.reply(got.copy, asked);
-    // Busy: the copy held, however old, with its age; it never stands in for a refusal or a failure.
-    if (got.code === 'busy' && copy) return this.reply(copy, asked);
+    if ('copy' in got) return this.reply(got.copy, asked, got.fresh === true);
+    // Busy: a held copy with its age, when the source permits stale reuse; never for a refusal or failure.
+    if (got.code === 'busy' && copy && copy.staleAllowed !== false) return this.reply(copy, asked);
     return got;
   }
 
+  private async restoreOrLoad(target: URL, asked: ReadRequest, key: string): Promise<Load> {
+    const copy = await this.sharedCopies.get(key, asked, this.now());
+    if (copy) {
+      const policy = await this.copyPolicy(copy, asked);
+      if (policy) return policy;
+      this.cache.set(key, copy);
+      return { copy };
+    }
+    return this.load(target, asked, key);
+  }
+
+  /** The same refusal and robots checks apply to held copies, including the final redirect destination. */
+  private async copyPolicy(copy: Copy, asked: ReadRequest): Promise<Failure | undefined> {
+    const source = this.refusal(`source:${asked.sourceId}`);
+    if (source) return refused(source.reason);
+    for (const address of copy.via ?? [...new Set([asked.url, copy.finalUrl])]) {
+      const url = new URL(address);
+      if (!allowHosts(asked.hosts)(url)) return refused('a held copy is off this source\'s hosts');
+      const held = this.refusal(`host:${url.hostname}`) ?? this.refusal(`url:${url.href}`);
+      if (held) return refused(held.reason);
+      const rules = await this.robotsCheck(url, asked);
+      if ('code' in rules) return rules;
+    }
+    return undefined;
+  }
+
   /** Steps 3 to 8 for one address: robots.txt, pace, budget, the read and its redirects, the conversion. */
-  private async load(first: URL, asked: ReadRequest): Promise<Load> {
+  private async load(first: URL, asked: ReadRequest, key: string): Promise<Load> {
     let url = first;
+    const via: string[] = [];
     let signal: AbortSignal | null = null;
     for (let hop = 0; ; hop++) {
       // A redirect never leads back to a host, or an address, that refused a read while it is held.
@@ -403,6 +446,7 @@ export class Reader {
       if (held) return refused(held.reason);
       const rules = await this.robotsCheck(url, asked);
       if ('code' in rules) return rules;
+      via.push(url.href);
       const gapS = Math.max(LIMITS.minGapS, rules.delay ?? 0, asked.crawlDelayS ?? 0);
 
       const room = this.room(asked.client);
@@ -490,11 +534,8 @@ export class Reader {
           return { ok: false, code: 'source-down', reason: `${host} answered with something that is not JSON` };
         }
         const now = this.now();
-        const ttlS = clamp(
-          Math.max(LIMITS.ttlMinS, asked.cadenceS ?? 0, maxAge(res.headers.get('cache-control')) ?? 0, rules.delay ?? 0, asked.crawlDelayS ?? 0),
-          LIMITS.ttlMinS,
-          LIMITS.ttlMaxS,
-        );
+        const { ttlS, staleAllowed } = sourceLife(res.headers,
+          Math.max(LIMITS.ttlMinS, asked.cadenceS ?? 0, rules.delay ?? 0, asked.crawlDelayS ?? 0), LIMITS.ttlMaxS, now);
         const copy: Copy = {
           text: cleanBody(converted.text),
           value: converted.json,
@@ -505,9 +546,16 @@ export class Reader {
           expires: now + ttlS * 1000,
           finalUrl: url.href,
           contentType,
+          via,
+          staleAllowed,
         };
-        this.cache.set(first.href, copy);
-        return { copy };
+        if (ttlS > 0) {
+          this.cache.set(key, copy);
+          await this.sharedCopies.put(key, asked, copy, this.now());
+        } else {
+          this.cache.drop(key);
+        }
+        return { copy, fresh: true };
       } finally {
         turn();
       }
@@ -515,7 +563,7 @@ export class Reader {
   }
 
   /** The answer from a copy: picked and cut for this caller. Only a pick's own text is cleaned here. */
-  private reply(copy: Copy, asked: ReadRequest): ReadReply {
+  private reply(copy: Copy, asked: ReadRequest, fresh = false): ReadReply {
     const text = asked.pick && copy.json ? cleanBody(JSON.stringify(pickJson(copy.value, asked.pick)) ?? '') : copy.text;
     const part = slice(text, asked.offset, asked.maxChars);
     return {
@@ -530,6 +578,7 @@ export class Reader {
       partial: copy.partial,
       readAt: new Date(copy.readAt).toISOString().replace(/\.\d{3}Z$/, 'Z'),
       ageS: Math.max(0, Math.floor((this.now() - copy.readAt) / 1000)),
+      stale: !fresh && this.now() >= copy.expires,
       finalUrl: copy.finalUrl,
       contentType: copy.contentType,
     };
@@ -726,7 +775,6 @@ function refused(reason: string): Failure {
 }
 
 const seconds = (ms: number): number => Math.max(1, Math.ceil(ms / 1000));
-const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 
 /** The request body as a ReadRequest, or what is wrong with it. */
 export function readRequest(body: unknown): ReadRequest | string {
@@ -855,20 +903,6 @@ function signInPage(body: string, format: BodyFormat): boolean {
 /** Whether a body is a robots file at all, and not a page a site serves for every address (robots.ts's rule). */
 function hasDirectives(text: string): boolean {
   return /^\s*(user-agent|allow|disallow|sitemap|content-signal|content-usage)\s*:/im.test(text);
-}
-
-/** Seconds a shared reader may reuse a response: s-maxage when given, else max-age, else null (as fetcher.ts reads it). */
-function maxAge(cacheControl: string | null): number | null {
-  let shared: number | null = null;
-  let own: number | null = null;
-  for (const part of (cacheControl ?? '').toLowerCase().split(',')) {
-    const [name = '', value = ''] = part.split('=');
-    const v = value.trim().replace(/^"|"$/g, '');
-    const s = /^\d{1,9}$/.test(v) ? Number(v) : null;
-    if (name.trim() === 's-maxage') shared = s;
-    if (name.trim() === 'max-age') own = s;
-  }
-  return shared ?? own;
 }
 
 /** Retry-After in seconds from now: a number of seconds or an HTTP date. */

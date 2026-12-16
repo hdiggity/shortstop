@@ -15,7 +15,9 @@ import { pathToFileURL } from 'node:url';
 
 const LEGACY = '2025-11-25';
 const MODERN = '2026-07-28';
-const TOOLS = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source'];
+const TOOLS = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source',
+  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile'];
+const WRITES = new Set(['set_profile', 'link_profile', 'delete_profile']);
 const VIEW_URI = 'ui://shortstop/game-v1.html';
 const VIEW_MIME = 'text/html;profile=mcp-app';
 const MODERN_META = {
@@ -116,7 +118,11 @@ export async function smoke(base, { fetch: fetchFn = globalThis.fetch, print = c
     const names = tools.map((t) => t.name);
     if (names.join(',') !== TOOLS.join(',')) throw new Error(`tools are ${names.join(', ')}`);
     for (const t of tools) {
-      if (!t.title || t.annotations?.readOnlyHint !== true) throw new Error(`${t.name} lacks a title or readOnlyHint`);
+      const writes = WRITES.has(t.name);
+      if (!t.title || t.annotations?.readOnlyHint !== !writes || t.annotations?.destructiveHint !== writes) throw new Error(`${t.name} has the wrong read/write annotations`);
+      if (t.annotations?.idempotentHint !== (t.name !== 'link_profile')) throw new Error(`${t.name} has the wrong idempotent hint`);
+      if (!Array.isArray(t.securitySchemes) || !t.securitySchemes.some((scheme) => scheme.type === 'oauth2')) throw new Error(`${t.name} has no sign-in scheme`);
+      if (JSON.stringify(t.securitySchemes) !== JSON.stringify(t._meta?.securitySchemes)) throw new Error(`${t.name} schemes differ from its metadata`);
       if (!t.outputSchema) throw new Error(`${t.name} has no outputSchema`);
     }
     return `${names.length} tools`;
@@ -131,6 +137,7 @@ export async function smoke(base, { fetch: fetchFn = globalThis.fetch, print = c
     ['show_game', () => ({ game: key ?? 'Bruins' })],
     ['find_sports_sources', () => ({ sport: 'cricket', data: 'live' })],
     ['read_sports_source', () => ({ source: 'nhl-api-web', endpoint: 'standings', pick: 'standings[].teamAbbrev.default,standings[].points' })],
+    ['get_odds', () => ({ game: key ?? 'Bruins' })],
   ];
   for (const [name, argsOf] of calls) {
     const args = argsOf();
@@ -181,9 +188,24 @@ export async function smoke(base, { fetch: fetchFn = globalThis.fetch, print = c
     if (body.id !== null || body.error?.code !== -32600) throw new Error(`body ${r.text.slice(0, 120)}`);
   });
   await check('OPTIONS /mcp is 204', async () => {
-    const r = await http('OPTIONS', '/mcp');
-    if (r.status !== 204) throw new Error(`HTTP ${r.status}`);
+    const res = await fetchFn(mcpUrl, { method: 'OPTIONS', headers: { 'access-control-request-headers': 'authorization, content-type' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (res.status !== 204) throw new Error(`HTTP ${res.status}`);
+    const allowed = (res.headers.get('access-control-allow-headers') ?? '').toLowerCase().split(',').map((name) => name.trim());
+    if (!allowed.includes('authorization')) throw new Error('Authorization is not explicitly allowed');
   });
+  await check('get_profile without a token is 401 with a discovery challenge', async () => {
+    const reply = await post('tools/call', { name: 'get_profile', arguments: {} }, 'legacy');
+    if (reply.status !== 401) throw new Error(`HTTP ${reply.status}`);
+    if (!reply.headers.get('www-authenticate')?.includes('oauth-protected-resource/mcp')) throw new Error('no protected-resource discovery challenge');
+    if (reply.headers.get('cache-control') !== 'no-store') throw new Error('the challenge could be cached');
+  });
+  for (const path of ['/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource/mcp']) {
+    await check(`GET ${path}`, async () => {
+      const reply = await http('GET', path);
+      if (reply.status !== 200) throw new Error(`HTTP ${reply.status}`);
+      JSON.parse(reply.text);
+    });
+  }
   await check('GET /mcp/server-card is JSON', async () => {
     const r = await http('GET', '/mcp/server-card');
     if (r.status !== 200) throw new Error(`HTTP ${r.status}`);

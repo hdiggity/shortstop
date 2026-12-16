@@ -1,11 +1,21 @@
 # Install Shortstop
 
-Shortstop is one MCP server at `https://shortstop.sh/mcp`. It needs no sign-in, no key and no token, and every app
-below connects to that same address. Write it exactly so, with no `www` and no trailing slash: apps that draw MCP App
-views tie them to the exact address, and another spelling of it is another origin.
+Shortstop is one MCP server at `https://shortstop.sh/mcp`, and every app below connects to that same address. Write
+it exactly so, with no `www` and no trailing slash: apps that draw MCP App views tie them to the exact address, and
+another spelling of it is another origin.
 
-It has seven read-only tools: `ask_sports`, `list_games`, `get_game`, `get_plays`, `show_game`,
-`find_sports_sources` and `read_sports_source`. What each one answers is in [plugins/shortstop/README.md](../plugins/shortstop/README.md).
+It has twelve tools. Eight answer sports questions and only read: `ask_sports`, `list_games`, `get_game`, `get_plays`,
+`show_game`, `find_sports_sources`, `read_sports_source` and `get_odds`. Four keep a person's optional profile of
+favourite teams and settings: `get_profile` reads it, and `set_profile`, `link_profile` and `delete_profile` change
+only the caller's own profile. What each one answers is in [plugins/shortstop/README.md](../plugins/shortstop/README.md).
+
+Sign-in is optional: the eight sports tools answer with none, and only the four profile tools need the app connected.
+No app needs a key or a token in its settings. Where an app asks how to sign in, choose the option that allows sign-in
+when needed. An app that follows MCP's sign-in (OAuth) runs it itself when a profile tool first needs it, with one
+click and no account or password, and connecting makes an empty profile. An app added with no sign-in keeps the sports
+tools; a program reaches a profile over HTTP with a key instead ([docs/profiles.md](profiles.md)). Everything a
+profile keeps, and for how long: [shortstop.sh/privacy](https://shortstop.sh/privacy).
+
 Apps move their settings pages from time to time; if a step below has moved, the address is all any of them needs.
 
 - [Claude](#claude): claude.ai, Desktop, iOS, Android and Cowork
@@ -24,26 +34,33 @@ Apps move their settings pages from time to time; if a step below has moved, the
 
 ## Claude
 
-claude.ai, Claude Desktop, the iOS and Android apps and Cowork take Shortstop as a custom connector with no sign-in,
-on any plan (a Free plan holds one custom connector).
+claude.ai, Claude Desktop, the iOS and Android apps and Cowork take Shortstop as a custom connector, on any plan (a
+Free plan holds one custom connector).
 
 [Add Shortstop to Claude](https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Shortstop&connectorUrl=https%3A%2F%2Fshortstop.sh%2Fmcp):
 the link fills in the form, and you confirm it. Organization owners add it for everyone with the same link on the
 admin page:
 [https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=Shortstop&connectorUrl=https%3A%2F%2Fshortstop.sh%2Fmcp](https://claude.ai/admin-settings/connectors?modal=add-custom-connector&connectorName=Shortstop&connectorUrl=https%3A%2F%2Fshortstop.sh%2Fmcp).
 
-By hand: Customize, Connectors, Add, Add custom connector, paste `https://shortstop.sh/mcp`, Continue, keep
-**No sign-in** (shown as Detected), Add. The address cannot be edited later: remove the connector and add it again.
+By hand: Customize, Connectors, Add, Add custom connector, paste `https://shortstop.sh/mcp`, Continue. Keep **OAuth**
+and **Claude's OAuth client (CIMD)**. Under **Other options**, open the three-dot menu and turn on **Sign in when needed**,
+then Add ([Claude's current setup steps](https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp)).
+Changing the connector's details requires removing and adding it again: a connector added with
+**No sign-in** keeps the sports tools but can never connect a profile, and has to be removed and added again.
+
+The first time a profile tool is called ("remember that I follow the Bruins"), Claude shows a Connect card. One click
+connects, with no Shortstop page, account or password, and makes an empty profile; the call then runs.
 
 `show_game` draws a live scoreboard and field in the web app, Desktop, the phone apps and Cowork. Until Shortstop is
 listed in Claude's directory, Claude marks that view Unverified.
 
 ## ChatGPT
 
-ChatGPT takes Shortstop as a custom MCP server with no authentication: ChatGPT Plugins (`chatgpt.com/plugins`), the
-plus button, **Add custom MCP server**, the address `https://shortstop.sh/mcp`, **No authentication**, accept the risk
-warning, then **Create as a plugin**. On Business and Enterprise plans, only admins and the members they allow can
-create one.
+ChatGPT takes Shortstop as a custom MCP server: ChatGPT Plugins (`chatgpt.com/plugins`), the plus button, **Add
+custom MCP server**, the address `https://shortstop.sh/mcp`, the authentication option that allows both OAuth and none
+(**OAuth or no authentication**), accept the risk warning, then **Create as a plugin**. On Business and Enterprise
+plans, only admins and the members they allow can create one. With **No authentication** the sports tools work, but
+ChatGPT can never connect a profile. The first time a profile tool is called, ChatGPT shows its own prompt to connect.
 
 OpenAI's Responses API takes it as a tool:
 
@@ -178,7 +195,7 @@ named `sh.shortstop/shortstop`. Apps whose galleries read the registry list it o
 | JetBrains AI Assistant, Junie | `.junie/mcp/mcp.json`: `{ "mcpServers": { "shortstop": { "url": "https://shortstop.sh/mcp" } } }`, no `type` |
 | Kiro | `.kiro/settings/mcp.json`, under `mcpServers`: `"shortstop": { "url": "https://shortstop.sh/mcp" }` |
 | Replit Agent | the link below |
-| Raycast, AnythingLLM, LibreChat, Msty, v0, Lovable, Bolt | the address `https://shortstop.sh/mcp` in the app's MCP form, with no authentication |
+| Raycast, AnythingLLM, LibreChat, Msty, v0, Lovable, Bolt | the address `https://shortstop.sh/mcp` in the app's MCP form, with no authentication, or OAuth where the form offers it (for the profile tools) |
 
 Goose:
 
@@ -228,6 +245,10 @@ for await (const message of query({
 ```
 
 OpenAI's Responses API and Agents SDK are under [ChatGPT](#chatgpt).
+
+With no sign-in, an API reaches the eight sports tools, and the profile tools answer that sign-in is needed. A program
+that keeps a profile uses the HTTP API with a key, sent only in its own requests and never in a config file shared
+with anyone ([docs/profiles.md](profiles.md)).
 
 ## Antigravity
 

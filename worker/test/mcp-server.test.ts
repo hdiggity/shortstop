@@ -1,11 +1,13 @@
 // The whole Worker under node with the MCP server wired in: fake Board and Room objects answering from the game
 // fixtures, a fake Reader that records every read it is asked for, a fake assets binding holding the fixture
-// registry and the site's 404 page, and a fake CALLS rate limiter. Through worker.fetch: the seven tools and their
+// registry and the site's 404 page, and a fake CALLS rate limiter. Through worker.fetch: the twelve tools and their
 // definitions, one golden call per tool, the GET mirrors and their status codes, the per-client limit on /mcp and
 // /api/, the discovery documents, wrangler.jsonc, every path site/openapi.json names, the routes that were already
-// here, what reaches the log, and scripts/mcp-smoke.mjs end to end. Nothing touches the network.
+// here, real SQLite-backed Profiles and PKCE sign-in, what reaches the log, and scripts/mcp-smoke.mjs end to end.
+// Nothing touches the network.
 
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, mock, test } from 'node:test';
@@ -13,8 +15,11 @@ import type { Slate } from '../src/engine.ts';
 import worker, * as entry from '../src/index.ts';
 import type { WorkerEnv } from '../src/index.ts';
 import { DATA_LINE } from '../src/mcp/answer.ts';
+import { CONNECTED, OPEN } from '../src/mcp/contracts.ts';
 import { ICON_DATA_URI } from '../src/mcp/icon.ts';
 import { resetCounts } from '../src/mcp/limit.ts';
+import { resetCallers } from '../src/profile/gate.ts';
+import { resetClientDocs } from '../src/profile/oauth.ts';
 import { INSTRUCTIONS, SERVER, SERVER_INFO, TOOLS } from '../src/mcp/server.ts';
 import { GAME_VIEW_URI, VIEW_META_KEY } from '../src/mcp/types.ts';
 import type { Tool, ToolResult } from '../src/mcp/types.ts';
@@ -23,6 +28,8 @@ import { resetRegistryCache } from '../src/registry.ts';
 import { DIRECTORY_TYPE } from '../src/sign.ts';
 import { renderLine, renderMarkdown, renderText } from '../src/text.ts';
 import { assertSchema, dialectErrors } from './schema-check.ts';
+import { sqliteStorage } from './fixtures/sqlite.ts';
+import type { TestStorage } from './fixtures/sqlite.ts';
 
 type Json = Record<string, any>;
 
@@ -37,7 +44,9 @@ const INDEX = fixture('sources-index.json');
 const KEY = NHL_LIVE.key; // nhl.nhl.2026020532, Florida at Philadelphia, live
 const STANDINGS = 'https://api-web.nhle.com/v1/standings/now';
 const NOT_FOUND_PAGE = '<!doctype html><title>Not found</title>';
-const ORDER = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source'];
+const ORDER = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source',
+  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile'];
+const WRITES = new Set(['set_profile', 'link_profile', 'delete_profile']);
 const RENDER: Record<string, (state: GameState) => string> = { line: renderLine, text: renderText, md: renderMarkdown };
 const NOT_FOUND = { error: 'not_found', message: 'No such route or game. Game keys come from /api/board.' };
 const META = {
@@ -55,6 +64,8 @@ interface Options {
   reply?: (asked: Json) => Json | 'throw';
   proof?: string;
   jwk?: string;
+  profiles?: boolean;
+  cachedBoard?: boolean;
 }
 
 /** A good read of whatever was asked: a small JSON body, as the Reader returns it. */
@@ -69,7 +80,7 @@ function goodRead(asked: Json): Json {
 
 /** One deployment, with every request each binding is asked recorded. */
 function world(opts: Options = {}) {
-  const asked = { board: [] as string[], room: [] as string[], reads: [] as Json[], assets: [] as string[], limits: [] as string[] };
+  const asked = { board: [] as string[], room: [] as string[], reads: [] as Json[], assets: [] as string[], limits: [] as string[], profiles: [] as Json[] };
   const rooms = new Map<string, GameState>([[NHL_LIVE.key, NHL_LIVE], [MLB_LIVE.key, MLB_LIVE]]);
   const listed = new Set([...SLATE.games.map((ref) => ref.key), ...rooms.keys()]);
   const env = {
@@ -88,7 +99,8 @@ function world(opts: Options = {}) {
         async fetch(address: string): Promise<Response> {
           asked.board.push(address);
           const url = new URL(address);
-          if (url.pathname === '/slate') return Response.json({ ...SLATE, date: url.searchParams.get('date') ?? SLATE.date });
+          if (url.pathname === '/slate') return Response.json({ ...SLATE, date: url.searchParams.get('date') ?? SLATE.date },
+            opts.cachedBoard ? { headers: { 'cache-control': 'public, max-age=5' } } : undefined);
           if (url.pathname === '/listed') return listed.has(url.searchParams.get('key') ?? '') ? new Response(null, { status: 204 }) : Response.json(NOT_FOUND, { status: 404 });
           if (url.pathname === '/health') return Response.json({ ok: true, time: new Date(NOW).toISOString(), adapters: [] });
           return Response.json(NOT_FOUND, { status: 404 });
@@ -133,15 +145,33 @@ function world(opts: Options = {}) {
     MCP_REGISTRY_AUTH: opts.proof ?? '',
     ...(opts.jwk === undefined ? {} : { BOT_SIGNING_JWK: opts.jwk }),
   } as unknown as WorkerEnv;
+  if (opts.profiles) {
+    const storage = sqliteStorage();
+    stores.push(storage);
+    let alarm: number | null = null;
+    env.TOKEN_MAC_KEY = Buffer.from(Array.from({ length: 32 }, (_, i) => i)).toString('base64');
+    const store = new entry.Profiles({
+      storage: { ...storage, getAlarm: async () => alarm, setAlarm: async (at: number) => { alarm = at; } },
+      blockConcurrencyWhile: <T>(fn: () => Promise<T>) => fn(),
+    }, env, { now: () => Date.now() });
+    env.PROFILES = { getByName: (name: string) => {
+      assert.equal(name, 'profiles');
+      return { fetch: async (url: string, init?: RequestInit) => {
+        asked.profiles.push(JSON.parse(String(init?.body)));
+        return store.fetch(new Request(url, init));
+      } };
+    } };
+  }
   const send = (path: string, init?: RequestInit): Promise<Response> => worker.fetch(new Request(`https://shortstop.sh${path}`, init), env);
   return { env, asked, send };
 }
 type World = ReturnType<typeof world>;
 
 /** One JSON-RPC request to /mcp, legacy unless `modern`, from `ip` when given. */
-async function rpc(w: World, method: string, params: Json = {}, opts: { modern?: boolean; ip?: string } = {}) {
+async function rpc(w: World, method: string, params: Json = {}, opts: { modern?: boolean; ip?: string; token?: string } = {}) {
   const headers: Record<string, string> = { 'content-type': 'application/json', accept: 'application/json, text/event-stream' };
   if (opts.ip) headers['cf-connecting-ip'] = opts.ip;
+  if (opts.token) headers.authorization = `Bearer ${opts.token}`;
   const body: Json = { jsonrpc: '2.0', id: 1, method, params };
   if (opts.modern) {
     headers['mcp-protocol-version'] = '2026-07-28';
@@ -163,7 +193,7 @@ const toolNamed = (name: string): Tool => {
 };
 
 /** A tools/call through the Worker, checked as every answer must be: the answer twice, its schema, its size. */
-async function call(w: World, name: string, args: Json, opts: { modern?: boolean; ip?: string } = {}) {
+async function call(w: World, name: string, args: Json, opts: { modern?: boolean; ip?: string; token?: string } = {}) {
   const reply = await rpc(w, 'tools/call', { name, arguments: args }, opts);
   assert.equal(reply.status, 200);
   assert.equal(reply.body.error, undefined, JSON.stringify(reply.body.error));
@@ -219,11 +249,14 @@ function parseJsonc(text: string): Json {
 }
 
 let lines: string[] = [];
+let stores: TestStorage[] = [];
 
 beforeEach(() => {
   mock.timers.enable({ apis: ['Date'], now: NOW });
   resetRegistryCache();
   resetCounts();
+  resetCallers();
+  resetClientDocs();
   lines = [];
   for (const level of ['log', 'warn', 'error'] as const) {
     mock.method(console, level, (...args: unknown[]) => void lines.push(args.map(String).join(' ')));
@@ -231,13 +264,15 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  for (const store of stores) store.db.close();
+  stores = [];
   mock.timers.reset();
   mock.restoreAll();
 });
 
 // ---- The server as clients see it ----
 
-test('tools/list: the seven tools in order, each with a title, all four hints, an output schema and the small input dialect', async () => {
+test('tools/list: twelve tools in order, with schemes, write hints and the small input dialect', async () => {
   const w = world();
   const lists = [];
   for (let i = 0; i < 3; i++) lists.push((await rpc(w, 'tools/list')).body.result.tools as Json[]);
@@ -251,9 +286,12 @@ test('tools/list: the seven tools in order, each with a title, all four hints, a
     assert.equal(typeof t.title, 'string');
     assert.ok(t.title.length > 0, t.name);
     assert.deepEqual(t.annotations, {
-      title: t.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true,
-      openWorldHint: t.name !== 'find_sports_sources',
+      title: t.title, readOnlyHint: !WRITES.has(t.name), destructiveHint: WRITES.has(t.name), idempotentHint: t.name !== 'link_profile',
+      openWorldHint: t.name !== 'find_sports_sources' && !t.name.endsWith('_profile'),
     }, t.name);
+    const scheme = t.name.endsWith('_profile') ? CONNECTED : OPEN;
+    assert.deepEqual(t.securitySchemes, scheme, t.name);
+    assert.deepEqual(t._meta?.securitySchemes, scheme, `${t.name} metadata`);
     assert.ok(t.outputSchema && t.outputSchema.type === 'object', `${t.name} has an outputSchema`);
     assert.deepEqual([...t.outputSchema.required].sort(), ['answer', 'as_of', 'sources', 'stale', 'type'], t.name);
     assert.ok(t.description.length < 1_200, `${t.name}: ${t.description.length} characters`);
@@ -361,7 +399,9 @@ test('golden: show_game is the text picture in a code block, with the view state
   const w = world();
   const { result, text, sc } = await call(w, 'show_game', { game: KEY });
   assert.equal(sc.type, 'drawing');
-  assert.ok(text.startsWith('```'), text);
+  assert.ok(text.includes('```text\n'), text);
+  const drawing = text.split('```text\n')[1].split('```')[0].trimEnd().split('\n');
+  assert.ok(drawing.every((line) => [...line].length <= 34), text);
   assert.equal(sc.stream, `https://shortstop.sh/api/game/${KEY}/stream`);
   assert.equal(typeof sc.createdAt, 'number');
   assert.equal((result._meta?.[VIEW_META_KEY] as Json).key, KEY);
@@ -497,8 +537,40 @@ test('limit: CALLS refusing gives a busy tool result at HTTP 200 on /mcp, and 42
   }
   assert.equal(w.asked.reads.length, 0);
   assert.deepEqual(new Set(w.asked.limits), new Set([CLIENT]));
-  // Routes that were here before the limit stay outside it.
-  assert.equal((await w.send('/api/board', { headers: { 'cf-connecting-ip': CLIENT } })).status, 200);
+  for (const path of ['/api/board', '/api/health', `/api/game/${KEY}`, `/api/game/${KEY}/events`, `/api/game/${KEY}/stream`]) {
+    assert.equal((await w.send(path, { headers: { 'cf-connecting-ip': CLIENT } })).status, 429, path);
+  }
+  assert.equal(w.asked.room.length + w.asked.board.length + w.asked.profiles.length, 0, 'no limited live route reached an object');
+});
+
+test('public board cache saves object requests but never bypasses admission or date validation', async () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+  const saved = new Map<string, Response>();
+  let matches = 0;
+  Object.defineProperty(globalThis, 'caches', { configurable: true, value: { default: {
+    match: async (key: Request) => { matches++; return saved.get(key.url)?.clone(); },
+    put: async (key: Request, reply: Response) => { saved.set(key.url, new Response(await reply.arrayBuffer(), { headers: reply.headers })); },
+  } } });
+  try {
+    const w = world({ cachedBoard: true });
+    const headers = { 'cf-connecting-ip': CLIENT };
+    assert.equal((await w.send('/api/board', { headers })).status, 200);
+    const held = await w.send('/api/board', { headers });
+    assert.equal(held.status, 200);
+    assert.equal(held.headers.has('x-shortstop-cache-until'), false);
+    assert.equal(w.asked.board.length, 1);
+    assert.equal(w.asked.limits.length, 2, 'a cache hit still spends admission');
+    const beforeInvalid = matches;
+    assert.equal((await w.send('/api/board?date=impossible', { headers })).status, 400);
+    assert.equal(matches, beforeInvalid, 'invalid dates never consult the cache');
+    mock.method(w.env.CALLS!, 'limit', async () => ({ success: false }));
+    assert.equal((await w.send('/api/board', { headers })).status, 429);
+    assert.equal(matches, beforeInvalid, 'a denied caller cannot consult the cache');
+    assert.equal(w.asked.board.length, 1);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, 'caches', previous);
+    else Reflect.deleteProperty(globalThis, 'caches');
+  }
 });
 
 test('limit: an Anthropic address never reaches CALLS; two IPv6 addresses in one /64 are one client', async () => {
@@ -598,7 +670,7 @@ test('wrangler.jsonc: the run_worker_first patterns, the Reader object and its m
   const config = parseJsonc(readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8'));
   // The plan's five less "/mcp/": "/mcp/*" covers it, and wrangler refuses to start with a rule another makes redundant.
   const rules = config.assets.run_worker_first as string[];
-  assert.deepEqual(rules, ['/api/*', '/mcp', '/mcp/*', '/.well-known/*']);
+  assert.deepEqual(rules, ['/api/*', '/mcp', '/mcp/*', '/.well-known/*', '/oauth/*']);
   for (const rule of rules) {
     const wider = rules.find((other) => other !== rule && other.endsWith('*') && rule.startsWith(other.slice(0, -1)));
     assert.equal(wider, undefined, `${rule} is made redundant by ${wider}`);
@@ -607,13 +679,17 @@ test('wrangler.jsonc: the run_worker_first patterns, the Reader object and its m
   assert.equal(config.observability.logs.invocation_logs, false);
   assert.deepEqual(config.durable_objects.bindings, [
     { name: 'BOARD', class_name: 'Board' }, { name: 'ROOM', class_name: 'Room' }, { name: 'READER', class_name: 'Reader' },
+    { name: 'PROFILES', class_name: 'Profiles' }, { name: 'ODDS', class_name: 'OddsBook' },
   ]);
-  assert.deepEqual(config.migrations, [{ tag: 'v1', new_sqlite_classes: ['Board', 'Room'] }, { tag: 'v2', new_sqlite_classes: ['Reader'] }]);
-  const [calls, ...others] = config.ratelimits as Json[];
+  assert.deepEqual(config.migrations, [{ tag: 'v1', new_sqlite_classes: ['Board', 'Room'] }, { tag: 'v2', new_sqlite_classes: ['Reader'] },
+    { tag: 'v3', new_sqlite_classes: ['Profiles', 'OddsBook'] }]);
+  assert.ok(config.compatibility_flags.includes('global_fetch_strictly_public'));
+  const [calls, wide, ...others] = config.ratelimits as Json[];
   assert.equal(others.length, 0);
   assert.equal(calls.name, 'CALLS');
   assert.match(calls.namespace_id, /^[1-9][0-9]*$/);
   assert.deepEqual(calls.simple, { limit: 60, period: 60 });
+  assert.deepEqual(wide, { name: 'CALLS_WIDE', namespace_id: '6061', simple: { limit: 240, period: 60 } });
   assert.deepEqual(config.vars, { MCP_REGISTRY_AUTH: '' }, 'BOT_SIGNING_JWK is a secret, never a var');
   // Every class a binding or a migration names is a class the Worker exports.
   const named = [...config.durable_objects.bindings.map((b: Json) => b.class_name), ...config.migrations.flatMap((m: Json) => m.new_sqlite_classes)];
@@ -626,6 +702,7 @@ test('every path site/openapi.json names is routed, and answers with the values 
   const paths = Object.keys(spec.paths as Json);
   assert.ok(paths.length >= 9, paths.join(' '));
   for (const template of paths) {
+    if (!spec.paths[template].get) continue; // POST/PATCH/DELETE are exercised by the profile lifecycle below.
     const w = world();
     const params = ((spec.paths[template].get?.parameters ?? []) as Json[]).map((p) => (p.$ref ? spec.components.parameters[String(p.$ref).split('/').pop() ?? ''] : p));
     const query = new URLSearchParams();
@@ -642,7 +719,9 @@ test('every path site/openapi.json names is routed, and answers with the values 
       return encodeURIComponent(samples[name]);
     });
     const res = await w.send(`${path}${query.size > 0 ? `?${query}` : ''}`);
-    assert.equal(res.status, 200, `${template}: ${res.status}`);
+    const security = spec.paths[template].get.security as Json[] | undefined;
+    const expected = security?.length && security.every((s) => Object.keys(s).length > 0) ? 401 : 200;
+    assert.equal(res.status, expected, `${template}: ${res.status}`);
     await res.body?.cancel();
   }
 });
@@ -679,6 +758,126 @@ test('the log: one line a request, never a question\'s words, an argument or an 
   }
   const api = lines.map((line) => { try { return JSON.parse(line) as Json; } catch { return {}; } }).filter((l) => l.route === '/api/ask');
   assert.deepEqual(Object.keys(api[0] ?? {}).sort(), ['http', 'ms', 'route', 'status']);
+});
+
+test('live-route admission: a stream spends five calls and carries the same client tag as Reader calls', async () => {
+  const w = world();
+  const headers = { 'cf-connecting-ip': CLIENT };
+  const stream = await w.send(`/api/game/${KEY}/stream`, { headers });
+  assert.equal(stream.status, 200);
+  await stream.body?.cancel();
+  assert.equal(w.asked.limits.length, 5);
+  const tag = new URL(w.asked.room.at(-1)!).searchParams.get('client');
+  assert.match(tag ?? '', /^[a-f0-9]{16}$/);
+  await call(w, 'read_sports_source', { source: 'nhl-api-web', endpoint: 'standings' }, { ip: CLIENT });
+  assert.equal(w.asked.reads.at(-1)?.client, tag, 'the source read and the stream use the same hashed identity');
+
+  resetCounts();
+  const bounded = world({ allow: 'none' });
+  for (let i = 0; i < 56; i++) assert.equal((await bounded.send('/api/health', { headers })).status, 200);
+  const before = bounded.asked.board.length;
+  const refused = await bounded.send(`/api/game/${KEY}/stream`, { headers });
+  assert.equal(refused.status, 429, 'four calls left cannot open a five-call stream');
+  assert.equal(bounded.asked.board.length, before, 'admission precedes even the listed-game check');
+  assert.equal(bounded.asked.room.length, 0);
+});
+
+test('profile routes precede GET-only routing, enforce no cross-site access, and invalidate keys on deletion', async () => {
+  const w = world({ profiles: true });
+  const create = await w.send('/api/profile', { method: 'POST', headers: { 'content-type': 'application/json' } });
+  assert.equal(create.status, 201, 'POST reaches the profile handler');
+  assert.equal(create.headers.get('cache-control'), 'no-store');
+  assert.equal(create.headers.get('access-control-allow-origin'), null);
+  const made = await create.json() as Json;
+  const key = String(made.key);
+  const headers = { authorization: `Bearer ${key}`, 'content-type': 'application/json', 'cf-connecting-ip': CLIENT };
+  const read = await getJson(w, '/api/profile', { headers });
+  assert.equal(read.status, 200);
+  assert.equal(read.headers.get('access-control-allow-origin'), null);
+  assert.equal(w.asked.limits.length, 1, 'verification and the API reuse one admission');
+  const changed = await w.send('/api/profile', { method: 'PATCH', headers, body: JSON.stringify({ add: ['Flyers'], timezone: 'America/New_York' }) });
+  assert.equal(changed.status, 200);
+  const answer = await getJson(w, '/api/ask?q=score', { headers });
+  assert.equal(answer.status, 200);
+  assert.deepEqual(answer.body.games, [KEY], answer.body.answer);
+  assert.match(answer.body.answer, /Philadelphia|Flyers/);
+  const preflight = await w.send('/api/profile', { method: 'OPTIONS', headers: { origin: 'https://other.example', 'access-control-request-headers': 'authorization' } });
+  assert.equal(preflight.status, 405);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), null);
+  const bad = await w.send('/api/profile', { headers: { authorization: 'Bearer invalid' } });
+  assert.equal(bad.status, 401);
+  assert.equal(bad.headers.get('access-control-allow-origin'), null);
+  assert.equal(bad.headers.get('cache-control'), 'no-store');
+  const exported = await w.send('/api/profile/export', { headers });
+  assert.equal(exported.status, 200);
+  assert.match(exported.headers.get('content-disposition') ?? '', /attachment/);
+  const removed = await w.send('/api/profile', { method: 'DELETE', headers });
+  assert.equal(removed.status, 204);
+  assert.equal((await w.send('/api/profile', { headers })).status, 401);
+});
+
+test('MCP sign-in: discovery, PKCE, saved favourites, narrow ask drawing, and delete without losing sports access', async () => {
+  const w = world({ profiles: true });
+  const client = 'https://claude.ai/oauth/claude-code-client-metadata';
+  mock.method(globalThis, 'fetch', async (input: string | URL | Request) => {
+    assert.equal(String(input), client, 'only the known client document is fetched');
+    return new Response(fixture('oauth/claude-code-client-metadata.json'), { headers: { 'content-type': 'application/json' } });
+  });
+  const empty = await rpc(w, 'tools/call', { name: 'get_profile', arguments: {} });
+  assert.equal(empty.status, 401);
+  assert.match(empty.headers.get('www-authenticate') ?? '', /oauth-protected-resource\/mcp/);
+  for (const path of ['/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource/mcp']) {
+    const metadata = await w.send(path);
+    assert.equal(metadata.status, 200, path);
+    assert.match(metadata.headers.get('content-type') ?? '', /json/);
+  }
+  const verifier = 'v'.repeat(43);
+  const redirect = 'http://127.0.0.1:49232/callback';
+  const query = new URLSearchParams({ response_type: 'code', client_id: client, redirect_uri: redirect,
+    code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
+    state: 'runtime-check', resource: 'https://shortstop.sh/mcp', scope: 'profile' });
+  const authorize = await w.send(`/oauth/authorize?${query}`);
+  assert.equal(authorize.status, 302);
+  const callback = new URL(authorize.headers.get('location')!);
+  assert.equal(callback.searchParams.get('iss'), 'https://shortstop.sh');
+  assert.equal(callback.searchParams.get('state'), 'runtime-check');
+  const exchanged = await w.send('/oauth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'authorization_code', code: callback.searchParams.get('code')!, code_verifier: verifier,
+      redirect_uri: redirect, client_id: client, resource: 'https://shortstop.sh/mcp' }) });
+  assert.equal(exchanged.status, 200, 'POST reaches the token handler');
+  const token = (await exchanged.json() as Json).access_token as string;
+  await call(w, 'list_games', {}, { token }); // primes the gate cache with the empty preferences
+  const saved = await call(w, 'set_profile', { add: ['Bruins', 'Flyers'], timezone: 'America/New_York' }, { token });
+  assert.equal(saved.result.isError, undefined, saved.text);
+  const next = await call(w, 'list_games', {}, { token });
+  assert.equal(next.sc.games[0].key, KEY, 'the saved Flyers preference takes effect immediately');
+  const profile = await call(w, 'get_profile', {}, { token });
+  assert.ok(profile.sc.profile.following.teams.some((team: Json) => team.id === 'team:nhl.nhl.BOS'));
+  const drawing = await call(w, 'ask_sports', { question: 'show me the Flyers game' }, { token });
+  const picture = drawing.text.split('```text\n')[1]?.split('```')[0];
+  assert.ok(picture, drawing.text);
+  assert.ok(picture.trimEnd().split('\n').every((line) => [...line].length <= 34), drawing.text);
+  const deleted = await call(w, 'delete_profile', { confirm: true }, { token });
+  assert.equal(deleted.result.isError, undefined, deleted.text);
+  const sports = await call(w, 'ask_sports', { question: 'Flyers score' }, { token });
+  assert.equal(sports.result.isError, undefined, sports.text);
+  assert.equal(sports.sc.answered, true);
+  const after = await call(w, 'get_profile', {}, { token });
+  assert.deepEqual(after.sc.profile.following.teams, [], 'the same OAuth grant now names a fresh empty profile');
+});
+
+test('health combines the board with a cached profile sweep age and write count', async () => {
+  const w = world({ profiles: true });
+  const a = await getJson(w, '/api/health');
+  assert.equal(a.status, 200);
+  assert.equal(a.body.ok, true);
+  assert.deepEqual(a.body.profiles, { sweep_age_s: null, rows_today: 0 });
+  await getJson(w, '/api/health');
+  assert.equal(w.asked.profiles.filter((op) => op.op === 'health').length, 1);
+  mock.timers.tick(60_000);
+  await getJson(w, '/api/health');
+  assert.equal(w.asked.profiles.filter((op) => op.op === 'health').length, 2);
+  assert.ok(w.asked.profiles.every((op) => Object.keys(op).length === 1 && op.op === 'health'));
 });
 
 test('scripts/mcp-smoke.mjs passes every check against the Worker', async () => {

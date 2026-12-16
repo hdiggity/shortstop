@@ -250,6 +250,31 @@ function paceOf(chosen: Group[]): { delay: number | null; visit: Visit | null } 
   return { delay, visit };
 }
 
+/** The Allow/Disallow result alone, with its matched rule for the source registry's operator-facing report. */
+export function robotsAllows(text: string, path: string, agent: string = AGENT): { allowed: boolean; rule: string; group: string; delay: number | null; visit: Visit | null } {
+  const { chosen, name } = groupsFor(parseRobots(text), agent.toLowerCase());
+  const best = bestRule(chosen, path);
+  return { allowed: !best || best.allow, rule: best ? `${best.allow ? 'Allow' : 'Disallow'}: ${best.pattern}` : 'no rule matches',
+    group: name === '*' ? '*' : agent, ...paceOf(chosen) };
+}
+
+/** The file's pace for one agent, shared by the Worker and the source registry tools. */
+export function robotsPace(text: string, agent: string = AGENT): { delay: number | null; visit: Visit | null } {
+  return paceOf(groupsFor(parseRobots(text), agent.toLowerCase()).chosen);
+}
+
+/** Longest matching usage lines of the selected groups; a no wins a tie. */
+export function robotsSignals(text: string, path: string, agent: string = AGENT): { prefs: Prefs; text: string; refuses: string | null } {
+  const { chosen } = groupsFor(parseRobots(text), agent.toLowerCase());
+  const lines = chosen.flatMap((g) => g.signals).filter((s) => s.pattern === '' || patternMatches(s.pattern, path));
+  const prefs: Prefs = {};
+  const longest = lines.length ? Math.max(...lines.map((s) => s.pattern.length)) : -1;
+  for (const line of lines.filter((s) => s.pattern.length === longest)) {
+    for (const [key, value] of Object.entries(line.prefs)) prefs[key] = prefs[key] === false ? false : value;
+  }
+  return { prefs, text: Object.entries(prefs).map(([k, v]) => `${k}=${v ? 'yes' : 'no'}`).join(', '), refuses: prefsRefuse(prefs) };
+}
+
 /**
  * Whether the file lets this reader read a path (path and query), and at what pace. A refusal says whether it is
  * aimed at this reader (Verdict.aimed): a disallow in a group that names it, a usage preference, or, for

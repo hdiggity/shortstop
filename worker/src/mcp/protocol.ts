@@ -40,12 +40,13 @@ const LOGGED: ReadonlySet<string> = new Set([
   'notifications/initialized', 'notifications/cancelled', 'notifications/progress', 'notifications/roots/list_changed',
 ]);
 
-// On every reply. Never Access-Control-Allow-Credentials: a wildcard origin is safe only while no credential is honoured.
+// On every reply. Credentials travel only in an explicit bearer header, never in cross-site cookies.
 const COMMON = { 'cache-control': 'no-store', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' };
 const PREFLIGHT = {
   ...COMMON,
   'access-control-allow-methods': 'POST, OPTIONS',
-  'access-control-allow-headers': '*',
+  // Authorization is not covered by the wildcard (Fetch's CORS non-wildcard request-header name).
+  'access-control-allow-headers': '*, Authorization',
   'access-control-max-age': '86400',
 };
 

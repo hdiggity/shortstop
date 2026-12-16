@@ -104,8 +104,13 @@ All routes are `GET` or `HEAD`, public, read-only, and send `Access-Control-Allo
 | `/api/game/{key}?format=line`, `text` or `md` | The same moment as plain text for an AI (below), `text/plain; charset=utf-8`. Any other format is `400 bad_format` | as above |
 | `/api/game/{key}/events` | `{ key, events: GameEvent[] }`: every event so far, in `seq` order | as above |
 | `/api/game/{key}/stream` | Server-sent events (below) | `no-store` |
-| `/api/health` | `{ ok, time, adapters: [{ id, ok, checked }] }`: whether each source answered its last slate read. No internals | `no-store` |
+| `/api/health` | `{ ok, time, adapters: [{ id, ok, checked }], profiles: { sweep_age_s, rows_today } }`: each source's last slate read and the profile store's sweep/write counters. Profile values are never included | `no-store` |
 | `/data/sources.json` | The source registry index (a static file) | |
+
+Public board, game and event snapshots may be reused at the same Cloudflare location for the lifetime above. A cache
+hit still spends the per-client admission and keeps the original observation time; `Age` counts against the original
+cache lifetime, which is never renewed. Authentication headers, cookies and unrecognized query options bypass this cache. Streams, health,
+profiles, questions and registry reads are not cached here. Cache eviction falls back to the normal object request.
 
 **The slate date** is the UTC date of "now minus ten hours", so a night game stays on its evening's slate. A slate is
 the source's own game day for that date, which runs past midnight UTC: the NHL's 2026-12-14 slate holds games
@@ -251,12 +256,15 @@ that listener only, so it does not put off the others' ping.
   registry lists (`https://shortstop.sh/data/registry.json`, written from [`sources/`](../sources/README.md)), its
   address built from typed parameters, never taken from a caller. Every one goes through one reader object, so its
   pace and budget hold for every caller at once:
-  - **A held copy first.** An answer is kept in memory (never in storage) for its time to live: the longest of
-    30 seconds, the endpoint's own cadence, the response's `Cache-Control: max-age` and the robots.txt crawl delay,
-    but never over an hour. A read inside that time is answered from the copy, with its age (`lag.basis` `cache`).
-    The reader holds at most 200 copies and 24 MiB of text, dropping the least recently used. A copy lasts only while
-    the reader object stays in memory: once Cloudflare evicts it for being idle (under `wrangler dev`, 24 idle seconds
-    were enough), the next read goes to the source again. Its robots.txt outcomes are in storage and survive that.
+  - **A held copy first.** The source's `s-maxage` (else `max-age`), less its upstream `Age` or apparent age from
+    `Date`, is a hard freshness bound. With no explicit lifetime, the default is the longest of 30 seconds, the
+    endpoint's cadence and the robots.txt crawl delay, capped at an hour. `no-store`, `no-cache`, `private` and cookie
+    responses are not reused. Each answer keeps its original read time and age (`lag.basis` `cache`).
+    The reader holds at most 200 copies and 24 MiB of weighted text/JSON in memory, dropping the least recently used.
+    Public source copies may also survive an idle Reader's eviction in the Cache API at that Cloudflare data center;
+    addresses built from caller values stay in memory only. This is best-effort caching: eviction or a different
+    data center can still miss. Restoring a copy never extends its lifetime, and rechecks refusals and robots rules
+    at every redirect hop. Read copies never enter Durable Object storage; robots and refusals do.
   - **One read at a time to a host**, at least a second apart, or longer when the site's robots.txt asks
     (`Crawl-delay`, `Request-rate`) or the registry lists a crawl delay for the source. A wait of up to five seconds is
     waited out; a longer one is answered `busy` with how long, or with the held copy.
@@ -272,6 +280,8 @@ that listener only, so it does not put off the others' ping.
     themselves (`POST https://reader/robots`, inside the Worker only), so one origin's file is read about once a day
     however many objects wake. When the reader cannot answer (its budget spent), an object reads the file itself and
     keeps it for the day.
+Of it, one caller (an address, or an IPv6 /64) spends at most 6 reads a minute and 1,500 a day, and one IPv6 /48
+10 and 3,000; Anthropic's shared addresses count only in the whole.
 
 ## What the server promises a source
 

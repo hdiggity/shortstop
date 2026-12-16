@@ -157,6 +157,7 @@ test('a read: exactly the honest user agent, an Accept for the format, the signe
     partial: false,
     readAt: '2026-12-15T12:00:00Z',
     ageS: 0,
+    stale: false,
     finalUrl: ASK.url,
     contentType: 'application/json',
   });
@@ -648,6 +649,7 @@ test('past 20 reads a minute, robots.txt included, a held copy is served with it
   w.advance(START + 31_000 - w.now());
   const stale = ok(await w.read({ url: `https://${API}/v1/p0` }));
   assert.equal(stale.ageS, 31);
+  assert.equal(stale.stale, true, 'the source copy expired at 30 s, even though it is far younger than an hour');
   const busy = no(await w.read({ url: `https://${API}/v1/p19` }), 'busy');
   assert.equal(busy.retryAfterS, 29);
   assert.match(busy.reason, /20 reads a minute are spent/);
@@ -690,6 +692,7 @@ test('a caller gets 6 of the minute\'s reads, robots.txt included: past them its
   w.advance(START + 31_000 - w.now());
   const stale = ok(await w.read({ url: `https://${API}/v1/p1`, client: ME }));
   assert.equal(stale.ageS, 30, 'its copy is past its 30 s, but the share is spent: the copy held, with its age');
+  assert.equal(stale.stale, true);
   assert.equal(w.pages().length, 7);
   w.advance(30_000);
   ok(await w.read({ url: `https://${API}/v1/p7`, client: ME }));
@@ -755,12 +758,13 @@ test('a minute\'s 20 reads are counted in a sliding minute', () => {
 
 // ---- step 2: the copies ----
 
-test('a copy lives max(30 s, the cadence, max-age, the crawl delay), an hour at most', async (t) => {
+test('a copy follows source freshness, else the cadence and crawl delay, an hour at most', async (t) => {
   const cases: Array<{ name: string; over: Partial<ReadRequest>; headers: Record<string, string>; ttl: number }> = [
     { name: 'nothing said', over: {}, headers: {}, ttl: 30 },
-    { name: 'max-age 0', over: {}, headers: { 'cache-control': 'no-cache, max-age=0' }, ttl: 30 },
     { name: 'the cadence', over: { cadenceS: 120 }, headers: {}, ttl: 120 },
     { name: 'max-age', over: {}, headers: { 'cache-control': 'public, max-age=600' }, ttl: 600 },
+    { name: 'max-age beats a longer cadence', over: { cadenceS: 120 }, headers: { 'cache-control': 'max-age=10' }, ttl: 10 },
+    { name: 'the upstream copy already has an age', over: {}, headers: { 'cache-control': 'max-age=60', age: '45' }, ttl: 15 },
     { name: 's-maxage before max-age', over: {}, headers: { 'cache-control': 'max-age=60, s-maxage=900' }, ttl: 900 },
     { name: 'an hour at most', over: { cadenceS: 86_400 }, headers: { 'cache-control': 'max-age=86400' }, ttl: 3_600 },
     { name: 'the registry\'s crawl delay', over: { crawlDelayS: 45 }, headers: {}, ttl: 45 },

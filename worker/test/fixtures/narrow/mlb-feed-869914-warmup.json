@@ -1,0 +1,66 @@
+{
+ "key": "mlb.17.869914",
+ "sport": "baseball",
+ "league": "Liga Venezuela Beisbol Profesional",
+ "start": "2026-12-14T23:00:00Z",
+ "phase": "pre",
+ "clock": null,
+ "period": null,
+ "home": {
+  "id": "698",
+  "code": "LAG",
+  "name": "Tiburones de La Guaira",
+  "score": null
+ },
+ "away": {
+  "id": "696",
+  "code": "MAG",
+  "name": "Navegantes del Magallanes",
+  "score": null
+ },
+ "source": {
+  "id": "mlb-stats-api",
+  "name": "MLB Stats API",
+  "url": "https://www.mlb.com/"
+ },
+ "observed": "2026-12-15T21:30:00Z",
+ "situation": null,
+ "events": [
+  {
+   "seq": 1,
+   "id": "0.0",
+   "type": "other",
+   "text": "Status Change - Pre-Game",
+   "period": null,
+   "clock": null,
+   "wall": "2026-12-14T21:40:19.632Z",
+   "team": null,
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 2,
+   "id": "0.1",
+   "type": "other",
+   "text": "Status Change - Warmup",
+   "period": null,
+   "clock": null,
+   "wall": "2026-12-14T22:28:06.022Z",
+   "team": null,
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  }
+ ],
+ "eventCount": 2,
+ "lag": {
+  "basis": "event-wall",
+  "seconds": null
+ },
+ "stale": false
+}

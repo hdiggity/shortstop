@@ -535,6 +535,7 @@ function replyOf(body: unknown): ReadReply | null {
   return {
     ok: true, text: r.text, total: r.total, offset: r.offset, returned: r.returned, truncated: r.truncated, nextOffset: r.nextOffset,
     fields: r.fields.filter((f): f is string => typeof f === 'string'), partial: r.partial, readAt: r.readAt, ageS: Math.floor(r.ageS),
+    ...(typeof r.stale === 'boolean' ? { stale: r.stale } : {}),
     finalUrl: typeof r.finalUrl === 'string' ? r.finalUrl : '', contentType: typeof r.contentType === 'string' ? r.contentType : '',
   };
 }
@@ -594,7 +595,7 @@ function answer(src: RegistrySource, ep: RegistryEndpoint, a: ReadArgs, request:
   const tier = tierOf(src.tier);
   const attribution = typeof src.attribution === 'string' ? cleanOutside(src.attribution, 200) : '';
   const age = reply.ageS;
-  const stale = age > LIMITS.ttlMaxS; // older than any copy is kept fresh: served only because no new read could be made
+  const stale = reply.stale ?? age > LIMITS.ttlMaxS; // older replies did not carry the copy's own expiry
   const json = request.format === 'json';
   const fields = [
     ...reply.fields.filter((f) => FIELD.test(f)).slice(0, FIELDS_KEPT),

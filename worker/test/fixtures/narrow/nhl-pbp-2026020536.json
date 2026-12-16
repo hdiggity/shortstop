@@ -1,0 +1,37 @@
+{
+ "key": "nhl.nhl.2026020536",
+ "sport": "ice-hockey",
+ "league": "NHL",
+ "start": "2026-12-16T00:00:00Z",
+ "phase": "pre",
+ "clock": null,
+ "clockSeconds": null,
+ "clockRunning": false,
+ "period": null,
+ "home": {
+  "id": "6",
+  "code": "BOS",
+  "name": "Boston Bruins",
+  "score": null
+ },
+ "away": {
+  "id": "13",
+  "code": "FLA",
+  "name": "Florida Panthers",
+  "score": null
+ },
+ "source": {
+  "id": "nhl-api-web",
+  "name": "NHL",
+  "url": "https://www.nhl.com/"
+ },
+ "observed": "2026-12-15T21:30:00Z",
+ "situation": null,
+ "events": [],
+ "eventCount": 0,
+ "lag": {
+  "basis": "source-stamp",
+  "seconds": 3
+ },
+ "stale": false
+}

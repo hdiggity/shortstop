@@ -1,0 +1,799 @@
+{
+ "key": "mlb.16.849167",
+ "sport": "baseball",
+ "league": "Dominican Summer League",
+ "start": "2026-07-10T14:00:00Z",
+ "phase": "final",
+ "clock": null,
+ "period": "Final/7",
+ "home": {
+  "id": "3130",
+  "code": "D-ORO",
+  "name": "DSL Orioles Orange",
+  "score": 1
+ },
+ "away": {
+  "id": "2412",
+  "code": "D-ROJ",
+  "name": "DSL Rojos",
+  "score": 3
+ },
+ "source": {
+  "id": "mlb-stats-api",
+  "name": "MLB Stats API",
+  "url": "https://www.mlb.com/"
+ },
+ "observed": "2026-12-15T21:30:00Z",
+ "situation": {
+  "kind": "baseball",
+  "half": "bottom",
+  "inning": 7,
+  "balls": 0,
+  "strikes": 0,
+  "outs": 3,
+  "bases": {
+   "first": false,
+   "second": false,
+   "third": false
+  },
+  "batter": null,
+  "pitcher": null,
+  "lastPitch": {
+   "px": null,
+   "pz": null,
+   "type": null,
+   "mph": null,
+   "call": "Swinging Strike"
+  },
+  "zone": {
+   "top": 3.344,
+   "bottom": 1.688
+  },
+  "line": {
+   "home": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "away": [
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    1
+   ]
+  }
+ },
+ "events": [
+  {
+   "seq": 1,
+   "id": "0.0",
+   "type": "other",
+   "text": "Status Change - Pre-Game",
+   "period": null,
+   "clock": null,
+   "wall": "2026-07-10T14:09:00.718Z",
+   "team": null,
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 2,
+   "id": "0.1",
+   "type": "other",
+   "text": "Status Change - Warmup",
+   "period": null,
+   "clock": null,
+   "wall": "2026-07-10T14:09:04.423Z",
+   "team": null,
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 3,
+   "id": "0.2",
+   "type": "other",
+   "text": "Status Change - In Progress",
+   "period": null,
+   "clock": null,
+   "wall": "2026-07-10T14:09:57.894Z",
+   "team": null,
+   "extra": {
+    "balls": 0,
+    "strikes": 0,
+    "outs": 0
+   }
+  },
+  {
+   "seq": 4,
+   "id": "top-1",
+   "type": "half-start",
+   "text": "Top of the 1st",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away"
+  },
+  {
+   "seq": 5,
+   "id": "0.3",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Angel Nuñez",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "S",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 6,
+   "id": "0.4",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Angel Nuñez",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 0,
+    "call": "C",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 7,
+   "id": "0.5",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Angel Nuñez",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 8,
+   "id": "0.6",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Angel Nuñez",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 9,
+   "id": "0.7",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Angel Nuñez",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "X",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 10,
+   "id": "0",
+   "type": "out",
+   "text": "Angel Nuñez flies out to center fielder Joshddy Castillo.",
+   "period": "Top 1",
+   "clock": null,
+   "wall": "2026-07-10T14:10:08.396Z",
+   "team": "away",
+   "player": "Angel Nuñez",
+   "score": {
+    "home": 0,
+    "away": 0
+   },
+   "at": {
+    "x": 0.5659,
+    "y": 0.3626
+   },
+   "extra": {
+    "outs": 1,
+    "trajectory": "fly_ball",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 11,
+   "id": "1.0",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Jose Colina",
+   "extra": {
+    "balls": 1,
+    "strikes": 0,
+    "outs": 1,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 12,
+   "id": "1.1",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Jose Colina",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 1,
+    "call": "C",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 13,
+   "id": "1.2",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Jose Colina",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 1,
+    "call": "X",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 14,
+   "id": "1",
+   "type": "out",
+   "text": "Jose Colina pops out to second baseman Maicor Degollado.",
+   "period": "Top 1",
+   "clock": null,
+   "wall": "2026-07-10T14:10:25.163Z",
+   "team": "away",
+   "player": "Jose Colina",
+   "score": {
+    "home": 0,
+    "away": 0
+   },
+   "at": {
+    "x": 0.578,
+    "y": 0.6216
+   },
+   "extra": {
+    "outs": 2,
+    "trajectory": "popup",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 15,
+   "id": "2.0",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Alexander Cuello",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 2,
+    "call": "S",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 16,
+   "id": "2.1",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Alexander Cuello",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 2,
+    "call": "C",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 17,
+   "id": "2.2",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Top 1",
+   "clock": null,
+   "wall": null,
+   "team": "away",
+   "player": "Alexander Cuello",
+   "extra": {
+    "balls": 0,
+    "strikes": 3,
+    "outs": 2,
+    "call": "C",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 18,
+   "id": "2",
+   "type": "strikeout",
+   "text": "Alexander Cuello called out on strikes.",
+   "period": "Top 1",
+   "clock": null,
+   "wall": "2026-07-10T14:10:29.419Z",
+   "team": "away",
+   "player": "Alexander Cuello",
+   "score": {
+    "home": 0,
+    "away": 0
+   },
+   "extra": {
+    "outs": 3
+   }
+  },
+  {
+   "seq": 19,
+   "id": "bot-1",
+   "type": "half-start",
+   "text": "Bottom of the 1st",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-07-10T14:10:31.763Z",
+   "team": "home"
+  },
+  {
+   "seq": 20,
+   "id": "3.0",
+   "type": "pitch",
+   "text": "Called Strike",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Joshddy Castillo",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 0,
+    "call": "C",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 21,
+   "id": "3.1",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Joshddy Castillo",
+   "extra": {
+    "balls": 0,
+    "strikes": 2,
+    "outs": 0,
+    "call": "F",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 22,
+   "id": "3.2",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Joshddy Castillo",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 23,
+   "id": "3.3",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Joshddy Castillo",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 24,
+   "id": "3.4",
+   "type": "in-play",
+   "text": "In play, out(s)",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Joshddy Castillo",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 0,
+    "call": "X",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 25,
+   "id": "3",
+   "type": "out",
+   "text": "Joshddy Castillo pops out to shortstop Eliezer Arias.",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-07-10T14:10:40.211Z",
+   "team": "home",
+   "player": "Joshddy Castillo",
+   "score": {
+    "home": 0,
+    "away": 0
+   },
+   "at": {
+    "x": 0.4618,
+    "y": 0.6168
+   },
+   "extra": {
+    "outs": 1,
+    "trajectory": "popup",
+    "hardness": "medium"
+   }
+  },
+  {
+   "seq": 26,
+   "id": "4.0",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Ariel Roque",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 1,
+    "call": "F",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 27,
+   "id": "4.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Ariel Roque",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 1,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 28,
+   "id": "4.2",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Ariel Roque",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 1,
+    "call": "S",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 29,
+   "id": "4.3",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Ariel Roque",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 1,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 30,
+   "id": "4.4",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Ariel Roque",
+   "extra": {
+    "balls": 2,
+    "strikes": 2,
+    "outs": 1,
+    "call": "F",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 31,
+   "id": "4.5",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Ariel Roque",
+   "extra": {
+    "balls": 3,
+    "strikes": 2,
+    "outs": 1,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 32,
+   "id": "4.6",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Ariel Roque",
+   "extra": {
+    "balls": 3,
+    "strikes": 3,
+    "outs": 1,
+    "call": "S",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 33,
+   "id": "4",
+   "type": "strikeout",
+   "text": "Ariel Roque strikes out swinging.",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-07-10T14:10:46.597Z",
+   "team": "home",
+   "player": "Ariel Roque",
+   "score": {
+    "home": 0,
+    "away": 0
+   },
+   "extra": {
+    "outs": 2
+   }
+  },
+  {
+   "seq": 34,
+   "id": "5.0",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Gabriel Rosario",
+   "extra": {
+    "balls": 0,
+    "strikes": 1,
+    "outs": 2,
+    "call": "S",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 35,
+   "id": "5.1",
+   "type": "pitch",
+   "text": "Ball",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Gabriel Rosario",
+   "extra": {
+    "balls": 1,
+    "strikes": 1,
+    "outs": 2,
+    "call": "B",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 36,
+   "id": "5.2",
+   "type": "pitch",
+   "text": "Foul",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Gabriel Rosario",
+   "extra": {
+    "balls": 1,
+    "strikes": 2,
+    "outs": 2,
+    "call": "F",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 37,
+   "id": "5.3",
+   "type": "pitch",
+   "text": "Swinging Strike",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": "home",
+   "player": "Gabriel Rosario",
+   "extra": {
+    "balls": 1,
+    "strikes": 3,
+    "outs": 2,
+    "call": "S",
+    "px": null,
+    "pz": null
+   }
+  },
+  {
+   "seq": 38,
+   "id": "5",
+   "type": "strikeout",
+   "text": "Gabriel Rosario strikes out swinging.",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": "2026-07-10T14:10:53.013Z",
+   "team": "home",
+   "player": "Gabriel Rosario",
+   "score": {
+    "home": 0,
+    "away": 0
+   },
+   "extra": {
+    "outs": 3
+   }
+  },
+  {
+   "seq": 39,
+   "id": "end",
+   "type": "game-end",
+   "text": "Final",
+   "period": "Bot 1",
+   "clock": null,
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 1,
+    "away": 3
+   }
+  }
+ ],
+ "eventCount": 39,
+ "lag": {
+  "basis": "event-wall",
+  "seconds": null
+ },
+ "stale": false
+}

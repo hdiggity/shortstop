@@ -208,6 +208,7 @@ test('the board: live first, one read of a source in fifteen seconds, the last g
     ok: true,
     time: '2026-12-15T02:00:14.000Z',
     adapters: [{ id: 'fake', ok: true, checked: '2026-12-15T02:00:00.000Z' }],
+    profiles: { sweep_age_s: null, rows_today: null },
   });
   assert.deepEqual(fake.calls, [`board ${TODAY}`]);
 
@@ -223,6 +224,7 @@ test('the board: live first, one read of a source in fifteen seconds, the last g
     ok: false,
     time: '2026-12-15T02:00:15.000Z',
     adapters: [{ id: 'fake', ok: false, checked: '2026-12-15T02:00:15.000Z' }],
+    profiles: { sweep_age_s: null, rows_today: null },
   });
 
   // The failed read doubled the wait: nothing fifteen seconds on, a read at thirty.

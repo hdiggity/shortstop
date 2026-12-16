@@ -1,0 +1,1745 @@
+{
+ "key": "nhl.nhl.2022030311",
+ "sport": "ice-hockey",
+ "league": "NHL",
+ "start": "2023-05-19T00:00:00Z",
+ "phase": "final",
+ "clock": "00:13",
+ "clockSeconds": 13,
+ "clockRunning": false,
+ "period": "4OT",
+ "home": {
+  "id": "12",
+  "code": "CAR",
+  "name": "Carolina Hurricanes",
+  "score": 2
+ },
+ "away": {
+  "id": "13",
+  "code": "FLA",
+  "name": "Florida Panthers",
+  "score": 3
+ },
+ "source": {
+  "id": "nhl-api-web",
+  "name": "NHL",
+  "url": "https://www.nhl.com/"
+ },
+ "observed": "2026-12-15T21:30:00Z",
+ "situation": {
+  "kind": "ice-hockey",
+  "strength": null,
+  "powerPlay": null,
+  "shots": {
+   "home": 65,
+   "away": 60
+  },
+  "emptyNet": null
+ },
+ "events": [
+  {
+   "seq": 71,
+   "id": "1221",
+   "type": "penalty",
+   "text": "Penalty on Brent Burns: holding, 2 minutes, drawn by Anthony Duclair",
+   "period": "OT",
+   "clock": "16:49",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brent Burns",
+   "at": {
+    "x": 0.12,
+    "y": 0.488
+   },
+   "extra": {
+    "minutes": 2
+   }
+  },
+  {
+   "seq": 72,
+   "id": "880",
+   "type": "shot",
+   "text": "Wrist shot by Jack Drury, saved by Sergei Bobrovsky",
+   "period": "OT",
+   "clock": "12:20",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jack Drury",
+   "at": {
+    "x": 0.87,
+    "y": 0.229
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 73,
+   "id": "881",
+   "type": "shot",
+   "text": "Slap shot by Carter Verhaeghe, saved by Frederik Andersen",
+   "period": "OT",
+   "clock": "11:07",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Carter Verhaeghe",
+   "at": {
+    "x": 0.25,
+    "y": 0.159
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 74,
+   "id": "883",
+   "type": "shot",
+   "text": "Wrist shot by Gustav Forsling, saved by Frederik Andersen",
+   "period": "OT",
+   "clock": "10:19",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Gustav Forsling",
+   "at": {
+    "x": 0.265,
+    "y": 0.441
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 75,
+   "id": "1441",
+   "type": "penalty",
+   "text": "Penalty on Anthony Duclair: high sticking, 2 minutes, drawn by Brett Pesce",
+   "period": "OT",
+   "clock": "08:09",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Anthony Duclair",
+   "at": {
+    "x": 0.34,
+    "y": 0.029
+   },
+   "extra": {
+    "minutes": 2
+   }
+  },
+  {
+   "seq": 76,
+   "id": "889",
+   "type": "shot",
+   "text": "Wrist shot by Sebastian Aho, saved by Sergei Bobrovsky",
+   "period": "OT",
+   "clock": "07:31",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sebastian Aho",
+   "at": {
+    "x": 0.755,
+    "y": 0.724
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 77,
+   "id": "327",
+   "type": "shot",
+   "text": "Poke by Jesper Fast, saved by Sergei Bobrovsky",
+   "period": "OT",
+   "clock": "02:02",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jesper Fast",
+   "at": {
+    "x": 0.91,
+    "y": 0.512
+   },
+   "extra": {
+    "shotType": "poke"
+   }
+  },
+  {
+   "seq": 78,
+   "id": "898",
+   "type": "shot",
+   "text": "Snap shot by Brett Pesce, saved by Sergei Bobrovsky",
+   "period": "OT",
+   "clock": "01:34",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brett Pesce",
+   "at": {
+    "x": 0.685,
+    "y": 0.347
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 79,
+   "id": "1251",
+   "type": "shot",
+   "text": "Snap shot by Sebastian Aho, saved by Sergei Bobrovsky",
+   "period": "OT",
+   "clock": "00:08",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sebastian Aho",
+   "at": {
+    "x": 0.765,
+    "y": 0.547
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 80,
+   "id": "1252",
+   "type": "period-end",
+   "text": "End of overtime",
+   "period": "OT",
+   "clock": "00:00",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 2
+   }
+  },
+  {
+   "seq": 81,
+   "id": "1108",
+   "type": "period-start",
+   "text": "Start of the 2nd overtime",
+   "period": "2OT",
+   "clock": "20:00",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 2
+   }
+  },
+  {
+   "seq": 82,
+   "id": "1258",
+   "type": "shot",
+   "text": "Wrist shot by Jesperi Kotkaniemi, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "19:00",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jesperi Kotkaniemi",
+   "at": {
+    "x": 0.755,
+    "y": 0.253
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 83,
+   "id": "1259",
+   "type": "shot",
+   "text": "Wrist shot by Sebastian Aho, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "18:40",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sebastian Aho",
+   "at": {
+    "x": 0.89,
+    "y": 0.829
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 84,
+   "id": "1261",
+   "type": "shot",
+   "text": "Wrist shot by Anton Lundell, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "18:26",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Anton Lundell",
+   "at": {
+    "x": 0.24,
+    "y": 0.371
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 85,
+   "id": "1264",
+   "type": "shot",
+   "text": "Wrap-around by Jordan Staal, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "16:57",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jordan Staal",
+   "at": {
+    "x": 0.95,
+    "y": 0.441
+   },
+   "extra": {
+    "shotType": "wrap-around"
+   }
+  },
+  {
+   "seq": 86,
+   "id": "1266",
+   "type": "shot",
+   "text": "Wrist shot by Jalen Chatfield, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "15:02",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jalen Chatfield",
+   "at": {
+    "x": 0.7,
+    "y": 0.465
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 87,
+   "id": "1268",
+   "type": "shot",
+   "text": "Wrist shot by Eetu Luostarinen, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "14:36",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Eetu Luostarinen",
+   "at": {
+    "x": 0.265,
+    "y": 0.453
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 88,
+   "id": "1270",
+   "type": "shot",
+   "text": "Snap shot by Radko Gudas, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "13:09",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Radko Gudas",
+   "at": {
+    "x": 0.335,
+    "y": 0.829
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 89,
+   "id": "258",
+   "type": "shot",
+   "text": "Snap shot by Jack Drury, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "08:57",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jack Drury",
+   "at": {
+    "x": 0.835,
+    "y": 0.265
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 90,
+   "id": "1276",
+   "type": "shot",
+   "text": "Backhand by Sebastian Aho, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "08:53",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sebastian Aho",
+   "at": {
+    "x": 0.9,
+    "y": 0.5
+   },
+   "extra": {
+    "shotType": "backhand"
+   }
+  },
+  {
+   "seq": 91,
+   "id": "1277",
+   "type": "shot",
+   "text": "Wrist shot by Josh Mahura, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "08:10",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Josh Mahura",
+   "at": {
+    "x": 0.35,
+    "y": 0.229
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 92,
+   "id": "1278",
+   "type": "shot",
+   "text": "Wrist shot by Josh Mahura, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "08:03",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Josh Mahura",
+   "at": {
+    "x": 0.29,
+    "y": 0.512
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 93,
+   "id": "1279",
+   "type": "shot",
+   "text": "Snap shot by Jesperi Kotkaniemi, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "07:14",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jesperi Kotkaniemi",
+   "at": {
+    "x": 0.905,
+    "y": 0.829
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 94,
+   "id": "1282",
+   "type": "shot",
+   "text": "Wrist shot by Anthony Duclair, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "05:32",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Anthony Duclair",
+   "at": {
+    "x": 0.14,
+    "y": 0.029
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 95,
+   "id": "1283",
+   "type": "shot",
+   "text": "Slap shot by Gustav Forsling, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "05:28",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Gustav Forsling",
+   "at": {
+    "x": 0.34,
+    "y": 0.159
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 96,
+   "id": "1285",
+   "type": "shot",
+   "text": "Wrist shot by Brent Burns, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "03:51",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brent Burns",
+   "at": {
+    "x": 0.68,
+    "y": 0.029
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 97,
+   "id": "1287",
+   "type": "shot",
+   "text": "Wrist shot by Matthew Tkachuk, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "02:43",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Matthew Tkachuk",
+   "at": {
+    "x": 0.13,
+    "y": 0.053
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 98,
+   "id": "1288",
+   "type": "shot",
+   "text": "Snap shot by Nick Cousins, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "02:35",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Nick Cousins",
+   "at": {
+    "x": 0.11,
+    "y": 0.406
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 99,
+   "id": "1290",
+   "type": "shot",
+   "text": "Wrist shot by Brent Burns, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "01:05",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brent Burns",
+   "at": {
+    "x": 0.63,
+    "y": 0.053
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 100,
+   "id": "1291",
+   "type": "shot",
+   "text": "Wrist shot by Brent Burns, saved by Sergei Bobrovsky",
+   "period": "2OT",
+   "clock": "01:01",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brent Burns",
+   "at": {
+    "x": 0.695,
+    "y": 0.229
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 101,
+   "id": "1292",
+   "type": "shot",
+   "text": "Slap shot by Marc Staal, saved by Frederik Andersen",
+   "period": "2OT",
+   "clock": "00:20",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Marc Staal",
+   "at": {
+    "x": 0.3,
+    "y": 0.065
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 102,
+   "id": "1294",
+   "type": "period-end",
+   "text": "End of the 2nd overtime",
+   "period": "2OT",
+   "clock": "00:00",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 2
+   }
+  },
+  {
+   "seq": 103,
+   "id": "1143",
+   "type": "period-start",
+   "text": "Start of the 3rd overtime",
+   "period": "3OT",
+   "clock": "20:00",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 2
+   }
+  },
+  {
+   "seq": 104,
+   "id": "1300",
+   "type": "shot",
+   "text": "Backhand by Jordan Martinook, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "19:21",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jordan Martinook",
+   "at": {
+    "x": 0.51,
+    "y": 0.076
+   },
+   "extra": {
+    "shotType": "backhand"
+   }
+  },
+  {
+   "seq": 105,
+   "id": "1301",
+   "type": "shot",
+   "text": "Slap shot by Radko Gudas, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "18:29",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Radko Gudas",
+   "at": {
+    "x": 0.315,
+    "y": 0.641
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 106,
+   "id": "1303",
+   "type": "shot",
+   "text": "Slap shot by Brandon Montour, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "15:54",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brandon Montour",
+   "at": {
+    "x": 0.21,
+    "y": 0.747
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 107,
+   "id": "1304",
+   "type": "shot",
+   "text": "Snap shot by Jaccob Slavin, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "15:00",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jaccob Slavin",
+   "at": {
+    "x": 0.71,
+    "y": 0.241
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 108,
+   "id": "1305",
+   "type": "shot",
+   "text": "Backhand by Brandon Montour, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "14:25",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brandon Montour",
+   "at": {
+    "x": 0.11,
+    "y": 0.547
+   },
+   "extra": {
+    "shotType": "backhand"
+   }
+  },
+  {
+   "seq": 109,
+   "id": "1307",
+   "type": "shot",
+   "text": "Backhand by Gustav Forsling, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "13:38",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Gustav Forsling",
+   "at": {
+    "x": 0.125,
+    "y": 0.465
+   },
+   "extra": {
+    "shotType": "backhand"
+   }
+  },
+  {
+   "seq": 110,
+   "id": "1309",
+   "type": "shot",
+   "text": "Wrist shot by Derek Stepan, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "12:58",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Derek Stepan",
+   "at": {
+    "x": 0.62,
+    "y": 0.735
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 111,
+   "id": "1311",
+   "type": "shot",
+   "text": "Slap shot by Jaccob Slavin, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "11:57",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jaccob Slavin",
+   "at": {
+    "x": 0.64,
+    "y": 0.9
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 112,
+   "id": "1314",
+   "type": "shot",
+   "text": "Wrist shot by Sam Bennett, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "10:56",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sam Bennett",
+   "at": {
+    "x": 0.25,
+    "y": 0.841
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 113,
+   "id": "1316",
+   "type": "shot",
+   "text": "Slap shot by Brandon Montour, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "08:09",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brandon Montour",
+   "at": {
+    "x": 0.26,
+    "y": 0.229
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 114,
+   "id": "1318",
+   "type": "shot",
+   "text": "Wrist shot by Brandon Montour, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "06:24",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brandon Montour",
+   "at": {
+    "x": 0.225,
+    "y": 0.935
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 115,
+   "id": "1321",
+   "type": "shot",
+   "text": "Snap shot by Brent Burns, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "05:19",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brent Burns",
+   "at": {
+    "x": 0.745,
+    "y": 0.618
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 116,
+   "id": "2052",
+   "type": "shot",
+   "text": "Batted puck by Derek Stepan, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "04:41",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Derek Stepan",
+   "at": {
+    "x": 0.595,
+    "y": 0.053
+   },
+   "extra": {
+    "shotType": "bat"
+   }
+  },
+  {
+   "seq": 117,
+   "id": "1323",
+   "type": "shot",
+   "text": "Wrist shot by Shayne Gostisbehere, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "03:37",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Shayne Gostisbehere",
+   "at": {
+    "x": 0.705,
+    "y": 0.865
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 118,
+   "id": "1324",
+   "type": "shot",
+   "text": "Snap shot by Aaron Ekblad, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "03:03",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Aaron Ekblad",
+   "at": {
+    "x": 0.19,
+    "y": 0.794
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 119,
+   "id": "1326",
+   "type": "shot",
+   "text": "Snap shot by Eric Staal, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "00:47",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Eric Staal",
+   "at": {
+    "x": 0.215,
+    "y": 0.371
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 120,
+   "id": "1327",
+   "type": "shot",
+   "text": "Wrist shot by Martin Necas, saved by Sergei Bobrovsky",
+   "period": "3OT",
+   "clock": "00:26",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Martin Necas",
+   "at": {
+    "x": 0.755,
+    "y": 0.041
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 121,
+   "id": "1330",
+   "type": "shot",
+   "text": "Slap shot by Brandon Montour, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "00:03",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brandon Montour",
+   "at": {
+    "x": 0.33,
+    "y": 0.947
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 122,
+   "id": "1329",
+   "type": "shot",
+   "text": "Backhand by Sam Reinhart, saved by Frederik Andersen",
+   "period": "3OT",
+   "clock": "00:01",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sam Reinhart",
+   "at": {
+    "x": 0.065,
+    "y": 0.606
+   },
+   "extra": {
+    "shotType": "backhand"
+   }
+  },
+  {
+   "seq": 123,
+   "id": "1331",
+   "type": "period-end",
+   "text": "End of the 3rd overtime",
+   "period": "3OT",
+   "clock": "00:00",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 2
+   }
+  },
+  {
+   "seq": 124,
+   "id": "1719",
+   "type": "period-start",
+   "text": "Start of the 4th overtime",
+   "period": "4OT",
+   "clock": "20:00",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 2
+   }
+  },
+  {
+   "seq": 125,
+   "id": "1336",
+   "type": "shot",
+   "text": "Snap shot by Carter Verhaeghe, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "19:45",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Carter Verhaeghe",
+   "at": {
+    "x": 0.2,
+    "y": 0.841
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 126,
+   "id": "2043",
+   "type": "penalty",
+   "text": "Penalty on Carter Verhaeghe: hooking, 2 minutes, drawn by Martin Necas",
+   "period": "4OT",
+   "clock": "17:43",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Carter Verhaeghe",
+   "at": {
+    "x": 0.265,
+    "y": 0.206
+   },
+   "extra": {
+    "minutes": 2
+   }
+  },
+  {
+   "seq": 127,
+   "id": "1343",
+   "type": "shot",
+   "text": "Slap shot by Seth Jarvis, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "16:58",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Seth Jarvis",
+   "at": {
+    "x": 0.895,
+    "y": 0.771
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 128,
+   "id": "1347",
+   "type": "shot",
+   "text": "Wrist shot by Carter Verhaeghe, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "14:57",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Carter Verhaeghe",
+   "at": {
+    "x": 0.085,
+    "y": 0.394
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 129,
+   "id": "1348",
+   "type": "shot",
+   "text": "Wrist shot by Carter Verhaeghe, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "14:55",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Carter Verhaeghe",
+   "at": {
+    "x": 0.075,
+    "y": 0.359
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 130,
+   "id": "340",
+   "type": "shot",
+   "text": "Slap shot by Marc Staal, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "14:39",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Marc Staal",
+   "at": {
+    "x": 0.29,
+    "y": 0.276
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 131,
+   "id": "1349",
+   "type": "shot",
+   "text": "Deflection by Sam Bennett, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "14:36",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sam Bennett",
+   "at": {
+    "x": 0.105,
+    "y": 0.547
+   },
+   "extra": {
+    "shotType": "deflected"
+   }
+  },
+  {
+   "seq": 132,
+   "id": "1350",
+   "type": "shot",
+   "text": "Slap shot by Brent Burns, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "13:46",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brent Burns",
+   "at": {
+    "x": 0.665,
+    "y": 0.135
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 133,
+   "id": "1354",
+   "type": "shot",
+   "text": "Slap shot by Jordan Martinook, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "12:29",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jordan Martinook",
+   "at": {
+    "x": 0.755,
+    "y": 0.712
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 134,
+   "id": "1355",
+   "type": "shot",
+   "text": "Backhand by Sam Bennett, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "11:37",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sam Bennett",
+   "at": {
+    "x": 0.095,
+    "y": 0.429
+   },
+   "extra": {
+    "shotType": "backhand"
+   }
+  },
+  {
+   "seq": 135,
+   "id": "1356",
+   "type": "shot",
+   "text": "Wrist shot by Anthony Duclair, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "11:18",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Anthony Duclair",
+   "at": {
+    "x": 0.225,
+    "y": 0.229
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 136,
+   "id": "1358",
+   "type": "shot",
+   "text": "Tip-in by Colin White, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "10:40",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Colin White",
+   "at": {
+    "x": 0.085,
+    "y": 0.429
+   },
+   "extra": {
+    "shotType": "tip-in"
+   }
+  },
+  {
+   "seq": 137,
+   "id": "1360",
+   "type": "shot",
+   "text": "Snap shot by Gustav Forsling, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "09:49",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Gustav Forsling",
+   "at": {
+    "x": 0.24,
+    "y": 0.465
+   },
+   "extra": {
+    "shotType": "snap"
+   }
+  },
+  {
+   "seq": 138,
+   "id": "1363",
+   "type": "shot",
+   "text": "Wrist shot by Sam Reinhart, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "07:46",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sam Reinhart",
+   "at": {
+    "x": 0.11,
+    "y": 0.371
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 139,
+   "id": "1365",
+   "type": "shot",
+   "text": "Wrist shot by Brent Burns, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "06:36",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brent Burns",
+   "at": {
+    "x": 0.635,
+    "y": 0.888
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 140,
+   "id": "1369",
+   "type": "shot",
+   "text": "Wrist shot by Seth Jarvis, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "05:06",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Seth Jarvis",
+   "at": {
+    "x": 0.855,
+    "y": 0.3
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 141,
+   "id": "1370",
+   "type": "shot",
+   "text": "Wrist shot by Eetu Luostarinen, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "04:56",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Eetu Luostarinen",
+   "at": {
+    "x": 0.065,
+    "y": 0.382
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 142,
+   "id": "1373",
+   "type": "shot",
+   "text": "Backhand by Jack Drury, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "03:46",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jack Drury",
+   "at": {
+    "x": 0.665,
+    "y": 0.112
+   },
+   "extra": {
+    "shotType": "backhand"
+   }
+  },
+  {
+   "seq": 143,
+   "id": "1374",
+   "type": "shot",
+   "text": "Wrist shot by Josh Mahura, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "03:27",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Josh Mahura",
+   "at": {
+    "x": 0.285,
+    "y": 0.076
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 144,
+   "id": "1375",
+   "type": "shot",
+   "text": "Wrist shot by Jack Drury, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "03:16",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Jack Drury",
+   "at": {
+    "x": 0.785,
+    "y": 0.935
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 145,
+   "id": "1376",
+   "type": "shot",
+   "text": "Slap shot by Gustav Forsling, saved by Frederik Andersen",
+   "period": "4OT",
+   "clock": "02:22",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Gustav Forsling",
+   "at": {
+    "x": 0.285,
+    "y": 0.112
+   },
+   "extra": {
+    "shotType": "slap"
+   }
+  },
+  {
+   "seq": 146,
+   "id": "1377",
+   "type": "shot",
+   "text": "Wrist shot by Brady Skjei, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "01:13",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Brady Skjei",
+   "at": {
+    "x": 0.76,
+    "y": 0.7
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 147,
+   "id": "1378",
+   "type": "shot",
+   "text": "Wrist shot by Sebastian Aho, saved by Sergei Bobrovsky",
+   "period": "4OT",
+   "clock": "01:11",
+   "wall": null,
+   "team": "home",
+   "score": {
+    "home": 2,
+    "away": 2
+   },
+   "player": "Sebastian Aho",
+   "at": {
+    "x": 0.935,
+    "y": 0.571
+   },
+   "extra": {
+    "shotType": "wrist"
+   }
+  },
+  {
+   "seq": 148,
+   "id": "1380",
+   "type": "goal",
+   "text": "Matthew Tkachuk scores on a wrist shot, assisted by Sam Bennett",
+   "period": "4OT",
+   "clock": "00:13",
+   "wall": null,
+   "team": "away",
+   "score": {
+    "home": 2,
+    "away": 3
+   },
+   "player": "Matthew Tkachuk",
+   "at": {
+    "x": 0.15,
+    "y": 0.629
+   },
+   "scoring": true,
+   "extra": {
+    "shotType": "wrist",
+    "strength": "5v5"
+   }
+  },
+  {
+   "seq": 149,
+   "id": "1381",
+   "type": "period-end",
+   "text": "End of the 4th overtime",
+   "period": "4OT",
+   "clock": "00:13",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 3
+   }
+  },
+  {
+   "seq": 150,
+   "id": "1385",
+   "type": "game-end",
+   "text": "End of game",
+   "period": "4OT",
+   "clock": "00:13",
+   "wall": null,
+   "team": null,
+   "score": {
+    "home": 2,
+    "away": 3
+   }
+  }
+ ],
+ "eventCount": 150,
+ "lag": {
+  "basis": "source-stamp",
+  "seconds": 3
+ },
+ "stale": false
+}

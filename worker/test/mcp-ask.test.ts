@@ -1,7 +1,7 @@
 // ask_sports on fixtures: the real game tools and find_sports_sources over fake Board and Room objects and a fake
 // assets binding (the patterns of mcp-games.test.ts and mcp-sources.test.ts), with the clock held at 00:50Z on
 // 2026-12-15, so the current slate is 2026-12-14's. Every request an object or the assets binding gets is recorded,
-// the reader and ctx.admit fail the test if they are ever asked, and nothing here touches the network.
+// the Reader answers recorded source replies, ctx.admit fails if asked again, and nothing touches the network.
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,6 +17,8 @@ import type { GameRef, GameState } from '../src/model.ts';
 import { loadRegistry, makeSportBook, resetRegistryCache } from '../src/registry.ts';
 import type { SportsVocab } from '../src/registry.ts';
 import { renderLine, renderMarkdown, renderText } from '../src/text.ts';
+import { pickJson, slice } from '../src/reader/convert.ts';
+import type { ReadRequest } from '../src/reader/reader.ts';
 import { assertSchema, dialectErrors } from './schema-check.ts';
 
 const NOW = Date.parse('2026-12-15T00:50:00Z');
@@ -110,7 +112,14 @@ function world(opts: { slate?: Slate | number; rooms?: Record<string, GameState 
         },
       }),
     },
-    READER: { getByName: () => ({ fetch: async () => assert.fail('ask_sports never asks the reader') }) },
+    READER: { getByName: () => ({ async fetch(_address: string, init?: RequestInit) {
+      const req = JSON.parse(String(init?.body)) as ReadRequest;
+      calls.push(`reader ${req.url}`);
+      const raw = req.url.includes('standings') ? JSON.parse(fixture('route/recipes/standings-nhl.reply.txt')) : { games: [] };
+      const full = JSON.stringify(req.pick ? pickJson(raw, req.pick) : raw);
+      return Response.json({ ok: true, ...slice(full, req.offset, req.maxChars), fields: [], partial: false,
+        readAt: '2026-12-15T00:49:50Z', ageS: 0, finalUrl: req.url, contentType: 'application/json' });
+    } }) },
   } as unknown as McpEnv;
   const counted = { admits: 0 };
   const ctx: ToolContext = {
@@ -135,7 +144,7 @@ async function ask(args: Record<string, unknown>, w = world()): Promise<{ result
   assert.ok(text.length <= 4_000, `the answer passes 4,000 characters: ${text.length}`);
   assert.equal(result._meta, undefined, 'no view state rides along');
   const sc = result.structuredContent as Json;
-  assert.ok(['game', 'plays', 'slate', 'drawing', 'sources', 'refused'].includes(sc.route));
+  assert.ok(['game', 'plays', 'slate', 'drawing', 'sources', 'refused', 'odds', 'read', 'next'].includes(sc.route));
   assert.equal(typeof sc.answered, 'boolean');
   assert.ok(Array.isArray(sc.games));
   return { result, text, sc, calls: w.calls };
@@ -174,7 +183,7 @@ test('ask_sports: name, title, all four hints, the input dialect, the answer con
   assert.deepEqual((def.outputSchema.required as string[]).slice().sort(), ['answer', 'as_of', 'sources', 'stale', 'type']);
   const out = def.outputSchema.properties as Json;
   assert.deepEqual(out.answered, { type: 'boolean' });
-  assert.deepEqual(out.route.enum, ['game', 'plays', 'slate', 'drawing', 'sources', 'refused']);
+  assert.deepEqual(out.route.enum, ['game', 'plays', 'slate', 'drawing', 'sources', 'refused', 'odds', 'read', 'next']);
   assert.deepEqual(out.games, { type: 'array', items: { type: 'string' } });
   assert.equal(def._meta, undefined);
 });
@@ -237,9 +246,9 @@ const ROWS: Row[] = [
   { why: 'two cities, one game', q: 'Florida at Philadelphia', route: { kind: 'game', team: 'Florida' }, type: 'feed', as: 'game', answered: true, games: [FLA_PHI] },
   { why: 'two teams, two games', q: 'Sabres and Canucks', route: { kind: 'game', team: 'Sabres' }, type: 'feed', as: 'game', answered: true, games: [BUF_OTT, VAN_SJS], text: /^FINAL: BUF 4 at OTT 3, OT\..*\nNOT STARTED: VAN at SJS, / },
   { why: 'a code in capitals', q: 'PHI score?', route: { kind: 'game', team: 'PHI' }, type: 'feed', as: 'game', answered: true, games: [FLA_PHI] },
-  { why: 'a cricket competition', q: 'who won the big bash game today', route: { kind: 'sources', sport: 'cricket', data: 'scores', competition: 'Big Bash League' }, type: 'handoff', as: 'sources', answered: false, games: [], text: /^No live feed here covers cricket\. Sources that do:\n1\. Cricket Live \(official, about 60 s behind\): read_sports_source / },
-  { why: 'a cricket question', q: 'cricket scores', route: { kind: 'sources', sport: 'cricket', data: 'scores' }, type: 'handoff', as: 'sources', answered: false, games: [], board: false },
-  { why: 'an odds question', q: 'what are the odds on the Flyers game', route: { kind: 'sources', sport: 'ice-hockey', data: 'odds', competition: 'NHL' }, type: 'handoff', as: 'sources', answered: false, games: [], text: /^No live feed here covers ice hockey odds\. Registry sources that do, none of them readable here now:\n1\. The Odds API \(market, needs a key/ },
+  { why: 'a cricket competition', q: 'who won the big bash game today', route: { kind: 'sources', sport: 'cricket', data: 'scores', competition: 'Big Bash League' }, type: 'read', as: 'read', answered: true, games: [], board: false, text: /^Source: Cricket Live .*scoreboard, read / },
+  { why: 'a cricket question', q: 'cricket scores', route: { kind: 'sources', sport: 'cricket', data: 'scores' }, type: 'read', as: 'read', answered: true, games: [], board: false },
+  { why: 'an odds question', q: 'what are the odds on the Flyers game', route: { kind: 'sources', sport: 'ice-hockey', data: 'odds', competition: 'NHL' }, type: 'handoff', as: 'odds', answered: false, games: [], text: /^Odds for one game come from get_odds/ },
   { why: 'a pick request', q: 'who will win Flyers vs Panthers?', route: { kind: 'sources', data: 'odds', pick: true, sport: 'ice-hockey', team: 'Flyers' }, type: 'handoff', as: 'sources', answered: false, games: [FLA_PHI], text: /^Shortstop gives no picks or predictions, only facts\.\nLIVE: FLA 1 at PHI 3/ },
   { why: 'an address', q: 'scores from https://example.com/nhl', route: { kind: 'refuse', code: 'refused', why: 'The question holds a web address. No Shortstop tool takes one: it reads only the sources its registry lists.' }, type: 'error', as: 'refused', answered: false, games: [], error: 'refused', board: false },
   { why: 'an empty question', q: '???', route: { kind: 'refuse', code: 'bad-argument', why: 'The question names no team, league or sport.' }, type: 'error', as: 'refused', answered: false, games: [], error: 'bad-argument', board: false },
@@ -252,7 +261,7 @@ const ROWS: Row[] = [
   { why: 'show the game', q: 'show me the Panthers game', route: { kind: 'drawing', team: 'Panthers' }, type: 'drawing', as: 'drawing', answered: true, games: [FLA_PHI], text: /^```text\n[\s\S]*\n```\n[\s\S]*show_game \{"game":"nhl\.nhl\.2026020532"\}\.$/ },
   { why: 'a league', q: 'NHL scores', route: { kind: 'slate', league: 'NHL' }, type: 'slate', as: 'slate', answered: true, games: NHL_KEYS },
   { why: 'a live sport, now', q: 'baseball scores right now', route: { kind: 'slate', sport: 'baseball', phase: 'live' }, type: 'slate', as: 'slate', answered: true, games: [MAG, PON] },
-  { why: 'a league and data no live feed has', q: 'NHL standings', route: { kind: 'sources', sport: 'ice-hockey', data: 'rankings', competition: 'NHL' }, type: 'handoff', as: 'sources', answered: false, games: [], board: false, text: /^No live feed here covers NHL standings\. Sources that do:\n1\. NHL web API \(official, about 30 s behind\): read_sports_source \{"source":"nhl-api-web","endpoint":"standings"\}\n/ },
+  { why: 'a league and data no live feed has', q: 'NHL standings', route: { kind: 'sources', sport: 'ice-hockey', data: 'rankings', competition: 'NHL' }, type: 'read', as: 'read', answered: true, games: [], board: false, text: /^NHL standings, 32 teams/ },
   { why: 'a team and a date word in a zone', q: 'Canucks tonight', tz: 'America/Los_Angeles', route: { kind: 'game', team: 'Canucks', date: '2026-12-14' }, type: 'feed', as: 'game', answered: true, games: [VAN_SJS], text: /^NOT STARTED: VAN at SJS, / },
   { why: 'when a team plays', q: 'when do the Sharks play', route: { kind: 'slate', team: 'Sharks' }, type: 'slate', as: 'slate', answered: true, games: [VAN_SJS], text: /\nMatching team Sharks: 1 game\.\n/ },
   { why: 'who won last night', q: 'who won last night', route: { kind: 'slate', date: '2026-12-13', phase: 'final' }, type: 'slate', as: 'slate', answered: true, games: [BUF_OTT] },
@@ -276,7 +285,7 @@ for (const row of ROWS) {
     assert.equal(result.isError, row.error ? true : undefined);
     assert.equal(sc.error?.code, row.error);
     if (row.text) assert.match(text, row.text);
-    assert.ok(text.length <= 1_500, `past the 1,500-character budget: ${text.length}`);
+    assert.ok(text.length <= (row.as === 'read' ? 4_000 : 1_500), `past the answer's character budget: ${text.length}`);
     if (row.board === false) assert.deepEqual(slateReads(calls), [], 'the slate is not read');
     else if (!row.error || row.error === 'no-match') assert.ok(slateReads(calls).length <= 1, 'the slate is read once at most');
     if (!result.isError && sc.type !== 'handoff') {
@@ -307,28 +316,30 @@ test('one call reads the slate once: the routing read and the inner tool\'s are 
   assert.deepEqual(slateReads(calls), ['board https://board/slate?date=2026-12-14']);
 });
 
-test('the big bash hand-off: the registry\'s sources with a ready read for the day asked about, and no game read', async () => {
+test('the Big Bash source is read in-process for its own day, with unknown live lag stated honestly', async () => {
   // In Sydney it is the 15th at 00:50Z, and the read is for that day.
   const { result, text, sc, calls } = await ask({ question: 'who won the big bash game today', timezone: 'Australia/Sydney' });
   assert.equal(result.isError, undefined);
-  assert.deepEqual(sc.next, { tool: 'read_sports_source', arguments: BIG_BASH_CALL, why: 'a read of cricket-live-site, the first source listed that can be read now' });
-  assert.deepEqual(sc.sources, [REGISTRY_CITE]);
-  assert.equal(sc.as_of, BUILT);
+  assert.equal(sc.next, undefined);
+  assert.equal(sc.sources[0].id, 'cricket-live-site');
+  assert.equal(sc.as_of, '2026-12-15T00:49:50Z');
   assert.equal(sc.stale, false);
-  assert.ok(text.includes(`read_sports_source ${JSON.stringify(BIG_BASH_CALL)}`));
-  assert.match(text, /\nSource: Shortstop source registry, https:\/\/shortstop\.sh\/data\/sources\.json, built 2026-12-15 22:12:59Z\.$/);
-  assert.doesNotMatch(text, /bbl-site|Big Bash League \(|since no timezone/, 'a source with nothing readable is not offered');
+  assert.deepEqual(sc.lag, { basis: 'none', seconds: null });
+  assert.match(text, /How far behind the play: not measured\./);
+  assert.ok(calls.some((c) => c.startsWith('reader ') && c.includes('2026-12-15')));
+  assert.doesNotMatch(text, /bbl-site|since no timezone/, 'a source with nothing readable is not offered');
   assert.deepEqual(calls.filter((c) => c.startsWith('room')), []);
-  // With no zone, 'today' is the day in New York, still the 14th, and the answer says so.
-  const eastern = await ask({ question: 'who won the big bash game today' });
-  assert.deepEqual(eastern.sc.next.arguments, { ...BIG_BASH_CALL, params: ['date=2026-12-14'] });
-  assert.match(eastern.text, /"today" taken as 2026-12-14 in US Eastern time, since no timezone was given\.$/);
+  // With no zone, this competition's day is Sydney's, not the NHL's and MLB's US Eastern day.
+  const local = await ask({ question: 'who won the big bash game today' });
+  assert.ok(local.calls.some((c) => c.startsWith('reader ') && c.includes('2026-12-15')));
+  assert.match(local.text, /"today" taken as 2026-12-15 in Sydney time, where the Big Bash League is played, since no timezone was given\.$/);
 });
 
 test('a cricket question never reads the slate: only the registry', async () => {
   const { calls, sc } = await ask({ question: 'live cricket scores' });
-  assert.equal(sc.type, 'handoff');
-  assert.deepEqual(calls, ['assets /data/registry.json']);
+  assert.equal(sc.type, 'read');
+  assert.deepEqual(slateReads(calls), []);
+  assert.equal(calls.filter((c) => c.startsWith('reader ')).length, 1);
 });
 
 test('a pick request: the facts, where odds and prices are, the line that it gives no picks, and no price', async () => {
@@ -339,16 +350,20 @@ test('a pick request: the facts, where odds and prices are, the line that it giv
     assert.equal(sc.route, 'sources');
     assert.equal(sc.answered, false);
     assert.match(text, /^Shortstop gives no picks or predictions, only facts\./);
-    assert.match(text, /\nOdds and market prices are in these registry sources \(Shortstop reads no price itself\):\n1\. The Odds API /);
     assert.doesNotMatch(text, PRICE, question);
     assert.doesNotMatch(JSON.stringify(sc), PRICE, question);
-    assert.deepEqual(sc.next, { tool: 'find_sports_sources', arguments: { source: 'the-odds-api' }, why: 'the full listing of the-odds-api' });
-    assert.ok(sc.sources.some((s: Json) => s.id === REGISTRY_CITE.id));
     if (question.includes('Flyers')) {
+      // The fixture's generic odds source does not name NHL; it must not be offered as covering this league.
+      assert.match(text, /No source in Shortstop's registry lists odds or market prices for ice hockey/);
       assert.deepEqual(sc.games, [FLA_PHI], question);
       assert.ok(text.includes(renderLine(NHL_LIVE)), question);
       assert.ok(sc.sources.some((s: Json) => s.id === 'nhl-api-web'));
-    } else assert.deepEqual(sc.games, []);
+    } else {
+      assert.match(text, /\nOdds and market prices are in these registry sources \(Shortstop reads no price itself\):\n1\. The Odds API /);
+      assert.deepEqual(sc.next, { tool: 'find_sports_sources', arguments: { source: 'the-odds-api' }, why: 'the full listing of the-odds-api' });
+      assert.ok(sc.sources.some((s: Json) => s.id === REGISTRY_CITE.id));
+      assert.deepEqual(sc.games, []);
+    }
   }
 });
 
@@ -447,15 +462,15 @@ test('route: what the words decide when the slate has no such team, and words th
   assert.deepEqual(route('Bruins score', { now: NOW, teams: [], book: BOOK }), { kind: 'game', team: 'Bruins' });
 });
 
-test('a question that ends as a registry hand-off is answered without waiting on a slate read', async () => {
+test('a registry question is answered without waiting on a slate read, even when it names a live-league team', async () => {
   for (const question of ['big bash standings', 'who won the big bash game today', 'sheffield shield scores']) {
     const { sc, calls } = await ask({ question });
-    assert.equal(sc.route, 'sources', question);
+    assert.ok(['read', 'sources'].includes(sc.route), question);
     assert.deepEqual(slateReads(calls), [], question);
   }
-  // Words that may be a team still look at the slate first.
+  // The known team and the question type are enough to select its league's standings.
   const { calls } = await ask({ question: 'bruins standings' });
-  assert.equal(slateReads(calls).length, 1);
+  assert.equal(slateReads(calls).length, 0);
 });
 
 test("'today' and an undated question mean one day: the asker's, else US Eastern, the day the NHL and MLB keep", async () => {

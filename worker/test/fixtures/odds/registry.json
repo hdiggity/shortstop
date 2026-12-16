@@ -1,0 +1,895 @@
+{
+  "built": "2026-12-16T01:29:10Z",
+  "sources": [
+    {
+      "id": "kambi-offering-api",
+      "category": "odds-and-sportsbooks",
+      "name": "Kambi offering API (Unibet instance)",
+      "operator": "Kambi Group plc",
+      "homepage": "https://www.kambi.com",
+      "docs": null,
+      "tier": "market",
+      "kind": "poll",
+      "status": "verified",
+      "sports": [
+        "all"
+      ],
+      "competitions": [
+        "NFL",
+        "Premier League"
+      ],
+      "data": [
+        "odds",
+        "markets",
+        "schedule"
+      ],
+      "auth": "none",
+      "env": [],
+      "basis": "public-endpoint",
+      "limits": "none published",
+      "latency_s": null,
+      "crawl_delay_s": null,
+      "attribution": "",
+      "endpoints": [
+        {
+          "name": "league-odds",
+          "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/{sport}/{league}.json?lang=en_GB&market=GB",
+          "format": "json",
+          "about": "Kambi's Unibet book for one league: games with start time and state, and the main bet offer (moneyline) in decimal, fractional and American odds",
+          "cadence_s": null,
+          "params": {
+            "sport": {
+              "type": "slug",
+              "example": "american_football",
+              "about": "Kambi's sport key, lower case with underscores, such as american_football"
+            },
+            "league": {
+              "type": "slug",
+              "example": "nfl",
+              "about": "Kambi's league key under the sport, such as nfl"
+            }
+          }
+        },
+        {
+          "name": "competition-odds",
+          "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/listView/{sport}/{region}/{competition}.json?lang=en_GB&market=GB",
+          "format": "json",
+          "about": "Kambi's Unibet book for one soccer league or other competition filed under a country, such as the Premier League: matches with start time and full-time result (1X2) prices in decimal, fractional and American odds",
+          "cadence_s": null,
+          "params": {
+            "sport": {
+              "type": "slug",
+              "example": "football",
+              "about": "Kambi's sport key: football is soccer"
+            },
+            "region": {
+              "type": "slug",
+              "example": "england",
+              "about": "Kambi's country key, lower case with underscores, such as england"
+            },
+            "competition": {
+              "type": "slug",
+              "example": "premier_league",
+              "about": "Kambi's competition key under the country, such as premier_league"
+            }
+          }
+        },
+        {
+          "name": "event-odds",
+          "url": "https://eu-offering-api.kambicdn.com/offering/v2018/ub/betoffer/event/{eventId}.json?lang=en_GB&market=GB",
+          "format": "json",
+          "about": "Every bet offer Kambi's Unibet book has on one game: moneyline, handicaps, totals and player props, each outcome in decimal, fractional and American odds",
+          "cadence_s": null,
+          "params": {
+            "eventId": {
+              "type": "int",
+              "example": "1028825060",
+              "about": "Event id from league-odds or competition-odds (events[].event.id)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "kalshi-trade-api",
+      "category": "prediction-markets-and-exchanges",
+      "name": "Kalshi Trade API v2 (public market data)",
+      "operator": "Kalshi",
+      "homepage": "https://kalshi.com",
+      "docs": "https://docs.kalshi.com/getting_started/quick_start_market_data",
+      "tier": "market",
+      "kind": "poll",
+      "status": "verified",
+      "sports": [
+        "american-football",
+        "basketball",
+        "baseball",
+        "ice-hockey",
+        "soccer",
+        "esports"
+      ],
+      "competitions": [
+        "NFL",
+        "college football",
+        "NBA",
+        "WNBA",
+        "college basketball",
+        "MLB",
+        "NHL"
+      ],
+      "data": [
+        "markets",
+        "odds",
+        "history",
+        "schedule",
+        "live",
+        "scores",
+        "play-by-play",
+        "identity"
+      ],
+      "auth": "none",
+      "env": [],
+      "basis": "documented-api",
+      "limits": "Unauthenticated public requests have their own limits, which are not published: they are charged to the caller's IP address, and the docs say to back off on 429 (docs.kalshi.com/getting_started/rate_limits). Listing responses are cached and \"can lag the exchange by several seconds\".",
+      "latency_s": null,
+      "crawl_delay_s": null,
+      "attribution": "",
+      "endpoints": [
+        {
+          "name": "games",
+          "url": "https://external-api.kalshi.com/trade-api/v2/events?series_ticker={series}&status=open&limit={limit}&with_nested_markets=true&with_milestones=true",
+          "format": "json",
+          "about": "Open Kalshi game markets for one league series (NBA, NFL, NHL or MLB games): each game with its markets' yes bid, ask, last price and volume, plus the game's teams and start time",
+          "cadence_s": 30,
+          "params": {
+            "series": {
+              "type": "slug",
+              "example": "KXNHLGAME",
+              "about": "Kalshi series ticker. Game winners: KXNBAGAME (NBA), KXNFLGAME (NFL), KXNHLGAME (NHL), KXMLBGAME (MLB); other series hold spreads, totals and futures"
+            },
+            "limit": {
+              "type": "int",
+              "default": "20",
+              "example": "3",
+              "about": "How many games, up to 200"
+            }
+          }
+        },
+        {
+          "name": "event",
+          "url": "https://external-api.kalshi.com/trade-api/v2/events/{eventTicker}",
+          "format": "json",
+          "about": "One Kalshi game or event with every market on it and each market's yes bid, ask, last price, volume and rules",
+          "cadence_s": null,
+          "params": {
+            "eventTicker": {
+              "type": "slug",
+              "example": "KXNHLGAME-26DEC15CARCBJ",
+              "about": "Event ticker from the games endpoint (events[].event_ticker): series, date and the two teams"
+            }
+          }
+        },
+        {
+          "name": "market",
+          "url": "https://external-api.kalshi.com/trade-api/v2/markets/{ticker}",
+          "format": "json",
+          "about": "One Kalshi market (one outcome of a game, such as a team to win): yes and no bid and ask, last price, volume, open interest, close time and rules",
+          "cadence_s": null,
+          "params": {
+            "ticker": {
+              "type": "slug",
+              "example": "KXNHLGAME-26DEC15CARCBJ-CBJ",
+              "about": "Market ticker from the games or event endpoint (markets[].ticker): the event ticker plus the outcome"
+            }
+          }
+        },
+        {
+          "name": "live-game",
+          "url": "https://external-api.kalshi.com/trade-api/v2/live_data/milestone/{milestoneId}",
+          "format": "json",
+          "about": "Live state of one game Kalshi lists (NFL, college football, NBA, WNBA, college basketball, soccer, NHL, MLB): status, score and clock",
+          "cadence_s": 10,
+          "params": {
+            "milestoneId": {
+              "type": "slug",
+              "example": "3e22ef6d-4d6f-5d72-8da3-be58add6a167",
+              "about": "Milestone id of the game, from the games endpoint (milestones[].id)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "polymarket-gamma-api",
+      "category": "prediction-markets-and-exchanges",
+      "name": "Polymarket Gamma API (events, markets, sports metadata)",
+      "operator": "Polymarket",
+      "homepage": "https://polymarket.com",
+      "docs": "https://docs.polymarket.com/api-reference/introduction",
+      "tier": "market",
+      "kind": "poll",
+      "status": "verified",
+      "sports": [
+        "american-football",
+        "basketball",
+        "baseball",
+        "ice-hockey",
+        "soccer",
+        "tennis",
+        "cricket",
+        "rugby-union",
+        "golf",
+        "motorsport",
+        "boxing",
+        "handball",
+        "volleyball",
+        "lacrosse",
+        "table-tennis",
+        "darts",
+        "australian-football",
+        "esports"
+      ],
+      "competitions": [
+        "NBA",
+        "UFL",
+        "college football",
+        "EuroLeague",
+        "AHL",
+        "La Liga",
+        "Bundesliga",
+        "Copa del Rey",
+        "ATP",
+        "WTA",
+        "Wimbledon",
+        "Davis Cup",
+        "Formula 1",
+        "NASCAR",
+        "IndyCar",
+        "MotoGP",
+        "IPL",
+        "LPGA",
+        "DP World Tour",
+        "Counter-Strike 2",
+        "Dota 2",
+        "League of Legends",
+        "Valorant"
+      ],
+      "data": [
+        "markets",
+        "odds",
+        "live",
+        "scores",
+        "schedule",
+        "identity",
+        "search"
+      ],
+      "auth": "none",
+      "env": [],
+      "basis": "documented-api",
+      "limits": "Cloudflare throttling per IP (requests are delayed, not rejected): 4,000 requests per 10 s across the API, /events 500 per 10 s, /markets 300 per 10 s, /markets plus /events listings 900 per 10 s, /public-search 350 per 10 s, /tags 200 per 10 s (docs.polymarket.com/api-reference/rate-limits).",
+      "latency_s": 61,
+      "crawl_delay_s": null,
+      "attribution": "",
+      "endpoints": [
+        {
+          "name": "events",
+          "url": "https://gamma-api.polymarket.com/events?tag_slug={tag}&closed=false&active=true&limit={limit}&order=volume24hr&ascending=false",
+          "format": "json",
+          "about": "Open Polymarket events under one tag (a league such as nba or nfl, or sports for all), busiest first: each game or futures event with its markets' outcome prices, best bid and ask, and for games the live score and period",
+          "cadence_s": 60,
+          "params": {
+            "tag": {
+              "type": "slug",
+              "example": "nba",
+              "about": "Polymarket tag slug: a league such as nba or nfl, or sports for every sport"
+            },
+            "limit": {
+              "type": "int",
+              "default": "3",
+              "example": "3",
+              "about": "How many events. Keep it low: one game with its prop markets runs to about 2 MB"
+            }
+          }
+        },
+        {
+          "name": "event",
+          "url": "https://gamma-api.polymarket.com/events/slug/{slug}",
+          "format": "json",
+          "about": "One Polymarket event by slug (a game or a futures question) with every market on it: outcomes, prices, best bid and ask, volume, and for games the score, period and teams",
+          "cadence_s": null,
+          "params": {
+            "slug": {
+              "type": "slug",
+              "example": "nba-sas-cle-2026-12-15",
+              "about": "Event slug from the events or search endpoint (slug)"
+            }
+          }
+        },
+        {
+          "name": "market",
+          "url": "https://gamma-api.polymarket.com/markets/slug/{slug}",
+          "format": "json",
+          "about": "One Polymarket market by slug: question, outcomes, outcome prices, best bid and ask, last trade price, volume and the order-book token ids",
+          "cadence_s": null,
+          "params": {
+            "slug": {
+              "type": "slug",
+              "example": "nba-sas-cle-2026-12-15",
+              "about": "Market slug from an event's markets (markets[].slug); a game's moneyline market shares the event's slug"
+            }
+          }
+        },
+        {
+          "name": "search",
+          "url": "https://gamma-api.polymarket.com/public-search?q={query}&events_status=active",
+          "format": "json",
+          "about": "Search open Polymarket events and markets by words, such as a team, player or league name (closed events are left out)",
+          "cadence_s": null,
+          "params": {
+            "query": {
+              "type": "text",
+              "example": "Spurs Cavaliers",
+              "about": "Words to search for"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "polymarket-data-api",
+      "category": "prediction-markets-and-exchanges",
+      "name": "Polymarket Data API v2 (trades, price history, open interest)",
+      "operator": "Polymarket",
+      "homepage": "https://polymarket.com",
+      "docs": "https://docs.polymarket.com/api-reference/data-api/overview",
+      "tier": "market",
+      "kind": "poll",
+      "status": "verified",
+      "sports": [
+        "american-football",
+        "basketball",
+        "baseball",
+        "ice-hockey",
+        "soccer",
+        "tennis",
+        "cricket",
+        "rugby-union",
+        "golf",
+        "motorsport",
+        "boxing",
+        "handball",
+        "volleyball",
+        "lacrosse",
+        "table-tennis",
+        "darts",
+        "australian-football",
+        "esports"
+      ],
+      "competitions": [],
+      "data": [
+        "markets",
+        "odds",
+        "history"
+      ],
+      "auth": "none",
+      "env": [],
+      "basis": "documented-api",
+      "limits": "Cloudflare throttling per IP: 800 requests per 10 s across /v2, /v2/trades 300 per 10 s, /v2/prices-history 200 per 10 s, /v2/status 100 per 10 s (docs.polymarket.com/api-reference/rate-limits). A market filter takes at most 20 condition ids.",
+      "latency_s": 2,
+      "crawl_delay_s": null,
+      "attribution": "",
+      "endpoints": [
+        {
+          "name": "trades",
+          "url": "https://data-api.polymarket.com/v2/trades?event_id={eventId}&limit={limit}",
+          "format": "json",
+          "about": "Recent trades on every market of one Polymarket event (a game or futures question), newest first: outcome, side, price and size",
+          "cadence_s": 5,
+          "params": {
+            "eventId": {
+              "type": "int",
+              "example": "1488169",
+              "about": "Polymarket event id from polymarket-gamma-api (id of a game or futures event)"
+            },
+            "limit": {
+              "type": "int",
+              "default": "20",
+              "example": "5",
+              "about": "How many trades, up to 1000"
+            }
+          }
+        },
+        {
+          "name": "price-history",
+          "url": "https://data-api.polymarket.com/v2/prices-history?token_id={tokenId}&interval={interval}",
+          "format": "json",
+          "about": "Price history of one Polymarket outcome token over a window (last hour to whole life): how the odds moved",
+          "cadence_s": null,
+          "params": {
+            "tokenId": {
+              "type": "slug",
+              "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+              "about": "Outcome token id from a market's clobTokenIds in polymarket-gamma-api"
+            },
+            "interval": {
+              "type": "enum",
+              "values": [
+                "1h",
+                "6h",
+                "1d",
+                "1w",
+                "1m",
+                "max"
+              ],
+              "default": "1d",
+              "example": "1d",
+              "about": "Window back from now: 1m is one month, max the market's whole life"
+            }
+          }
+        },
+        {
+          "name": "live-volume",
+          "url": "https://data-api.polymarket.com/v2/live-volume?event_id={eventId}",
+          "format": "json",
+          "about": "Traded volume on each market of one Polymarket event, largest first, with the event total",
+          "cadence_s": null,
+          "params": {
+            "eventId": {
+              "type": "int",
+              "example": "1488169",
+              "about": "Polymarket event id from polymarket-gamma-api (id of a game or futures event)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "polymarket-us-gateway",
+      "category": "prediction-markets-and-exchanges",
+      "name": "Polymarket US public API (gateway)",
+      "operator": "QCX LLC d/b/a Polymarket US",
+      "homepage": "https://polymarket.us",
+      "docs": "https://docs.polymarket.us/api-reference/introduction",
+      "tier": "market",
+      "kind": "poll",
+      "status": "verified",
+      "sports": [
+        "american-football",
+        "basketball",
+        "baseball",
+        "ice-hockey",
+        "soccer",
+        "tennis",
+        "mma"
+      ],
+      "competitions": [
+        "NFL",
+        "NBA",
+        "MLB",
+        "NHL",
+        "MLS",
+        "Premier League",
+        "UEFA Champions League",
+        "college football",
+        "college basketball",
+        "ATP",
+        "WTA",
+        "UFC"
+      ],
+      "data": [
+        "markets",
+        "odds",
+        "schedule",
+        "identity",
+        "history",
+        "search"
+      ],
+      "auth": "none",
+      "env": [],
+      "basis": "documented-api",
+      "limits": "25 requests per second per source IP and Cloudflare location, then 429 (docs.polymarket.us/api-reference/rate-limits). The price-history page asks callers to cache identical answers for at least 30 s and to keep under 20 requests a second.",
+      "latency_s": null,
+      "crawl_delay_s": null,
+      "attribution": "",
+      "endpoints": [
+        {
+          "name": "league-events",
+          "url": "https://gateway.polymarket.us/v2/leagues/{league}/events?limit={limit}&type={type}",
+          "format": "json",
+          "about": "Polymarket US games (or futures) in one league, such as NFL, NBA, NHL, MLB, college football and basketball, MLS, Premier League, Champions League, ATP, WTA or UFC: each with its moneyline prices, best bid and ask, teams and start time, and the main spread and total lines where the exchange has set them",
+          "cadence_s": 30,
+          "params": {
+            "league": {
+              "type": "enum",
+              "values": [
+                "nfl",
+                "nba",
+                "mlb",
+                "nhl",
+                "mls",
+                "epl",
+                "ucl",
+                "cfb",
+                "cbb",
+                "atp",
+                "wta",
+                "ufc"
+              ],
+              "example": "nfl",
+              "about": "League slug: cfb and cbb are college football and basketball, epl the Premier League, ucl the Champions League"
+            },
+            "limit": {
+              "type": "int",
+              "default": "20",
+              "example": "3",
+              "about": "How many events"
+            },
+            "type": {
+              "type": "enum",
+              "values": [
+                "sport",
+                "futures"
+              ],
+              "default": "sport",
+              "example": "sport",
+              "about": "sport for games, futures for season-long markets such as a champion"
+            }
+          }
+        },
+        {
+          "name": "markets",
+          "url": "https://gateway.polymarket.us/v1/markets?active=true&closed=false&limit={limit}",
+          "format": "json",
+          "about": "Open Polymarket US markets, oldest first, with outcomes, prices and slugs",
+          "cadence_s": null,
+          "params": {
+            "limit": {
+              "type": "int",
+              "default": "20",
+              "example": "1",
+              "about": "How many markets, up to 200"
+            }
+          }
+        },
+        {
+          "name": "market-bbo",
+          "url": "https://gateway.polymarket.us/v1/markets/{slug}/bbo",
+          "format": "json",
+          "about": "Best bid and offer for one Polymarket US market, with last trade and volume stats",
+          "cadence_s": null,
+          "params": {
+            "slug": {
+              "type": "slug",
+              "example": "tec-mls-winner-2026-11-07-vwh",
+              "about": "Market slug from league-events or markets (markets[].slug)"
+            }
+          }
+        },
+        {
+          "name": "price-history",
+          "url": "https://gateway.polymarket.us/v1/price-history?symbol={slug}&fixedInterval=INTERVAL_1D&fidelity=5",
+          "format": "json",
+          "about": "How one Polymarket US market's Yes and No prices moved over the last day, at five-minute points",
+          "cadence_s": null,
+          "params": {
+            "slug": {
+              "type": "slug",
+              "example": "tec-mls-winner-2026-11-07-vwh",
+              "about": "Market slug from league-events or markets (markets[].slug)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "polymarket-clob-api",
+      "category": "prediction-markets-and-exchanges",
+      "name": "Polymarket CLOB API (order book, prices, market WebSocket)",
+      "operator": "Polymarket",
+      "homepage": "https://polymarket.com",
+      "docs": "https://docs.polymarket.com/market-data/prices-order-books",
+      "tier": "market",
+      "kind": "poll",
+      "status": "verified",
+      "sports": [
+        "american-football",
+        "basketball",
+        "baseball",
+        "ice-hockey",
+        "soccer",
+        "tennis",
+        "cricket",
+        "rugby-union",
+        "golf",
+        "motorsport",
+        "boxing",
+        "handball",
+        "volleyball",
+        "lacrosse",
+        "table-tennis",
+        "darts",
+        "australian-football",
+        "esports"
+      ],
+      "competitions": [
+        "NBA"
+      ],
+      "data": [
+        "odds",
+        "markets"
+      ],
+      "auth": "none",
+      "env": [],
+      "basis": "documented-api",
+      "limits": "Cloudflare throttling per IP: /book, /price and /midpoint 1,500 requests per 10 s each; /books, /prices and /midpoints 500 per 10 s; 9,000 per 10 s across the API (docs.polymarket.com/api-reference/rate-limits). Order placement needs wallet credentials and is out of scope.",
+      "latency_s": null,
+      "crawl_delay_s": null,
+      "attribution": "",
+      "endpoints": [
+        {
+          "name": "order-book",
+          "url": "https://clob.polymarket.com/book?token_id={tokenId}",
+          "format": "json",
+          "about": "Polymarket order book for one outcome token: every bid and ask price level with size, tick size and last trade price. Bids rise and asks fall through their lists, so the best bid and best ask are the last entries",
+          "cadence_s": 2,
+          "params": {
+            "tokenId": {
+              "type": "slug",
+              "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+              "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+            }
+          }
+        },
+        {
+          "name": "price",
+          "url": "https://clob.polymarket.com/price?token_id={tokenId}&side={side}",
+          "format": "json",
+          "about": "Best bid or best ask of one Polymarket outcome token, as a probability from 0 to 1: side BUY answers the best bid and SELL the best ask (the reverse of what Polymarket's docs say)",
+          "cadence_s": null,
+          "params": {
+            "tokenId": {
+              "type": "slug",
+              "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+              "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+            },
+            "side": {
+              "type": "enum",
+              "values": [
+                "BUY",
+                "SELL"
+              ],
+              "default": "BUY",
+              "example": "BUY",
+              "about": "BUY for the best bid, SELL for the best ask, as the API answered on 2026-12-15; the docs describe the reverse, so check against the order book if they disagree"
+            }
+          }
+        },
+        {
+          "name": "midpoint",
+          "url": "https://clob.polymarket.com/midpoint?token_id={tokenId}",
+          "format": "json",
+          "about": "Midpoint between the best bid and best ask of one Polymarket outcome token: the market's current implied probability",
+          "cadence_s": null,
+          "params": {
+            "tokenId": {
+              "type": "slug",
+              "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+              "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+            }
+          }
+        },
+        {
+          "name": "last-trade-price",
+          "url": "https://clob.polymarket.com/last-trade-price?token_id={tokenId}",
+          "format": "json",
+          "about": "Price and side of the last trade in one Polymarket outcome token",
+          "cadence_s": null,
+          "params": {
+            "tokenId": {
+              "type": "slug",
+              "example": "66978283296201729156011778181685232128845704002364165961550702560777069065938",
+              "about": "Outcome token id: one of a market's clobTokenIds in polymarket-gamma-api (first is Yes or the first outcome)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "the-odds-api",
+      "category": "odds-and-sportsbooks",
+      "name": "The Odds API",
+      "operator": "The Odds API Pty Ltd",
+      "homepage": "https://the-odds-api.com",
+      "docs": "https://the-odds-api.com/liveapi/guides/v4/",
+      "tier": "aggregator",
+      "kind": "poll",
+      "status": "needs-key",
+      "sports": [
+        "american-football",
+        "basketball",
+        "baseball",
+        "ice-hockey",
+        "soccer",
+        "tennis",
+        "golf",
+        "mma",
+        "boxing",
+        "cricket",
+        "rugby-league",
+        "rugby-union",
+        "australian-football"
+      ],
+      "competitions": [
+        "NFL",
+        "NCAA Football",
+        "NBA",
+        "NCAA Basketball",
+        "MLB",
+        "NHL",
+        "EPL",
+        "UEFA Champions League"
+      ],
+      "data": [
+        "odds",
+        "markets",
+        "scores",
+        "schedule",
+        "history"
+      ],
+      "auth": "key",
+      "env": [
+        "THE_ODDS_API_KEY"
+      ],
+      "basis": "documented-api",
+      "limits": "Starter plan is free: 500 credits a month, all sports, most bookmakers. Paid plans on the home page: $30 a month for 20,000 credits, $59 for 100,000, $119 for 5 million, $249 for 15 million.",
+      "latency_s": null,
+      "crawl_delay_s": null,
+      "attribution": "not required",
+      "endpoints": [
+        {
+          "name": "sports",
+          "url": "https://api.the-odds-api.com/v4/sports/?apiKey={THE_ODDS_API_KEY}",
+          "format": "json",
+          "about": "Sports and leagues in season, with the sport key every other endpoint takes (americanfootball_nfl, basketball_nba, soccer_epl and so on); free of quota",
+          "cadence_s": null,
+          "params": {}
+        },
+        {
+          "name": "events",
+          "url": "https://api.the-odds-api.com/v4/sports/{sport}/events?apiKey={THE_ODDS_API_KEY}",
+          "format": "json",
+          "about": "Live and upcoming games of one sport or league with event id, teams and start time, no odds; free of quota",
+          "cadence_s": null,
+          "params": {
+            "sport": {
+              "type": "slug",
+              "example": "americanfootball_nfl",
+              "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+            }
+          }
+        },
+        {
+          "name": "odds",
+          "url": "https://api.the-odds-api.com/v4/sports/{sport}/odds/?apiKey={THE_ODDS_API_KEY}&regions={regions}&markets={markets}&oddsFormat={oddsFormat}",
+          "format": "json",
+          "about": "Bookmaker odds for every live and upcoming game of one sport or league: moneyline (h2h), point spreads, totals or futures, price per bookmaker with last update time",
+          "cadence_s": null,
+          "params": {
+            "sport": {
+              "type": "slug",
+              "example": "americanfootball_nfl",
+              "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+            },
+            "regions": {
+              "type": "enum",
+              "values": [
+                "us",
+                "us2",
+                "uk",
+                "eu",
+                "au"
+              ],
+              "default": "us",
+              "example": "us",
+              "about": "Which bookmakers: us and us2 (United States), uk, eu, au; each region costs quota"
+            },
+            "markets": {
+              "type": "enum",
+              "values": [
+                "h2h",
+                "spreads",
+                "totals",
+                "outrights",
+                "h2h,spreads,totals"
+              ],
+              "default": "h2h",
+              "example": "h2h",
+              "about": "h2h is the moneyline, spreads the point spread, totals the over/under, outrights futures; each market costs quota"
+            },
+            "oddsFormat": {
+              "type": "enum",
+              "values": [
+                "american",
+                "decimal"
+              ],
+              "default": "american",
+              "example": "american"
+            }
+          }
+        },
+        {
+          "name": "scores",
+          "url": "https://api.the-odds-api.com/v4/sports/{sport}/scores/?apiKey={THE_ODDS_API_KEY}&daysFrom={daysFrom}",
+          "format": "json",
+          "about": "Live scores and final results of one sport or league: live and upcoming games plus games completed in the last days, with each team's score",
+          "cadence_s": null,
+          "params": {
+            "sport": {
+              "type": "slug",
+              "example": "americanfootball_nfl",
+              "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+            },
+            "daysFrom": {
+              "type": "enum",
+              "values": [
+                "1",
+                "2",
+                "3"
+              ],
+              "default": "1",
+              "example": "1",
+              "about": "How many days back to include completed games"
+            }
+          }
+        },
+        {
+          "name": "event-odds",
+          "url": "https://api.the-odds-api.com/v4/sports/{sport}/events/{eventId}/odds?apiKey={THE_ODDS_API_KEY}&regions={regions}&markets={markets}&oddsFormat={oddsFormat}",
+          "format": "json",
+          "about": "Every market for one game, including player props and alternate lines (for example player_pass_tds, player_points, alternate_spreads), price per bookmaker",
+          "cadence_s": null,
+          "params": {
+            "sport": {
+              "type": "slug",
+              "example": "americanfootball_nfl",
+              "about": "Sport key from the sports endpoint, such as americanfootball_nfl, basketball_nba, icehockey_nhl, baseball_mlb, soccer_epl"
+            },
+            "eventId": {
+              "type": "slug",
+              "example": "a512a48a58c4329048174217b2cc7ce0",
+              "about": "Event id from the events or odds endpoint (id); the example is the one in the v4 guide"
+            },
+            "regions": {
+              "type": "enum",
+              "values": [
+                "us",
+                "us2",
+                "uk",
+                "eu",
+                "au"
+              ],
+              "default": "us",
+              "example": "us",
+              "about": "Which bookmakers: us and us2 (United States), uk, eu, au; each region costs quota"
+            },
+            "markets": {
+              "type": "slug",
+              "example": "player_pass_tds",
+              "default": "h2h",
+              "about": "One market key: h2h, spreads, totals, or a prop or alternate market such as player_pass_tds, player_points, alternate_spreads"
+            },
+            "oddsFormat": {
+              "type": "enum",
+              "values": [
+                "american",
+                "decimal"
+              ],
+              "default": "american",
+              "example": "american"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

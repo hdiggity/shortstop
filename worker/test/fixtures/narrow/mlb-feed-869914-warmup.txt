@@ -1,0 +1,9 @@
+NOT STARTED
+Starts 2026-12-14 23:00 UTC
+MAG  Navegantes del Magallanes
+LAG  Tiburones de La Guaira
+
+Last: Status Change - Warmup
+
+Source: MLB Stats API
+Last play 2026-12-14 22:28 UTC

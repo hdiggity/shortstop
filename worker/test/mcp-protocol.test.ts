@@ -178,7 +178,7 @@ test('OPTIONS is 204 with the CORS headers and no body, before any other check',
     assert.equal(reply.status, 204);
     assert.equal(reply.text, '');
     assert.equal(reply.headers.get('access-control-allow-methods'), 'POST, OPTIONS');
-    assert.equal(reply.headers.get('access-control-allow-headers'), '*');
+    assert.equal(reply.headers.get('access-control-allow-headers'), '*, Authorization');
     assert.equal(reply.headers.get('access-control-max-age'), '86400');
   }
 });

@@ -1,0 +1,19 @@
+FINAL  SO
+FLA  3  Florida Panthers
+PHI  4  Philadelphia Flyers
+
++<- FLA --------+-------- PHI ->+
+|               |               |
+|   a           |               |
+|  [  a         |        h H ]  |
+|               |               |
+|               |               |
++---------------+---------------+
+a/A FLA shot/goal, 32 on goal
+h/H PHI shot/goal, 19 on goal
+Newest 8 marked, 4 hidden
+
+Last: End of game
+
+Source: NHL
+Feed written 2026-12-15 21:29 UTC
