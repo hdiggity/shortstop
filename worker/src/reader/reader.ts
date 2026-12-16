@@ -122,9 +122,15 @@ interface Refusal {
   reason: string;
 }
 
-/** A read, converted and kept in memory. */
+/**
+ * A read, converted, cleaned (mcp/answer.ts cleanBody) and kept in memory. Everything a call costs that does not
+ * depend on the call is done once, when it is read: a copy served again is only picked and cut.
+ */
 export interface Copy {
+  /** The converted body, already cleaned. */
   text: string;
+  /** The parsed JSON when the body is JSON, for picks. */
+  value?: unknown;
   json: boolean;
   fields: string[];
   partial: boolean;
@@ -134,7 +140,10 @@ export interface Copy {
   contentType: string;
 }
 
-/** The read copies, least recently used first, held to LIMITS.cacheEntries and LIMITS.cacheBytes of text. */
+/**
+ * The read copies, least recently used first, held to LIMITS.cacheEntries and LIMITS.cacheBytes. A copy weighs its
+ * text, and a JSON copy three times that, for the parsed form kept beside it.
+ */
 export class CopyCache {
   private readonly copies = new Map<string, Copy>();
   private size = 0;
@@ -150,16 +159,16 @@ export class CopyCache {
 
   set(key: string, copy: Copy): void {
     this.drop(key);
-    if (copy.text.length > LIMITS.cacheBytes) return;
+    if (weight(copy) > LIMITS.cacheBytes) return;
     this.copies.set(key, copy);
-    this.size += copy.text.length;
+    this.size += weight(copy);
     for (const oldest of this.copies.keys()) {
       if (this.copies.size <= LIMITS.cacheEntries && this.size <= LIMITS.cacheBytes) break;
       this.drop(oldest);
     }
   }
 
-  /** How many copies and how many characters of text are held. */
+  /** How many copies are held, and their weight: characters of text, a JSON copy's counted three times. */
   held(): { entries: number; chars: number } {
     return { entries: this.copies.size, chars: this.size };
   }
@@ -168,9 +177,12 @@ export class CopyCache {
     const copy = this.copies.get(key);
     if (!copy) return;
     this.copies.delete(key);
-    this.size -= copy.text.length;
+    this.size -= weight(copy);
   }
 }
+
+/** What a copy counts against the cache: its text, and for JSON about twice that again for the parsed value. */
+const weight = (copy: Copy): number => copy.text.length * (copy.json ? 3 : 1);
 
 /** Reads upstream: a minute's worth in a sliding window, and a day's from 00:00 UTC (the day Cloudflare counts). */
 export class Budget {
@@ -409,7 +421,8 @@ export class Reader {
           LIMITS.ttlMaxS,
         );
         const copy: Copy = {
-          text: converted.text,
+          text: cleanBody(converted.text),
+          value: converted.json,
           json: converted.json !== undefined,
           fields: converted.json === undefined ? [] : outline(converted.json),
           partial: converted.partial,
@@ -426,11 +439,10 @@ export class Reader {
     }
   }
 
-  /** The answer from a copy: picked, cleaned and cut for this caller. */
+  /** The answer from a copy: picked and cut for this caller. Only a pick's own text is cleaned here. */
   private reply(copy: Copy, asked: ReadRequest): ReadReply {
-    let text = copy.text;
-    if (asked.pick && copy.json) text = JSON.stringify(pickJson(JSON.parse(copy.text), asked.pick)) ?? '';
-    const part = slice(cleanBody(text), asked.offset, asked.maxChars);
+    const text = asked.pick && copy.json ? cleanBody(JSON.stringify(pickJson(copy.value, asked.pick)) ?? '') : copy.text;
+    const part = slice(text, asked.offset, asked.maxChars);
     return {
       ok: true,
       text: part.text,

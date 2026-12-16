@@ -193,6 +193,21 @@ test('pick, offset and maxChars shape the answer from the copy; the fields come 
   assert.equal(w.pages().length, 1, 'the second answer came from the copy');
 });
 
+test('a copy served again is not parsed again: the read parsed it once, and every later pick uses that', async (t) => {
+  const w = world(t);
+  const document = JSON.stringify(STANDINGS);
+  const parsed: string[] = [];
+  const parse = JSON.parse;
+  t.mock.method(JSON, 'parse', (text: string, reviver?: (key: string, value: unknown) => unknown) => {
+    if (text === document) parsed.push(text);
+    return parse(text, reviver);
+  });
+  for (const pick of ['standings[].points', 'season', 'standings[].team', 'standings[].points']) ok(await w.read({ pick }));
+  ok(await w.read());
+  assert.equal(w.pages().length, 1);
+  assert.equal(parsed.length, 1, 'the answer the source sent was parsed once, when it was read');
+});
+
 test('a page is converted in the reader, and one over 512 KiB is marked partial', async (t) => {
   const page = `<html><head><title>Standings</title></head><body><table><tr><td>Buffalo Sabres</td><td>43</td></tr></table>${'<p>more</p>'.repeat(50_000)}</body></html>`;
   const w = world(t, { page: () => new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8' } }) });
@@ -700,7 +715,7 @@ test('robots.txt\'s crawl delay sets a copy\'s life too', async (t) => {
   assert.equal(w.pages().length, 1);
 });
 
-test('the cache never holds more than 200 copies or 24 MiB of text, the least recently used going first', () => {
+test('the cache never holds more than 200 copies or 24 MiB of weight, the least recently used going first', () => {
   const copy = (body: string): Copy => ({ text: body, json: false, fields: [], partial: false, readAt: 0, expires: 1, finalUrl: 'https://x.example/', contentType: 'text/plain' });
   const cache = new CopyCache();
   for (let i = 0; i < 250; i++) {
@@ -724,6 +739,11 @@ test('the cache never holds more than 200 copies or 24 MiB of text, the least re
   assert.equal(big.get('huge'), undefined, 'a copy bigger than the whole cache is not kept');
   big.set('m29', copy('y'));
   assert.deepEqual(big.held(), { entries: 24, chars: 23 * 1_024 * 1_024 + 1 }, 'a copy replaced is counted once');
+  // A JSON copy keeps its parsed value beside its text, so it weighs three times its text.
+  const mixed = new CopyCache();
+  mixed.set('text', copy('x'.repeat(10)));
+  mixed.set('json', { ...copy('{"a":1}'), json: true, value: { a: 1 } });
+  assert.deepEqual(mixed.held(), { entries: 2, chars: 10 + 3 * 7 });
 });
 
 // ---- storage ----
