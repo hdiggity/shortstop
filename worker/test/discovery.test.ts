@@ -158,7 +158,8 @@ test("the agent-facing files point only at what the site serves, and /bot says w
   const robots = file('site/robots.txt');
   assert.match(robots, /^Sitemap: https:\/\/shortstop\.sh\/sitemap\.xml$/m);
   const sitemap = file('site/sitemap.xml');
-  const pages: Record<string, string> = { 'https://shortstop.sh/': 'site/index.html', 'https://shortstop.sh/bot': 'site/bot.html' };
+  const pages: Record<string, string> = { 'https://shortstop.sh/': 'site/index.html', 'https://shortstop.sh/bot': 'site/bot.html',
+    'https://shortstop.sh/privacy': 'site/privacy.html' };
   const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1] ?? '');
   assert.deepEqual(listed, Object.keys(pages));
   for (const page of listed) assert.ok(existsSync(new URL(pages[page] ?? 'missing', root)), page);
@@ -170,7 +171,7 @@ test("the agent-facing files point only at what the site serves, and /bot says w
   for (const name of ['site/llms.txt', 'site/index.md', 'site/bot.md', 'site/bot.html']) {
     for (const [, path = ''] of file(name).matchAll(/https:\/\/shortstop\.sh(\/[^\s)"<>`]*)/g)) {
       const bare = path.replace(/[.,;:]+$/, '');
-      const ok = bare === '/' || routed.test(bare) || existsSync(new URL(`site${bare}`, root));
+      const ok = bare === '/' || routed.test(bare) || existsSync(new URL(`site${bare}`, root)) || existsSync(new URL(`site${bare}.html`, root));
       assert.ok(ok, `${name}: ${bare}`);
     }
   }
