@@ -33,7 +33,7 @@ Signature: sig1=:…:</code></pre>
 <h2>What it reads</h2>
 <p>Only addresses written down in its <a href="/data/sources.json">public source list</a> (also <a href="https://github.com/hdiggity/shortstop/tree/main/sources">on GitHub</a>), and only when a question needs one. It does not crawl or follow links. Nothing it reads is used to train a model, and nothing is resold.</p>
 <ul>
-<li><strong>Live games.</strong> A game is read by one reader however many people follow it, and only while someone is asking: every few seconds, never faster than every 3 seconds, and waiting at least as long between reads as your cache headers or your robots.txt ask. A day's schedule is read at most once every 15 seconds.</li>
+<li><strong>Live games.</strong> A game is read by one reader however many people follow it, and only while someone is asking: every few seconds, never faster than every 3 seconds, and waiting at least as long between reads as your cache headers or your robots.txt ask. A day's schedule is read at most once every 15 seconds, and two schedule reads of one site are at least 2 seconds apart.</li>
 <li><strong>Everything else</strong> (standings, stats, odds, news, other sports) is one endpoint listed in <a href="/data/registry.json">the list of readable endpoints</a>, read for one person's question, its parameters checked against the types the list declares. One reader makes all of these reads: at most one at a time to a site, at least a second apart or longer when your robots.txt asks (<code>Crawl-delay</code>, <code>Request-rate</code>), and 20 a minute across every site. What it reads is kept in memory for up to an hour, so the next person asking the same thing does not cause another read.</li>
 </ul>
 

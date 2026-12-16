@@ -125,7 +125,7 @@ address and no stack trace is ever in one. The tool routes answer differently ([
 | 404 | `not_found` | No such route, a key that is not taken, or a game the source says it does not have |
 | 405 | `method_not_allowed` | Not `GET` or `HEAD` |
 | 502 | `source_down` | The source did not answer and nothing is held to answer with |
-| 503 | `busy` | A game already has 200 listeners (`Retry-After: 30`), or a slate could not be had and two callers already wait for it (`Retry-After: 15`) |
+| 503 | `busy` | A game already has 200 listeners, or 3 from this client (`Retry-After: 30`), or a slate could not be had and two callers already wait for it (`Retry-After: 15`) |
 | 503 | `unavailable` | Shortstop itself could not answer |
 
 ### The tool routes
@@ -212,9 +212,13 @@ replace what it held with it (and fetch `/events` if it needs the older ones).
 A read time or a lag that moves on its own is not news: a read that changes nothing else sends nothing. A failed read
 sends nothing either, except the one that makes the state stale, which sends a patch with `stale: true`.
 
-Limits: 200 listeners per game, then `503 busy`. A listener that falls 32 messages behind is closed; it can connect
-again. Nothing holds a stream open once the game is over: an open stream keeps the game's room awake, and an awake
-room is billed by the second. The live view that `show_game` opens in a chat app holds its stream only while it is on
+Limits: 200 listeners per game, and 3 from one client (one address, or one IPv6 /64), then `503 busy`. A listener
+that falls 32 messages behind is closed; it can connect again. A stream is held 15 minutes at most: then a `ping`
+carrying `retry: 2000` comes last and the stream closes, and a browser's `EventSource` connects again two seconds later
+and gets a fresh `state`. A game more than 15 minutes from its start is not held at all: its stream is the `state`, with
+a `retry:` that brings the client back 10 minutes before the start (an hour at most), then the stream closes; a
+postponed game's `retry:` is an hour. Nothing holds a stream open once the game is over: an open stream keeps the
+game's room awake, and an awake room is billed by the second. The live view that `show_game` opens in a chat app holds its stream only while it is on
 screen, the game is under way or about to start, and someone touched the view in the last 15 minutes
 ([mcp.md](mcp.md#the-live-view)); a client of your own should be as sparing.
 
@@ -224,11 +228,12 @@ that listener only, so it does not put off the others' ping.
 ## What is read when
 
 - **The board** reads each adapter's slate for a date at most once in 15 seconds, or at the source's own pace when its
-  cache headers ask for longer (at most a minute). Reads of one adapter run one at a time, for whatever date, at
-  least that gap apart. A list read in the last 15 seconds is answered at once. An older one is read again when the
-  adapter's turn is free (the caller waits for that read) and answered as it is when the turn is taken. A date with
-  nothing held waits its turn, with at most two callers in line. A failed read keeps the last good list and doubles
-  the gap, up to a minute.
+  cache headers ask for longer (at most a minute). Reads of one adapter run one at a time, at least 2 seconds apart
+  whatever their dates, so last night's slate asked a moment after today's is read 2 seconds later, not 15. A list
+  read within its gap is answered at once. An older one is read again when the adapter's turn is free (the caller
+  waits for that read) and answered as it is when the turn is taken. A date with nothing held waits its turn, with at
+  most two callers in line; a third is answered `busy` with the seconds until the line clears. A failed read keeps
+  the last good list, doubles the gap, up to a minute, and holds every date of that adapter for it.
   `/api/health` and the check of a key nobody has listed look at the current slate at the same pace. A list shown
   two minutes after its last good read is named in the answer's `stale`.
 - **A game's room** reads its source only while someone listens to the stream, or when a snapshot (`/api/game/{key}`,

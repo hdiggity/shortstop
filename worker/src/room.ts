@@ -25,6 +25,17 @@ const PING_MS = 15_000; // a stream is never silent for longer than this
 // held open once there is nothing left to say.
 const END_RETRY_MS = 3_600_000;
 const BACKLOG = 32; // messages a listener may fall behind before it is sent away
+const PER_CLIENT = 3; // streams one client may hold on one game (a household's devices); far below MAX_LISTENERS
+// A held stream is let go after STREAM_LIFE_MS with a short `retry:`, and the client connects again, through the
+// Worker's admission. A game's view reconnects by itself and loses nothing: the next stream starts with the state.
+const STREAM_LIFE_MS = 15 * 60_000;
+const RECONNECT_MS = 2_000;
+// A game further than FAR_MS from its start is not worth a held room: its stream is the state with a `retry:` that
+// brings the client back NEAR_MS before the start, an hour from now at most. A postponed game comes back in an hour.
+const FAR_MS = 15 * 60_000;
+const NEAR_MS = 10 * 60_000;
+const MAX_WAIT_MS = 3_600_000;
+const CLIENT = /^[0-9a-f]{16}$/; // clientTag in mcp/limit.ts
 const ROW = 200; // events per stored row, far below the size limit of one stored value
 
 const RENDER: Record<string, (state: GameState) => string> = { line: renderLine, text: renderText, md: renderMarkdown };
@@ -39,6 +50,10 @@ interface Game {
 
 interface Listener {
   controller: ReadableStreamDefaultController<Uint8Array>;
+  /** The client's tag, or null when the Worker gave none. */
+  client: string | null;
+  /** When the stream is let go, so the client connects again. */
+  until: number;
 }
 
 interface Final {
@@ -79,7 +94,7 @@ export class Room {
     const key = url.searchParams.get('key') ?? '';
     const game = this.bind(key);
     if (!game) return notFound();
-    if (url.pathname === '/stream') return this.listen(game);
+    if (url.pathname === '/stream') return this.listen(game, clientOf(url.searchParams.get('client')));
 
     const state = await this.current(game);
     if (state instanceof Response) return state;
@@ -180,30 +195,36 @@ export class Room {
    * Opens a stream: the whole state first, then whatever every other listener is told. A stored game has
    * nothing more to say, so its stream is the state and the end, closed at once, and never held.
    */
-  private async listen(game: Game): Promise<Response> {
-    if (!this.final && this.listeners.size >= MAX_LISTENERS) return busy(RETRY_SECONDS);
+  private async listen(game: Game, client: string | null): Promise<Response> {
+    if (!this.final && this.full(client)) return busy(RETRY_SECONDS);
     const state = await this.current(game);
     if (state instanceof Response) return state;
     const over = this.final !== null;
-    if (!over && this.listeners.size >= MAX_LISTENERS) return busy(RETRY_SECONDS);
+    if (!over && this.full(client)) return busy(RETRY_SECONDS);
+    const wait = over ? null : holdIn(state, Date.now());
 
     let listener: Listener | undefined;
     const body = new ReadableStream<Uint8Array>({
       start: (controller) => {
-        controller.enqueue(frame('state', state));
+        controller.enqueue(frame('state', state, wait ?? undefined));
         if (over) {
           controller.enqueue(frame('end', { observed: state.observed }, END_RETRY_MS));
           controller.close();
           return;
         }
-        listener = { controller };
+        // Not worth a held room yet: the state and when to come back, then let go.
+        if (wait !== null) {
+          controller.close();
+          return;
+        }
+        listener = { controller, client, until: Date.now() + STREAM_LIFE_MS };
         this.listeners.add(listener);
       },
       cancel: () => {
         if (listener) this.drop(listener);
       },
     });
-    if (!over) {
+    if (!over && wait === null) {
       // The new listener's state is not news to the others: their ping keeps its time.
       if (this.pingTimer === null) this.armPing();
       this.armRead(game);
@@ -211,15 +232,40 @@ export class Room {
     return new Response(body, { headers: SSE_HEADERS });
   }
 
+  /** The room is full, or this client already holds its share of the room's streams. */
+  private full(client: string | null): boolean {
+    if (this.listeners.size >= MAX_LISTENERS) return true;
+    if (client === null) return false;
+    let held = 0;
+    for (const listener of this.listeners) if (listener.client === client) held += 1;
+    return held >= PER_CLIENT;
+  }
+
   private send(event: string, data: unknown): void {
     const chunk = frame(event, data);
+    const now = Date.now();
     for (const listener of this.listeners) {
+      if (now >= listener.until) {
+        this.release(listener);
+        continue;
+      }
       // A listener that has stopped reading is sent away, not buffered for. It can connect again.
       const room = listener.controller.desiredSize;
       if (room === null || room <= -BACKLOG) this.drop(listener, true);
       else listener.controller.enqueue(chunk);
     }
     this.armPing();
+  }
+
+  /** A stream whose time is up: told to connect again in two seconds, then let go. */
+  private release(listener: Listener): void {
+    const state = this.final?.state ?? this.game?.core.state(Date.now());
+    try {
+      if (state) listener.controller.enqueue(frame('ping', { observed: state.observed }, RECONNECT_MS));
+    } catch {
+      // Already closed or failed: drop() lets it go all the same.
+    }
+    this.drop(listener, true);
   }
 
   /** A listener left, or is sent away. When the last one goes the reads stop. */
@@ -262,6 +308,20 @@ export class Room {
           }, PING_MS);
   }
 }
+
+/**
+ * How long until a stream on this game is worth a held room, in ms, or null when it is worth one now. Live, a break, a
+ * final still being corrected and an unknown phase are held. A game more than FAR_MS from its start comes back NEAR_MS
+ * before it, an hour from now at most; a postponed one in an hour.
+ */
+function holdIn(state: GameState, now: number): number | null {
+  if (state.phase === 'postponed') return MAX_WAIT_MS;
+  if (state.phase !== 'pre') return null;
+  const until = Date.parse(state.start) - now;
+  return until > FAR_MS ? Math.min(MAX_WAIT_MS, until - NEAR_MS) : null;
+}
+
+const clientOf = (value: string | null): string | null => (value !== null && CLIENT.test(value) ? value : null);
 
 function frame(event: string, data: unknown, retry?: number): Uint8Array {
   return encoder.encode(sse(event, data, retry));

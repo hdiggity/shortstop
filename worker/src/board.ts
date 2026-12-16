@@ -1,6 +1,7 @@
 // The board: every game each adapter lists for a day. One object holds it for everyone, so a
-// source's slate is read at most once in fifteen seconds however many people ask. It also
-// remembers every game key it has listed, which is what lets the router refuse invented ones.
+// day's slate is read at most once in fifteen seconds however many people ask, and two reads of one
+// source are at least two seconds apart whatever their days. It also remembers every game key it has
+// listed, which is what lets the router refuse invented ones.
 
 import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { adapters } from './adapters/index.ts';
@@ -12,10 +13,15 @@ import type { Adapter, Fetcher, GameRef, Phase } from './model.ts';
 import { requestSigner } from './sign.ts';
 import type { Sign } from './sign.ts';
 
-const GAP_MS = 15_000; // an adapter's slate is read at most once in this long
+const GAP_MS = 15_000; // one day's slate is read at most once in this long
 const MAX_GAP_MS = 60_000; // the longest gap: a slow source's own pace, or the doubling after failed reads
+const SPACING_MS = 2_000; // any two reads of one source, whatever their days, are at least this far apart
 const MAX_LINE = 2; // reads that may wait for an adapter's turn before a caller is told to come back
 const STALE_MS = 2 * MAX_GAP_MS; // a list shown this old is named stale: its source has not answered since
+
+/** Seconds until a caller turned away now finds a source's line clear: its turn, then one spacing per read waiting. */
+const clearsIn = (from: Source, now: number): number =>
+  Math.max(1, Math.ceil((Math.max(0, from.nextAt - now) + from.waiting * SPACING_MS) / 1000));
 
 // Live first, then upcoming, then finished.
 const ORDER: Record<Phase, number> = { live: 0, break: 0, pre: 1, final: 2, postponed: 3, unknown: 3 };
@@ -31,8 +37,9 @@ interface Source {
   fetcher: Fetcher;
   /** By slate date: the last good list. A failed read leaves it in place. */
   lists: Map<string, Held>;
-  /** Time in ms before which this adapter is not read. */
+  /** Time in ms before which this adapter is not read at all: the spacing after a read, the wait after a failed one. */
   nextAt: number;
+  /** How long one day's list is kept before it is read again: GAP_MS, the source's own pace, or the doubling after failed reads. */
   gap: number;
   /** The longest reuse time the source put on a response in the read under way, in seconds. */
   pace: number;
@@ -76,7 +83,10 @@ export class Board {
 
     const lists = await Promise.all(this.sources.map((from) => this.list(from, date)));
     const shown = lists.filter((held) => held !== null);
-    if (shown.length === 0) return this.sources.some((from) => from.ok === false) ? sourceDown() : busy(GAP_MS / 1000);
+    if (shown.length === 0) {
+      if (this.sources.some((from) => from.ok === false)) return sourceDown();
+      return busy(Math.max(...this.sources.map((from) => clearsIn(from, Date.now()))));
+    }
     const games = shown.flatMap((held) => held.games).sort(byOrder);
     // The board is as old as its oldest list. Each game also says when its own source was read.
     const observed = new Date(Math.min(...shown.map((held) => held.at))).toISOString();
@@ -110,11 +120,11 @@ export class Board {
   private async list(from: Source, date: string): Promise<Held | null> {
     const held = from.lists.get(date);
     const now = Date.now();
-    if (held && now - held.at < GAP_MS) return held;
+    if (held && now - held.at < from.gap) return held;
     const taken = from.waiting > 0 || now < from.nextAt;
-    // The turn is taken: show the last good list, or wait in a short line when there is none. The wait is
-    // the source's own pace, at most a minute: a date nobody has asked for yet is not refused only
-    // because another date was read a moment ago.
+    // The turn is taken: show the last good list, or wait in a short line when there is none. A day nobody has
+    // asked for yet waits only the spacing after the read before it (after a failed read, its wait, at most a
+    // minute): it is not refused, or kept waiting long, because another day was read a moment ago.
     if (taken && (held || from.waiting >= MAX_LINE || from.nextAt - now > MAX_GAP_MS)) return held ?? null;
     await this.read(from, date);
     return from.lists.get(date) ?? null;
@@ -126,7 +136,7 @@ export class Board {
     from.line = from.line.then(async () => {
       try {
         const held = from.lists.get(date);
-        if (held && Date.now() - held.at < GAP_MS) return; // someone ahead in the line read it
+        if (held && Date.now() - held.at < from.gap) return; // someone ahead in the line read it
         const pause = from.nextAt - Date.now();
         if (pause > 0) await new Promise((resolve) => setTimeout(resolve, pause));
 
@@ -136,15 +146,16 @@ export class Board {
           from.lists.set(date, { games, at: Date.now() });
           from.ok = true;
           from.gap = Math.min(MAX_GAP_MS, Math.max(GAP_MS, from.pace * 1000));
+          from.nextAt = Date.now() + SPACING_MS;
           this.remember(games);
         } catch (err) {
           // Why it failed goes to the log. Callers only see the last good list, or that the source is down.
           console.warn('slate read failed:', err instanceof Error ? err.message : 'unknown error');
           from.ok = false;
           from.gap = Math.min(MAX_GAP_MS, from.gap * 2);
+          from.nextAt = Date.now() + from.gap;
         }
         from.checked = new Date().toISOString();
-        from.nextAt = Date.now() + from.gap;
       } finally {
         from.waiting--;
       }

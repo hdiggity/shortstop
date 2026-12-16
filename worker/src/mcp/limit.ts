@@ -104,6 +104,17 @@ export function clientKey(ip: string | null): string | null {
 }
 
 /**
+ * A short tag for the client a request comes from: its clientKey, hashed, so a Durable Object can count one client's
+ * streams without holding an address. Null when there is no address.
+ */
+export async function clientTag(request: Request): Promise<string | null> {
+  const key = clientKey(request.headers.get('cf-connecting-ip'));
+  if (key === null) return null;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
+  return [...digest.subarray(0, 8)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/**
  * The isolate's own count: LIMIT calls per key in a window that starts at the key's first call. At most MAX_KEYS
  * keys are held; when full, windows that have ended go first, then the oldest window.
  */

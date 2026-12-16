@@ -26,7 +26,7 @@ One name, never a browser's. It never signs in, and never changes its name to ge
 
 Only addresses written down in its public source list (https://shortstop.sh/data/sources.json, and `sources/` at https://github.com/hdiggity/shortstop), and only when a question needs one. It does not crawl or follow links. Nothing it reads is used to train a model, and nothing is resold.
 
-- **Live games.** A game is read by one reader however many people follow it, and only while someone is asking: every few seconds, never faster than every 3 seconds, and waiting at least as long between reads as your cache headers or your robots.txt ask. A day's schedule is read at most once every 15 seconds.
+- **Live games.** A game is read by one reader however many people follow it, and only while someone is asking: every few seconds, never faster than every 3 seconds, and waiting at least as long between reads as your cache headers or your robots.txt ask. A day's schedule is read at most once every 15 seconds, and two schedule reads of one site are at least 2 seconds apart.
 - **Everything else** (standings, stats, odds, news, other sports) is one endpoint listed in https://shortstop.sh/data/registry.json, read for one person's question, its parameters checked against the types the list declares. One reader makes all of these reads: at most one at a time to a site, at least a second apart or longer when your robots.txt asks (`Crawl-delay`, `Request-rate`), and 20 a minute across every site. What it reads is kept in memory for up to an hour, so the next person asking the same thing does not cause another read.
 
 ## What stops it

@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
-import { ANTHROPIC_RANGES, CallCounts, LIMIT, MAX_KEYS, WINDOW_MS, clientKey, inRanges, makeAdmit, resetCounts } from '../src/mcp/limit.ts';
+import { ANTHROPIC_RANGES, CallCounts, LIMIT, MAX_KEYS, WINDOW_MS, clientKey, clientTag, inRanges, makeAdmit, resetCounts } from '../src/mcp/limit.ts';
 import type { McpEnv } from '../src/mcp/types.ts';
 
 const T0 = Date.parse('2026-12-15T02:00:00Z');
@@ -71,6 +71,16 @@ test('clientKey: IPv4 whole, IPv6 cut to its /64 in any spelling, IPv4 written a
   for (const odd of ['1:2:3:4:5:6:7:8:9', '1::2::3', '12345::1', '1.2.3.4::1', '1:2:3:4:5:6:7']) {
     assert.equal(clientKey(odd), odd.toLowerCase(), `${odd} is not an address`);
   }
+});
+
+test('clientTag: one client is one tag of 16 hex characters, with no address in it; no address is null', async () => {
+  const one = await clientTag(from('203.0.113.77'));
+  assert.match(one ?? '', /^[0-9a-f]{16}$/);
+  assert.equal(await clientTag(from('203.0.113.77')), one);
+  assert.notEqual(await clientTag(from('203.0.113.78')), one);
+  assert.equal(await clientTag(from('2001:db8:1:2::a')), await clientTag(from('2001:db8:1:2:ffff::b'))); // one /64
+  assert.notEqual(await clientTag(from('2001:db8:1:3::a')), await clientTag(from('2001:db8:1:2::a')));
+  assert.equal(await clientTag(from()), null);
 });
 
 test('CallCounts: 60 calls in a window, the 61st refused, a new window after a minute, each key on its own', () => {

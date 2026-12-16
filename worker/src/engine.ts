@@ -109,11 +109,15 @@ export async function getHealth(env: Env): Promise<{ ok: boolean; time: string; 
   return answer(await boardOf(env).fetch('https://board/health'));
 }
 
-/** One view of a game's room: 'state' (with an optional format), 'events' or 'stream'. */
-export async function ask(env: Env, key: string, view: 'state' | 'events' | 'stream', format?: string): Promise<Response> {
+/**
+ * One view of a game's room: 'state' (with an optional format), 'events' or 'stream'. `client` (clientTag in
+ * mcp/limit.ts) lets the room count one client's streams; without it only the room's own cap applies.
+ */
+export async function ask(env: Env, key: string, view: 'state' | 'events' | 'stream', format?: string, client?: string | null): Promise<Response> {
   const room = await roomOf(env, key);
   if (!room) return notFound();
   const query = new URLSearchParams(format === undefined ? { key } : { key, format });
+  if (client) query.set('client', client);
   return room.fetch(`https://room/${view}?${query}`);
 }
 
