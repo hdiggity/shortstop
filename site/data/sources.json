@@ -3,8 +3,8 @@
   "total": 581,
   "byStatus": {
    "needs-key": 93,
-   "verified": 319,
-   "blocked": 128,
+   "verified": 311,
+   "blocked": 136,
    "dead": 16,
    "candidate": 25
   },
@@ -909,8 +909,7 @@
     "ufc-com-events",
     "cbs-sports",
     "fox-sports",
-    "sportsdataio",
-    "mma-fighting-rss"
+    "sportsdataio"
    ],
    "history": [
     "sherdog-events",
@@ -1005,8 +1004,7 @@
     "balldontlie",
     "cbs-sports",
     "sportradar",
-    "sportsdataio",
-    "mma-fighting-rss"
+    "sportsdataio"
    ],
    "venues": [
     "sofascore-api"
@@ -1938,7 +1936,6 @@
     "cbbd-api",
     "kenpom",
     "maxpreps",
-    "ncaa-com-rankings",
     "on3",
     "teamrankings-cbb",
     "warrennolan-net",
@@ -2823,7 +2820,6 @@
     "sportsgameodds",
     "the-odds-api",
     "therundown",
-    "veikkaus-sport-games",
     "yahoo-fantasy-api",
     "gemini-predictions-api",
     "kalshi-trade-api",
@@ -3027,8 +3023,7 @@
     "trade-rumors-network",
     "fantasypros-api",
     "nhl-forge-video",
-    "maxpreps",
-    "usa-hockey"
+    "maxpreps"
    ],
    "transactions": [
     "eliteprospects",
@@ -3061,7 +3056,6 @@
     "therundown",
     "unabated",
     "vegasinsider",
-    "veikkaus-sport-games",
     "gemini-predictions-api",
     "kalshi-trade-api",
     "novig-api",
@@ -3191,7 +3185,6 @@
     "sportsgameodds",
     "the-odds-api",
     "therundown",
-    "veikkaus-sport-games",
     "gemini-predictions-api",
     "kalshi-trade-api",
     "limitless-api",
@@ -3417,7 +3410,6 @@
     "the-odds-api",
     "therundown",
     "vegasinsider",
-    "veikkaus-sport-games",
     "futuur-api",
     "gemini-predictions-api",
     "kalshi-trade-api",
@@ -3784,7 +3776,6 @@
     "polymarket-gamma-api"
    ],
    "news": [
-    "liv-golf",
     "cbs-sports",
     "fox-sports",
     "sportsdataio"
@@ -4056,8 +4047,6 @@
     "newsapi-org",
     "nyt-api",
     "sky-sports-rss",
-    "sportico-rss",
-    "the-athletic-rss",
     "usada-sanctions",
     "itunes-lookup",
     "podcast-index-api",
@@ -4244,7 +4233,6 @@
     "guardian-open-platform",
     "guardian-sport-rss",
     "sky-sports-rss",
-    "the-athletic-rss",
     "opticodds"
    ],
    "transactions": [
@@ -4254,9 +4242,7 @@
     "espn-rss",
     "guardian-open-platform",
     "guardian-sport-rss",
-    "sky-sports-rss",
-    "sportico-rss",
-    "the-athletic-rss"
+    "sky-sports-rss"
    ],
    "social": [
     "bluesky-appview-public",
@@ -4828,20 +4814,6 @@
    ],
    "identity": [
     "world-rowing-stats-api"
-   ]
-  },
-  "surfing": {
-   "live": [
-    "world-surf-league"
-   ],
-   "scores": [
-    "world-surf-league"
-   ],
-   "schedule": [
-    "world-surf-league"
-   ],
-   "rankings": [
-    "world-surf-league"
    ]
   },
   "table-tennis": {
@@ -10313,7 +10285,7 @@
    "homepage": "https://www.livgolf.com",
    "tier": "official",
    "kind": "crawl",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "golf"
    ],
@@ -10326,7 +10298,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": null,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-page",
@@ -11359,7 +11331,7 @@
    "homepage": "https://www.worldsurfleague.com",
    "tier": "official",
    "kind": "crawl",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "surfing"
    ],
@@ -11376,7 +11348,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": null,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-page",
@@ -16521,7 +16493,7 @@
    "homepage": "https://www.mmafighting.com",
    "tier": "editorial",
    "kind": "poll",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "mma"
    ],
@@ -16536,7 +16508,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": null,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-endpoint",
@@ -16819,7 +16791,7 @@
    "homepage": "https://www.sportico.com",
    "tier": "editorial",
    "kind": "poll",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "all"
    ],
@@ -16831,7 +16803,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": null,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-endpoint",
@@ -16880,7 +16852,7 @@
    "homepage": "https://www.nytimes.com/athletic/",
    "tier": "editorial",
    "kind": "poll",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "all"
    ],
@@ -16900,7 +16872,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": null,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-endpoint",
@@ -18996,7 +18968,7 @@
    "homepage": "https://www.veikkaus.fi",
    "tier": "market",
    "kind": "poll",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "soccer",
     "ice-hockey"
@@ -19014,7 +18986,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": null,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-endpoint",
@@ -22749,7 +22721,7 @@
    "homepage": "https://www.ncaa.com",
    "tier": "official",
    "kind": "crawl",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "basketball"
    ],
@@ -22762,7 +22734,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": 86400,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "no",
    "checked": "2026-12-15",
    "basis": "public-page",
@@ -23229,7 +23201,7 @@
    "homepage": "https://www.usahockey.com",
    "tier": "official",
    "kind": "crawl",
-   "status": "verified",
+   "status": "blocked",
    "sports": [
     "ice-hockey"
    ],
@@ -23242,7 +23214,7 @@
    "auth": "none",
    "cost": "free",
    "latency_s": null,
-   "robots": "allowed",
+   "robots": "disallowed",
    "public_display": "unclear",
    "checked": "2026-12-15",
    "basis": "public-page",

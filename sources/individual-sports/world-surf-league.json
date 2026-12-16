@@ -126,9 +126,9 @@
   ],
   "robots": {
     "url": "https://www.worldsurfleague.com/robots.txt",
-    "verdict": "allowed",
-    "checked": "2026-12-15",
-    "note": "no rule matches (group *)"
+    "verdict": "disallowed",
+    "checked": "2026-12-16",
+    "note": "no rule matches (group *); refuses by name the agents that fetch for a person's AI question from 5 makers (OpenAI, Anthropic, Perplexity, DuckDuckGo, Meta), so this reader too"
   },
   "terms": {
     "url": null,
@@ -154,6 +154,6 @@
       "tour-points"
     ]
   },
-  "status": "verified",
-  "notes": "The WSL's own pages, served as HTML to ShortstopBot with no login on 2026-12-15; robots.txt has no rule against them and states no usage preference. Read on 2026-12-15: the men's (the probe) and women's 2026 Championship Tour rankings (Carissa Moore first on the women's, each event's points with throwaway results marked and the Pipe Masters points live), the 2026 schedule (12 events from Rip Curl Pro Bells Beach in April to the Lexus Pipe Masters, 8 to 20 December, which was Live) and the Pipe Masters results. That results page opens on one draw only, the one the WSL has selected: on 2026-12-15 the women's, from round 2 to the final, with the men's on standby, so it does not hold men's and women's heats together as an earlier note said. The same page with ?statEventId=5116&showAll=1 gave every heat of the men's draw from round 1 to the final (four round 1 heats and one round 2 heat surfed, with heat scores and counted waves); that read is event-draw. Pages run from 0.5 to 1.2 MB, mostly markup. Challenger Series pages were not read. The WSL runs the professional tours; Olympic surfing belongs to the ISA, so it is not among the competitions."
+  "status": "blocked",
+  "notes": "Blocked (robots.txt, 2026-12-16): it refuses by name the agents that fetch a page for a person's question in an AI assistant, from three or more makers, on 6 of 6 paths read; AGENTS.md reads that as refusing this reader too, though ShortstopBot is not named. The WSL's own pages, served as HTML to ShortstopBot with no login on 2026-12-15; robots.txt has no rule against them and states no usage preference. Read on 2026-12-15: the men's (the probe) and women's 2026 Championship Tour rankings (Carissa Moore first on the women's, each event's points with throwaway results marked and the Pipe Masters points live), the 2026 schedule (12 events from Rip Curl Pro Bells Beach in April to the Lexus Pipe Masters, 8 to 20 December, which was Live) and the Pipe Masters results. That results page opens on one draw only, the one the WSL has selected: on 2026-12-15 the women's, from round 2 to the final, with the men's on standby, so it does not hold men's and women's heats together as an earlier note said. The same page with ?statEventId=5116&showAll=1 gave every heat of the men's draw from round 1 to the final (four round 1 heats and one round 2 heat surfed, with heat scores and counted waves); that read is event-draw. Pages run from 0.5 to 1.2 MB, mostly markup. Challenger Series pages were not read. The WSL runs the professional tours; Olympic surfing belongs to the ISA, so it is not among the competitions."
 }

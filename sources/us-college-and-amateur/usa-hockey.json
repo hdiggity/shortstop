@@ -44,9 +44,9 @@
   ],
   "robots": {
     "url": "https://www.usahockey.com/robots.txt",
-    "verdict": "allowed",
-    "checked": "2026-12-15",
-    "note": "Allow: / (group *); usage: search=yes, ai-train=no. A no to training only, so it does not refuse this reader.",
+    "verdict": "disallowed",
+    "checked": "2026-12-16",
+    "note": "Allow: / (group *); usage: search=yes, ai-train=no; refuses by name the agents that fetch for a person's AI question from 7 makers (OpenAI, Anthropic, Perplexity, Mistral, Meta, Amazon, Google), so this reader too",
     "signals": "search=yes, ai-train=no"
   },
   "terms": {
@@ -71,6 +71,6 @@
       "The Latest USA Hockey News"
     ]
   },
-  "status": "verified",
-  "notes": "Verified on 2026-12-15: robots.txt allows every path and says yes to search (its only no is to AI training), and both endpoints answered ShortstopBot 200. news is the home page's \"The Latest USA Hockey News\" list, newest story dated 12/14/2026 (coaching, the Para Hockey Cup title over Canada on 12/05); news-rss is the same list as RSS (tags=752796, the home page's news tag), 20 items with pubDate. This is governing-body news only: no scores, schedules or standings were found here, since youth and junior results sit on league sites. A second check at 22:44-22:49Z: the probe passed again; the home page listed the news with headline, author, date and summary, newest 12/14, and news-rss gave 20 items with title, link, pubDate and description."
+  "status": "blocked",
+  "notes": "Blocked (robots.txt, 2026-12-16): it refuses by name the agents that fetch a page for a person's question in an AI assistant, from three or more makers, on 3 of 3 paths read; AGENTS.md reads that as refusing this reader too, though ShortstopBot is not named. Verified on 2026-12-15: robots.txt allows every path and says yes to search (its only no is to AI training), and both endpoints answered ShortstopBot 200. news is the home page's \"The Latest USA Hockey News\" list, newest story dated 12/14/2026 (coaching, the Para Hockey Cup title over Canada on 12/05); news-rss is the same list as RSS (tags=752796, the home page's news tag), 20 items with pubDate. This is governing-body news only: no scores, schedules or standings were found here, since youth and junior results sit on league sites. A second check at 22:44-22:49Z: the probe passed again; the home page listed the news with headline, author, date and summary, newest 12/14, and news-rss gave 20 items with title, link, pubDate and description."
 }

@@ -39,9 +39,9 @@
   ],
   "robots": {
     "url": "https://www.mmafighting.com/robots.txt",
-    "verdict": "allowed",
-    "checked": "2026-12-15",
-    "note": "no rule matches (group *). The file also disallows every path but /sp/ for 100 named agents, among them the AI answer and search agents ChatGPT-User, Claude-User, Perplexity-User, MistralAI-User and DuckAssistBot, while GPTBot, Amazonbot and Applebot are allowed everything; ShortstopBot is not named."
+    "verdict": "disallowed",
+    "checked": "2026-12-16",
+    "note": "no rule matches (group *); refuses by name the agents that fetch for a person's AI question from 6 makers (OpenAI, Anthropic, Perplexity, Mistral, DuckDuckGo, Meta), so this reader too"
   },
   "terms": {
     "url": null,
@@ -69,6 +69,6 @@
       "feed.entry[].summary"
     ]
   },
-  "status": "verified",
-  "notes": "Verified: robots.txt has no rule against /rss/ for *, and the feed answered at 21:15:33Z: /rss/current.xml redirected to /rss/index.xml (the endpoint listed), an Atom feed of 10 entries, the newest 6,558 s old. Called today: news (200)."
+  "status": "blocked",
+  "notes": "Blocked (robots.txt, 2026-12-16): it refuses by name the agents that fetch a page for a person's question in an AI assistant, from three or more makers, on 2 of 2 paths read; AGENTS.md reads that as refusing this reader too, though ShortstopBot is not named. Verified: robots.txt has no rule against /rss/ for *, and the feed answered at 21:15:33Z: /rss/current.xml redirected to /rss/index.xml (the endpoint listed), an Atom feed of 10 entries, the newest 6,558 s old. Called today: news (200)."
 }

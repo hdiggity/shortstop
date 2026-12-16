@@ -356,6 +356,20 @@ export function robotsAllows(text, path, agent = AGENT) {
   }
   return { allowed: !best || best.allow, rule: best ? `${best.allow ? 'Allow' : 'Disallow'}: ${best.pattern}` : 'no rule matches', group: own.length ? agent : '*', ...robotsPace(text, agent) };
 }
+// The agents that fetch a page for a person's question in an AI assistant, by maker. A file that refuses them by name
+// for a path across three or more makers refuses this kind of reader, and so ShortstopBot, though it is not named
+// (AGENTS.md, 2026-12-15). One or two makers named is about those makers.
+const FETCHER_MAKERS = { 'chatgpt-user': 'OpenAI', 'claude-user': 'Anthropic', 'claude-web': 'Anthropic', 'perplexity-user': 'Perplexity',
+  'mistralai-user': 'Mistral', 'duckassistbot': 'DuckDuckGo', 'meta-externalfetcher': 'Meta', 'amzn-user': 'Amazon',
+  'gemini-deep-research': 'Google', 'googleagent-mariner': 'Google', 'google-notebooklm': 'Google' };
+export function fetcherMakersRefusing(text, path) {
+  const makers = new Set();
+  for (const [agent, maker] of Object.entries(FETCHER_MAKERS)) {
+    const r = robotsAllows(text, path, agent);
+    if (r.group !== '*' && !r.allowed) makers.add(maker);
+  }
+  return [...makers];
+}
 /** What the file asks of a reader's pace: seconds between requests, and the UTC hours it may visit. */
 export function robotsPace(text, agent = AGENT) {
   const groups = parseRobots(text), a = agent.toLowerCase();
@@ -406,10 +420,13 @@ export async function robotsVerdict(target) {
   const r = robotsAllows(file.text, u.pathname + u.search);
   // Usage preferences speak only for paths that may be read at all.
   const s = r.allowed ? robotsSignals(file.text, u.pathname + u.search) : { text: '', refuses: null };
+  const makers = r.allowed ? fetcherMakersRefusing(file.text, u.pathname + u.search) : [];
+  const aiNo = makers.length >= 3;
   const asks = [r.delay ? `asks ${r.delay} s between requests` : '', r.visit ? `visits only ${r.visit.text} UTC` : ''].filter(Boolean).join(', ');
   const says = s.text ? `; usage: ${s.text}${s.refuses ? ` (no to ${s.refuses}, so not read)` : ''}` : '';
   return {
-    url, verdict: r.allowed && !s.refuses ? 'allowed' : 'disallowed', note: `${r.rule} (group ${r.group})${asks ? `; ${asks}` : ''}${says}`,
+    url, verdict: r.allowed && !s.refuses && !aiNo ? 'allowed' : 'disallowed',
+    note: `${r.rule} (group ${r.group})${asks ? `; ${asks}` : ''}${says}${aiNo ? `; refuses by name the agents that fetch for a person's AI question from ${makers.length} makers (${makers.join(', ')}), so this reader too` : ''}`,
     ...(r.delay ? { crawl_delay_s: r.delay } : {}), ...(r.visit ? { visit_time: r.visit.text, visit_now: inVisitTime(r.visit) } : {}),
     ...(s.text ? { signals: s.text } : {}),
   };

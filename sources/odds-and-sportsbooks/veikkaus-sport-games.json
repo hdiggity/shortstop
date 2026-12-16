@@ -54,9 +54,9 @@
   ],
   "robots": {
     "url": "https://www.veikkaus.fi/robots.txt",
-    "verdict": "allowed",
-    "checked": "2026-12-15",
-    "note": "no rule matches (group *)"
+    "verdict": "disallowed",
+    "checked": "2026-12-16",
+    "note": "no rule matches (group *); refuses by name the agents that fetch for a person's AI question from 6 makers (OpenAI, Anthropic, Perplexity, Mistral, DuckDuckGo, Meta), so this reader too"
   },
   "terms": {
     "url": null,
@@ -84,6 +84,6 @@
       "[].rows[].outcome.away.name"
     ]
   },
-  "status": "verified",
-  "notes": "Veikkaus is the Finnish state-owned gaming company. The open-games endpoint the veikkaus.fi site loads answered the declared agent with no login: /games/SPORT/draws listed three open Vakio coupons (Lauantaivakio, carrying a guaranteed 200 000 euro jackpot, and two Futisvakio) with open and close times and each match (for example Liverpool v Tottenham). The game name EBET (Pitkäveto, fixed odds) now answers 400 INVALID_VALUE: Veikkaus moved fixed-odds betting to an OpenBet sportsbook, which is not covered here. The reference implementation a community wrapper cites (github.com/VeikkausOy/sport-games-robot) answers 404, so nothing documents this API today: public-endpoint. The same path with MULTISCORE (Moniveto) answered 200 with seven open draws, the first Liiga-Moniveto (Finnish ice hockey). robots.txt has no rule for it. Re-checked 2026-12-15 around 21:35Z: SPORT answered 200 with the same three coupons (13, 12 and 12 matches; jackpots[] carries the guaranteed pot in cents, 20000000 for Lauantaivakio, and one Futisvakio has none); MULTISCORE answered 200 with seven draws of two or three matches each: two Liiga-Moniveto, three NHL-Moniveto (for example Anaheim v Vancouver) and two Futismoniveto (football), so NHL was added to the competitions. The GitHub repository answered 404 again."
+  "status": "blocked",
+  "notes": "Blocked (robots.txt, 2026-12-16): it refuses by name the agents that fetch a page for a person's question in an AI assistant, from three or more makers, on 2 of 2 paths read; AGENTS.md reads that as refusing this reader too, though ShortstopBot is not named. Veikkaus is the Finnish state-owned gaming company. The open-games endpoint the veikkaus.fi site loads answered the declared agent with no login: /games/SPORT/draws listed three open Vakio coupons (Lauantaivakio, carrying a guaranteed 200 000 euro jackpot, and two Futisvakio) with open and close times and each match (for example Liverpool v Tottenham). The game name EBET (Pitkäveto, fixed odds) now answers 400 INVALID_VALUE: Veikkaus moved fixed-odds betting to an OpenBet sportsbook, which is not covered here. The reference implementation a community wrapper cites (github.com/VeikkausOy/sport-games-robot) answers 404, so nothing documents this API today: public-endpoint. The same path with MULTISCORE (Moniveto) answered 200 with seven open draws, the first Liiga-Moniveto (Finnish ice hockey). robots.txt has no rule for it. Re-checked 2026-12-15 around 21:35Z: SPORT answered 200 with the same three coupons (13, 12 and 12 matches; jackpots[] carries the guaranteed pot in cents, 20000000 for Lauantaivakio, and one Futisvakio has none); MULTISCORE answered 200 with seven draws of two or three matches each: two Liiga-Moniveto, three NHL-Moniveto (for example Anaheim v Vancouver) and two Futismoniveto (football), so NHL was added to the competitions. The GitHub repository answered 404 again."
 }

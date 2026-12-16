@@ -36,9 +36,9 @@
   ],
   "robots": {
     "url": "https://www.sportico.com/robots.txt",
-    "verdict": "allowed",
-    "checked": "2026-12-15",
-    "note": "no rule matches (group *). The file also disallows every path for 24 named agents, among them the AI answer and search agents ChatGPT-User, OAI-SearchBot, Claude-Web and PerplexityBot; ShortstopBot is not named."
+    "verdict": "disallowed",
+    "checked": "2026-12-16",
+    "note": "no rule matches (group *); refuses by name the agents that fetch for a person's AI question from 3 makers (OpenAI, Anthropic, Meta), so this reader too"
   },
   "terms": {
     "url": null,
@@ -67,6 +67,6 @@
       "rss.channel.item[].description"
     ]
   },
-  "status": "verified",
-  "notes": "Verified: robots.txt has no rule against /feed/ for *, and the feed answered at 21:15:32Z with RSS 2.0: 10 items, the newest 588 s old. Called today: news (200). The response carries x-robots-tag: noindex, nofollow, which asks search engines not to list the feed; it is not a usage preference and does not refuse this reader."
+  "status": "blocked",
+  "notes": "Blocked (robots.txt, 2026-12-16): it refuses by name the agents that fetch a page for a person's question in an AI assistant, from three or more makers, on 2 of 2 paths read; AGENTS.md reads that as refusing this reader too, though ShortstopBot is not named. Verified: robots.txt has no rule against /feed/ for *, and the feed answered at 21:15:32Z with RSS 2.0: 10 items, the newest 588 s old. Called today: news (200). The response carries x-robots-tag: noindex, nofollow, which asks search engines not to list the feed; it is not a usage preference and does not refuse this reader."
 }

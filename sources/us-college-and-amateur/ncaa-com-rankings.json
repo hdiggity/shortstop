@@ -51,9 +51,9 @@
   ],
   "robots": {
     "url": "https://www.ncaa.com/robots.txt",
-    "verdict": "allowed",
-    "checked": "2026-12-15",
-    "note": "no rule matches (group *)"
+    "verdict": "disallowed",
+    "checked": "2026-12-16",
+    "note": "no rule matches (group *); refuses by name the agents that fetch for a person's AI question from 3 makers (OpenAI, Anthropic, Meta), so this reader too"
   },
   "terms": {
     "url": "https://www.ncaa.com/tos",
@@ -79,6 +79,6 @@
       "Non-Div I"
     ]
   },
-  "status": "verified",
-  "notes": "The NCAA's own rankings pages on NCAA.com, server-rendered HTML. robots.txt has no rule against these paths and states no usage preference, and on 2026-12-15 the recorded probe (the NET page, re-run at 22:13Z and 22:29Z, \"Through Games Dec. 14 2026\") and calls of rankings (the AP poll, through games Dec. 13, 2026, WAB and the committee top 16) answered the declared agent with no login, so it is verified. The NET table carries rank, school, record, conference, road, neutral, home, non-Division I, previous rank and Quad 1 to 4 results and runs about a day behind. The page's ranking menu offers these four NCAA.com pages; its USA Today coaches poll entry links off to usatoday.com. The committee top 16 page answered at 22:31Z with last season's reveal (through games Feb. 20, 2026, with each team's seed and region); the next one comes in February. Women's basketball, football and other sports use other page names and were not checked."
+  "status": "blocked",
+  "notes": "Blocked (robots.txt, 2026-12-16): it refuses by name the agents that fetch a page for a person's question in an AI assistant, from three or more makers, on 2 of 2 paths read; AGENTS.md reads that as refusing this reader too, though ShortstopBot is not named. The NCAA's own rankings pages on NCAA.com, server-rendered HTML. robots.txt has no rule against these paths and states no usage preference, and on 2026-12-15 the recorded probe (the NET page, re-run at 22:13Z and 22:29Z, \"Through Games Dec. 14 2026\") and calls of rankings (the AP poll, through games Dec. 13, 2026, WAB and the committee top 16) answered the declared agent with no login, so it is verified. The NET table carries rank, school, record, conference, road, neutral, home, non-Division I, previous rank and Quad 1 to 4 results and runs about a day behind. The page's ranking menu offers these four NCAA.com pages; its USA Today coaches poll entry links off to usatoday.com. The committee top 16 page answered at 22:31Z with last season's reveal (through games Feb. 20, 2026, with each team's seed and region); the next one comes in February. Women's basketball, football and other sports use other page names and were not checked."
 }

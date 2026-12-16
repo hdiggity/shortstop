@@ -55,9 +55,9 @@
   ],
   "robots": {
     "url": "https://www.livgolf.com/robots.txt",
-    "verdict": "allowed",
-    "checked": "2026-12-15",
-    "note": "Allow: / (group *); no usage preference stated"
+    "verdict": "disallowed",
+    "checked": "2026-12-16",
+    "note": "Allow: / (group *); refuses by name the agents that fetch for a person's AI question from 3 makers (OpenAI, Anthropic, Perplexity), so this reader too"
   },
   "terms": {
     "url": null,
@@ -82,6 +82,6 @@
       "LIV Golf"
     ]
   },
-  "status": "verified",
-  "notes": "Verified today for news only. www.livgolf.com is now a corporate news site: on 2026-12-15 the home page and news answered 200 with three press releases (8 September to 6 November 2026), and press-release answered 200 for the 6 November release, in which LIV Golf Incorporated says it intends to transition to an orderly wind-down of its operations under a court-supervised restructuring. Leaderboards, schedule, standings and stats are no longer served (/schedule answered 404), so the league's scores cannot be read here; robots.txt allows every path."
+  "status": "blocked",
+  "notes": "Blocked (robots.txt, 2026-12-16): it refuses by name the agents that fetch a page for a person's question in an AI assistant, from three or more makers, on 4 of 4 paths read; AGENTS.md reads that as refusing this reader too, though ShortstopBot is not named. Verified today for news only. www.livgolf.com is now a corporate news site: on 2026-12-15 the home page and news answered 200 with three press releases (8 September to 6 November 2026), and press-release answered 200 for the 6 November release, in which LIV Golf Incorporated says it intends to transition to an orderly wind-down of its operations under a court-supervised restructuring. Leaderboards, schedule, standings and stats are no longer served (/schedule answered 404), so the league's scores cannot be read here; robots.txt allows every path."
 }
