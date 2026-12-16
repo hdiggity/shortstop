@@ -781,6 +781,7 @@ test('every Room and the Board take an origin\'s robots.txt outcome from the Rea
       async fetch(url: string, init?: RequestInit): Promise<Response> {
         assert.equal(name, 'reader');
         assert.equal(init?.method, 'POST');
+        if (url === 'https://reader/source-refusal') return Response.json({ ok: true, until: null });
         const body = JSON.parse(String(init?.body)) as { origin: string; hosts: string[] };
         asked.push({ url, ...body });
         return Response.json({ text: '', until: Date.now() + 86_400_000, why: '' });
@@ -813,8 +814,9 @@ test('every Room and the Board take an origin\'s robots.txt outcome from the Rea
   assert.ok(fetched.length > 0);
 });
 
-test('a Reader that cannot answer leaves an object to read robots.txt itself, once a day', async () => {
-  const READER = { getByName: () => ({ fetch: async () => new Response('{"ok":false}', { status: 503 }) }) };
+test('an unavailable robots outcome leaves an object to read robots.txt itself when the refusal check permits access', async () => {
+  const READER = { getByName: () => ({ fetch: async (url: string) => url === 'https://reader/source-refusal'
+    ? Response.json({ ok: true, until: null }) : new Response('{"ok":false}', { status: 503 }) }) };
   const w = world({ READER });
   const one = game('300103');
   fake.slates.set(TODAY, [one]);
@@ -823,4 +825,13 @@ test('a Reader that cannot answer leaves an object to read robots.txt itself, on
   await tick(5_000);
   assert.equal((await w.get(`/api/game/${one.key}`)).status, 200);
   assert.equal(robotsReads, 2); // the room's book and the board's: one each, kept for the day
+});
+
+test('an unavailable shared refusal outcome stops game-feed access before robots or source requests', async () => {
+  const READER = { getByName: () => ({ fetch: async () => new Response('{"ok":false}', { status: 503 }) }) };
+  const w = world({ READER });
+  fake.slates.set(TODAY, [game('300104')]);
+  assert.equal((await w.get('/api/board')).status, 502);
+  assert.equal(robotsReads, 0);
+  assert.equal(fetched.length, 0);
 });

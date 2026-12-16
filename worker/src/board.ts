@@ -7,6 +7,7 @@ import type { SyncKvStorage } from '@cloudflare/workers-types';
 import { adapters } from './adapters/index.ts';
 import { makeFetcher } from './fetcher.ts';
 import { readerRobots } from './robots.ts';
+import { readerSourceRefusals } from './source-refusals.ts';
 import type { RobotsKeeper } from './robots.ts';
 import { CACHE, badDate, busy, findGame, json, notFound, slateDate, slateDateOk, sourceDown } from './http.ts';
 import type { Adapter, Fetcher, GameRef, Phase } from './model.ts';
@@ -185,7 +186,8 @@ export class Board {
 }
 
 function source(adapter: Adapter, sign: Sign | undefined, keeper: RobotsKeeper | undefined): Source {
-  const inner = makeFetcher(adapter.hosts, { sign, sharedRobots: readerRobots(keeper, adapter.hosts) });
+  const inner = makeFetcher(adapter.hosts, { sign, sharedRobots: readerRobots(keeper, adapter.hosts),
+    sourceRefusals: readerSourceRefusals(keeper, adapter.hosts) });
   const from: Source = {
     adapter,
     // The adapter gets the plain fetcher. The board only notes how long the source says an answer is good for.

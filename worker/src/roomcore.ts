@@ -126,6 +126,16 @@ export class RoomCore {
     return first ? null : patch;
   }
 
+  /**
+   * A read that worked but holds nothing newer than the state (a cache served an older copy after a pushed read had
+   * the newer): only the time of the last good read moves. Returns a patch only when the state was stale.
+   */
+  unchanged(now: number): Patch | null {
+    this.okAt = now;
+    this.failures = 0;
+    return this.held ? this.tell(this.held, [], [], false) : null;
+  }
+
   /** A read that failed. Returns a patch only when this is the miss that makes the state stale. */
   fail(now: number): Patch | null {
     this.failures++;
