@@ -20,10 +20,11 @@ const GAP_MS = 15_000; // default successful-list cadence and initial retry back
 const MAX_GAP_MS = 60_000; // freshness ceiling and maximum default retry backoff
 const SPACING_MS = 2_000; // default spacing across dates; source minimums and shorter expiries are separate
 const MAX_LINE = 2; // reads that may wait for an adapter's turn before a caller is told to come back
+const MAX_WAIT_MS = 5_000; // known waits longer than this return immediately instead of holding a public request
 
-/** Seconds until a caller turned away now finds a source's line clear: its turn, then one spacing per read waiting. */
+/** Seconds until a caller turned away now finds a source's line clear: its turn, then source spacing per waiting read. */
 const clearsIn = (from: Source, now: number): number =>
-  Math.max(1, Math.ceil((Math.max(0, from.nextAt - now) + from.waiting * SPACING_MS) / 1000));
+  Math.max(1, Math.ceil((Math.max(0, from.nextAt - now) + from.waiting * Math.max(SPACING_MS, from.minGapMs)) / 1000));
 
 // Live first, then upcoming, then finished.
 const ORDER: Record<Phase, number> = { live: 0, break: 0, pre: 1, final: 2, postponed: 3, unknown: 3 };
@@ -133,9 +134,10 @@ export class Board {
     if (held && now < held.nextAt) return this.fresh(held, now) ? held : null;
     const taken = from.waiting > 0 || now < from.nextAt;
     // The turn is taken: show the last good list, or wait in a short line when there is none. A day nobody has
-    // asked for yet waits only the spacing after the read before it (after a failed read, its wait, at most a
-    // minute): it is not refused, or kept waiting long, because another day was read a moment ago.
-    if (taken && (held || from.waiting >= MAX_LINE || from.nextAt - now > MAX_GAP_MS)) return held && this.fresh(held, now) ? held : null;
+    // asked for yet may wait through short spacing. Failure backoff and a long provider/queue wait return
+    // promptly without an early source retry; an expired list cannot fill that gap.
+    const waitingMs = Math.max(0, from.nextAt - now) + from.waiting * Math.max(SPACING_MS, from.minGapMs);
+    if (taken && (held || from.ok === false || from.waiting >= MAX_LINE || waitingMs > MAX_WAIT_MS)) return held && this.fresh(held, now) ? held : null;
     await this.read(from, date);
     const next = from.lists.get(date);
     return next && this.fresh(next, Date.now()) ? next : null;

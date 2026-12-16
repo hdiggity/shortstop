@@ -122,6 +122,115 @@ test('no successful list or source text escapes when every expired source fails'
   assert.equal(/700001|700002|Flyers|secret source detail|games/.test(await response.text()), false);
 });
 
+test('a cold failed slate returns promptly during backoff and only recovers when the source may be read', async () => {
+  first.slates.set(TODAY, new SourceDown('unavailable'));
+  second.slates.set(TODAY, new SourceDown('unavailable'));
+  const b = board();
+  const request = () => b.fetch(new Request(`https://board/slate?date=${TODAY}`));
+  assert.equal((await request()).status, 502);
+  first.slates.set(TODAY, [ONE]);
+  second.slates.set(TODAY, [OTHER]);
+
+  // Previously this call waited thirty seconds, exceeding the public smoke client's twenty-second limit.
+  for (const elapsed of [0, 29_999]) {
+    mock.timers.tick(elapsed);
+    const at = Date.now();
+    const response = await request();
+    assert.equal(response.status, 502);
+    assert.equal(Date.now(), at, 'known failure backoff must not hold the public request');
+    assert.equal((await response.json() as Json).games, undefined);
+    assert.equal(first.calls.length, 1, 'the source is not retried before its original nextAt');
+    assert.equal(second.calls.length, 1);
+  }
+  mock.timers.tick(1);
+  const recovered = await request();
+  assert.equal(recovered.status, 200);
+  const body = await recovered.json() as Json;
+  assert.deepEqual(keys(body), [ONE.key, OTHER.key].sort());
+  assert.equal(body.observed, new Date(START + 30_000).toISOString());
+  assert.equal(body.freshUntil, new Date(START + 32_000).toISOString());
+  assert.equal(first.calls.length, 2);
+  assert.equal(second.calls.length, 2);
+});
+
+test('a cold date returns busy for a long provider pause and recovers only at its original allowed time', async () => {
+  const tomorrow = '2026-12-15';
+  first.slates.set(TODAY, [ONE]);
+  second.slates.set(TODAY, [OTHER]);
+  first.slates.set(tomorrow, [ONE]);
+  second.slates.set(tomorrow, [OTHER]);
+  // Both scripted sources impose a thirty-second minimum between requests.
+  mock.method(globalThis, 'fetch', async (input: URL) => String(input).endsWith('/robots.txt')
+    ? new Response('User-agent: *\nCrawl-delay: 30\nAllow: /', { status: 200 })
+    : new Response('{}', { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=2' } }));
+  const b = board();
+  assert.equal((await b.fetch(new Request(`https://board/slate?date=${TODAY}`))).status, 200);
+  const cold = () => b.fetch(new Request(`https://board/slate?date=${tomorrow}`));
+  const at = Date.now();
+  const paused = await cold();
+  assert.equal(paused.status, 503);
+  assert.equal(paused.headers.get('retry-after'), '30');
+  assert.equal(Date.now(), at);
+  assert.equal((await paused.json() as Json).games, undefined);
+  assert.equal(first.calls.length, 1);
+  assert.equal(second.calls.length, 1);
+
+  mock.timers.tick(30_000);
+  assert.equal((await cold()).status, 200);
+  assert.equal(first.calls.length, 2);
+  assert.equal(second.calls.length, 2);
+});
+
+test('a cold failed adapter does not hold another adapter\'s fresh partial board through its backoff', async () => {
+  first.slates.set(TODAY, new SourceDown('unavailable'));
+  second.slates.set(TODAY, [OTHER]);
+  const b = board();
+  const initial = await slate(b);
+  assert.deepEqual([keys(initial), initial.missing], [[OTHER.key], ['fake']]);
+  first.slates.set(TODAY, [ONE]);
+  let completed = false;
+  const pending = slate(b).then((value) => { completed = true; return value; });
+  await settle();
+  assert.equal(completed, true, 'fresh partial data must not wait through another adapter\'s backoff');
+  const partial = await pending;
+  assert.deepEqual([keys(partial), partial.missing], [[OTHER.key], ['fake']]);
+  assert.equal(partial.observed, initial.observed);
+  assert.equal(partial.freshUntil, initial.freshUntil, 'a partial cache hit does not renew its deadline');
+  assert.equal(first.calls.length, 1);
+  assert.equal(second.calls.length, 1);
+});
+
+test('a cold queued date gets an honest provider-spacing retry instead of joining a long known wait', async () => {
+  mock.method(globalThis, 'fetch', async (input: URL) => String(input).endsWith('/robots.txt')
+    ? new Response('User-agent: *\nCrawl-delay: 4\nAllow: /', { status: 200 })
+    : new Response('{}', { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=2' } }));
+  const b = board();
+  const request = (date: string) => b.fetch(new Request(`https://board/slate?date=${date}`));
+  assert.equal((await request(TODAY)).status, 200);
+  const queued = request('2026-12-15');
+  await settle(); // one short four-second wait is allowed
+  let completed = false;
+  const pending = request('2026-12-16').then((res) => { completed = true; return res; });
+  await settle();
+  assert.equal(completed, true);
+  const busy = await pending;
+  assert.equal(busy.status, 503);
+  assert.equal(busy.headers.get('retry-after'), '8', 'each queued read must retain the provider\'s four-second spacing');
+  assert.equal(first.calls.length, 1);
+  assert.equal(second.calls.length, 1);
+  mock.timers.tick(4_000);
+  await settle();
+  assert.equal((await queued).status, 200);
+  assert.equal(first.calls.length, 2);
+  assert.equal(second.calls.length, 2);
+  const recovery = request('2026-12-16');
+  mock.timers.tick(4_000);
+  await settle();
+  assert.equal((await recovery).status, 200);
+  assert.equal(first.calls.length, 3);
+  assert.equal(second.calls.length, 3);
+});
+
 test('a slow second source cannot launder a first list which expires while Promise.all waits', async () => {
   first.slates.set(TODAY, [ONE]);
   let firstReady = (): void => {};
