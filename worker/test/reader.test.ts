@@ -423,6 +423,35 @@ test('401, 451 and a challenge are refusals too', async (t) => {
   assert.deepEqual(refusals(w.store), ['refused:url:https://a.scores.example/x', 'refused:url:https://b.scores.example/x', 'refused:host:c.scores.example', 'refused:source:c']);
 });
 
+test('a 403 that is a bot defence\'s block page holds its host and source, as a challenge does; the site\'s own 403 holds its address', async (t) => {
+  const pages: Record<string, string> = {
+    // Cloudflare's error 1020, as its block page reads.
+    'a.scores.example': '<!DOCTYPE html><html><head><title>Attention Required! | Cloudflare</title></head><body><h1>Sorry, you have been blocked</h1><span class="cf-error-code">1020</span><div>Cloudflare Ray ID: <strong>8f1b2c3d4e5f6a7b</strong></div></body></html>',
+    // Akamai's, with its reference number.
+    'b.scores.example': '<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD><BODY><H1>Access Denied</H1>You don\'t have permission to access "http://b.scores.example/x" on this server.<P>Reference #18.6a3c2e17.1734300000.1f2e3d4c</BODY></HTML>',
+    // The site's own refusal.
+    'c.scores.example': '<html><body><h1>Forbidden</h1><p>Access denied for this plan.</p></body></html>',
+    // A block page's mark past the part that is read.
+    'd.scores.example': `<html><body>${'<p>padding</p>'.repeat(3_000)}Sorry, you have been blocked</body></html>`,
+  };
+  const w = world(t, { page: (url) => new Response(pages[url.hostname] ?? '', { status: 403, headers: { 'content-type': 'text/html' } }) });
+  const reasons: string[] = [];
+  for (const host of Object.keys(pages)) {
+    reasons.push(no(await w.read({ url: `https://${host}/x`, hosts: [host], sourceId: host.split('.')[0] ?? 'x' }), 'refused').reason);
+  }
+  assert.deepEqual(refusals(w.store), [
+    'refused:host:a.scores.example', 'refused:source:a', 'refused:host:b.scores.example', 'refused:source:b',
+    'refused:url:https://c.scores.example/x', 'refused:url:https://d.scores.example/x',
+  ]);
+  assert.match(reasons[0] ?? '', /^a\.scores\.example answered with a page that blocks bots; not asked again for a day$/);
+  assert.match(reasons[2] ?? '', /refused the read \(it answered 403\)/);
+  // Nothing the page wrote is repeated.
+  assert.ok(reasons.every((reason) => !/Reference|Ray ID|1020|Forbidden/.test(reason)), reasons.join(' | '));
+  // A blocked host's other paths are not asked; the site whose own 403 held one address still answers its others.
+  no(await w.read({ url: 'https://a.scores.example/y', hosts: ['a.scores.example'], sourceId: 'a' }), 'refused');
+  assert.equal(w.pages().length, 4);
+});
+
 test('a 429 pauses the host for its Retry-After, at least a minute, and is not a refusal', async (t) => {
   let page = (): Response => empty(429, { 'retry-after': '120' });
   const w = world(t, { page: () => page() });

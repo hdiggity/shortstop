@@ -2,9 +2,10 @@
 // reader polite are kept in one place. The Worker has already checked the call against the registry and built
 // the address (rules.ts callUrl and builtUrlOk); this object reads it, or says why not:
 //
-// 1. A refusal is not asked again while it is held: a bot block (a challenge) or a usage refusal holds the host and
-//    the source a day; any other refusal (401, 403, 451, a sign-in page) holds only the address that answered it, a
-//    day, or ten minutes when a caller's value is in it, since anyone can write a value a firewall refuses.
+// 1. A refusal is not asked again while it is held: a bot block (a challenge or a block page) or a usage refusal
+//    holds the host and the source a day; any other refusal (401, 403, 451, a sign-in page) holds only the address
+//    that answered it, a day, or ten minutes when a caller's value is in it, since anyone can write a value a
+//    firewall refuses.
 // 2. A copy younger than its time to live is served, with its age. Copies live in memory only, never in storage.
 // 3. robots.txt for the address's origin, kept as worker/src/robots.ts's RobotsBook keeps it: a day for a file
 //    (or for a 4xx, which means there is none), a minute after a 429 (no file for now), and after a 5xx, no answer
@@ -19,8 +20,9 @@
 //    BOT_SIGNING_JWK is set (worker/src/sign.ts); no header from the caller; 8 seconds; at most 3 redirects, each
 //    to a host of the source and each checked against its own origin's robots.txt; the body stopped at 2 MiB.
 // 7. 401, 403, 451, a challenge or a sign-in page, or a header that refuses AI use: refused, held as step 1 says,
-//    never retried around. 429: the host paused until its Retry-After (at least a minute). 5xx or a timeout:
-//    source-down. A reason is in Shortstop's words: nothing a source wrote (a rule, a name, a time, a host) is repeated.
+//    never retried around; a 401, 403 or 451 whose first 32 KiB is a bot defence's block page is a bot block. 429:
+//    the host paused until its Retry-After (at least a minute). 5xx or a timeout: source-down. A reason is in
+//    Shortstop's words: nothing a source wrote (a rule, a name, a time, a host) is repeated.
 // 8. The body converted here (convert.ts), not in the Worker, then cleaned (mcp/answer.ts cleanBody), picked and
 //    cut. Storage is written only for refusals and robots.txt outcomes, never for a read.
 
@@ -37,6 +39,8 @@ export const LIMITS = {
   perMinute: 20,
   perDay: 10_000,
   maxBody: 2_097_152,
+  /** How much of a 401, 403 or 451 body is read to tell a bot defence's block page from the site's own refusal. */
+  blockPageBytes: 32_768,
   convertMax: CONVERT_MAX,
   timeoutMs: 8_000,
   maxHops: 3,
@@ -347,7 +351,11 @@ export class Reader {
           return this.refuse(url, asked, `${host} answered with a challenge`, 'host');
         }
         if (res.status === 401 || res.status === 403 || res.status === 451) {
-          await discard(res);
+          // A bot defence's block page is a bot block, which holds the host as a challenge does. Any other refusal
+          // holds only the address that answered it.
+          if (blockPage(await readHead(res, LIMITS.blockPageBytes))) {
+            return this.refuse(url, asked, `${host} answered with a page that blocks bots`, 'host');
+          }
           return this.refuse(url, asked, `${host} refused the read (it answered ${res.status})`, 'address');
         }
         if (res.status === 429) {
@@ -651,6 +659,46 @@ function readRequest(body: unknown): ReadRequest | string {
 async function discard(res: Response): Promise<void> {
   await res.body?.cancel().catch(() => {});
 }
+
+/** The start of a body as text, at most limit bytes of it; the rest is not read. A body that breaks off counts as far as it came. */
+async function readHead(res: Response, limit: number): Promise<string> {
+  if (!res.body) return '';
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder('utf-8');
+  let text = '';
+  let bytes = 0;
+  try {
+    while (bytes < limit) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const part = value.subarray(0, limit - bytes);
+      bytes += part.byteLength;
+      text += decoder.decode(part, { stream: true });
+    }
+  } catch {
+    // Read as far as it came.
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  return text + decoder.decode();
+}
+
+/**
+ * The marks of the pages bot defences answer a refused reader with: Cloudflare's block pages (error 1020 and its
+ * kin, which carry its error-code span and Ray ID), Akamai's "Access Denied" with its reference number, Imperva's
+ * incident id, DataDome's and HUMAN's captcha pages, AWS WAF's page through CloudFront, and Sucuri's firewall page.
+ * A site's own 403 carries none of them. Every repeat is bounded: the page is the source's text.
+ */
+const BLOCK_PAGES: readonly RegExp[] = [
+  /Sorry, you have been blocked|Attention Required! \| Cloudflare|\bcf-error-code\b|Cloudflare Ray ID/i,
+  /Access Denied[\s\S]{0,2000}Reference #\s{0,4}\d/i,
+  /Incapsula incident ID|_Incapsula_Resource/i,
+  /captcha-delivery\.com/i,
+  /px-captcha|perimeterx\.net/i,
+  /Request blocked\.[\s\S]{0,2000}Generated by cloudfront/i,
+  /Sucuri WebSite Firewall/i,
+];
+const blockPage = (head: string): boolean => BLOCK_PAGES.some((mark) => mark.test(head));
 
 /** The body as text, read as a stream and stopped past the limit. A NUL in its first KiB says it is not text. */
 async function readBody(res: Response, limit: number): Promise<string | 'too-big' | 'binary'> {
