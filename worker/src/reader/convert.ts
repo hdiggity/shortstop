@@ -78,8 +78,8 @@ function readTag(input: string, lt: number): Tag | null {
   return { close, name, attrs, selfClosing: attrs.trimEnd().endsWith('/'), end: i + 1 };
 }
 
-/** A tag's attributes, names as written, values with entities decoded. The first of a repeated name wins. */
-function parseAttrs(s: string): Record<string, string> {
+/** A tag's attributes, names as written, values with entities decoded (or as written). The first of a repeated name wins. */
+function parseAttrs(s: string, decode = true): Record<string, string> {
   const out: Record<string, string> = {};
   const n = s.length;
   let i = 0;
@@ -105,7 +105,7 @@ function parseAttrs(s: string): Record<string, string> {
         value = s.slice(start, i);
       }
     }
-    if (name && !Object.hasOwn(out, name)) define(out, name, decodeEntities(value));
+    if (name && !Object.hasOwn(out, name)) define(out, name, decode ? decodeEntities(value) : value);
   }
   return out;
 }
@@ -147,16 +147,33 @@ const BLOCK = new Set(['address', 'article', 'aside', 'blockquote', 'body', 'br'
 // Formatting inside a word. Every other tag becomes a space, so cells and spans never run together.
 const INLINE = new Set(['b', 'i', 'em', 'strong', 'u', 'mark', 'wbr']);
 
+/** The longest description line kept, in characters. */
+const ABOUT_MAX = 300;
+
+/** Text from inside a tag, cleaned as the title is: tags out, entities decoded, whitespace collapsed. */
+const tagText = (raw: string): string => collapse(decodeEntities(stripTags(raw)));
+
 /**
  * A page as its words: script, style and the like dropped; block tags to line breaks; a table row to one line,
  * cells joined with ' | '; an image's alt text kept; entities decoded; whitespace collapsed, as a browser does,
- * except inside pre. The title first.
+ * except inside pre. The title first, then the page's og:description, else its description meta, which some
+ * sources fill with the answer itself (at most 300 characters).
  */
 function htmlText(src: string): string {
   const input = src.replaceAll(CELL, '');
   const n = input.length;
   const out: string[] = [];
   let title = '';
+  const about = { og: '', description: '' };
+  const meta = (attrs: Record<string, string>): void => {
+    const named = new Map<string, string>(); // attribute names are case-insensitive; the first of each wins
+    for (const [key, value] of Object.entries(attrs)) if (!named.has(key.toLowerCase())) named.set(key.toLowerCase(), value);
+    const content = named.get('content');
+    if (content === undefined) return;
+    const kinds = [named.get('property'), named.get('name')].map((v) => decodeEntities(v ?? '').trim().toLowerCase());
+    if (kinds.includes('og:description') && !about.og) about.og = tagText(content);
+    if (kinds.includes('description') && !about.description) about.description = tagText(content);
+  };
   let pre = 0;
   const text = (raw: string): void => {
     const decoded = decodeEntities(raw).replaceAll(CELL, '');
@@ -206,7 +223,10 @@ function htmlText(src: string): string {
     if (name === 'td' || name === 'th') out.push(tag.close ? ' ' : CELL);
     else if (BLOCK.has(name)) out.push('\n');
     else if (name === 'img') out.push(` ${parseAttrs(tag.attrs).alt ?? ''} `);
-    else if (!INLINE.has(name)) out.push(' ');
+    else if (name === 'meta') {
+      if (!tag.close) meta(parseAttrs(tag.attrs, false));
+      out.push(' ');
+    } else if (!INLINE.has(name)) out.push(' ');
   }
   const lines: string[] = [];
   for (const raw of out.join('').split('\n')) {
@@ -214,6 +234,10 @@ function htmlText(src: string): string {
     if (line) lines.push(line);
   }
   if (title && lines[0] !== title) lines.unshift(title);
+  const said = about.og || about.description;
+  const line = [...said].length > ABOUT_MAX ? `${[...said].slice(0, ABOUT_MAX - 1).join('').trimEnd()}…` : said;
+  const at = title ? 1 : 0;
+  if (line && line !== title && lines[at] !== line) lines.splice(at, 0, line);
   return lines.join('\n');
 }
 

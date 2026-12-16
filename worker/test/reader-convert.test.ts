@@ -51,6 +51,29 @@ test('a web page: its title first, its words, a table row to a line, nothing fro
   }
 });
 
+test('a page\'s og:description, else its description meta, is the line after the title, cleaned like it', () => {
+  const head = (meta: string): string =>
+    `<html><head><title>Home runs | Example Stats</title>${meta}</head><body><h1>Home runs</h1><p>Search again</p></body></html>`;
+  const og = '<meta property="og:description" content="Example Player hit 12 home runs in 2026.">';
+  const plainMeta = '<meta name="description" content="A plain &amp;   spaced\n description">';
+  // The answer a source puts only in its og:description reaches the reader, after the title and before the page.
+  assert.equal(convert(head(og), 'html').text, 'Home runs | Example Stats\nExample Player hit 12 home runs in 2026.\nHome runs\nSearch again');
+  // og:description wins over the description meta, whichever comes first; with no og:description, the meta.
+  assert.equal(convert(head(plainMeta + og), 'html').text.split('\n')[1], 'Example Player hit 12 home runs in 2026.');
+  assert.equal(convert(head(plainMeta), 'html').text.split('\n')[1], 'A plain & spaced description');
+  // Names and kinds in any case; entities decoded after tags are taken out, as the title's are.
+  assert.equal(convert(head('<META Property="OG:Description" CONTENT="3 &lt; 4 <b>and</b> 5 &gt; 2">'), 'html').text.split('\n')[1], '3 < 4 and 5 > 2');
+  // At most 300 characters; no line when it only repeats the title or holds nothing; a page with no title starts with it.
+  const long = convert(head(`<meta name="description" content="${'word '.repeat(100)}">`), 'html').text.split('\n')[1];
+  assert.equal([...long].length, 300);
+  assert.ok(long.endsWith('…') && long.startsWith('word word'));
+  assert.equal(convert(head('<meta name="description" content="Home runs | Example Stats">'), 'html').text, 'Home runs | Example Stats\nHome runs\nSearch again');
+  assert.equal(convert(head('<meta name="description" content="  ">'), 'html').text, 'Home runs | Example Stats\nHome runs\nSearch again');
+  assert.equal(convert('<meta name="description" content="Only this."><p>Body</p>', 'html').text, 'Only this.\nBody');
+  // A page with neither converts exactly as before (the fixture page above holds only a charset meta).
+  assert.equal(convert(head('<meta charset="utf-8"><meta name="viewport" content="width=device-width">'), 'html').text, 'Home runs | Example Stats\nHome runs\nSearch again');
+});
+
 test('a page\'s own text never makes a table cell', () => {
   const marker = '';
   assert.equal(convert(`<p>a${marker}b &#xE000; c</p>`, 'html').text, 'ab c');

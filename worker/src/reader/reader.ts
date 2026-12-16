@@ -637,7 +637,7 @@ const seconds = (ms: number): number => Math.max(1, Math.ceil(ms / 1000));
 const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
 
 /** The request body as a ReadRequest, or what is wrong with it. */
-function readRequest(body: unknown): ReadRequest | string {
+export function readRequest(body: unknown): ReadRequest | string {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return 'not an object';
   const b = body as Record<string, unknown>;
   const count = (v: unknown): v is number | null => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);

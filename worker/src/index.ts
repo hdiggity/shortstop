@@ -48,6 +48,7 @@ const STATUS: Record<ErrorCode, number> = {
   refused: 403,
   'source-down': 502,
   busy: 503,
+  'sign-in': 401,
 };
 
 /** What a request's log line holds: the route's pattern, never the path or query a client sent. */

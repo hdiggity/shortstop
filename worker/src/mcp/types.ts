@@ -18,14 +18,15 @@ export const VIEW_META_KEY = 'shortstop/view';
 export const MCP_URL = 'https://shortstop.sh/mcp';
 
 export type JsonSchema = { [key: string]: unknown };
-export type ErrorCode = 'bad-argument' | 'no-match' | 'not-covered' | 'source-down' | 'busy' | 'refused';
+// 'sign-in': the tool needs a connected Shortstop profile (the four profile tools).
+export type ErrorCode = 'bad-argument' | 'no-match' | 'not-covered' | 'source-down' | 'busy' | 'refused' | 'sign-in';
 export interface SourceCite { id: string; name: string; url: string; tier?: string; read_at?: string }
 export interface AnswerLag { basis: 'event-wall' | 'source-stamp' | 'none' | 'cache'; seconds: number | null }
 export interface Next { after_s?: number; tool?: string; arguments?: Record<string, unknown>; why: string }
 // The contract's own fields. Kept apart from the open Answer type because Omit<> over a type with a string index
 // signature keeps only the index signature, which would let a result miss as_of or sources and still compile.
 export interface AnswerCore {
-  type: 'feed' | 'slate' | 'plays' | 'drawing' | 'sources' | 'read' | 'handoff' | 'error';
+  type: 'feed' | 'slate' | 'plays' | 'drawing' | 'sources' | 'read' | 'handoff' | 'error' | 'odds' | 'profile';
   answer: string;               // always equal to content[0].text
   as_of: string;
   stale: boolean;
@@ -42,10 +43,16 @@ export interface ToolResult {
   isError?: true;
   _meta?: Record<string, unknown>;
 }
+// A tool that reads, and one that changes only the caller's own profile (the three profile writes).
+export interface ReadAnnotations { title: string; readOnlyHint: true; destructiveHint: false; idempotentHint: true; openWorldHint: boolean }
+export interface WriteAnnotations { title: string; readOnlyHint: false; destructiveHint: true; idempotentHint: boolean; openWorldHint: false }
+// How a tool may be called: with no sign-in, or with a token for the profile scope.
+export type SecurityScheme = { type: 'noauth' } | { type: 'oauth2'; scopes: string[] };
 export interface ToolDef {
   name: string; title: string; description: string;
   inputSchema: JsonSchema; outputSchema: JsonSchema;
-  annotations: { title: string; readOnlyHint: true; destructiveHint: false; idempotentHint: true; openWorldHint: boolean };
+  annotations: ReadAnnotations | WriteAnnotations;
+  securitySchemes?: readonly SecurityScheme[];   // tools mirror it in _meta.securitySchemes
   _meta?: Record<string, unknown>;
 }
 export interface ToolContext {

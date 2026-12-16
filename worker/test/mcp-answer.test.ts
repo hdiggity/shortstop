@@ -14,7 +14,7 @@ import { clean } from '../src/text.ts';
 import { assertSchema, conforms, dialectErrors, schemaErrors } from './schema-check.ts';
 
 const NOW = Date.parse('2026-12-15T01:02:03.000Z');
-const CODES: ErrorCode[] = ['bad-argument', 'no-match', 'not-covered', 'source-down', 'busy', 'refused'];
+const CODES: ErrorCode[] = ['bad-argument', 'no-match', 'not-covered', 'source-down', 'busy', 'refused', 'sign-in'];
 
 // list_games's own output properties (PLAN A3): nested objects, a union with null, required item fields.
 const SLATE_EXTRA: Record<string, JsonSchema> = {
@@ -335,7 +335,7 @@ test('schema-check: rejects a missing required field, a wrong type and what JSON
   assert.deepEqual(schemaErrors({ ...good, stale: 'no' }, ANSWER_SCHEMA), ['$.stale: expected boolean, got string']);
   assert.deepEqual(schemaErrors({ ...good, next: { after_s: 1.5, why: 'x' } }, ANSWER_SCHEMA), ['$.next.after_s: expected integer, got number']);
   assert.deepEqual(schemaErrors({ ...good, next: { after_s: NaN, why: 'x' } }, ANSWER_SCHEMA), ['$.next.after_s: expected integer, got null']);
-  assert.deepEqual(schemaErrors({ ...good, type: 'scores' }, ANSWER_SCHEMA), ['$.type: "scores" is not one of ["feed","slate","plays","drawing","sources","read","handoff","error"]']);
+  assert.deepEqual(schemaErrors({ ...good, type: 'scores' }, ANSWER_SCHEMA), ['$.type: "scores" is not one of ["feed","slate","plays","drawing","sources","read","handoff","error","odds","profile"]']);
   assert.deepEqual(schemaErrors({ ...good, games: [{ key: 'k', league: 'NHL', phase: 'live', start: 's', home: {}, away: 'BOS' }] }, DEMO.outputSchema), ['$.games[0].away: expected object, got string']);
   assert.deepEqual(schemaErrors({ ...good, sources: [{ id: 'x', name: 'X' }] }, ANSWER_SCHEMA), ['$.sources[0]: missing required "url"']);
   assert.deepEqual(schemaErrors(undefined, ANSWER_SCHEMA), ['$: no value']);

@@ -3,7 +3,7 @@
 // cleaned before a model reads it. Pure functions: the clock is passed in, and nothing here reads a source.
 
 import { clean } from '../text.ts';
-import type { Answer, AnswerCore, ErrorCode, JsonSchema, ToolDef, ToolResult } from './types.ts';
+import type { Answer, AnswerCore, ErrorCode, JsonSchema, ReadAnnotations, ToolDef, ToolResult, WriteAnnotations } from './types.ts';
 
 /** Frozen all the way down, so no tool can change the contract by accident. */
 function frozen<T>(value: T): T {
@@ -20,7 +20,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 export const ANSWER_SCHEMA: JsonSchema = frozen({
   type: 'object',
   properties: {
-    type: { type: 'string', enum: ['feed', 'slate', 'plays', 'drawing', 'sources', 'read', 'handoff', 'error'] },
+    type: { type: 'string', enum: ['feed', 'slate', 'plays', 'drawing', 'sources', 'read', 'handoff', 'error', 'odds', 'profile'] },
     answer: { type: 'string', description: 'The quotable answer: the same text as content[0].text, source and time included.' },
     as_of: { type: 'string', description: 'ISO 8601 UTC time the answer was true: when the source was read.' },
     stale: { type: 'boolean' },
@@ -28,7 +28,7 @@ export const ANSWER_SCHEMA: JsonSchema = frozen({
     sources: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, name: { type: 'string' }, url: { type: 'string' }, tier: { type: 'string' }, read_at: { type: 'string' } }, required: ['id', 'name', 'url'] } },
     conflicts: { type: 'array', items: { type: 'string' } },
     next: { type: 'object', properties: { after_s: { type: 'integer' }, tool: { type: 'string' }, arguments: { type: 'object' }, why: { type: 'string' } }, required: ['why'] },
-    error: { type: 'object', properties: { code: { type: 'string', enum: ['bad-argument', 'no-match', 'not-covered', 'source-down', 'busy', 'refused'] }, message: { type: 'string' }, retry_after_s: { type: 'integer' } }, required: ['code', 'message'] },
+    error: { type: 'object', properties: { code: { type: 'string', enum: ['bad-argument', 'no-match', 'not-covered', 'source-down', 'busy', 'refused', 'sign-in'] }, message: { type: 'string' }, retry_after_s: { type: 'integer' } }, required: ['code', 'message'] },
   },
   required: ['type', 'answer', 'as_of', 'stale', 'sources'],
 });
@@ -47,8 +47,13 @@ export function outputSchema(extra: Record<string, JsonSchema>): JsonSchema {
 }
 
 /** Every tool reads and changes nothing; only find_sports_sources stays inside Shortstop (openWorld false). */
-export function annotations(title: string, openWorld = true): ToolDef['annotations'] {
+export function annotations(title: string, openWorld = true): ReadAnnotations {
   return { title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: openWorld };
+}
+
+/** A profile tool that changes what the caller's own profile holds, and nothing outside Shortstop. */
+export function writeAnnotations(title: string, idempotent: boolean): WriteAnnotations {
+  return { title, readOnlyHint: false, destructiveHint: true, idempotentHint: idempotent, openWorldHint: false };
 }
 
 /** An ISO time in whole seconds, the one form every answer gives: '2026-12-16T00:41:07Z'. Anything else as it came. */
@@ -74,6 +79,7 @@ const WHY: Record<ErrorCode, string> = {
   'source-down': 'the source did not answer',
   busy: 'try again after the wait',
   refused: 'what is allowed instead',
+  'sign-in': 'connect a Shortstop profile',
 };
 const CALL = /^([a-z][a-z0-9_]{0,63}) (\{[\s\S]*\})$/;
 const PLACEHOLDER = /^<[^<>]*>$/;

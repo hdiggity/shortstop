@@ -49,7 +49,7 @@ export function clean(value: unknown, max: number): string {
  * apps that render `$...$` as TeX turn two dollar amounts in one play into a formula). clean() already made
  * every backtick a quote.
  */
-function md(text: string): string {
+export function md(text: string): string {
   return text
     .replace(/[\\*_~[\]|$]/g, '\\$&')
     .replace(/&(?=#?\w+;)/g, '&amp;')
@@ -72,14 +72,14 @@ const WIDE = /[\u1100-\u115F\u2E80-\u303E\u3041-\u33FF\u3400-\u4DBF\u4E00-\u9FFF
  * outside the basic plane count two, so a measured line is never longer than it says, in
  * columns or in UTF-16 units. A combining mark can leave a padded row one column short.
  */
-function width(text: string): number {
+export function width(text: string): number {
   let columns = 0;
   for (const ch of text) columns += ch.length > 1 || WIDE.test(ch) ? 2 : 1;
   return columns;
 }
 
 /** The longest start of `text` that fits in `columns`. */
-function take(text: string, columns: number): string {
+export function take(text: string, columns: number): string {
   let out = '';
   let used = 0;
   for (const ch of text) {
@@ -91,14 +91,14 @@ function take(text: string, columns: number): string {
 }
 
 /** `text` cut to `columns`, ending in "..." when something was cut. */
-const fit = (text: string, columns: number) => (width(text) <= columns ? text : `${take(text, columns - 3).trimEnd()}...`);
+export const fit = (text: string, columns: number) => (width(text) <= columns ? text : `${take(text, columns - 3).trimEnd()}...`);
 
-const padEnd = (text: string, columns: number) => text + ' '.repeat(Math.max(0, columns - width(text)));
-const padStart = (text: string, columns: number) => ' '.repeat(Math.max(0, columns - width(text))) + text;
+export const padEnd = (text: string, columns: number) => text + ' '.repeat(Math.max(0, columns - width(text)));
+export const padStart = (text: string, columns: number) => ' '.repeat(Math.max(0, columns - width(text))) + text;
 const widest = (texts: string[]) => Math.max(0, ...texts.map(width));
 
 /** Lines of at most `columns`, broken at spaces; a word wider than a line is cut. */
-function wrap(text: string, columns: number): string[] {
+export function wrap(text: string, columns: number): string[] {
   const lines: string[] = [];
   let line = '';
   for (const word of text.split(' ')) {
@@ -160,7 +160,7 @@ const PHASES = new Map<string, string>([
 ]);
 
 /** The phase in words that cannot be misread. A quiet source cannot vouch for "live", so a stale state says when that was true. */
-function status(state: GameState): string {
+export function status(state: GameState): string {
   const word = PHASES.get(state.phase) ?? 'STATUS UNKNOWN';
   return state.stale && state.phase !== 'final' && state.phase !== 'postponed' ? `${word} when last read` : word;
 }
@@ -220,7 +220,7 @@ function newestFact(state: GameState): { what: 'play' | 'feed'; at: number; seco
 }
 
 /** When the source was checked and how old its data was then, in sentences. */
-function ageWords(state: GameState): string {
+export function ageWords(state: GameState): string {
   const read = time(state.observed);
   const checked = read === null ? 'Check time not given.' : `Checked ${stamp(read)} UTC.`;
   if (state.lag.basis === 'none') return `${checked} The source gives no time of its own.`;
@@ -235,7 +235,7 @@ function ageWords(state: GameState): string {
  * One time for the one-line render, named for what it is. The date is left off while a game
  * is under way and the source is answering: the line is at its tightest and the day is today.
  */
-function ageBrief(state: GameState): string {
+export function ageBrief(state: GameState): string {
   const fact = newestFact(state);
   const at = fact ? fact.at : time(state.observed);
   if (at === null) return 'check time not given';

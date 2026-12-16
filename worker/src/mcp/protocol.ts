@@ -16,14 +16,14 @@ const CLIENT_CAPABILITIES = 'io.modelcontextprotocol/clientCapabilities';
 const SERVER_INFO = 'io.modelcontextprotocol/serverInfo';
 // The one revision with JSON-RPC batches (added in it, removed in 2025-06-18), and what a client naming no version is read as.
 const BATCH_VERSION = '2025-03-26';
-const MAX_BODY = 65_536;
+export const MAX_BODY = 65_536;
 // A batch's messages run one after another in one Worker request, and a tool call can cost a few subrequests (Free: 50).
 const MAX_BATCH = 10;
 const LIST_TTL_MS = 3_600_000;
 const READ_TTL_MS = 86_400_000; // a resource's URI carries its version
 const BUSY_RETRY_S = 60;
 
-const HOSTS: ReadonlySet<string> = new Set(['shortstop.sh', 'www.shortstop.sh', 'localhost', '127.0.0.1', '[::1]']);
+export const HOSTS: ReadonlySet<string> = new Set(['shortstop.sh', 'www.shortstop.sh', 'localhost', '127.0.0.1', '[::1]']);
 const LOCAL: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
 const MODERN_METHODS: ReadonlySet<string> = new Set([
   'server/discover', 'tools/list', 'tools/call', 'resources/list', 'resources/read', 'resources/templates/list',
@@ -329,7 +329,7 @@ function log(trace: Trace, ms: number): void {
 }
 
 /** The host the request was sent to, without its port, so wrangler dev's localhost:8787 passes. */
-function hostOf(request: Request): string {
+export function hostOf(request: Request): string {
   const raw = request.headers.get('host') ?? new URL(request.url).host;
   return raw.toLowerCase().replace(/:\d*$/, '').replace(/\.$/, '');
 }
@@ -340,7 +340,7 @@ function hostOf(request: Request): string {
  * and DNS rebinding is already stopped by the Host check, since a rebound request carries the attacker's Host. A
  * server on this machine takes only web pages on this machine.
  */
-function originOk(origin: string, host: string): boolean {
+export function originOk(origin: string, host: string): boolean {
   if (!LOCAL.has(host)) return true;
   let url: URL;
   try {
@@ -353,7 +353,7 @@ function originOk(origin: string, host: string): boolean {
 }
 
 /** The body, read no further than max bytes; null when it is longer. */
-async function readCapped(request: Request, max: number): Promise<Uint8Array | null> {
+export async function readCapped(request: Request, max: number): Promise<Uint8Array | null> {
   if (Number(request.headers.get('content-length') ?? '0') > max) return null;
   if (request.body === null) return new Uint8Array(0);
   const reader = request.body.getReader();
