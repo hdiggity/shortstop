@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Standings as a league's XML feed might give them -->
+<!DOCTYPE standings>
+<standings xmlns="https://schema.example/standings" xmlns:x="https://schema.example/x" season="2026-27" updated="2026-12-15T06:00:00Z">
+  <conference name="Eastern &amp; Atlantic">
+    <team id="7" abbrev='BUF'>
+      <name>Buffalo Sabres</name>
+      <points>43</points>
+      <note><![CDATA[Clinched <b>nothing</b> yet & 50 games left]]></note>
+    </team>
+    <team id="10" abbrev="TOR"><name>Toronto Maple Leafs</name><points>39</points></team>
+  </conference>
+  <empty/>
+</standings>

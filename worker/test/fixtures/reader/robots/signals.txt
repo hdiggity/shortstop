@@ -1,0 +1,12 @@
+# A preference written above every group speaks to every reader.
+Content-Signal: search=yes, ai-train=no
+
+User-agent: *
+Allow: /
+Content-Signal: /news/ ai-input=no
+Content-Signal: /stats/ ai-input=yes, search=no
+Content-Usage: /archive/ bots=n
+Content-Usage: /video/ train-ai=n
+# Two lines as long as each other: the no wins.
+Content-Signal: /tie/ ai-input=no
+Content-Signal: /tie/ ai-input=yes

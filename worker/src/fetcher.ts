@@ -5,6 +5,7 @@
 import { NotFound, SourceDown } from './model.ts';
 import { RobotsBook, headerRefuses, makeRobotsReader } from './robots.ts';
 import type { Fetched, Fetcher } from './model.ts';
+import type { Sign } from './sign.ts';
 
 export const USER_AGENT = 'ShortstopBot/0.1 (+https://shortstop.sh/bot)';
 
@@ -33,11 +34,18 @@ export interface FetcherOptions {
    * real host rule; off when a test swaps the rule for a local server, unless it hands in a book.
    */
   robots?: RobotsBook | null;
+  /**
+   * Signs a request (Web Bot Auth, sign.ts): the headers for one address, asked for again on every hop, so a
+   * redirect to another host is signed for that host. A signer that fails stops the read. robots.txt reads
+   * are not signed. None: nothing is signed.
+   */
+  sign?: Sign;
 }
 
 export function makeFetcher(hosts: string[], options: FetcherOptions = {}): Fetcher {
   const allow = options.allow ?? allowHosts(hosts);
   const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
+  const sign = options.sign;
   const robots =
     options.robots !== undefined ? options.robots : options.allow ? null : new RobotsBook(makeRobotsReader(allow, USER_AGENT, timeoutMs));
 
@@ -51,12 +59,9 @@ export function makeFetcher(hosts: string[], options: FetcherOptions = {}): Fetc
       const host = url.hostname;
       const verdict = robots ? await robots.check(url) : null;
       if (verdict && !verdict.allowed) throw new SourceDown(`${host}: ${verdict.reason}`);
+      const headers = await requestHeaders(url, sign);
       try {
-        const res = await fetch(url, {
-          redirect: 'manual',
-          signal,
-          headers: { 'user-agent': USER_AGENT, accept: 'application/json' },
-        });
+        const res = await fetch(url, { redirect: 'manual', signal, headers });
 
         if (REDIRECTS.has(res.status)) {
           await discard(res);
@@ -97,6 +102,21 @@ export function makeFetcher(hosts: string[], options: FetcherOptions = {}): Fetc
       }
     }
   };
+}
+
+/** The user agent, what is asked for, and a signature for this address when there is a signer. */
+async function requestHeaders(url: URL, sign: Sign | undefined): Promise<Headers> {
+  let headers: Headers;
+  try {
+    headers = new Headers(sign ? await sign(url) : undefined);
+  } catch {
+    // Why it failed stays out of the message, as with every other failure here.
+    throw new SourceDown(`${url.hostname}: request not signed`);
+  }
+  // Set last: a signature adds headers and never replaces these two.
+  headers.set('user-agent', USER_AGENT);
+  headers.set('accept', 'application/json');
+  return headers;
 }
 
 function parse(address: string, base?: URL): URL | null {

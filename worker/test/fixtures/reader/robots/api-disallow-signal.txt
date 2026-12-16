@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+Content-Signal: ai-input=no

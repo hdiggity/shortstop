@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /api/*/odds
+Allow: /api/v1/odds
+Disallow: /*?session=
+Disallow: /feed.xml$
+Allow: /tie
+Disallow: /tie
+Disallow:

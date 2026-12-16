@@ -1,0 +1,690 @@
+// The Reader: one Durable Object through which every read of a registry source goes, so the rules that keep the
+// reader polite are kept in one place. The Worker has already checked the call against the registry and built
+// the address (rules.ts callUrl and builtUrlOk); this object reads it, or says why not:
+//
+// 1. A host or source that refused a read in the last day is not asked again.
+// 2. A copy younger than its time to live is served, with its age. Copies live in memory only, never in storage.
+// 3. robots.txt for the address's origin, kept as worker/src/robots.ts's RobotsBook keeps it: a day for a file
+//    (or for a 4xx, which means there is none), a minute after a 429 (no file for now), and after a 5xx, no answer
+//    or a redirect off the source's hosts nothing is read for a minute unless an earlier copy is held. A disallowed
+//    path is refused unless the source is a documented API that names its documentation; a usage signal that
+//    refuses AI input, search or bots refuses whatever the basis; outside a Visit-time window the read waits.
+// 4. One read in flight a host, at least a second apart, longer when robots.txt or the registry asks. A wait of
+//    up to five seconds is waited out; a longer one is answered busy, or with the copy held.
+// 5. At most 20 reads a minute and 10,000 a day (from 00:00 UTC) of every host together, robots.txt included.
+// 6. GET with the one honest user agent, an Accept for the format, and a signature on every hop once
+//    BOT_SIGNING_JWK is set (worker/src/sign.ts); no header from the caller; 8 seconds; at most 3 redirects, each
+//    to a host of the source and each checked against its own origin's robots.txt; the body stopped at 2 MiB.
+// 7. 401, 403, 451, a challenge or a sign-in page, or a header that refuses AI use: refused, held a day, never
+//    retried around. 429: the host paused until its Retry-After (at least a minute). 5xx or a timeout: source-down.
+// 8. The body converted here (convert.ts), not in the Worker, then cleaned (mcp/answer.ts cleanBody), picked and
+//    cut. Storage is written only for refusals and robots.txt outcomes, never for a read.
+
+import type { SyncKvStorage } from '@cloudflare/workers-types';
+import { USER_AGENT, allowHosts } from '../fetcher.ts';
+import { cleanBody } from '../mcp/answer.ts';
+import { headerRefuses, inVisit, judge, makeRobotsReader, namesAgent } from '../robots.ts';
+import type { ReadRobots, Visit } from '../robots.ts';
+import { requestSigner } from '../sign.ts';
+import { CONVERT_MAX, FORMATS, convert, outline, pickJson, slice } from './convert.ts';
+import type { BodyFormat } from './convert.ts';
+import { signalsRefuse } from './rules.ts';
+
+export const LIMITS = {
+  perMinute: 20,
+  perDay: 10_000,
+  maxBody: 2_097_152,
+  convertMax: CONVERT_MAX,
+  timeoutMs: 8_000,
+  maxHops: 3,
+  minGapS: 1,
+  waitMaxS: 5,
+  refusalHoldS: 86_400,
+  robotsTtlS: 86_400,
+  robotsRetryS: 60,
+  ttlMinS: 30,
+  ttlMaxS: 3_600,
+  cacheEntries: 200,
+  cacheBytes: 25_165_824,
+} as const;
+
+export interface ReadRequest {
+  sourceId: string;
+  url: string;
+  hosts: string[];
+  basis: string | null;
+  hasDocs: boolean;
+  format: BodyFormat;
+  cadenceS: number | null;
+  crawlDelayS: number | null;
+  pick?: string;
+  offset: number;
+  maxChars: number;
+}
+
+export type ReadReply =
+  | {
+      ok: true;
+      text: string;
+      total: number;
+      offset: number;
+      returned: number;
+      truncated: boolean;
+      nextOffset: number | null;
+      fields: string[];
+      partial: boolean;
+      readAt: string;
+      ageS: number;
+      finalUrl: string;
+      contentType: string;
+    }
+  | { ok: false; code: 'refused' | 'source-down' | 'busy' | 'not-covered'; reason: string; retryAfterS?: number };
+
+type Failure = Extract<ReadReply, { ok: false }>;
+
+export interface ReaderDeps {
+  fetch?: typeof fetch;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  sign?: (url: URL) => Promise<Record<string, string>>;
+}
+
+const DAY_MS = 86_400_000;
+const REDIRECTS = new Set([301, 302, 303, 307, 308]);
+const ACCEPT: Record<BodyFormat, string> = {
+  json: 'application/json, application/geo+json;q=0.9, */*;q=0.1',
+  html: 'text/html, application/xhtml+xml;q=0.9, */*;q=0.1',
+  xml: 'application/xml, text/xml;q=0.9, */*;q=0.1',
+  rss: 'application/rss+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.1',
+  atom: 'application/atom+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.1',
+  csv: 'text/csv, text/plain;q=0.9, */*;q=0.1',
+  text: 'text/plain, */*;q=0.1',
+};
+const BINARY = /^(image|audio|video|font)\/|^application\/(pdf|zip|gzip|x-gzip|octet-stream|x-tar|x-7z-compressed|wasm|msword|vnd\.ms-|vnd\.openxmlformats|x-protobuf|protobuf)/;
+// The last part of a redirect's path that says it is a sign-in page.
+const SIGN_IN = /^(login|log-in|logon|signin|sign-in|sign_in|sso|oauth2?|authorize|auth)(\.\w{1,5})?$/i;
+
+/** A robots.txt outcome, as RobotsBook keeps it: the file's text, '' for none, null when it could not be had. */
+interface RobotsEntry {
+  text: string | null;
+  until: number;
+  why: string;
+}
+
+interface Refusal {
+  until: number;
+  reason: string;
+}
+
+/** A read, converted and kept in memory. */
+export interface Copy {
+  text: string;
+  json: boolean;
+  fields: string[];
+  partial: boolean;
+  readAt: number;
+  expires: number;
+  finalUrl: string;
+  contentType: string;
+}
+
+/** The read copies, least recently used first, held to LIMITS.cacheEntries and LIMITS.cacheBytes of text. */
+export class CopyCache {
+  private readonly copies = new Map<string, Copy>();
+  private size = 0;
+
+  get(key: string): Copy | undefined {
+    const copy = this.copies.get(key);
+    if (copy) {
+      this.copies.delete(key);
+      this.copies.set(key, copy);
+    }
+    return copy;
+  }
+
+  set(key: string, copy: Copy): void {
+    this.drop(key);
+    if (copy.text.length > LIMITS.cacheBytes) return;
+    this.copies.set(key, copy);
+    this.size += copy.text.length;
+    for (const oldest of this.copies.keys()) {
+      if (this.copies.size <= LIMITS.cacheEntries && this.size <= LIMITS.cacheBytes) break;
+      this.drop(oldest);
+    }
+  }
+
+  /** How many copies and how many characters of text are held. */
+  held(): { entries: number; chars: number } {
+    return { entries: this.copies.size, chars: this.size };
+  }
+
+  private drop(key: string): void {
+    const copy = this.copies.get(key);
+    if (!copy) return;
+    this.copies.delete(key);
+    this.size -= copy.text.length;
+  }
+}
+
+/** Reads upstream: a minute's worth in a sliding window, and a day's from 00:00 UTC (the day Cloudflare counts). */
+export class Budget {
+  private readonly perMinute: number;
+  private readonly perDay: number;
+  private recent: number[] = [];
+  private day = -1;
+  private today = 0;
+
+  constructor(perMinute: number = LIMITS.perMinute, perDay: number = LIMITS.perDay) {
+    this.perMinute = perMinute;
+    this.perDay = perDay;
+  }
+
+  /** Whether a read may go now, without counting it. */
+  check(now: number): { ok: true } | Failure {
+    const day = Math.floor(now / DAY_MS);
+    if (day !== this.day) {
+      this.day = day;
+      this.today = 0;
+    }
+    this.recent = this.recent.filter((at) => at > now - 60_000);
+    if (this.today >= this.perDay) {
+      return { ok: false, code: 'busy', reason: `the reader's ${this.perDay} reads for today are spent`, retryAfterS: seconds((day + 1) * DAY_MS - now) };
+    }
+    if (this.recent.length >= this.perMinute) {
+      return { ok: false, code: 'busy', reason: `the reader's ${this.perMinute} reads a minute are spent`, retryAfterS: seconds((this.recent[0] ?? now) + 60_000 - now) };
+    }
+    return { ok: true };
+  }
+
+  /** Counts a read when one may go now. */
+  take(now: number): { ok: true } | Failure {
+    const may = this.check(now);
+    if (may.ok) {
+      this.recent.push(now);
+      this.today += 1;
+    }
+    return may;
+  }
+}
+
+interface HostPace {
+  /** Earliest time the next read may start. */
+  nextAt: number;
+  /** Settles when the latest read given a turn has finished. */
+  tail: Promise<void>;
+  pausedUntil: number;
+  pauseWhy: string;
+}
+
+/** Fetched, then converted: the copy, or why there is none. */
+type Load = { copy: Copy } | Failure;
+
+// A plain class with a fetch method, like Room and Board, so node tests can run it.
+export class Reader {
+  private readonly store: SyncKvStorage;
+  private readonly fetchFn: typeof fetch;
+  private readonly now: () => number;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly sign: ((url: URL) => Promise<Record<string, string>>) | undefined;
+  private readonly cache = new CopyCache();
+  private readonly budget = new Budget();
+  private readonly robots = new Map<string, RobotsEntry>();
+  private readonly robotsPending = new Map<string, Promise<RobotsEntry | Failure>>();
+  private readonly refusals = new Map<string, Refusal>();
+  private readonly hosts = new Map<string, HostPace>();
+  private readonly loading = new Map<string, Promise<Load>>();
+
+  constructor(
+    ctx: { storage: { kv: SyncKvStorage } },
+    env?: { BOT_SIGNING_JWK?: string },
+    deps: ReaderDeps = {},
+  ) {
+    this.store = ctx.storage.kv;
+    this.fetchFn = deps.fetch ?? ((input, init) => fetch(input, init));
+    this.now = deps.now ?? Date.now;
+    this.sleep = deps.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
+    this.sign = deps.sign ?? requestSigner(env?.BOT_SIGNING_JWK);
+  }
+
+  async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname !== '/read') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read only' }, 404);
+    if (request.method !== 'POST') return answer({ ok: false, code: 'refused', reason: 'the reader answers POST /read only' }, 405);
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return answer({ ok: false, code: 'refused', reason: 'the read was not asked for as JSON' }, 400);
+    }
+    const asked = readRequest(body);
+    if (typeof asked === 'string') return answer({ ok: false, code: 'refused', reason: `the read was asked for wrongly: ${asked}` }, 400);
+    try {
+      return answer(await this.read(asked));
+    } catch (err) {
+      // The cause stays out of the answer and the log: it may hold a source's words.
+      console.error(`reader: ${err instanceof Error ? err.name : 'error'} on a read`);
+      return answer({ ok: false, code: 'source-down', reason: 'the reader failed on this read' });
+    }
+  }
+
+  private async read(asked: ReadRequest): Promise<ReadReply> {
+    let target: URL;
+    try {
+      target = new URL(asked.url);
+    } catch {
+      return refused('that is not an address');
+    }
+    if (target.protocol === 'wss:') return { ok: false, code: 'not-covered', reason: 'a stream is not read here' };
+    if (!allowHosts(asked.hosts)(target)) return refused(`${target.hostname || 'that address'} is not one of this source's hosts`);
+
+    // 1. Refusal memory.
+    const held = this.refusal(`host:${target.hostname}`) ?? this.refusal(`source:${asked.sourceId}`);
+    if (held) return refused(held.reason);
+
+    // 2. A copy young enough.
+    const key = target.href;
+    const copy = this.cache.get(key);
+    if (copy && this.now() < copy.expires) return this.reply(copy, asked);
+
+    // 3 to 8, shared by every caller asking for the same address at once.
+    let pending = this.loading.get(key);
+    if (!pending) {
+      pending = this.load(target, asked).finally(() => this.loading.delete(key));
+      this.loading.set(key, pending);
+    }
+    const got = await pending;
+    if ('copy' in got) return this.reply(got.copy, asked);
+    // Busy: the copy held, however old, with its age; it never stands in for a refusal or a failure.
+    if (got.code === 'busy' && copy) return this.reply(copy, asked);
+    return got;
+  }
+
+  /** Steps 3 to 8 for one address: robots.txt, pace, budget, the read and its redirects, the conversion. */
+  private async load(first: URL, asked: ReadRequest): Promise<Load> {
+    let url = first;
+    let signal: AbortSignal | null = null;
+    for (let hop = 0; ; hop++) {
+      // A redirect never leads back to a host that refused a read in the last day.
+      const held = hop > 0 ? this.refusal(`host:${url.hostname}`) : null;
+      if (held) return refused(held.reason);
+      const rules = await this.robotsCheck(url, asked);
+      if ('code' in rules) return rules;
+      const gapS = Math.max(LIMITS.minGapS, rules.delay ?? 0, asked.crawlDelayS ?? 0);
+
+      const room = this.budget.check(this.now());
+      if (!room.ok) return room;
+      const turn = await this.turn(url.hostname, gapS);
+      if (typeof turn !== 'function') return turn;
+      try {
+        const spent = this.budget.take(this.now());
+        if (!spent.ok) return spent;
+        signal ??= AbortSignal.timeout(LIMITS.timeoutMs); // one limit for every hop and the body
+        const host = url.hostname;
+        const signed = this.sign ? await this.sign(url) : {};
+        let res: Response;
+        try {
+          res = await this.fetchFn(url, {
+            method: 'GET',
+            redirect: 'manual',
+            signal,
+            headers: { ...signed, accept: ACCEPT[asked.format], 'user-agent': USER_AGENT },
+          });
+        } catch (err) {
+          const late = signal.aborted || (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError'));
+          return { ok: false, code: 'source-down', reason: `${host} ${late ? 'did not answer in time' : 'did not answer'}` };
+        }
+
+        const usage = headerRefuses(res.headers);
+        if (usage) {
+          await discard(res);
+          return this.refuse(url, asked, `${host}: ${usage}`);
+        }
+        if (res.status === 401 || res.status === 403 || res.status === 451 || res.headers.has('cf-mitigated')) {
+          await discard(res);
+          const why = res.headers.has('cf-mitigated') ? 'answered with a challenge' : `refused the read (it answered ${res.status})`;
+          return this.refuse(url, asked, `${host} ${why}`);
+        }
+        if (res.status === 429) {
+          await discard(res);
+          const waitS = Math.min(LIMITS.refusalHoldS, Math.max(60, retryAfter(res.headers.get('retry-after'), this.now()) ?? 0));
+          const pace = this.pace(host);
+          pace.pausedUntil = this.now() + waitS * 1000;
+          pace.pauseWhy = `${host} asked the reader to slow down`;
+          return { ok: false, code: 'busy', reason: pace.pauseWhy, retryAfterS: waitS };
+        }
+        if (REDIRECTS.has(res.status)) {
+          await discard(res);
+          const location = res.headers.get('location');
+          let next: URL | null = null;
+          try {
+            next = location ? new URL(location, url) : null;
+          } catch {
+            next = null;
+          }
+          if (!next) return { ok: false, code: 'source-down', reason: `${host} redirected to no address` };
+          const last = next.pathname.split('/').filter(Boolean).pop() ?? '';
+          if (SIGN_IN.test(last)) return this.refuse(url, asked, `${host} sent the read to a sign-in page`);
+          if (!allowHosts(asked.hosts)(next)) return refused(`${host} redirected to ${next.hostname}, which is not one of this source's hosts`);
+          if (hop >= LIMITS.maxHops) return refused(`${host} redirected more than ${LIMITS.maxHops} times`);
+          url = next;
+          continue;
+        }
+        if (res.status < 200 || res.status > 299) {
+          await discard(res);
+          return { ok: false, code: 'source-down', reason: `${host} answered ${res.status}` };
+        }
+
+        const contentType = (res.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
+        if (BINARY.test(contentType)) {
+          await discard(res);
+          return { ok: false, code: 'source-down', reason: `${host} answered with ${contentType}, which is not text` };
+        }
+        const body = await readBody(res, LIMITS.maxBody);
+        if (body === 'too-big') return { ok: false, code: 'source-down', reason: `${host}'s answer is over 2 MiB` };
+        if (body === 'binary') return { ok: false, code: 'source-down', reason: `${host} answered with something that is not text` };
+        if (signInPage(body, asked.format)) return this.refuse(url, asked, `${host} answered with a sign-in page`);
+
+        const converted = convert(body, asked.format);
+        if (asked.format === 'json' && converted.json === undefined) {
+          return { ok: false, code: 'source-down', reason: `${host} answered with something that is not JSON` };
+        }
+        const now = this.now();
+        const ttlS = clamp(
+          Math.max(LIMITS.ttlMinS, asked.cadenceS ?? 0, maxAge(res.headers.get('cache-control')) ?? 0, rules.delay ?? 0, asked.crawlDelayS ?? 0),
+          LIMITS.ttlMinS,
+          LIMITS.ttlMaxS,
+        );
+        const copy: Copy = {
+          text: converted.text,
+          json: converted.json !== undefined,
+          fields: converted.json === undefined ? [] : outline(converted.json),
+          partial: converted.partial,
+          readAt: now,
+          expires: now + ttlS * 1000,
+          finalUrl: url.href,
+          contentType,
+        };
+        this.cache.set(first.href, copy);
+        return { copy };
+      } finally {
+        turn();
+      }
+    }
+  }
+
+  /** The answer from a copy: picked, cleaned and cut for this caller. */
+  private reply(copy: Copy, asked: ReadRequest): ReadReply {
+    let text = copy.text;
+    if (asked.pick && copy.json) text = JSON.stringify(pickJson(JSON.parse(copy.text), asked.pick)) ?? '';
+    const part = slice(cleanBody(text), asked.offset, asked.maxChars);
+    return {
+      ok: true,
+      text: part.text,
+      total: part.total,
+      offset: part.offset,
+      returned: part.returned,
+      truncated: part.truncated,
+      nextOffset: part.nextOffset,
+      fields: copy.fields,
+      partial: copy.partial,
+      readAt: new Date(copy.readAt).toISOString().replace(/\.\d{3}Z$/, 'Z'),
+      ageS: Math.max(0, Math.floor((this.now() - copy.readAt) / 1000)),
+      finalUrl: copy.finalUrl,
+      contentType: copy.contentType,
+    };
+  }
+
+  // ---- step 3: robots.txt ----
+
+  /** What robots.txt lets this read do: its delay, or why the read does not go. */
+  private async robotsCheck(url: URL, asked: ReadRequest): Promise<{ delay: number | null } | Failure> {
+    const host = url.hostname;
+    const entry = await this.robotsFile(url.origin, asked.hosts);
+    if ('code' in entry) return entry;
+    if (entry.text === null) {
+      return { ok: false, code: 'source-down', reason: `${host}: ${entry.why}, so nothing is read there yet`, retryAfterS: seconds(entry.until - this.now()) };
+    }
+    const path = url.pathname + url.search;
+    const verdict = judge(entry.text, path);
+    if (!verdict.allowed) {
+      const no = signalsRefuse(entry.text, path);
+      if (no) return refused(`${host}: robots.txt says no to ${no}`);
+      // A documented API's own documentation invites programs; a robots.txt written for every crawler does not speak
+      // to it. A group that names this reader does, documented API or not.
+      if (!(asked.basis === 'documented-api' && asked.hasDocs && !namesAgent(entry.text))) return refused(`${host}: ${verdict.reason}`);
+    }
+    if (verdict.visit && !inVisit(verdict.visit, this.now())) {
+      return { ok: false, code: 'busy', reason: `${host}: robots.txt allows visits only ${verdict.visit.text} UTC`, retryAfterS: untilVisit(verdict.visit, this.now()) };
+    }
+    return { delay: verdict.delay };
+  }
+
+  private async robotsFile(origin: string, hosts: string[]): Promise<RobotsEntry | Failure> {
+    let have = this.robots.get(origin);
+    if (!have) {
+      have = this.store.get<RobotsEntry>(`robots:${origin}`);
+      if (have) this.robots.set(origin, have);
+    }
+    if (have && this.now() < have.until) return have;
+    let waiting = this.robotsPending.get(origin);
+    if (!waiting) {
+      const spent = this.budget.take(this.now());
+      if (!spent.ok) return spent;
+      const read = makeRobotsReader(allowHosts(hosts), USER_AGENT, LIMITS.timeoutMs);
+      waiting = this.robotsRefresh(origin, have, read).finally(() => this.robotsPending.delete(origin));
+      this.robotsPending.set(origin, waiting);
+    }
+    return waiting;
+  }
+
+  /** RobotsBook's rules for one answer (worker/src/robots.ts), the outcome written to storage. */
+  private async robotsRefresh(origin: string, have: RobotsEntry | undefined, read: ReadRobots): Promise<RobotsEntry> {
+    let got: Awaited<ReturnType<ReadRobots>>;
+    try {
+      got = await read(`${origin}/robots.txt`);
+    } catch {
+      got = null;
+    }
+    const at = this.now();
+    const earlier = have && have.text !== null ? have.text : null;
+    let entry: RobotsEntry;
+    if (got && got.status >= 200 && got.status < 300) {
+      entry = { text: hasDirectives(got.text) ? got.text : '', until: at + LIMITS.robotsTtlS * 1000, why: '' };
+    } else if (got && got.status === 429) {
+      entry = { text: earlier ?? '', until: at + LIMITS.robotsRetryS * 1000, why: '' };
+    } else if (got && got.status >= 400 && got.status < 500) {
+      entry = { text: '', until: at + LIMITS.robotsTtlS * 1000, why: '' };
+    } else {
+      const why = got ? `robots.txt could not be read (it answered ${got.status})` : 'robots.txt could not be read (no answer)';
+      entry = { text: earlier, until: at + LIMITS.robotsRetryS * 1000, why };
+    }
+    this.robots.set(origin, entry);
+    this.store.put(`robots:${origin}`, entry);
+    return entry;
+  }
+
+  // ---- steps 1 and 7: refusals ----
+
+  private refusal(key: string): Refusal | null {
+    let held = this.refusals.get(key);
+    if (!held) {
+      held = this.store.get<Refusal>(`refused:${key}`);
+      if (held) this.refusals.set(key, held);
+    }
+    return held && this.now() < held.until ? held : null;
+  }
+
+  /** A refusal by the source itself: held a day for its host and for the source, and never retried around. */
+  private refuse(url: URL, asked: ReadRequest, reason: string): Failure {
+    const held: Refusal = { until: this.now() + LIMITS.refusalHoldS * 1000, reason: `${reason}; not asked again for a day` };
+    for (const key of [`host:${url.hostname}`, `source:${asked.sourceId}`]) {
+      this.refusals.set(key, held);
+      this.store.put(`refused:${key}`, held);
+    }
+    return refused(held.reason);
+  }
+
+  // ---- step 4: pace ----
+
+  private pace(host: string): HostPace {
+    let pace = this.hosts.get(host);
+    if (!pace) {
+      pace = { nextAt: 0, tail: Promise.resolve(), pausedUntil: 0, pauseWhy: '' };
+      this.hosts.set(host, pace);
+    }
+    return pace;
+  }
+
+  /**
+   * A turn to read a host: after the read before it has finished, and at least gapS after that read began. A
+   * wait over LIMITS.waitMaxS is not waited: the answer is busy, with how long. The turn is a function that
+   * ends it.
+   */
+  private async turn(host: string, gapS: number): Promise<(() => void) | Failure> {
+    const pace = this.pace(host);
+    const now = this.now();
+    if (pace.pausedUntil > now) return { ok: false, code: 'busy', reason: pace.pauseWhy, retryAfterS: seconds(pace.pausedUntil - now) };
+    const start = Math.max(now, pace.nextAt);
+    if (start - now > LIMITS.waitMaxS * 1000) {
+      return { ok: false, code: 'busy', reason: `${host} asks for ${gapS} s between reads`, retryAfterS: seconds(start - now) };
+    }
+    pace.nextAt = start + gapS * 1000;
+    const before = pace.tail;
+    let end = (): void => {};
+    pace.tail = new Promise<void>((done) => {
+      end = done;
+    });
+    await before;
+    const left = start - this.now();
+    if (left > 0) await this.sleep(left);
+    return end;
+  }
+}
+
+// ---- helpers ----
+
+function answer(reply: ReadReply, status = 200): Response {
+  return new Response(JSON.stringify(reply), { status, headers: { 'content-type': 'application/json' } });
+}
+
+function refused(reason: string): Failure {
+  return { ok: false, code: 'refused', reason };
+}
+
+const seconds = (ms: number): number => Math.max(1, Math.ceil(ms / 1000));
+const clamp = (value: number, low: number, high: number): number => Math.min(high, Math.max(low, value));
+
+/** The request body as a ReadRequest, or what is wrong with it. */
+function readRequest(body: unknown): ReadRequest | string {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return 'not an object';
+  const b = body as Record<string, unknown>;
+  const count = (v: unknown): v is number | null => v === null || (typeof v === 'number' && Number.isFinite(v) && v >= 0);
+  if (typeof b.sourceId !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(b.sourceId)) return 'sourceId';
+  if (typeof b.url !== 'string' || b.url.length > 2048) return 'url';
+  if (!Array.isArray(b.hosts) || b.hosts.length > 64 || !b.hosts.every((h) => typeof h === 'string')) return 'hosts';
+  if (b.basis !== null && typeof b.basis !== 'string') return 'basis';
+  if (typeof b.hasDocs !== 'boolean') return 'hasDocs';
+  if (typeof b.format !== 'string' || !(FORMATS as readonly string[]).includes(b.format)) return 'format';
+  if (!count(b.cadenceS) || !count(b.crawlDelayS)) return 'cadenceS or crawlDelayS';
+  if (b.pick !== undefined && (typeof b.pick !== 'string' || b.pick.length > 240)) return 'pick';
+  if (!Number.isInteger(b.offset) || (b.offset as number) < 0) return 'offset';
+  if (!Number.isInteger(b.maxChars) || (b.maxChars as number) < 1 || (b.maxChars as number) > 12_000) return 'maxChars';
+  return {
+    sourceId: b.sourceId,
+    url: b.url,
+    hosts: b.hosts as string[],
+    basis: b.basis as string | null,
+    hasDocs: b.hasDocs,
+    format: b.format as BodyFormat,
+    cadenceS: b.cadenceS,
+    crawlDelayS: b.crawlDelayS,
+    ...(typeof b.pick === 'string' && b.pick.trim() ? { pick: b.pick } : {}),
+    offset: b.offset as number,
+    maxChars: b.maxChars as number,
+  };
+}
+
+/** Lets go of a body nobody will read, so the connection is free again. */
+async function discard(res: Response): Promise<void> {
+  await res.body?.cancel().catch(() => {});
+}
+
+/** The body as text, read as a stream and stopped past the limit. A NUL in its first KiB says it is not text. */
+async function readBody(res: Response, limit: number): Promise<string | 'too-big' | 'binary'> {
+  if (Number(res.headers.get('content-length')) > limit) {
+    await discard(res);
+    return 'too-big';
+  }
+  if (!res.body) return '';
+  const charset = /charset\s*=\s*"?([\w.:-]+)/i.exec(res.headers.get('content-type') ?? '')?.[1];
+  let decoder: TextDecoder;
+  try {
+    decoder = new TextDecoder(charset ?? 'utf-8');
+  } catch {
+    decoder = new TextDecoder('utf-8');
+  }
+  const reader = res.body.getReader();
+  let text = '';
+  let bytes = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (bytes < 1024 && value.subarray(0, 1024 - bytes).includes(0)) {
+      await reader.cancel().catch(() => {});
+      return 'binary';
+    }
+    bytes += value.byteLength;
+    if (bytes > limit) {
+      await reader.cancel().catch(() => {});
+      return 'too-big';
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
+}
+
+/**
+ * A sign-in page where data was expected: a page with a password field, when the endpoint is not a page, or a
+ * page whose title says sign in or log in. Any page may carry a sign-in box in its header, so a page alone is
+ * not enough.
+ */
+function signInPage(body: string, format: BodyFormat): boolean {
+  const head = body.slice(0, 65_536);
+  if (!/<input\b[^>]{0,400}\btype\s*=\s*["']?password/i.test(head)) return false;
+  if (format !== 'html') return /^\s*</.test(head);
+  return /<title\b[^>]{0,200}>[^<]{0,200}\b(sign|log)[\s-]?(in|on)\b/i.test(head);
+}
+
+/** Whether a body is a robots file at all, and not a page a site serves for every address (robots.ts's rule). */
+function hasDirectives(text: string): boolean {
+  return /^\s*(user-agent|allow|disallow|sitemap|content-signal|content-usage)\s*:/im.test(text);
+}
+
+/** Seconds a shared reader may reuse a response: s-maxage when given, else max-age, else null (as fetcher.ts reads it). */
+function maxAge(cacheControl: string | null): number | null {
+  let shared: number | null = null;
+  let own: number | null = null;
+  for (const part of (cacheControl ?? '').toLowerCase().split(',')) {
+    const [name = '', value = ''] = part.split('=');
+    const v = value.trim().replace(/^"|"$/g, '');
+    const s = /^\d{1,9}$/.test(v) ? Number(v) : null;
+    if (name.trim() === 's-maxage') shared = s;
+    if (name.trim() === 'max-age') own = s;
+  }
+  return shared ?? own;
+}
+
+/** Retry-After in seconds from now: a number of seconds or an HTTP date. */
+function retryAfter(value: string | null, now: number): number | null {
+  if (!value) return null;
+  if (/^\s*\d{1,9}\s*$/.test(value)) return Number(value.trim());
+  const at = Date.parse(value);
+  return Number.isFinite(at) ? Math.max(0, Math.ceil((at - now) / 1000)) : null;
+}
+
+/** Seconds from now until a Visit-time window next opens. */
+function untilVisit(visit: Visit, now: number): number {
+  const at = new Date(now);
+  const minute = at.getUTCHours() * 60 + at.getUTCMinutes();
+  const minutes = (visit.from - minute + 1440) % 1440 || 1440;
+  return Math.max(1, minutes * 60 - at.getUTCSeconds());
+}

@@ -143,6 +143,11 @@ function groupsFor(groups: Group[], agent: string): { chosen: Group[]; name: str
   return own.length > 0 ? { chosen: own, name: agent } : { chosen: groups.filter((g) => g.agents.includes('*')), name: '*' };
 }
 
+/** Whether the file has a group of its own for this agent: a refusal there is aimed at it, not at every crawler. */
+export function namesAgent(text: string, agent: string = AGENT): boolean {
+  return parseRobots(text).some((g) => g.agents.includes(agent.toLowerCase()));
+}
+
 function paceOf(chosen: Group[]): { delay: number | null; visit: Visit | null } {
   const pace: Record<string, string> = Object.assign({}, ...chosen.map((g) => g.pace));
   let delay: number | null = null;

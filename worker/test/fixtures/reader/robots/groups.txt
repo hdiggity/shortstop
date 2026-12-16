@@ -1,0 +1,16 @@
+# Two groups: one for every reader, and one that names this reader among others.
+# The group that names it is the only one it follows.
+User-agent: *
+Disallow: /private/
+Disallow: /scores/live
+Allow: /scores/live/public
+Crawl-delay: 2
+
+User-agent: ExampleBot
+User-agent: ShortstopBot
+Disallow: /admin
+Allow: /admin/status$
+Disallow: /*.pdf$
+Crawl-delay: 1.5
+
+Sitemap: https://data.example/sitemap.xml

@@ -7,6 +7,8 @@ import { adapters } from './adapters/index.ts';
 import { makeFetcher } from './fetcher.ts';
 import { CACHE, badDate, busy, findGame, json, notFound, slateDate, slateDateOk, sourceDown } from './http.ts';
 import type { Adapter, Fetcher, GameRef, Phase } from './model.ts';
+import { requestSigner } from './sign.ts';
+import type { Sign } from './sign.ts';
 
 const GAP_MS = 15_000; // an adapter's slate is read at most once in this long
 const MAX_GAP_MS = 60_000; // the longest gap: a slow source's own pace, or the doubling after failed reads
@@ -43,12 +45,15 @@ interface Source {
 // reached by fetch, and it lets this file run under node in tests.
 export class Board {
   private readonly store: SyncKvStorage;
-  private readonly sources: Source[] = Object.values(adapters).map((adapter) => source(adapter));
+  private readonly sources: Source[];
   /** Keys known to be listed. Storage has them all; this saves looking twice. */
   private readonly keys = new Set<string>();
 
-  constructor(ctx: { storage: { kv: SyncKvStorage } }) {
+  // The platform hands a Durable Object the Worker's env as its second argument. Without one nothing is signed.
+  constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string }) {
     this.store = ctx.storage.kv;
+    const sign = requestSigner(env?.BOT_SIGNING_JWK);
+    this.sources = Object.values(adapters).map((adapter) => source(adapter, sign));
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -166,8 +171,8 @@ export class Board {
   }
 }
 
-function source(adapter: Adapter): Source {
-  const inner = makeFetcher(adapter.hosts);
+function source(adapter: Adapter, sign: Sign | undefined): Source {
+  const inner = makeFetcher(adapter.hosts, { sign });
   const from: Source = {
     adapter,
     // The adapter gets the plain fetcher. The board only notes how long the source says an answer is good for.

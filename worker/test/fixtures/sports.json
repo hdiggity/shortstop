@@ -1,0 +1,17 @@
+{
+ "all": { "name": "Every sport", "aliases": ["multi-sport", "sports"] },
+ "soccer": { "name": "Soccer", "aliases": ["football", "association football", "fútbol"] },
+ "futsal": { "name": "Futsal", "parent": "soccer" },
+ "baseball": { "name": "Baseball" },
+ "softball": { "name": "Softball" },
+ "baseball5": { "name": "Baseball5", "parent": "baseball" },
+ "ice-hockey": { "name": "Ice hockey", "aliases": ["hockey"] },
+ "field-hockey": { "name": "Field hockey", "aliases": ["indoor hockey"] },
+ "cricket": { "name": "Cricket" },
+ "rugby-union": { "name": "Rugby union", "aliases": ["rugby", "sevens"] },
+ "table-tennis": { "name": "Table tennis", "aliases": ["ping pong"] },
+ "tennis": { "name": "Tennis" },
+ "darts": { "name": "Darts" },
+ "esports": { "name": "Esports" },
+ "counter-strike": { "name": "Counter-Strike", "parent": "esports", "aliases": ["cs2"] }
+}

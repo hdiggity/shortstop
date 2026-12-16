@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
+<channel>
+<title>Example Sports Wire</title>
+<link>https://news.example/</link>
+<description>Latest headlines</description>
+<image><title>Wire logo</title><url>https://news.example/logo.png</url></image>
+<item>
+<title>Sabres beat Kings 4&#8211;3 in overtime</title>
+<link>https://news.example/2026/12/14/sabres-kings</link>
+<pubDate>Mon, 14 Dec 2026 03:15:00 GMT</pubDate>
+<description><![CDATA[<p>Recap with <b>HTML</b> inside.</p>]]></description>
+</item>
+<item>
+<title><![CDATA[Leafs & Habs: <i>a preview</i>]]></title>
+<guid isPermaLink="true">https://news.example/2026/12/15/leafs-habs</guid>
+<dc:date>2026-12-15T12:00:00+00:00</dc:date>
+</item>
+<item>
+<title>Undated note</title>
+<link>https://news.example/note</link>
+<pubDate>sometime soon</pubDate>
+</item>
+</channel>
+</rss>

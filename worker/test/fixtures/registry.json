@@ -1,0 +1,72 @@
+{
+ "built": "2026-12-15T22:12:59Z",
+ "sources": [
+  {
+   "id": "nhl-api-web", "category": "us-pro-leagues", "name": "NHL web API", "operator": "National Hockey League",
+   "homepage": "https://www.nhl.com", "docs": null, "tier": "official", "kind": "poll", "status": "verified",
+   "sports": ["ice-hockey"], "competitions": ["NHL"], "data": ["live", "scores", "schedule", "stats", "rankings"],
+   "auth": "none", "env": [], "basis": "public-endpoint", "limits": "none published", "latency_s": 30, "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    { "name": "standings", "url": "https://api-web.nhle.com/v1/standings/now", "format": "json", "about": "Current NHL standings: points, wins, losses, streaks", "cadence_s": null, "params": {} },
+    { "name": "scoreboard", "url": "https://api-web.nhle.com/v1/score/{date}", "format": "json", "about": "Every NHL game on one date with score, period and clock", "cadence_s": 10,
+      "params": { "date": { "type": "date", "example": "2026-12-14", "about": "The league's game day" } } },
+    { "name": "club-stats", "url": "https://api-web.nhle.com/v1/club-stats/{team}/{season}", "format": "json", "about": "One club's player statistics for a season", "cadence_s": null,
+      "params": { "team": { "type": "slug", "example": "BOS", "about": "Three-letter team code" }, "season": { "type": "year", "example": 2026, "default": 2026 } } }
+   ]
+  },
+  {
+   "id": "bbl-site", "category": "cricket-rugby-and-commonwealth", "name": "Big Bash League", "operator": "Cricket Board",
+   "homepage": "https://bbl.example.org", "docs": null, "tier": "official", "kind": "crawl", "status": "verified",
+   "sports": ["cricket"], "competitions": ["Big Bash League"], "data": ["scores", "schedule"],
+   "auth": "none", "env": [], "basis": "public-page", "limits": "", "latency_s": null, "crawl_delay_s": null,
+   "attribution": "", "endpoints": []
+  },
+  {
+   "id": "the-odds-api", "category": "odds-and-sportsbooks", "name": "The Odds API", "operator": "Odds Example Ltd",
+   "homepage": "https://odds.example.org", "docs": "https://odds.example.org/docs", "tier": "market", "kind": "poll", "status": "needs-key",
+   "sports": ["all"], "competitions": [], "data": ["odds"],
+   "auth": "key", "env": ["THE_ODDS_API_KEY"], "basis": "documented-api", "limits": "500 requests a month free", "latency_s": 60, "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    { "name": "odds", "url": "https://api.odds.example.org/v4/sports/{sport}/odds?apiKey={THE_ODDS_API_KEY}", "format": "json", "about": "Prices from many books for one sport", "cadence_s": 60,
+      "params": { "sport": { "type": "slug", "example": "icehockey_nhl" } } }
+   ]
+  },
+  {
+   "id": "mlb-stats-api", "category": "us-pro-leagues", "name": "MLB Stats API", "operator": "Major League Baseball",
+   "homepage": "https://mlb.example.org", "docs": "https://mlb.example.org/docs", "tier": "official", "kind": "poll", "status": "verified",
+   "sports": ["baseball"], "competitions": ["MLB"], "data": ["live", "scores", "schedule", "stats"],
+   "auth": "none", "env": [], "basis": "documented-api", "limits": "", "latency_s": 15, "crawl_delay_s": 10,
+   "attribution": "Data courtesy of the league",
+   "endpoints": [
+    { "name": "schedule", "url": "https://statsapi.mlb.example.org/api/v1/schedule?sportId=1&date={date}", "format": "json", "about": "Every game on one date", "cadence_s": null,
+      "params": { "date": { "type": "date", "format": "MM/DD/YYYY", "example": "2026-07-10" } } },
+    { "name": "teams", "url": "https://statsapi.mlb.example.org/api/v1/teams?sportId=1", "format": "json", "about": "Every team", "cadence_s": null, "params": {} }
+   ]
+  },
+  {
+   "id": "cricket-live-site", "category": "cricket-rugby-and-commonwealth", "name": "Cricket Live", "operator": "Cricket Live Pty",
+   "homepage": "https://cricket.example.org", "docs": null, "tier": "official", "kind": "crawl", "status": "verified",
+   "sports": ["cricket"], "competitions": ["Big Bash League", "Sheffield Shield"], "data": ["live", "scores"],
+   "auth": "none", "env": [], "basis": "public-page", "limits": "", "latency_s": 60, "crawl_delay_s": null,
+   "attribution": "Data from Cricket Live‮, terms at https://cricket.example.org/terms",
+   "endpoints": [
+    { "name": "scoreboard", "url": "https://cricket.example.org/scores/{date}", "format": "html", "about": "Every match on one date, live and finished", "cadence_s": 60,
+      "params": { "date": { "type": "date", "example": "2026-12-14" } } },
+    { "name": "fixtures-pdf", "url": "https://cricket.example.org/fixtures.pdf", "format": "pdf", "about": "The season's fixtures", "cadence_s": null, "params": {} }
+   ]
+  },
+  {
+   "id": "baseball-csv", "category": "history-identity-and-context", "name": "Baseball Batting Tables", "operator": "Baseball Archive Club",
+   "homepage": "https://archive.example.org", "docs": null, "tier": "community", "kind": "bulk", "status": "verified",
+   "sports": ["baseball", "softball"], "competitions": [], "data": ["stats", "history"],
+   "auth": "none", "env": [], "basis": "public-endpoint", "limits": "", "latency_s": 86400, "crawl_delay_s": null,
+   "attribution": "",
+   "endpoints": [
+    { "name": "batting", "url": "https://archive.example.org/batting/{season}.csv", "format": "csv", "about": "Every batter's season line", "cadence_s": null,
+      "params": { "season": { "type": "year", "example": 2025 } } }
+   ]
+  }
+ ]
+}

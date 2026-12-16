@@ -11,6 +11,8 @@ import { CACHE, SSE_HEADERS, busy, findGame, json, notFound, sourceDown, sse, te
 import { NotFound } from './model.ts';
 import type { AdapterGame, GameEvent, GameState, Patch } from './model.ts';
 import { RoomCore } from './roomcore.ts';
+import { requestSigner } from './sign.ts';
+import type { Sign } from './sign.ts';
 import { renderLine, renderMarkdown, renderText } from './text.ts';
 
 const MAX_LISTENERS = 200; // streams per game; the next one is told to come back
@@ -57,10 +59,14 @@ export class Room {
   private missing = false;
   private readTimer: Timer | null = null;
   private pingTimer: Timer | null = null;
+  /** Signs each read of the source when the Worker has a signing key (sign.ts). */
+  private readonly sign: Sign | undefined;
 
-  constructor(ctx: { storage: { kv: SyncKvStorage } }) {
+  // The platform hands a Durable Object the Worker's env as its second argument. Without one nothing is signed.
+  constructor(ctx: { storage: { kv: SyncKvStorage } }, env?: { BOT_SIGNING_JWK?: string }) {
     this.store = ctx.storage.kv;
     this.final = this.store.get<Final>('final') ?? null;
+    this.sign = requestSigner(env?.BOT_SIGNING_JWK);
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -88,7 +94,7 @@ export class Room {
     const found = findGame(key, adapters);
     if (!found) return null;
     const { adapter, league, id } = found;
-    const fetcher = makeFetcher(adapter.hosts);
+    const fetcher = makeFetcher(adapter.hosts, { sign: this.sign });
     this.game = { core: new RoomCore((phase) => adapter.cadence(phase)), pull: () => adapter.game(league, id, fetcher) };
     return this.game;
   }

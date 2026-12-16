@@ -15,11 +15,14 @@ const GAME = { game: HOCKEY, plays: HOCKEY_EVENTS };
 
 const hits: string[] = [];
 let seen: IncomingHttpHeaders = {};
+/** Every request with its headers, for the signing tests. */
+const log: Array<{ path: string; headers: IncomingHttpHeaders }> = [];
 
 const server = createServer((req, res) => {
   const path = req.url ?? '';
   hits.push(path);
   seen = req.headers;
+  log.push({ path, headers: req.headers });
   const json = (status: number, body: unknown, headers: Record<string, string> = {}): void => {
     res.writeHead(status, { 'content-type': 'application/json', ...headers });
     res.end(JSON.stringify(body));
@@ -169,4 +172,52 @@ test('the real host rule: https, the default port, no credentials, a listed host
   fetched.mock.mockImplementation(async () => new Response(null, { status: 302, headers: { location: 'https://other.example.test/' } }));
   await assert.rejects(fetcher('https://api.example.test/'), (err: Error) => err.message === 'api.example.test: redirect off the host list');
   assert.equal(fetched.mock.callCount(), 1);
+});
+
+test("a signer adds its headers to every hop, signed for that hop's own address, and never replaces the user agent", async () => {
+  const asked: string[] = [];
+  const sign = async (target: URL): Promise<Record<string, string>> => {
+    asked.push(target.href);
+    return {
+      'signature-agent': '"https://shortstop.sh"',
+      'signature-input': `sig1=("@authority" "signature-agent");tag="web-bot-auth";for="${target.host}${target.pathname}"`,
+      signature: `sig1=:${btoa(target.pathname)}:`,
+      'User-Agent': 'Mozilla/5.0 (a browser)', // a signer cannot change the name the read goes by
+    };
+  };
+  log.length = 0;
+  const got = await makeFetcher([], { allow: local, sign })(url('/hop/3'));
+  assert.deepEqual(got.data, GAME);
+  assert.deepEqual(asked, ['/hop/3', '/hop/2', '/hop/1', '/game'].map(url));
+  assert.deepEqual(log.map((one) => one.path), ['/hop/3', '/hop/2', '/hop/1', '/game']);
+  for (const { path, headers } of log) {
+    assert.equal(headers['signature-agent'], '"https://shortstop.sh"');
+    assert.equal(headers['signature-input'], `sig1=("@authority" "signature-agent");tag="web-bot-auth";for="127.0.0.1:${port()}${path}"`);
+    assert.equal(headers.signature, `sig1=:${btoa(path)}:`);
+    assert.equal(headers['user-agent'], USER_AGENT);
+    assert.equal(headers.accept, 'application/json');
+  }
+});
+
+test('without a signer no hop carries a signature', async () => {
+  log.length = 0;
+  await read('/hop/2');
+  assert.equal(log.length, 3);
+  for (const { headers } of log) {
+    assert.equal(headers['signature-agent'], undefined);
+    assert.equal(headers['signature-input'], undefined);
+    assert.equal(headers.signature, undefined);
+  }
+});
+
+test('a signer that fails stops the read before any request, with no cause in the message', async () => {
+  log.length = 0;
+  const sign = async (): Promise<Record<string, string>> => {
+    throw new Error('key material in a message');
+  };
+  await assert.rejects(
+    makeFetcher([], { allow: local, sign })(url('/game')),
+    (err: Error) => err instanceof SourceDown && err.message === '127.0.0.1: request not signed',
+  );
+  assert.equal(log.length, 0);
 });

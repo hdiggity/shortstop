@@ -1,0 +1,333 @@
+{
+ "counts": {
+  "total": 11,
+  "byStatus": {
+   "verified": 5,
+   "needs-key": 1,
+   "blocked": 2,
+   "dead": 1,
+   "candidate": 2
+  },
+  "byCategory": {
+   "us-pro-leagues": 3,
+   "cricket-rugby-and-commonwealth": 3,
+   "odds-and-sportsbooks": 1,
+   "history-identity-and-context": 1,
+   "news-injuries-and-transactions": 1,
+   "individual-sports": 1,
+   "multi-sport-aggregators": 1
+  },
+  "byTier": {
+   "official": 6,
+   "market": 1,
+   "community": 2,
+   "aggregator": 1,
+   "editorial": 1
+  }
+ },
+ "coverage": {},
+ "sources": [
+  {
+   "id": "nhl-api-web",
+   "category": "us-pro-leagues",
+   "name": "NHL web API",
+   "operator": "National Hockey League",
+   "homepage": "https://www.nhl.com",
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "NHL"
+   ],
+   "data": [
+    "live",
+    "scores",
+    "schedule",
+    "stats",
+    "rankings"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": 30,
+   "robots": "allowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": "public-endpoint",
+   "callable": 3
+  },
+  {
+   "id": "bbl-site",
+   "category": "cricket-rugby-and-commonwealth",
+   "name": "Big Bash League",
+   "operator": "Cricket Board",
+   "homepage": "https://bbl.example.org",
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "cricket"
+   ],
+   "competitions": [
+    "Big Bash League"
+   ],
+   "data": [
+    "scores",
+    "schedule"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": null,
+   "robots": "allowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": "public-page",
+   "callable": 0
+  },
+  {
+   "id": "the-odds-api",
+   "category": "odds-and-sportsbooks",
+   "name": "The Odds API",
+   "operator": "Odds Example Ltd",
+   "homepage": "https://odds.example.org",
+   "tier": "market",
+   "kind": "poll",
+   "status": "needs-key",
+   "sports": [
+    "all"
+   ],
+   "competitions": [],
+   "data": [
+    "odds"
+   ],
+   "auth": "key",
+   "cost": "free",
+   "latency_s": 60,
+   "robots": "none",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": "documented-api",
+   "callable": 1
+  },
+  {
+   "id": "mlb-stats-api",
+   "category": "us-pro-leagues",
+   "name": "MLB Stats API",
+   "operator": "Major League Baseball",
+   "homepage": "https://mlb.example.org",
+   "tier": "official",
+   "kind": "poll",
+   "status": "verified",
+   "sports": [
+    "baseball"
+   ],
+   "competitions": [
+    "MLB"
+   ],
+   "data": [
+    "live",
+    "scores",
+    "schedule",
+    "stats"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": 15,
+   "robots": "disallowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": "documented-api",
+   "callable": 2
+  },
+  {
+   "id": "cricket-live-site",
+   "category": "cricket-rugby-and-commonwealth",
+   "name": "Cricket Live",
+   "operator": "Cricket Live Pty",
+   "homepage": "https://cricket.example.org",
+   "tier": "official",
+   "kind": "crawl",
+   "status": "verified",
+   "sports": [
+    "cricket"
+   ],
+   "competitions": [
+    "Big Bash League",
+    "Sheffield Shield"
+   ],
+   "data": [
+    "live",
+    "scores"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": 60,
+   "robots": "allowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": "public-page",
+   "callable": 2
+  },
+  {
+   "id": "baseball-csv",
+   "category": "history-identity-and-context",
+   "name": "Baseball Batting Tables",
+   "operator": "Baseball Archive Club",
+   "homepage": "https://archive.example.org",
+   "tier": "community",
+   "kind": "bulk",
+   "status": "verified",
+   "sports": [
+    "baseball",
+    "softball"
+   ],
+   "competitions": [],
+   "data": [
+    "stats",
+    "history"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": 86400,
+   "robots": "allowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": "public-endpoint",
+   "callable": 1
+  },
+  {
+   "id": "blocked-cricket-site",
+   "category": "cricket-rugby-and-commonwealth",
+   "name": "Cricket Scores Hub",
+   "operator": "Scores Hub",
+   "homepage": "https://hub.example.org",
+   "tier": "aggregator",
+   "kind": "crawl",
+   "status": "blocked",
+   "sports": [
+    "cricket"
+   ],
+   "competitions": [
+    "Big Bash League"
+   ],
+   "data": [
+    "live",
+    "scores"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": 30,
+   "robots": "disallowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": null,
+   "callable": 0
+  },
+  {
+   "id": "refused-hockey-site",
+   "category": "news-injuries-and-transactions",
+   "name": "Hockey Wire",
+   "operator": "Wire Media",
+   "homepage": "https://wire.example.org",
+   "tier": "editorial",
+   "kind": "crawl",
+   "status": "blocked",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [],
+   "data": [
+    "news"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": null,
+   "robots": "allowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": null,
+   "callable": 0
+  },
+  {
+   "id": "dead-hockey-feed",
+   "category": "us-pro-leagues",
+   "name": "Old Hockey Feed",
+   "operator": "Old Feeds",
+   "homepage": "https://old.example.org",
+   "tier": "official",
+   "kind": "poll",
+   "status": "dead",
+   "sports": [
+    "ice-hockey"
+   ],
+   "competitions": [
+    "NHL"
+   ],
+   "data": [
+    "live"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": 5,
+   "robots": "unreachable",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": null,
+   "callable": 0
+  },
+  {
+   "id": "candidate-darts-api",
+   "category": "individual-sports",
+   "name": "Darts Results",
+   "operator": "Darts Club",
+   "homepage": "https://darts.example.org",
+   "tier": "community",
+   "kind": "poll",
+   "status": "candidate",
+   "sports": [
+    "darts"
+   ],
+   "competitions": [],
+   "data": [
+    "live",
+    "scores"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": null,
+   "robots": "none",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": null,
+   "callable": 0
+  },
+  {
+   "id": "all-sports-wire",
+   "category": "multi-sport-aggregators",
+   "name": "All Sports Wire",
+   "operator": "Wire Co",
+   "homepage": "https://allwire.example.org",
+   "tier": "official",
+   "kind": "poll",
+   "status": "candidate",
+   "sports": [
+    "all"
+   ],
+   "competitions": [],
+   "data": [
+    "news",
+    "scores"
+   ],
+   "auth": "none",
+   "cost": "free",
+   "latency_s": 600,
+   "robots": "allowed",
+   "public_display": "unclear",
+   "checked": "2026-12-15",
+   "basis": null,
+   "callable": 0
+  }
+ ]
+}

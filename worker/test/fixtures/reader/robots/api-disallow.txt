@@ -1,0 +1,3 @@
+# A documented API whose host turns every crawler away.
+User-agent: *
+Disallow: /

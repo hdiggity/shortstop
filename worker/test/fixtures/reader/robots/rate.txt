@@ -1,0 +1,6 @@
+# Request-rate slower than Crawl-delay: the slower one sets the pace. A Visit-time window past midnight.
+User-agent: *
+Allow: /
+Crawl-delay: 3
+Request-rate: 2/1m
+Visit-time: 2200-0300

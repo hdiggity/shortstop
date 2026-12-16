@@ -1,0 +1,707 @@
+// The Reader Durable Object (worker/src/reader/reader.ts) against a fake network, clock, sleep and signer: what
+// it sends, what it refuses and for how long, how it paces a host, what it keeps, and what it writes to storage.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { TestContext } from 'node:test';
+import { Budget, CopyCache, LIMITS, Reader } from '../src/reader/reader.ts';
+import type { Copy, ReadReply, ReadRequest } from '../src/reader/reader.ts';
+
+const START = Date.parse('2026-12-15T12:00:00Z');
+const UA = 'ShortstopBot/0.1 (+https://shortstop.sh/bot)';
+const API = 'api.scores.example';
+const WWW = 'www.scores.example';
+const STANDINGS = { season: '2026-27', standings: [{ team: 'BUF', points: 43 }, { team: 'TOR', points: 39 }] };
+const ASK: ReadRequest = {
+  sourceId: 'example-scores-api',
+  url: `https://${API}/v1/standings`,
+  hosts: [API, WWW],
+  basis: 'public-endpoint',
+  hasDocs: false,
+  format: 'json',
+  cadenceS: null,
+  crawlDelayS: null,
+  offset: 0,
+  maxChars: 12_000,
+};
+
+type Ok = Extract<ReadReply, { ok: true }>;
+type No = Extract<ReadReply, { ok: false }>;
+type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+
+interface Call {
+  at: number;
+  url: string;
+  headers: Record<string, string>;
+  redirect: string | undefined;
+}
+
+/** A Durable Object's synchronous storage as a map, with every key written, in order. */
+function kv() {
+  const rows = new Map<string, unknown>();
+  const puts: string[] = [];
+  return {
+    rows,
+    puts,
+    get: <T = unknown>(key: string): T | undefined => structuredClone(rows.get(key)) as T | undefined,
+    put: <T>(key: string, value: T): void => {
+      puts.push(key);
+      rows.set(key, structuredClone(value));
+    },
+    delete: (key: string): boolean => rows.delete(key),
+    list: <T = unknown>(): Iterable<[string, T]> => [...rows] as Array<[string, T]>,
+  };
+}
+type Kv = ReturnType<typeof kv>;
+
+const json = (value: unknown, headers: Record<string, string> = {}): Response =>
+  new Response(JSON.stringify(value), { headers: { 'content-type': 'application/json; charset=utf-8', ...headers } });
+const text = (body: string, headers: Record<string, string> = {}): Response => new Response(body, { headers: { 'content-type': 'text/plain', ...headers } });
+const empty = (status: number, headers: Record<string, string> = {}): Response => new Response(null, { status, headers });
+const redirect = (location: string, status = 302): Response => empty(status, { location });
+
+/** The fake signer: headers that name the host they were made for. */
+const sign = async (url: URL): Promise<Record<string, string>> => ({
+  'signature-agent': '"https://shortstop.sh"',
+  'signature-input': 'sig1=("@authority");keyid="test";tag="web-bot-auth"',
+  signature: `sig1=:${url.host}:`,
+});
+
+interface Setup {
+  /** robots.txt for a URL's origin: an answer, or null for no answer at all. Default: 404, no file. */
+  robots?: (url: URL) => Response | null;
+  /** Every other read. Default: the standings as JSON. */
+  page?: (url: URL) => Response | Promise<Response>;
+  store?: Kv;
+  /** The signer, or null for none (no BOT_SIGNING_JWK either). Default: the fake signer. */
+  signer?: typeof sign | null;
+}
+
+function world(t: TestContext, setup: Setup = {}) {
+  let clock = START;
+  const calls: Call[] = [];
+  const sleeps: number[] = [];
+  const store = setup.store ?? kv();
+  const fake: Fetch = async (input, init) => {
+    const url = new URL(input instanceof Request ? input.url : String(input));
+    calls.push({ at: clock, url: url.href, headers: Object.fromEntries(new Headers(init?.headers).entries()), redirect: init?.redirect });
+    if (url.pathname === '/robots.txt') {
+      const answer = (setup.robots ?? (() => empty(404)))(url);
+      if (!answer) throw new TypeError('fetch failed');
+      return answer;
+    }
+    return (setup.page ?? (() => json(STANDINGS)))(url);
+  };
+  t.mock.method(globalThis, 'fetch', fake); // robots.ts reads robots.txt with the global fetch
+  const make = (): Reader =>
+    new Reader({ storage: { kv: store } }, {}, {
+      fetch: fake,
+      now: () => clock,
+      sleep: async (ms) => {
+        sleeps.push(ms);
+        clock += ms;
+      },
+      ...(setup.signer === null ? {} : { sign: setup.signer ?? sign }),
+    });
+  let reader = make();
+  return {
+    calls,
+    sleeps,
+    store,
+    now: (): number => clock,
+    advance: (ms: number): void => {
+      clock += ms;
+    },
+    /** What the platform does to an idle object: its memory goes, its storage stays. */
+    evict: (): void => {
+      reader = make();
+    },
+    pages: (): Call[] => calls.filter((c) => !c.url.endsWith('/robots.txt')),
+    robotsReads: (): Call[] => calls.filter((c) => c.url.endsWith('/robots.txt')),
+    raw: (request: Request): Promise<Response> => reader.fetch(request),
+    async read(over: Partial<ReadRequest> = {}): Promise<ReadReply> {
+      const res = await reader.fetch(new Request('https://reader/read', { method: 'POST', body: JSON.stringify({ ...ASK, ...over }) }));
+      assert.equal(res.status, 200);
+      return (await res.json()) as ReadReply;
+    },
+  };
+}
+
+function ok(reply: ReadReply): Ok {
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  return reply as Ok;
+}
+
+function no(reply: ReadReply, code: No['code']): No {
+  assert.equal(reply.ok, false, JSON.stringify(reply));
+  assert.equal((reply as No).code, code, JSON.stringify(reply));
+  return reply as No;
+}
+
+const refusals = (store: Kv): string[] => store.puts.filter((key) => key.startsWith('refused:'));
+
+// ---- what is sent, and what comes back ----
+
+test('a read: exactly the honest user agent, an Accept for the format, the signer\'s headers, and the answer', async (t) => {
+  const w = world(t);
+  const body = JSON.stringify(STANDINGS);
+  assert.deepEqual(ok(await w.read()), {
+    ok: true,
+    text: body,
+    total: body.length,
+    offset: 0,
+    returned: body.length,
+    truncated: false,
+    nextOffset: null,
+    fields: ['season', 'standings[] (2)'],
+    partial: false,
+    readAt: '2026-12-15T12:00:00Z',
+    ageS: 0,
+    finalUrl: ASK.url,
+    contentType: 'application/json',
+  });
+  const [robots, page] = w.calls;
+  assert.equal(w.calls.length, 2);
+  assert.equal(robots?.url, `https://${API}/robots.txt`);
+  assert.equal(robots?.headers['user-agent'], UA);
+  assert.equal(page?.url, ASK.url);
+  assert.equal(page?.redirect, 'manual');
+  assert.deepEqual(page?.headers, {
+    accept: 'application/json, application/geo+json;q=0.9, */*;q=0.1',
+    'signature-agent': '"https://shortstop.sh"',
+    'signature-input': 'sig1=("@authority");keyid="test";tag="web-bot-auth"',
+    signature: `sig1=:${API}:`,
+    'user-agent': UA,
+  });
+});
+
+test('with no signer and no key, a read goes out unsigned, still named by its user agent', async (t) => {
+  const w = world(t, { signer: null });
+  ok(await w.read({ format: 'csv' }));
+  assert.deepEqual(w.pages()[0]?.headers, { accept: 'text/csv, text/plain;q=0.9, */*;q=0.1', 'user-agent': UA });
+});
+
+test('pick, offset and maxChars shape the answer from the copy; the fields come from the whole value', async (t) => {
+  const w = world(t);
+  const picked = ok(await w.read({ pick: 'standings[].points' }));
+  assert.equal(picked.text, '{"standings":[{"points":43},{"points":39}]}');
+  assert.deepEqual(picked.fields, ['season', 'standings[] (2)']);
+  const part = ok(await w.read({ offset: 5, maxChars: 10 }));
+  assert.equal(part.text, JSON.stringify(STANDINGS).slice(5, 15));
+  assert.equal(part.truncated, true);
+  assert.equal(part.nextOffset, 15);
+  assert.equal(w.pages().length, 1, 'the second answer came from the copy');
+});
+
+test('a page is converted in the reader, and one over 512 KiB is marked partial', async (t) => {
+  const page = `<html><head><title>Standings</title></head><body><table><tr><td>Buffalo Sabres</td><td>43</td></tr></table>${'<p>more</p>'.repeat(50_000)}</body></html>`;
+  const w = world(t, { page: () => new Response(page, { headers: { 'content-type': 'text/html; charset=utf-8' } }) });
+  const reply = ok(await w.read({ url: `https://${WWW}/standings`, format: 'html', maxChars: 40 }));
+  assert.equal(reply.text, 'Standings\nBuffalo Sabres | 43\nmore\nmore\n');
+  assert.equal(reply.partial, true);
+  assert.deepEqual(reply.fields, []);
+  assert.equal(reply.contentType, 'text/html');
+});
+
+// ---- requests the reader turns away before reading anything ----
+
+test('only POST /read with a well-formed request is answered', async (t) => {
+  const w = world(t);
+  const post = (body: string): Request => new Request('https://reader/read', { method: 'POST', body });
+  assert.equal((await w.raw(new Request('https://reader/other', { method: 'POST', body: '{}' }))).status, 404);
+  assert.equal((await w.raw(new Request('https://reader/read'))).status, 405);
+  assert.equal((await w.raw(post('not json'))).status, 400);
+  const bad = await w.raw(post(JSON.stringify({ ...ASK, maxChars: 0 })));
+  assert.equal(bad.status, 400);
+  assert.match(((await bad.json()) as No).reason, /maxChars/);
+  const wrong = [
+    { sourceId: 'Not An Id' }, { url: 7 }, { hosts: 'api.scores.example' }, { basis: 1 }, { hasDocs: 'yes' }, { format: 'pdf' },
+    { cadenceS: -1 }, { crawlDelayS: 'x' }, { pick: 'x'.repeat(241) }, { offset: 1.5 }, { maxChars: 12_001 },
+  ];
+  for (const over of wrong) assert.equal((await w.raw(post(JSON.stringify({ ...ASK, ...over })))).status, 400, JSON.stringify(over));
+  assert.equal(w.calls.length, 0);
+});
+
+test('a stream is not covered; an address off the source\'s hosts, not https or with a login is refused unread', async (t) => {
+  const w = world(t);
+  no(await w.read({ url: 'wss://stream.scores.example/live', hosts: ['stream.scores.example'] }), 'not-covered');
+  for (const url of ['https://elsewhere.example/v1/x', `http://${API}/v1/x`, `https://${API}:8443/v1/x`, `https://user:pw@${API}/v1/x`, 'not a url']) {
+    no(await w.read({ url }), 'refused');
+  }
+  assert.equal(w.calls.length, 0);
+});
+
+// ---- step 4: pace ----
+
+test('one host is read at most once a second, the wait slept out; another host does not wait', async (t) => {
+  const w = world(t);
+  ok(await w.read({ url: `https://${API}/v1/a` }));
+  ok(await w.read({ url: `https://${API}/v1/b` }));
+  ok(await w.read({ url: `https://${WWW}/c` }));
+  const [a, b, c] = w.pages();
+  assert.equal((b?.at ?? 0) - (a?.at ?? 0), 1_000);
+  assert.equal(c?.at, b?.at);
+  assert.deepEqual(w.sleeps, [1_000]);
+});
+
+test('reads of one address at once share one fetch; reads of one host at once take turns', async (t) => {
+  const w = world(t);
+  const [a, b] = await Promise.all([w.read(), w.read()]);
+  ok(a);
+  ok(b);
+  assert.equal(w.pages().length, 1);
+  assert.equal(w.robotsReads().length, 1);
+  const [c, d] = await Promise.all([w.read({ url: `https://${API}/v1/c` }), w.read({ url: `https://${API}/v1/d` })]);
+  ok(c);
+  ok(d);
+  const [, pc, pd] = w.pages();
+  assert.equal((pc?.at ?? 0) - START, 1_000);
+  assert.equal((pd?.at ?? 0) - START, 2_000);
+});
+
+test('a crawl delay of 10 s answers busy with when to ask again, and the read goes once the wait is 5 s or less', async (t) => {
+  const w = world(t, { robots: () => text('User-agent: *\nCrawl-delay: 10\n') });
+  ok(await w.read({ url: `https://${API}/v1/a` }));
+  const busy = no(await w.read({ url: `https://${API}/v1/b` }), 'busy');
+  assert.equal(busy.retryAfterS, 10);
+  assert.match(busy.reason, /asks for 10 s between reads/);
+  assert.equal(w.pages().length, 1);
+  w.advance(6_000);
+  ok(await w.read({ url: `https://${API}/v1/b` }));
+  assert.deepEqual(w.sleeps, [4_000]);
+  assert.equal((w.pages()[1]?.at ?? 0) - START, 10_000);
+});
+
+test('the registry\'s crawl delay paces the host as robots.txt does', async (t) => {
+  const w = world(t);
+  ok(await w.read({ url: `https://${API}/v1/a`, crawlDelayS: 10 }));
+  assert.equal(no(await w.read({ url: `https://${API}/v1/b`, crawlDelayS: 10 }), 'busy').retryAfterS, 10);
+});
+
+test('outside robots.txt\'s Visit-time window the read is busy until the window opens', async (t) => {
+  const w = world(t, { robots: () => text('User-agent: *\nVisit-time: 0600-0845\n') });
+  const busy = no(await w.read(), 'busy');
+  assert.equal(busy.retryAfterS, 18 * 3_600, '12:00 to 06:00 UTC');
+  assert.match(busy.reason, /visits only 0600-0845 UTC/);
+  assert.equal(w.pages().length, 0);
+  w.advance(18 * 3_600_000 + 60_000);
+  ok(await w.read());
+});
+
+// ---- step 3: robots.txt ----
+
+test('a robots.txt disallow refuses, unless the source is a documented API that names its documentation', async (t) => {
+  const w = world(t, { robots: () => text('User-agent: *\nDisallow: /\n') });
+  assert.match(no(await w.read(), 'refused').reason, /robots\.txt disallows it \(Disallow: \/, group \*\)/);
+  no(await w.read({ basis: 'documented-api', hasDocs: false }), 'refused');
+  ok(await w.read({ basis: 'documented-api', hasDocs: true }));
+  assert.equal(w.pages().length, 1);
+  assert.deepEqual(refusals(w.store), [], 'a disallow is kept as robots.txt, not as a refusal');
+});
+
+test('a disallow in a group that names ShortstopBot refuses even a documented API', async (t) => {
+  const w = world(t, { robots: () => text('User-agent: ShortstopBot\nDisallow: /\n\nUser-agent: *\nAllow: /\n') });
+  assert.match(no(await w.read({ basis: 'documented-api', hasDocs: true }), 'refused').reason, /Disallow: \/, group shortstopbot/);
+  assert.equal(w.pages().length, 0);
+});
+
+test('a usage signal in robots.txt refuses even a documented API, and asking again fetches nothing', async (t) => {
+  const w = world(t, { robots: () => text('User-agent: *\nDisallow: /\nContent-Signal: ai-input=no\n') });
+  assert.match(no(await w.read({ basis: 'documented-api', hasDocs: true }), 'refused').reason, /robots\.txt says no to AI input/);
+  const before = w.calls.length;
+  no(await w.read(), 'refused');
+  assert.equal(w.calls.length, before);
+  assert.equal(w.pages().length, 0);
+});
+
+test('Content-Signal ai-input=no on one path of robots.txt refuses that path only', async (t) => {
+  const w = world(t, { robots: () => text('User-agent: *\nAllow: /\nContent-Signal: /v1/live/ ai-input=no\n') });
+  no(await w.read({ url: `https://${API}/v1/live/1` }), 'refused');
+  ok(await w.read());
+  assert.equal(w.pages().length, 1);
+});
+
+for (const [name, answer, said] of [
+  ['answers 500', () => empty(500), /it answered 500/],
+  ['does not answer', () => null, /\(no answer\)/],
+  ['redirects off the source\'s hosts', () => redirect('https://elsewhere.example/robots.txt'), /it answered 302/],
+] as const) {
+  test(`robots.txt that ${name} means nothing is read, and it is asked again after a minute`, async (t) => {
+    let robots: () => Response | null = answer;
+    const w = world(t, { robots: () => robots() });
+    const down = no(await w.read(), 'source-down');
+    assert.equal(down.retryAfterS, 60);
+    assert.match(down.reason, said);
+    w.advance(30_000);
+    no(await w.read(), 'source-down');
+    assert.equal(w.robotsReads().length, 1);
+    assert.equal(w.pages().length, 0);
+    assert.equal(w.calls.filter((c) => c.url.includes('elsewhere')).length, 0);
+    robots = () => empty(404);
+    w.advance(31_000);
+    ok(await w.read());
+    assert.equal(w.robotsReads().length, 2);
+  });
+}
+
+test('when robots.txt cannot be read again, the copy held stands in for it', async (t) => {
+  let robots = (): Response | null => text('User-agent: *\nDisallow: /private\n');
+  const w = world(t, { robots: () => robots() });
+  ok(await w.read({ url: `https://${API}/public` }));
+  robots = () => empty(503);
+  w.advance(LIMITS.robotsTtlS * 1_000 + 1_000);
+  ok(await w.read({ url: `https://${API}/public2` }));
+  no(await w.read({ url: `https://${API}/private/x` }), 'refused');
+  assert.equal(w.robotsReads().length, 2);
+});
+
+test('robots.txt answering 404 is no file, kept a day; 429 is no file, asked again after a minute', async (t) => {
+  let robots = (): Response | null => empty(404);
+  const w = world(t, { robots: () => robots() });
+  ok(await w.read({ url: `https://${API}/a` }));
+  w.advance(3_600_000);
+  ok(await w.read({ url: `https://${API}/b` }));
+  assert.equal(w.robotsReads().length, 1);
+  robots = () => empty(429);
+  w.advance(LIMITS.robotsTtlS * 1_000);
+  ok(await w.read({ url: `https://${API}/c` }));
+  assert.equal(w.robotsReads().length, 2);
+  w.advance(61_000);
+  ok(await w.read({ url: `https://${API}/d` }));
+  assert.equal(w.robotsReads().length, 3);
+});
+
+test('a page served for robots.txt (no rules in it) is no file', async (t) => {
+  const w = world(t, { robots: () => new Response('<html><body>Not found</body></html>', { headers: { 'content-type': 'text/html' } }) });
+  ok(await w.read());
+});
+
+// ---- step 7: what the source's servers say ----
+
+test('Content-Signal or Content-Usage in a response header refuses; the host and source are held, and nothing is fetched again', async (t) => {
+  const w = world(t, { page: () => json(STANDINGS, { 'content-signal': 'search=yes, ai-input=no' }) });
+  assert.match(no(await w.read(), 'refused').reason, /content-signal says no to AI input; not asked again for a day/);
+  const before = w.calls.length;
+  no(await w.read({ url: `https://${API}/v1/other` }), 'refused');
+  no(await w.read({ url: `https://${WWW}/x` }), 'refused'); // the source is held, whatever its host
+  assert.equal(w.calls.length, before);
+  assert.deepEqual(refusals(w.store).sort(), [`refused:host:${API}`, 'refused:source:example-scores-api']);
+});
+
+test('Content-Usage bots=n in a response header refuses', async (t) => {
+  const w = world(t, { page: () => json(STANDINGS, { 'content-usage': 'bots=n' }) });
+  assert.match(no(await w.read(), 'refused').reason, /content-usage says no to bots/);
+});
+
+test('a 403 is remembered a day for its host and its source, through an eviction, and then asked again', async (t) => {
+  let page = (): Response => empty(403);
+  const w = world(t, { page: () => page() });
+  assert.match(no(await w.read(), 'refused').reason, /refused the read \(it answered 403\); not asked again for a day/);
+  page = () => json(STANDINGS);
+  w.evict();
+  w.advance(LIMITS.refusalHoldS * 1_000 - 1_000);
+  no(await w.read({ url: `https://${API}/v1/other` }), 'refused');
+  assert.equal(w.pages().length, 1);
+  w.advance(2_000);
+  ok(await w.read());
+  assert.equal(w.pages().length, 2);
+});
+
+test('401, 451 and a challenge are refusals too', async (t) => {
+  const answers: Record<string, () => Response> = {
+    'a.scores.example': () => empty(401),
+    'b.scores.example': () => empty(451),
+    'c.scores.example': () => new Response('<html>Just a moment...</html>', { status: 200, headers: { 'cf-mitigated': 'challenge', 'content-type': 'text/html' } }),
+  };
+  const w = world(t, { page: (url) => (answers[url.hostname] ?? (() => json(STANDINGS)))() });
+  for (const [host, said] of [['a.scores.example', /answered 401/], ['b.scores.example', /answered 451/], ['c.scores.example', /a challenge/]] as const) {
+    assert.match(no(await w.read({ url: `https://${host}/x`, hosts: [host], sourceId: host.split('.')[0] ?? 'x' }), 'refused').reason, said);
+  }
+  assert.equal(refusals(w.store).length, 6);
+});
+
+test('a 429 pauses the host for its Retry-After, at least a minute, and is not a refusal', async (t) => {
+  let page = (): Response => empty(429, { 'retry-after': '120' });
+  const w = world(t, { page: () => page() });
+  const busy = no(await w.read(), 'busy');
+  assert.equal(busy.retryAfterS, 120);
+  assert.match(busy.reason, /asked the reader to slow down/);
+  page = () => json(STANDINGS);
+  w.advance(60_000);
+  assert.equal(no(await w.read({ url: `https://${API}/v1/other` }), 'busy').retryAfterS, 60);
+  assert.equal(w.pages().length, 1);
+  w.advance(61_000);
+  ok(await w.read());
+  assert.equal(w.pages().length, 2);
+  assert.deepEqual(refusals(w.store), []);
+});
+
+test('Retry-After as a date, or shorter than a minute', async (t) => {
+  const answers: Record<string, () => Response> = {
+    '/date': () => empty(429, { 'retry-after': new Date(START + 300_000).toUTCString() }),
+    '/short': () => empty(429, { 'retry-after': '5' }),
+  };
+  const w = world(t, { page: (url) => (answers[url.pathname] ?? (() => json(STANDINGS)))() });
+  assert.equal(no(await w.read({ url: `https://${API}/date` }), 'busy').retryAfterS, 300);
+  assert.equal(no(await w.read({ url: `https://${WWW}/short` }), 'busy').retryAfterS, 60);
+});
+
+test('a redirect to a host the source does not list is refused, and not followed', async (t) => {
+  const w = world(t, { page: () => redirect('https://elsewhere.example/x') });
+  assert.match(no(await w.read(), 'refused').reason, /redirected to elsewhere\.example, which is not one of this source's hosts/);
+  assert.equal(w.calls.filter((c) => c.url.includes('elsewhere')).length, 0);
+});
+
+test('a redirect to a sign-in page is a refusal, held a day', async (t) => {
+  const w = world(t, { page: () => redirect('/account/login?next=/v1/standings') });
+  assert.match(no(await w.read(), 'refused').reason, /sent the read to a sign-in page; not asked again for a day/);
+  assert.ok(w.store.rows.has(`refused:host:${API}`));
+});
+
+test('three redirects are followed, each hop signed for its own host and checked against its own robots.txt', async (t) => {
+  const hops: Record<string, string> = { '/a': `https://${WWW}/b`, '/b': '/c', '/c': `https://${API}/d` };
+  const w = world(t, {
+    robots: (url) => (url.hostname === WWW ? text('User-agent: *\nAllow: /\n') : empty(404)),
+    page: (url) => (hops[url.pathname] ? redirect(hops[url.pathname] ?? '', 301) : json(STANDINGS)),
+  });
+  assert.equal(ok(await w.read({ url: `https://${API}/a` })).finalUrl, `https://${API}/d`);
+  assert.deepEqual(
+    w.pages().map((c) => [new URL(c.url).pathname, c.headers.signature, c.headers['user-agent']]),
+    [['/a', `sig1=:${API}:`, UA], ['/b', `sig1=:${WWW}:`, UA], ['/c', `sig1=:${WWW}:`, UA], ['/d', `sig1=:${API}:`, UA]],
+  );
+  assert.deepEqual(w.robotsReads().map((c) => c.url), [`https://${API}/robots.txt`, `https://${WWW}/robots.txt`]);
+});
+
+test('a redirect never leads back to a host that refused a read in the last day', async (t) => {
+  const w = world(t, { page: (url) => (url.hostname === WWW ? empty(403) : redirect(`https://${WWW}/moved`)) });
+  no(await w.read({ url: `https://${WWW}/x`, sourceId: 'another-source' }), 'refused');
+  assert.match(no(await w.read(), 'refused').reason, /refused the read \(it answered 403\)/);
+  assert.deepEqual(w.pages().map((c) => c.url), [`https://${WWW}/x`, ASK.url]);
+});
+
+test('a hop whose robots.txt disallows it is refused', async (t) => {
+  const w = world(t, {
+    robots: (url) => (url.hostname === WWW ? text('User-agent: *\nDisallow: /\n') : empty(404)),
+    page: (url) => (url.hostname === API ? redirect(`https://${WWW}/moved`) : json(STANDINGS)),
+  });
+  no(await w.read(), 'refused');
+  assert.equal(w.pages().length, 1);
+});
+
+test('a fourth redirect is refused', async (t) => {
+  const w = world(t, { page: (url) => redirect(`/${Number(url.pathname.slice(1)) + 1}`) });
+  assert.match(no(await w.read({ url: `https://${API}/0` }), 'refused').reason, /redirected more than 3 times/);
+  assert.deepEqual(w.pages().map((c) => new URL(c.url).pathname), ['/0', '/1', '/2', '/3']);
+});
+
+test('a sign-in page where data was expected is a refusal; a page that merely carries a sign-in box is not', async (t) => {
+  const boxed = '<html><head><title>Standings</title></head><body><form><input type=password></form><p>Buffalo Sabres 43</p></body></html>';
+  const login = '<html><head><title>Log in - Example</title></head><body><form><input name="p" type="password"></form></body></html>';
+  const w = world(t, {
+    page: (url) => new Response(url.pathname === '/standings' ? boxed : login, { headers: { 'content-type': 'text/html' } }),
+  });
+  assert.match(ok(await w.read({ url: `https://${WWW}/standings`, format: 'html' })).text, /Buffalo Sabres 43/);
+  assert.match(no(await w.read({ url: `https://${WWW}/account`, format: 'html' }), 'refused').reason, /a sign-in page/);
+});
+
+test('a sign-in form answering a JSON endpoint is a refusal', async (t) => {
+  const w = world(t, { page: () => new Response('<form action="/session"><input type="password"></form>', { headers: { 'content-type': 'text/html' } }) });
+  no(await w.read(), 'refused');
+  assert.ok(w.store.rows.has('refused:source:example-scores-api'));
+});
+
+// ---- the body ----
+
+test('a body of 3 MiB is stopped at 2 MiB', async (t) => {
+  let pulled = 0;
+  const chunk = new Uint8Array(64 * 1_024).fill(0x61);
+  const w = world(t, {
+    page: () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          pull(controller) {
+            if (pulled >= 3 * 1_024 * 1_024) return controller.close();
+            pulled += chunk.byteLength;
+            controller.enqueue(chunk);
+          },
+        }),
+        { headers: { 'content-type': 'text/plain' } },
+      ),
+  });
+  assert.match(no(await w.read({ format: 'text' }), 'source-down').reason, /over 2 MiB/);
+  assert.ok(pulled <= LIMITS.maxBody + 2 * chunk.byteLength, `${pulled} bytes pulled`);
+});
+
+test('a Content-Length over 2 MiB is not read at all', async (t) => {
+  let pulled = 0;
+  const w = world(t, {
+    page: () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          pull(controller) {
+            pulled += 1;
+            controller.enqueue(new Uint8Array(1_024));
+          },
+        }),
+        { headers: { 'content-type': 'application/json', 'content-length': String(3 * 1_024 * 1_024) } },
+      ),
+  });
+  no(await w.read(), 'source-down');
+  assert.ok(pulled <= 1, `${pulled} chunks pulled`);
+});
+
+test('an answer that is not text, or not the JSON asked for, or a 5xx is source-down and not a refusal', async (t) => {
+  const answers: Record<string, () => Response> = {
+    '/png': () => new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), { headers: { 'content-type': 'image/png' } }),
+    '/nul': () => new Response(new Uint8Array([0x7b, 0x00, 0x7d]), { headers: { 'content-type': 'application/json' } }),
+    '/html': () => new Response('<html><body>oops</body></html>', { headers: { 'content-type': 'text/html' } }),
+    '/500': () => empty(500),
+  };
+  const w = world(t, { page: (url) => (answers[url.pathname] ?? (() => json(STANDINGS)))() });
+  assert.match(no(await w.read({ url: `https://${API}/png` }), 'source-down').reason, /image\/png, which is not text/);
+  assert.match(no(await w.read({ url: `https://${API}/nul` }), 'source-down').reason, /not text/);
+  assert.match(no(await w.read({ url: `https://${API}/html` }), 'source-down').reason, /not JSON/);
+  assert.match(no(await w.read({ url: `https://${API}/500` }), 'source-down').reason, /answered 500/);
+  assert.deepEqual(refusals(w.store), []);
+});
+
+test('a read that times out is source-down, and so is one that gets no answer', async (t) => {
+  let fail: Error = new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+  const w = world(t, {
+    page: () => {
+      throw fail;
+    },
+  });
+  assert.match(no(await w.read(), 'source-down').reason, /did not answer in time/);
+  fail = new TypeError('fetch failed');
+  assert.match(no(await w.read({ url: `https://${API}/v1/other` }), 'source-down').reason, /did not answer$/);
+  assert.deepEqual(refusals(w.store), []);
+});
+
+test('an error inside the reader is source-down, and the log names only its kind', async (t) => {
+  const logged: unknown[][] = [];
+  t.mock.method(console, 'error', (...args: unknown[]) => void logged.push(args));
+  const store = kv();
+  store.put = () => {
+    throw new Error('words from a source');
+  };
+  const w = world(t, { store });
+  assert.deepEqual(no(await w.read(), 'source-down'), { ok: false, code: 'source-down', reason: 'the reader failed on this read' });
+  assert.deepEqual(logged, [['reader: Error on a read']]);
+});
+
+// ---- step 5: the budget ----
+
+test('past 20 reads a minute, robots.txt included, a held copy is served with its age, and otherwise busy', async (t) => {
+  const w = world(t);
+  for (let i = 0; i < 19; i++) ok(await w.read({ url: `https://${API}/v1/p${i}` }));
+  assert.equal(w.calls.length, 20, 'one robots.txt and 19 pages, 18 seconds apart in all');
+  w.advance(START + 31_000 - w.now());
+  const stale = ok(await w.read({ url: `https://${API}/v1/p0` }));
+  assert.equal(stale.ageS, 31);
+  const busy = no(await w.read({ url: `https://${API}/v1/p19` }), 'busy');
+  assert.equal(busy.retryAfterS, 29);
+  assert.match(busy.reason, /20 reads a minute are spent/);
+  assert.equal(w.calls.length, 20);
+  w.advance(30_000);
+  ok(await w.read({ url: `https://${API}/v1/p19` }));
+  assert.equal(w.calls.length, 21);
+});
+
+test('the day\'s 10,000 reads reset at 00:00 UTC', () => {
+  const budget = new Budget();
+  let now = Date.parse('2026-12-15T00:00:00Z');
+  for (let i = 0; i < LIMITS.perDay; i++) {
+    assert.equal(budget.take(now).ok, true, `read ${i + 1}`);
+    now += 3_100; // under 20 a minute
+  }
+  const spent = budget.check(now);
+  assert.equal(spent.ok, false);
+  assert.deepEqual(spent, { ok: false, code: 'busy', reason: 'the reader\'s 10000 reads for today are spent', retryAfterS: Math.ceil((Date.parse('2026-12-16T00:00:00Z') - now) / 1_000) });
+  assert.equal(budget.take(Date.parse('2026-12-15T23:59:59.999Z')).ok, false);
+  assert.equal(budget.take(Date.parse('2026-12-16T00:00:00Z')).ok, true);
+});
+
+test('a minute\'s 20 reads are counted in a sliding minute', () => {
+  const budget = new Budget();
+  for (let i = 0; i < LIMITS.perMinute; i++) assert.equal(budget.take(START + i).ok, true);
+  assert.deepEqual(budget.take(START + 30_000), { ok: false, code: 'busy', reason: 'the reader\'s 20 reads a minute are spent', retryAfterS: 30 });
+  assert.equal(budget.take(START + 60_000).ok, true, 'the first read has left the minute');
+  assert.equal(budget.take(START + 60_000).ok, false);
+});
+
+// ---- step 2: the copies ----
+
+test('a copy lives max(30 s, the cadence, max-age, the crawl delay), an hour at most', async (t) => {
+  const cases: Array<{ name: string; over: Partial<ReadRequest>; headers: Record<string, string>; ttl: number }> = [
+    { name: 'nothing said', over: {}, headers: {}, ttl: 30 },
+    { name: 'max-age 0', over: {}, headers: { 'cache-control': 'no-cache, max-age=0' }, ttl: 30 },
+    { name: 'the cadence', over: { cadenceS: 120 }, headers: {}, ttl: 120 },
+    { name: 'max-age', over: {}, headers: { 'cache-control': 'public, max-age=600' }, ttl: 600 },
+    { name: 's-maxage before max-age', over: {}, headers: { 'cache-control': 'max-age=60, s-maxage=900' }, ttl: 900 },
+    { name: 'an hour at most', over: { cadenceS: 86_400 }, headers: { 'cache-control': 'max-age=86400' }, ttl: 3_600 },
+    { name: 'the registry\'s crawl delay', over: { crawlDelayS: 45 }, headers: {}, ttl: 45 },
+  ];
+  let headers: Record<string, string> = {};
+  const w = world(t, { page: () => json(STANDINGS, headers) });
+  for (const [i, c] of cases.entries()) {
+    headers = c.headers;
+    const url = `https://${API}/v1/ttl/${i}`;
+    ok(await w.read({ url, ...c.over }));
+    const reads = w.pages().length;
+    w.advance(c.ttl * 1_000 - 1_000);
+    assert.equal(ok(await w.read({ url, ...c.over })).ageS, c.ttl - 1, c.name);
+    assert.equal(w.pages().length, reads, `${c.name}: still held`);
+    w.advance(2_000);
+    ok(await w.read({ url, ...c.over }));
+    assert.equal(w.pages().length, reads + 1, `${c.name}: read again`);
+    w.advance(3_600_000);
+  }
+});
+
+test('robots.txt\'s crawl delay sets a copy\'s life too', async (t) => {
+  const w = world(t, { robots: () => text('User-agent: *\nCrawl-delay: 45\n') });
+  ok(await w.read());
+  w.advance(44_000);
+  assert.equal(ok(await w.read()).ageS, 44);
+  assert.equal(w.pages().length, 1);
+});
+
+test('the cache never holds more than 200 copies or 24 MiB of text, the least recently used going first', () => {
+  const copy = (body: string): Copy => ({ text: body, json: false, fields: [], partial: false, readAt: 0, expires: 1, finalUrl: 'https://x.example/', contentType: 'text/plain' });
+  const cache = new CopyCache();
+  for (let i = 0; i < 250; i++) {
+    cache.set(`k${i}`, copy('x'));
+    if (i === 100) cache.get('k0');
+    assert.ok(cache.held().entries <= LIMITS.cacheEntries);
+  }
+  assert.deepEqual(cache.held(), { entries: 200, chars: 200 });
+  assert.ok(cache.get('k0'), 'k0 was used again, so k1 went first');
+  assert.equal(cache.get('k1'), undefined);
+  assert.equal(cache.get('k50'), undefined);
+  assert.ok(cache.get('k51'));
+  const big = new CopyCache();
+  const mib = 'x'.repeat(1_024 * 1_024);
+  for (let i = 0; i < 30; i++) {
+    big.set(`m${i}`, copy(mib));
+    assert.ok(big.held().chars <= LIMITS.cacheBytes);
+  }
+  assert.deepEqual(big.held(), { entries: 24, chars: 24 * 1_024 * 1_024 });
+  big.set('huge', copy('x'.repeat(LIMITS.cacheBytes + 1)));
+  assert.equal(big.get('huge'), undefined, 'a copy bigger than the whole cache is not kept');
+  big.set('m29', copy('y'));
+  assert.deepEqual(big.held(), { entries: 24, chars: 23 * 1_024 * 1_024 + 1 }, 'a copy replaced is counted once');
+});
+
+// ---- storage ----
+
+test('storage is written only for refusals and robots.txt outcomes, never for a read', async (t) => {
+  const w = world(t, { page: (url) => (url.pathname === '/no' ? empty(403) : json(STANDINGS)) });
+  ok(await w.read());
+  ok(await w.read());
+  ok(await w.read({ url: `https://${WWW}/x` }));
+  assert.deepEqual(w.store.puts, [`robots:https://${API}`, `robots:https://${WWW}`]);
+  no(await w.read({ url: `https://${API}/no` }), 'refused');
+  assert.ok(w.store.puts.every((key) => /^(refused:(host|source):|robots:https:\/\/)/.test(key)), w.store.puts.join(', '));
+  assert.equal(w.store.puts.length, 4);
+});

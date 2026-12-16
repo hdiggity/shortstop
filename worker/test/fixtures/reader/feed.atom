@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title type="text">Example League Results</title>
+  <link rel="self" href="https://results.example/feed.atom"/>
+  <updated>2026-12-15T06:00:00Z</updated>
+  <id>urn:uuid:7f3c0b4e-0000-4000-8000-000000000001</id>
+  <entry>
+    <title type="html">Sabres &lt;em&gt;edge&lt;/em&gt; Kings</title>
+    <link rel="enclosure" href="https://results.example/2026/12/14/sabres-kings.mp3"/>
+    <link rel="alternate" href="https://results.example/2026/12/14/sabres-kings"/>
+    <id>urn:uuid:7f3c0b4e-0000-4000-8000-000000000002</id>
+    <updated>2026-12-14T03:20:00-05:00</updated>
+    <summary>Overtime winner.</summary>
+  </entry>
+  <entry>
+    <title>Leafs at Canadiens, preview</title>
+    <link href="https://results.example/2026/12/15/leafs-habs"/>
+    <published>2026-12-15T12:00:00Z</published>
+  </entry>
+</feed>
