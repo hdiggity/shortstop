@@ -636,3 +636,13 @@ test('the Reader is told whether the address holds a value the caller chose, so 
   await call({ source: 'nhl-api-web', endpoint: 'scoreboard', params: ['date=2026-12-14'] }, w);
   assert.deepEqual(w.asked.map((req) => req.callerValues === true), [false, true]);
 });
+
+test('the Reader is told who the caller is when the context names one, for its share of the budget, and otherwise not', async () => {
+  const w = world();
+  await call({ source: 'nhl-api-web', endpoint: 'standings' }, w);
+  w.ctx.client = 'a1b2c3d4e5f60718-ffeeddccbbaa9988';
+  await call({ source: 'nhl-api-web', endpoint: 'standings', pick: 'standings[].points' }, w);
+  w.ctx.client = null;
+  await call({ source: 'nhl-api-web', endpoint: 'standings', pick: 'standings[].wins' }, w);
+  assert.deepEqual(w.asked.map((req) => ('client' in req ? req.client : 'none')), ['none', 'a1b2c3d4e5f60718-ffeeddccbbaa9988', 'none']);
+});

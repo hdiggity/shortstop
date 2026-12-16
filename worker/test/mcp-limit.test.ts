@@ -4,7 +4,7 @@
 
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
-import { ANTHROPIC_RANGES, CallCounts, LIMIT, MAX_KEYS, WIDE_LIMIT, WINDOW_MS, clientKey, clientTag, inRanges, makeAdmit, resetCounts, wideKey } from '../src/mcp/limit.ts';
+import { ANTHROPIC_RANGES, CallCounts, LIMIT, MAX_KEYS, WIDE_LIMIT, WINDOW_MS, clientKey, clientTag, inRanges, makeAdmit, readerTag, resetCounts, wideKey } from '../src/mcp/limit.ts';
 import type { McpEnv } from '../src/mcp/types.ts';
 
 const T0 = Date.parse('2026-12-15T02:00:00Z');
@@ -113,6 +113,12 @@ test('clientTag: an IPv6 client\'s tag adds its /48 after a dash, the same for e
   assert.notEqual((stranger ?? '').split('-')[1], wide, 'another /48');
   assert.doesNotMatch(one ?? '', /2001|db8/);
   assert.match((await clientTag(from('::ffff:203.0.113.7'))) ?? '', /^[0-9a-f]{16}$/, 'IPv4 written as IPv6 is IPv4: no /48');
+});
+
+test('readerTag: the client\'s tag, but none for Anthropic\'s shared addresses or for no address', async () => {
+  for (const ip of ['203.0.113.7', '2001:db8:1:2::a']) assert.equal(await readerTag(from(ip)), await clientTag(from(ip)), ip);
+  for (const ip of ['160.79.104.1', '153.61.208.9', '::ffff:160.79.111.254']) assert.equal(await readerTag(from(ip)), null, ip);
+  assert.equal(await readerTag(from()), null);
 });
 
 test('CallCounts: 60 calls in a window, the 61st refused, a new window after a minute, each key on its own', () => {

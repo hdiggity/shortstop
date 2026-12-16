@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
-import { Budget, CopyCache, LIMITS, Reader } from '../src/reader/reader.ts';
+import { Budget, CopyCache, LIMITS, Reader, Shares } from '../src/reader/reader.ts';
 import type { Copy, ReadReply, ReadRequest } from '../src/reader/reader.ts';
 
 const START = Date.parse('2026-12-15T12:00:00Z');
@@ -232,6 +232,7 @@ test('only POST /read with a well-formed request is answered', async (t) => {
   const wrong = [
     { sourceId: 'Not An Id' }, { url: 7 }, { hosts: 'api.scores.example' }, { basis: 1 }, { hasDocs: 'yes' }, { format: 'pdf' },
     { cadenceS: -1 }, { crawlDelayS: 'x' }, { pick: 'x'.repeat(241) }, { offset: 1.5 }, { maxChars: 12_001 },
+    { client: 7 }, { client: 'A1B2C3D4E5F60718' }, { client: 'a1b2c3d4e5f6071' }, { client: 'a1b2c3d4e5f60718-' }, { client: '203.0.113.7' },
   ];
   for (const over of wrong) assert.equal((await w.raw(post(JSON.stringify({ ...ASK, ...over })))).status, 400, JSON.stringify(over));
   assert.equal(w.calls.length, 0);
@@ -668,6 +669,80 @@ test('the day\'s 10,000 reads reset at 00:00 UTC', () => {
   assert.deepEqual(spent, { ok: false, code: 'busy', reason: 'the reader\'s 10000 reads for today are spent', retryAfterS: Math.ceil((Date.parse('2026-12-16T00:00:00Z') - now) / 1_000) });
   assert.equal(budget.take(Date.parse('2026-12-15T23:59:59.999Z')).ok, false);
   assert.equal(budget.take(Date.parse('2026-12-16T00:00:00Z')).ok, true);
+});
+
+const ME = 'a1b2c3d4e5f60718';
+const YOU = '0f0e0d0c0b0a0908';
+const WIDE = 'ffeeddccbbaa9988';
+
+test('a caller gets 6 of the minute\'s reads, robots.txt included: past them its held copy, else busy; others still read', async (t) => {
+  const w = world(t);
+  for (let i = 0; i < 5; i++) ok(await w.read({ url: `https://${API}/v1/p${i}`, client: ME }));
+  assert.equal(w.calls.length, 6, 'one robots.txt and 5 pages');
+  const busy = no(await w.read({ url: `https://${API}/v1/p5`, client: ME }), 'busy');
+  assert.match(busy.reason, /^this caller's 6 reads a minute are spent$/);
+  assert.equal(busy.retryAfterS, Math.ceil((START + 60_000 - w.now()) / 1_000));
+  assert.equal(w.calls.length, 6, 'nothing fetched for it');
+  ok(await w.read({ url: `https://${API}/v1/p0`, client: ME })); // a young copy costs nothing
+  ok(await w.read({ url: `https://${API}/v1/p5`, client: YOU }));
+  ok(await w.read({ url: `https://${API}/v1/p6` })); // a read with no caller counts only in the budget
+  assert.equal(w.pages().length, 7);
+  w.advance(START + 31_000 - w.now());
+  const stale = ok(await w.read({ url: `https://${API}/v1/p1`, client: ME }));
+  assert.equal(stale.ageS, 30, 'its copy is past its 30 s, but the share is spent: the copy held, with its age');
+  assert.equal(w.pages().length, 7);
+  w.advance(30_000);
+  ok(await w.read({ url: `https://${API}/v1/p7`, client: ME }));
+  assert.equal(w.pages().length, 8, 'a minute after its first read, the caller reads again');
+});
+
+test('one IPv6 /48 shares 10 of the minute\'s reads among its callers; another /48 is not counted with it', async (t) => {
+  const w = world(t);
+  const tag = (n: number): string => `${n.toString(16).padStart(16, '0')}-${WIDE}`;
+  for (let i = 0; i < 5; i++) ok(await w.read({ url: `https://${API}/v1/a${i}`, client: tag(1) })); // robots.txt and 5 pages
+  for (let i = 0; i < 4; i++) ok(await w.read({ url: `https://${API}/v1/b${i}`, client: tag(2) }));
+  const busy = no(await w.read({ url: `https://${API}/v1/b4`, client: tag(2) }), 'busy');
+  assert.match(busy.reason, /^this caller's IPv6 \/48's 10 reads a minute are spent$/);
+  no(await w.read({ url: `https://${API}/v1/c0`, client: tag(3) }), 'busy');
+  ok(await w.read({ url: `https://${API}/v1/c0`, client: `${tag(3).slice(0, 16)}-${'7'.repeat(16)}` }));
+  ok(await w.read({ url: `https://${API}/v1/c1`, client: YOU })); // an IPv4 caller
+  assert.equal(w.calls.length, 12);
+});
+
+test('a caller\'s share: 6 a minute sliding, 1,500 a day from 00:00 UTC, each caller and /48 on its own, none for no caller', () => {
+  const shares = new Shares();
+  let now = Date.parse('2026-12-15T00:00:00Z');
+  for (let i = 0; i < LIMITS.callerPerMinute; i++) assert.equal(shares.take(ME, now + i).ok, true);
+  assert.deepEqual(shares.take(ME, now + 30_000), { ok: false, code: 'busy', reason: 'this caller\'s 6 reads a minute are spent', retryAfterS: 30 });
+  assert.equal(shares.check(YOU, now + 30_000).ok, true, 'another caller');
+  assert.equal(shares.take(undefined, now + 30_000).ok, true, 'no caller');
+  assert.equal(shares.take(ME, now + 60_000).ok, true, 'the first read has left the minute');
+  const day = new Shares();
+  for (let i = 0; i < LIMITS.callerPerDay; i++) {
+    assert.equal(day.take(ME, now).ok, true, `read ${i + 1}`);
+    now += 10_100; // under 6 a minute
+  }
+  const spent = day.check(ME, now);
+  assert.equal(spent.ok, false);
+  assert.match((spent as No).reason, /^this caller's 1500 reads for today are spent$/);
+  assert.equal(day.take(ME, Date.parse('2026-12-16T00:00:00Z')).ok, true, 'a new day');
+  // A refused read spends nothing: the /48 keeps its room for the caller's neighbours.
+  const wide = new Shares();
+  const mine = `${ME}-${WIDE}`;
+  for (let i = 0; i < 40; i++) wide.take(mine, START + i);
+  for (let i = 0; i < LIMITS.widePerMinute - LIMITS.callerPerMinute; i++) assert.equal(wide.take(`${YOU}-${WIDE}`, START + 100 + i).ok, true);
+  assert.equal(wide.take(`${'1'.repeat(16)}-${WIDE}`, START + 200).ok, false);
+});
+
+test('the shares hold at most their limit of callers, the least recently used going first', () => {
+  const shares = new Shares(3);
+  for (const who of ['1', '2', '3']) shares.take(who.repeat(16), START);
+  for (let i = 1; i < LIMITS.callerPerMinute; i++) shares.take('1'.repeat(16), START + i); // 1 spends its minute and is used last
+  shares.take('4'.repeat(16), START + 10); // 2 goes
+  assert.equal(shares.size, 3);
+  assert.equal(shares.check('1'.repeat(16), START + 20).ok, false, '1 is held, with its minute spent');
+  for (let i = 0; i < 6; i++) shares.take(`${'5'.repeat(16)}-${(i % 10).toString().repeat(16)}`, START + 30 + i);
+  assert.ok(shares.size <= 6, 'each kind is bounded on its own');
 });
 
 test('a minute\'s 20 reads are counted in a sliding minute', () => {

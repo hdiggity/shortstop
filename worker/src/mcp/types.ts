@@ -58,6 +58,8 @@ export interface ToolDef {
 export interface ToolContext {
   env: McpEnv; now(): number; registry(): Promise<Registry>;
   admit(tool: string): Promise<boolean>;   // A7's per-client limit; tests pass async () => true
+  /** readerTag in limit.ts: the caller the Reader counts a share of its budget for; null or absent, none. */
+  client?: string | null;
 }
 export interface Tool { def: ToolDef; run(args: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult> }
 

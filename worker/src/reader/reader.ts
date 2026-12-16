@@ -15,7 +15,10 @@
 //    Visit-time window the read waits. Every object of the Worker shares these outcomes through POST /robots.
 // 4. One read in flight a host, at least a second apart, longer when robots.txt or the registry asks. A wait of
 //    up to five seconds is waited out; a longer one is answered busy, or with the copy held.
-// 5. At most 20 reads a minute and 10,000 a day (from 00:00 UTC) of every host together, robots.txt included.
+// 5. At most 20 reads a minute and 10,000 a day (from 00:00 UTC) of every host together, robots.txt included, and
+//    of those at most 6 a minute and 1,500 a day for one caller, 10 and 3,000 for one IPv6 /48, when the Worker names
+//    the caller (`client`, clientTag in mcp/limit.ts), so one caller asking for many uncached reads cannot spend the
+//    budget for everyone. A copy served again costs nothing.
 // 6. GET with the one honest user agent, an Accept for the format, and a signature on every hop once
 //    BOT_SIGNING_JWK is set (worker/src/sign.ts); no header from the caller; 8 seconds; at most 3 redirects, each
 //    to a host of the source and each checked against its own origin's robots.txt; the body stopped at 2 MiB.
@@ -54,7 +57,16 @@ export const LIMITS = {
   ttlMaxS: 3_600,
   cacheEntries: 200,
   cacheBytes: 25_165_824,
+  /** One caller's share of the budget, and one IPv6 /48's, and the most callers the shares hold. */
+  callerPerMinute: 6,
+  callerPerDay: 1_500,
+  widePerMinute: 10,
+  widePerDay: 3_000,
+  shareEntries: 4_096,
 } as const;
+
+// clientTag in mcp/limit.ts: the caller, then its IPv6 /48 if any.
+const CLIENT = /^[0-9a-f]{16}(?:-[0-9a-f]{16})?$/;
 
 export interface ReadRequest {
   sourceId: string;
@@ -70,6 +82,8 @@ export interface ReadRequest {
   maxChars: number;
   /** Whether the address holds a value the caller chose (a parameter given, not a default). */
   callerValues?: boolean;
+  /** The caller's tag (clientTag in mcp/limit.ts), counted for its share of the budget; absent, only the budget counts. */
+  client?: string;
 }
 
 export type ReadReply =
@@ -188,13 +202,15 @@ const weight = (copy: Copy): number => copy.text.length * (copy.json ? 3 : 1);
 export class Budget {
   private readonly perMinute: number;
   private readonly perDay: number;
+  private readonly whose: string;
   private recent: number[] = [];
   private day = -1;
   private today = 0;
 
-  constructor(perMinute: number = LIMITS.perMinute, perDay: number = LIMITS.perDay) {
+  constructor(perMinute: number = LIMITS.perMinute, perDay: number = LIMITS.perDay, whose = "the reader's") {
     this.perMinute = perMinute;
     this.perDay = perDay;
+    this.whose = whose;
   }
 
   /** Whether a read may go now, without counting it. */
@@ -206,10 +222,10 @@ export class Budget {
     }
     this.recent = this.recent.filter((at) => at > now - 60_000);
     if (this.today >= this.perDay) {
-      return { ok: false, code: 'busy', reason: `the reader's ${this.perDay} reads for today are spent`, retryAfterS: seconds((day + 1) * DAY_MS - now) };
+      return { ok: false, code: 'busy', reason: `${this.whose} ${this.perDay} reads for today are spent`, retryAfterS: seconds((day + 1) * DAY_MS - now) };
     }
     if (this.recent.length >= this.perMinute) {
-      return { ok: false, code: 'busy', reason: `the reader's ${this.perMinute} reads a minute are spent`, retryAfterS: seconds((this.recent[0] ?? now) + 60_000 - now) };
+      return { ok: false, code: 'busy', reason: `${this.whose} ${this.perMinute} reads a minute are spent`, retryAfterS: seconds((this.recent[0] ?? now) + 60_000 - now) };
     }
     return { ok: true };
   }
@@ -222,6 +238,64 @@ export class Budget {
       this.today += 1;
     }
     return may;
+  }
+}
+
+/**
+ * Each named caller's share of the budget: its own, and its IPv6 /48's when the tag carries one. At most
+ * shareEntries of each are held, the least recently used going first (a caller let go starts its share again).
+ */
+export class Shares {
+  private readonly own = new Map<string, Budget>();
+  private readonly wide = new Map<string, Budget>();
+  private readonly maxEntries: number;
+
+  constructor(maxEntries: number = LIMITS.shareEntries) {
+    this.maxEntries = maxEntries;
+  }
+
+  get size(): number {
+    return this.own.size + this.wide.size;
+  }
+
+  /** Whether the caller's shares have room for a read now, without counting it. No caller: always. */
+  check(client: string | undefined, now: number): { ok: true } | Failure {
+    for (const budget of this.budgets(client)) {
+      const may = budget.check(now);
+      if (!may.ok) return may;
+    }
+    return { ok: true };
+  }
+
+  /** Counts a read against the caller's shares when they have room. */
+  take(client: string | undefined, now: number): { ok: true } | Failure {
+    const may = this.check(client, now);
+    if (may.ok) for (const budget of this.budgets(client)) budget.take(now);
+    return may;
+  }
+
+  private budgets(client: string | undefined): Budget[] {
+    if (client === undefined) return [];
+    const [own = '', wide] = client.split('-');
+    const out = [this.held(this.own, own, () => new Budget(LIMITS.callerPerMinute, LIMITS.callerPerDay, "this caller's"))];
+    if (wide !== undefined) out.push(this.held(this.wide, wide, () => new Budget(LIMITS.widePerMinute, LIMITS.widePerDay, "this caller's IPv6 /48's")));
+    return out;
+  }
+
+  private held(map: Map<string, Budget>, key: string, make: () => Budget): Budget {
+    let budget = map.get(key);
+    if (budget) {
+      map.delete(key); // to the end: the most recently used
+    } else {
+      budget = make();
+      while (map.size >= this.maxEntries) {
+        const oldest = map.keys().next().value;
+        if (oldest === undefined) break;
+        map.delete(oldest);
+      }
+    }
+    map.set(key, budget);
+    return budget;
   }
 }
 
@@ -246,6 +320,7 @@ export class Reader {
   private readonly sign: ((url: URL) => Promise<Record<string, string>>) | undefined;
   private readonly cache = new CopyCache();
   private readonly budget = new Budget();
+  private readonly shares = new Shares();
   private readonly robots = new Map<string, RobotsEntry>();
   private readonly robotsPending = new Map<string, Promise<RobotsEntry | Failure>>();
   private readonly refusals = new Map<string, Refusal>();
@@ -330,12 +405,12 @@ export class Reader {
       if ('code' in rules) return rules;
       const gapS = Math.max(LIMITS.minGapS, rules.delay ?? 0, asked.crawlDelayS ?? 0);
 
-      const room = this.budget.check(this.now());
+      const room = this.room(asked.client);
       if (!room.ok) return room;
       const turn = await this.turn(url.hostname, gapS);
       if (typeof turn !== 'function') return turn;
       try {
-        const spent = this.budget.take(this.now());
+        const spent = this.spend(asked.client);
         if (!spent.ok) return spent;
         signal ??= AbortSignal.timeout(LIMITS.timeoutMs); // one limit for every hop and the body
         const host = url.hostname;
@@ -460,12 +535,29 @@ export class Reader {
     };
   }
 
+  /** Whether the budget, and the caller's shares, have room for a read now, without counting it. */
+  private room(client: string | undefined): { ok: true } | Failure {
+    const now = this.now();
+    const room = this.budget.check(now);
+    return room.ok ? this.shares.check(client, now) : room;
+  }
+
+  /** Counts one read against the budget and the caller's shares, when all have room. */
+  private spend(client: string | undefined): { ok: true } | Failure {
+    const now = this.now();
+    const mine = this.shares.check(client, now);
+    if (!mine.ok) return mine;
+    const spent = this.budget.take(now);
+    if (spent.ok) this.shares.take(client, now);
+    return spent;
+  }
+
   // ---- step 3: robots.txt ----
 
   /** What robots.txt lets this read do: its delay, or why the read does not go. */
   private async robotsCheck(url: URL, asked: ReadRequest): Promise<{ delay: number | null } | Failure> {
     const host = url.hostname;
-    const entry = await this.robotsFile(url.origin, asked.hosts);
+    const entry = await this.robotsFile(url.origin, asked.hosts, asked.client);
     if ('code' in entry) return entry;
     if (entry.text === null) {
       return { ok: false, code: 'source-down', reason: `${host}: ${entry.why}, so nothing is read there yet`, retryAfterS: seconds(entry.until - this.now()) };
@@ -482,7 +574,7 @@ export class Reader {
     return { delay: verdict.delay };
   }
 
-  private async robotsFile(origin: string, hosts: string[]): Promise<RobotsEntry | Failure> {
+  private async robotsFile(origin: string, hosts: string[], client?: string): Promise<RobotsEntry | Failure> {
     let have = this.robots.get(origin);
     if (!have) {
       have = this.store.get<RobotsEntry>(`robots:${origin}`);
@@ -491,7 +583,7 @@ export class Reader {
     if (have && this.now() < have.until) return have;
     let waiting = this.robotsPending.get(origin);
     if (!waiting) {
-      const spent = this.budget.take(this.now());
+      const spent = this.spend(client);
       if (!spent.ok) return spent;
       const read = makeRobotsReader(allowHosts(hosts), USER_AGENT, LIMITS.timeoutMs);
       waiting = this.robotsRefresh(origin, have, read).finally(() => this.robotsPending.delete(origin));
@@ -651,6 +743,7 @@ export function readRequest(body: unknown): ReadRequest | string {
   if (b.pick !== undefined && (typeof b.pick !== 'string' || b.pick.length > 240)) return 'pick';
   if (!Number.isInteger(b.offset) || (b.offset as number) < 0) return 'offset';
   if (!Number.isInteger(b.maxChars) || (b.maxChars as number) < 1 || (b.maxChars as number) > 12_000) return 'maxChars';
+  if (b.client !== undefined && (typeof b.client !== 'string' || !CLIENT.test(b.client))) return 'client';
   return {
     sourceId: b.sourceId,
     url: b.url,
@@ -664,6 +757,7 @@ export function readRequest(body: unknown): ReadRequest | string {
     offset: b.offset as number,
     maxChars: b.maxChars as number,
     ...(b.callerValues === true ? { callerValues: true } : {}),
+    ...(typeof b.client === 'string' ? { client: b.client } : {}),
   };
 }
 

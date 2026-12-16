@@ -505,7 +505,7 @@ async function askReader(ctx: ToolContext, request: ReadRequest): Promise<ReadRe
   const res = await ctx.env.READER.getByName('reader').fetch(READER_URL, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(request),
+    body: JSON.stringify(ctx.client ? { ...request, client: ctx.client } : request),
   });
   let body: unknown;
   try {

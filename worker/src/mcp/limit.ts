@@ -137,6 +137,16 @@ export async function clientTag(request: Request): Promise<string | null> {
 }
 
 /**
+ * The tag the Reader counts a caller's share of its budget by (reader.ts, LIMITS.callerPerMinute): clientTag, or
+ * null for Anthropic's published ranges, whose one address carries every Claude user's calls, and for no address.
+ */
+export async function readerTag(request: Request): Promise<string | null> {
+  const key = clientKey(request.headers.get('cf-connecting-ip'));
+  if (key === null || inRanges(key, ANTHROPIC_RANGES)) return null;
+  return clientTag(request);
+}
+
+/**
  * The isolate's own count: LIMIT calls per key in a window that starts at the key's first call. At most MAX_KEYS
  * keys are held; when full, windows that have ended go first, then the oldest window.
  */
