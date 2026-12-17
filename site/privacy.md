@@ -16,7 +16,7 @@ Learned interests are labelled stated or inferred, and tentative or established.
 
 ## Everything stored
 
-- **Your choices:** favourite teams, leagues and sports; a time zone; a language; eight settings for odds, units, spoilers and how answers are drawn; and whether the profile was made by connecting an app or through the HTTP API.
+- **Your choices:** favourite teams, leagues and sports; a time zone; a language; settings for odds, units, spoilers, how answers are drawn and usage analytics; and whether the profile was made by connecting an app or through the HTTP API.
 - **Sports learning:** whether learning is enabled; up to 64 known team, league, sport or content-topic ids with evidence scores, stated or inferred basis, counts and dates; and up to 64 ids you suppressed. No raw questions, transcripts or player profiles are saved.
 - **Recent context:** one typed game, slate, odds, source or topic reference, with relevant canonical topic, team, league or sport ids and any returned source, endpoint or event cursor. A source read time is kept only after a successful lookup; update/expiry times also accompany focus. Automatic continuation is game/odds-only and ignores focus after 24 hours. Last metadata may remain until replaced, cleared, reset or deleted.
 - **Control barrier:** the latest time a clear, correction or pause must take precedence over already queued turns. A retained OAuth profile after deletion keeps the deletion-time barrier and the prior learning on/off choice.
@@ -32,6 +32,18 @@ No full question, transcript, email, personal name, network address or payment d
 ## What the ids are for
 
 Profile and connection ids tie sports memory and preferences to the apps you connected, and let a connection be refreshed or removed. Hourly buckets enforce limits. Opaque turn fingerprints prevent duplicate learning; they are not device fingerprints. Shortstop does not identify you by an address, client name or device, and separate apps must be linked explicitly to share a profile. These records serve sports personalization and the service's operations, not advertising, sale or model training. Apps you link can read and change the same profile; unrelated profiles do not share it.
+
+## Usage analytics
+
+When enabled for this deployment, Shortstop sends bounded usage events to Mixpanel from its server. Events contain a timestamp, random event id, fixed tool, route and host categories, outcome and error category, response duration, source counts, freshness, cache and lag measurements and learning and continuation outcome counts. They contain no question, answer, source prose or URL, token, email, network address, raw profile or connection id, favourites or learned-interest contents. IP-based geolocation, browser autocapture and session replay are disabled. Analytics is separate from sports learning and is not used for advertising or model training.
+
+Anonymous tool/API calls receive a new random id for each event; those counts are requests, not people. Website events use a random id held only in memory for that page load. It is not saved across visits or joined to a connected profile. The browser sends only a fixed page/action category to Shortstop, never directly to Mixpanel. Recorded playback, embedded game streams, ops views and background polling are excluded. Do Not Track and Global Privacy Control suppress collection for that request.
+
+Returning-profile metrics require a separately enabled pseudonym made with a dedicated HMAC key and a random activation generation. Only explicitly linked apps share it. Shortstop stores the pseudonym and its creation time with the profile; Mixpanel receives the pseudonym rather than the local profile id. Linked-profile analytics stays disabled until the vendor erasure credentials and durable privacy workflow are configured. The current private deployment labels its activity internal, not customer usage. Collection starts only after the project credentials and collection flag are configured; missing metrics remain unavailable rather than zero. Event retention follows the connected Mixpanel project's actual retention setting, which must be checked during setup.
+
+Turn off connected usage analytics with `set_profile { "analytics": "off" }` or `PATCH /api/profile` with `{ "analytics": "off" }`. This stops connected usage events, including queued work, and queues vendor erasure for the former pseudonym. Sports learning remains independent. Re-enabling creates a new pseudonym. Profile deletion or removal of the last connection also queues erasure; a retained OAuth connection preserves the opt-out choice. Erasure is asynchronous: the durable job keeps the pseudonym, timestamps, vendor tracking id, bounded error category and status until the vendor confirms success. Completed receipts are removed after 30 days; unresolved jobs retry and remain retained. Profile deletion removes their local profile association immediately. Recovery copies of the store can retain them for 30 days.
+
+`GET /api/profile/export` includes the current pseudonym and local erasure receipts, not Mixpanel's event archive. Contact support for a vendor analytics export using that pseudonym. Website opt-out is stored only as `shortstop-analytics=off` in this browser, with no identifier; Do Not Track or Global Privacy Control takes precedence. An in-memory page id is unavailable after you close the page, so it cannot identify a later visit.
 
 ## Logs
 

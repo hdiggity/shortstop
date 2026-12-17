@@ -1,5 +1,6 @@
 // One real game stream per visible tab. The recorded path is explicit and dated everywhere it appears.
 import { $, say, el, gameDay, plainDay, utcTime, utcStamp } from './util.js';
+import { track } from '../analytics.js';
 import { makeRink } from './rink.js';
 import { makePark } from './park.js';
 import { wireText } from './wire.js';
@@ -302,6 +303,7 @@ async function copy(inputId, statusId) {
   const input = $(inputId);
   try {
     await navigator.clipboard.writeText(input.value);
+    if (inputId === 'mcp-address') void track('copy_mcp');
     say(statusId, inputId === 'mcp-address' ? 'MCP address copied. Paste it in your AI app’s server settings.' : 'Link copied.');
   } catch {
     input.focus(); input.select();

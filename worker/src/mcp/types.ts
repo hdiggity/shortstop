@@ -43,6 +43,10 @@ export interface ToolResult {
   isError?: true;
   _meta?: Record<string, unknown>;
 }
+/** Local completion observer. The result stays inside the Worker; analytics project only bounded fields from it. */
+export interface ToolUsageCompletion {
+  tool: string; started: number; finished: number; status: number; result: ToolResult;
+}
 // A tool that reads, and one that changes only the caller's own profile (the three profile writes).
 export interface ReadAnnotations { title: string; readOnlyHint: true; destructiveHint: false; idempotentHint: true; openWorldHint: boolean }
 export interface WriteAnnotations { title: string; readOnlyHint: false; destructiveHint: true; idempotentHint: boolean; openWorldHint: false }
@@ -62,6 +66,8 @@ export interface ToolContext {
   admit(tool: string): Promise<boolean>;   // A7's per-client limit; tests pass async () => true
   /** readerTag in limit.ts: the caller the Reader counts a share of its budget for; null or absent, none. */
   client?: string | null;
+  /** Called once at the outer response's final validation boundary, never for nested tools or source reads. */
+  onUsage?(completion: ToolUsageCompletion): void;
 }
 export interface Tool { def: ToolDef; run(args: Record<string, unknown>, ctx: ToolContext): Promise<ToolResult> }
 

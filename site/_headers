@@ -22,3 +22,9 @@
 # The API's description is read by tools in other origins.
 /openapi.json
   Access-Control-Allow-Origin: *
+
+/ops
+  Cache-Control: no-store, no-transform
+
+/ops.html
+  Cache-Control: no-store, no-transform

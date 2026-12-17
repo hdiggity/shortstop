@@ -678,7 +678,7 @@
             "key": []
           }
         ],
-        "description": "Change chosen favourites/settings, or send learning controls alone: enabled, reset, remove, suppress, clear_context. At most 200 explicit changes/day and 2,048 bytes of preferences. Learning state is bounded separately.",
+        "description": "Change chosen favourites/settings, or send learning controls alone: enabled, reset, remove, suppress, clear_context. At most 200 explicit changes/day and 2,048 bytes of preferences. Learning state is bounded separately. Standalone analytics: off remains available at ordinary change/write ceilings and queues vendor erasure without disabling sports learning.",
         "requestBody": {
           "required": true,
           "content": {
@@ -807,7 +807,7 @@
             "$ref": "#/components/responses/ProfileBusy"
           }
         },
-        "description": "Preferences/apps, public memory and memoryDetails: bounded raw interest metadata, retained context, controlAt ISO/null, current-UTC-day observationsToday and up to 96 recentTurnTimes. Each exported app has profileChangedAt ISO/null for its last relink or retained-OAuth deletion move. No token hashes, turn fingerprints, raw input transcript or lifetime observation total."
+        "description": "Preferences/apps, public memory and memoryDetails: bounded raw interest metadata, retained context, controlAt ISO/null, current-UTC-day observationsToday and up to 96 recentTurnTimes. Each exported app has profileChangedAt ISO/null for its last relink or retained-OAuth deletion move. No token hashes, turn fingerprints, raw input transcript or lifetime observation total. Includes local analytics consent/pseudonym and erasure receipts, not the vendor event archive."
       }
     },
     "/api/profile/link": {
@@ -2048,6 +2048,14 @@
               "auto",
               "off"
             ]
+          },
+          "analytics": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "description": "Usage analytics, separate from sports learning. Off stops connected events and queues asynchronous vendor pseudonym erasure; on starts a new pseudonym when configured."
           }
         },
         "required": [
@@ -2231,6 +2239,14 @@
               "auto",
               "off"
             ]
+          },
+          "analytics": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ],
+            "description": "Usage analytics, separate from sports learning. Off stops connected events and queues asynchronous vendor pseudonym erasure; on starts a new pseudonym when configured."
           },
           "learning": {
             "$ref": "#/components/schemas/LearningControl"
@@ -2850,6 +2866,11 @@
               "type": "string"
             },
             "description": "Descriptions of internal operational records, never their token or turn hashes."
+          },
+          "analytics": {
+            "type": "object",
+            "description": "Local analytics pseudonym, timestamps and asynchronous erasure receipts. Vendor event archive is not included; contact support with the pseudonym for retrieval.",
+            "additionalProperties": true
           }
         },
         "required": [

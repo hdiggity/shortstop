@@ -4,6 +4,7 @@
 
 import type { McpEnv, ReadAnnotations, SecurityScheme, ToolContext, WriteAnnotations } from './types.ts';
 import type { ConversationFocus, LearningControl, MemoryView, UserTurn } from '../profile/memory.ts';
+import type { AnalyticsEvent } from '../analytics/schema.ts';
 
 /** Frozen all the way down, so no caller can change a shared constant by accident. */
 function frozen<T>(value: T): T {
@@ -88,6 +89,7 @@ export const SETTINGS = frozen({
   width: ['auto', 'narrow', 'wide'],
   charset: ['unicode', 'ascii'],
   color: ['auto', 'off'],
+  analytics: ['on', 'off'],
 } as const);
 export type Setting = keyof typeof SETTINGS;
 export type FavoriteKind = 'teams' | 'players' | 'leagues' | 'sports';
@@ -106,6 +108,7 @@ export interface Prefs {
   width?: (typeof SETTINGS.width)[number];
   charset?: (typeof SETTINGS.charset)[number];
   color?: (typeof SETTINGS.color)[number];
+  analytics?: (typeof SETTINGS.analytics)[number];
 }
 export const EMPTY_PREFS: Readonly<Prefs> = frozen<Prefs>({ v: 1, favorites: { teams: [], players: [], leagues: [], sports: [] } });
 export const CAPS = Object.freeze({
@@ -263,7 +266,7 @@ export interface ClientDoc { redirectUris: string[]; name: string | null }
 export interface TokenSet { access_token: string; token_type: 'Bearer'; expires_in: number; refresh_token: string; scope: string }
 export interface AppView { id: string; label: string; via: 'oauth' | 'key'; created: string; seen: string; self: boolean }
 export interface ProfileView { profileId: string; how: 'silent' | 'explicit'; created: string; prefs: Prefs; apps: AppView[]; memory?: MemoryView }
-export type ProfileOp =
+export type ProfileOp = (
   | { op: 'verify'; token: string; resource: string; where: 'mcp' | 'api' }   // 'api' takes keys only
   | { op: 'authorize'; request: CodeRequest; address: string; pending: boolean }
   | { op: 'approve'; handle: string }
@@ -276,6 +279,7 @@ export type ProfileOp =
   | { op: 'create'; address: string }
   | { op: 'claim'; code: string; address: string }
   | { op: 'health' }                                  // { lastSweep, rowsToday }, for /api/health
+  | { op: 'analytics-record'; grantId: string; started: number; event: AnalyticsEvent }
   // Each op below acts for one connection, named by its grant alone: inside the same transaction the store finds grant
   // `grantId` (else `invalid_token`) and acts on the profile that grant belongs to now. A cached caller can never act
   // after a disconnect, and one cached before a link acts on the profile it was linked to (second pass B3).
@@ -288,7 +292,8 @@ export type ProfileOp =
   | { op: 'link-make'; grantId: string }
   | { op: 'link-use'; grantId: string; code: string; replace: boolean; address: string }
   | { op: 'delete'; grantId: string }                 // keeps this grant, on a new empty profile, when it is OAuth (E3)
-  | { op: 'disconnect'; grantId: string; target: string };   // target: another grant of the same profile
+  | { op: 'disconnect'; grantId: string; target: string } // target: another grant of the same profile
+) & { analytics?: { enabled: boolean; traffic: 'internal' | 'test' | 'production'; surface: 'api' | 'mcp' | 'oauth' } };
 export type ProfileErrorCode = 'invalid_token' | 'invalid_grant' | 'invalid_client' | 'bad-argument' | 'no-match' | 'busy' | 'refused';
 export type ProfileReply<T = unknown> =
   | { ok: true; value: T }

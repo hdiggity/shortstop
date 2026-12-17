@@ -108,6 +108,7 @@ export function pageHtml(host: string, handle: string, formOrigin: string): stri
     asks,
     '<div class="keeps">',
     '<p>Connecting keeps your chosen favourites and settings, learns sports interests from user turns your app sends, and remembers recent game or topic context across apps you link. Learning starts on; you can pause or clear it. No full questions, transcripts, email or password are stored.</p>',
+    '<p>When enabled, separate usage analytics sends fixed tool/outcome counts and a pseudonym to Mixpanel, never questions or private sports interests. Turn it off with analytics: off; this leaves sports learning independent. Opt-out or deletion queues asynchronous vendor erasure.</p>',
     '<p><a href="/privacy">What Shortstop keeps</a></p>',
     '</div>',
     '<form method="post" action="/oauth/approve">',

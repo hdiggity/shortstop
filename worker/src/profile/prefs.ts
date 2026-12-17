@@ -23,7 +23,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const ENUM_KEYS = Object.keys(SETTINGS) as Setting[];
 const LABEL: Record<Setting | 'timezone' | 'locale', string> = {
   timezone: 'Time zone', locale: 'Language', odds: 'Odds', units: 'Units', spoilers: 'Spoilers', charts: 'Charts',
-  card: 'Card', width: 'Width', charset: 'Charset', color: 'Colour',
+  card: 'Card', width: 'Width', charset: 'Charset', color: 'Colour', analytics: 'Usage analytics',
 };
 /** Settings kept but read by no answer in this build (second pass A18). */
 export const UNUSED: Readonly<Partial<Record<Setting, string>>> = Object.freeze({

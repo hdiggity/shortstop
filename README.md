@@ -71,6 +71,18 @@ what a question or a followed game needs: never a crawl. robots.txt and a source
 what is read, and a refusal is kept, never retried around. A source that needs a key is read only by the server, and
 the key never leaves it. How each source was judged is in [sources/](sources/README.md).
 
+## Usage analytics
+
+The private owner view at `/ops` reports usage through server-side Mixpanel queries: request volume, tool and client
+mix, freshness, failures, response time and shared-context use. Website page sessions and eligible connected-profile
+cohorts are measured separately; anonymous requests are counts, never people. Missing setup and failed queries remain
+unavailable rather than becoming zeros. The private phase defaults to clearly labelled internal traffic.
+
+Collection and connected-profile analytics are off by default. Events use a closed property allowlist, without raw
+questions, inferred interests, source text, email addresses or IP addresses. Browser analytics honor the privacy-page
+switch and browser privacy signals. Connected-profile analytics have their own opt-out and durable vendor-erasure
+workflow. [Setup, measurement definitions and limits](docs/analytics.md).
+
 ## More
 
 - [The MCP server](docs/mcp.md): the protocol, each tool, sizes, limits and what is logged.

@@ -1,3 +1,9 @@
 @import url("/css/tokens.css?v=2");
 @import url("/css/ui.css?v=2");
 @import url("/css/pages.css?v=2");
+
+.analytics-control { border: 1px solid var(--rule); border-radius: var(--radius-module); margin-block: 24px; padding: 16px; min-width: 0; }
+.analytics-control legend { font-weight: 600; padding-inline: 8px; }
+.analytics-option { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.analytics-option input { width: 24px; height: 24px; flex: none; accent-color: var(--link); }
+.analytics-control [role="status"] { margin-top: 12px; font-size: .875rem; }

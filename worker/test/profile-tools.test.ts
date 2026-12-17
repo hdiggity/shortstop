@@ -215,7 +215,7 @@ test('the five definitions: names, titles and annotations as E3, the profile sco
   }
   assert.deepEqual(getProfile.def.inputSchema, { type: 'object', properties: {}, additionalProperties: false });
   const set = setProfile.def.inputSchema.properties as Record<string, { type: string; enum?: string[]; maxLength?: number; maxItems?: number }>;
-  assert.deepEqual(Object.keys(set), ['add', 'remove', 'timezone', 'locale', 'odds', 'units', 'spoilers', 'charts', 'card', 'width', 'charset', 'color', 'learning']);
+  assert.deepEqual(Object.keys(set), ['add', 'remove', 'timezone', 'locale', 'odds', 'units', 'spoilers', 'charts', 'card', 'width', 'charset', 'color', 'analytics', 'learning']);
   assert.deepEqual([set.add.maxItems, set.remove.maxItems, set.timezone.maxLength, set.locale.maxLength], [20, 20, 40, 35]);
   assert.deepEqual(set.odds.enum, ['american', 'decimal', 'fractional', 'probability', 'off']);
   assert.deepEqual(set.units.enum, ['imperial', 'metric']);
@@ -519,7 +519,7 @@ test('delete_profile: this app stays connected to a new, empty profile, and says
   assert.deepEqual(store.ops, [{ op: 'delete', grantId: G_SELF }]);
   assert.equal(forgets(), 1);
   assert.equal(textOf(result),
-    "Deleted: favourites, settings, learned interests, recent context and every other app's connection. This app stays connected to a new, empty profile with its learning on/off choice preserved; to end that too, remove Shortstop in this app's settings.\n" + PRIVACY_LINE);
+    "Deleted: favourites, settings, learned interests, recent context and every other app's connection. This app stays connected to a new, empty profile with learning and analytics on/off choices preserved; to end that too, remove Shortstop in this app's settings.\n" + PRIVACY_LINE);
   assert.deepEqual(profileOf(result), { deleted: true, kept: true });
   assert.ok(!store.grants.has(gid('GPT')) && store.grants.get(G_SELF)?.profileId === pid('FRESH'));
   // And the next call sees the empty profile.

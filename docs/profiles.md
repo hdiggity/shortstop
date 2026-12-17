@@ -299,3 +299,7 @@ Worker can call it. Sign-in needs one secret, `TOKEN_MAC_KEY`, base64 of 32 rand
 every app out and touches no profile. Locally, put `TOKEN_MAC_KEY=` and the output of `openssl rand -base64 32` in
 `.dev.vars`, which git ignores. `GET /api/health` reports how long ago the last clean-up ran and how many rows were
 written today.
+
+## Usage analytics controls
+
+Usage analytics is separate from sports learning. Set `analytics: "off"` with `set_profile` or `PATCH /api/profile` to stop connected telemetry and queue erasure of the previous vendor pseudonym. Set `analytics: "on"` to enable a new pseudonym when the deployment supports linked-profile analytics. Queued pre-control work is suppressed. The retained OAuth profile after deletion preserves analytics opt-out as well as paused learning. Export includes local pseudonym and asynchronous erasure receipts; it does not include the vendor event archive. See [analytics setup and metric definitions](analytics.md) and [privacy](../site/privacy.md).

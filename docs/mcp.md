@@ -819,6 +819,7 @@ and says which settings no answer uses yet.
 | `width` | string, `auto`, `narrow` or `wide` | Pictures 34 columns wide (`narrow`) or 72 (`wide`) |
 | `charset` | string, `unicode` or `ascii` | The pictures' characters |
 | `color` | string, `auto` or `off` | Kept; answers carry no colour yet |
+| `analytics` | string, `on` or `off` | Separate usage analytics; off stops connected events and queues vendor pseudonym erasure |
 | `learning` | nonempty object | Send alone: `enabled`, `reset`, `remove`, `suppress`, `clear_context`; see the controls below |
 
 Learning controls cannot be mixed with ordinary preference fields. `enabled: false` pauses automatic learning and

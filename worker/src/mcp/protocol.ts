@@ -327,7 +327,10 @@ function reply(out: Outcome): Response {
 function seal(out: Outcome, server: McpServer, ctx: ToolContext, allowOneShot: boolean): Outcome {
   if (!out.tool || !out.body || !isObject(out.body.result)) return out;
   const original = out.body.result as unknown as ToolResult;
-  const guarded = guardToolResult(original, ctx.now(), { started: out.tool.started, tool: out.tool.name, allowOneShot });
+  const finished = ctx.now();
+  const guarded = guardToolResult(original, finished, { started: out.tool.started, tool: out.tool.name, allowOneShot });
+  // Observers cannot hold a reply open or change whether a source fact is safe to serve.
+  try { ctx.onUsage?.({ tool: out.tool.name, started: out.tool.started, finished, status: out.status, result: guarded }); } catch { /* analytics is optional */ }
   if (guarded === original) return out;
   const result = out.body.result.resultType === 'complete' ? modernResult({ ...guarded }, server) : guarded;
   return { ...out, body: { ...out.body, result } };

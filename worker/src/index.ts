@@ -7,6 +7,10 @@
 // and the /.well-known/ documents tell programs what is here. Everything else is a static file.
 
 import { adapters } from './adapters/index.ts';
+import { handleAnalyticsConfig, handleAnalyticsEvent } from './analytics/browser.ts';
+import type { BrowserAnalyticsEnv } from './analytics/browser.ts';
+import { createUsageObserver } from './analytics/instrument.ts';
+import type { AnalyticsExecutionContext, InstrumentationEnv } from './analytics/instrument.ts';
 import { AI_CATALOG_PATH, API_CATALOG_PATH, SERVER_CARD_PATH, aiCatalog, apiCatalog, serverCard } from './discovery.ts';
 import { chooseForm } from './display.ts';
 import { cachePublic } from './edge-cache.ts';
@@ -23,9 +27,12 @@ import { SERVER } from './mcp/server.ts';
 import { findSportsSources } from './mcp/sources.ts';
 import type { ErrorCode, McpEnv, Tool, ToolResult } from './mcp/types.ts';
 import { handleProfileApi, isProfileApiPath } from './profile/api.ts';
+import { dispatchConnectedAnalytics, profileAnalyticsEnv, withProfileAnalytics } from './profile/analytics.ts';
 import { bearer, forget, gate, storeOp, surfaceOf, toolAdmit } from './profile/gate.ts';
 import { handleOAuth, isOAuthPath } from './profile/oauth.ts';
 import { loadRegistry } from './registry.ts';
+import { handleOps } from './ops.ts';
+import type { OpsEnv } from './ops.ts';
 import { DIRECTORY_PATH, directory } from './sign.ts';
 import { draw } from './viz/rule.ts';
 
@@ -37,7 +44,7 @@ export { OddsBook } from './odds/book.ts';
 export type { Env } from './engine.ts';
 
 /** The engine, MCP and profile bindings (wrangler.jsonc). Code that drives only the engine may leave the others out. */
-export type WorkerEnv = Env & Partial<Omit<ProfileEnv, keyof Env>>;
+export type WorkerEnv = Env & Partial<Omit<ProfileEnv, keyof Env>> & InstrumentationEnv & BrowserAnalyticsEnv & OpsEnv;
 
 const GAME = /^\/api\/game\/([^/]+)(?:\/(events|stream))?$/;
 const SOURCE_ONE = /^\/api\/sources\/([^/]+)$/;
@@ -64,15 +71,18 @@ const STATUS: Record<ErrorCode, number> = {
 interface Trace { route: string }
 
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, execution?: AnalyticsExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const path = url.pathname;
-    const profileEnv = env as ProfileEnv;
+    const profileEnv = profileAnalyticsEnv(env, request, path.startsWith('/oauth/') ? 'oauth' : path.startsWith('/mcp') ? 'mcp' : 'api') as ProfileEnv;
     const now = (): number => Date.now();
+    if (path === '/api/ops') return handleOps(request, env);
+    if (path === '/api/analytics/config') return handleAnalyticsConfig(request, env);
+    if (path === '/api/analytics/events') return handleAnalyticsEvent(request, env, execution);
     // protocol.ts writes the MCP endpoint's own log lines.
     if (path === '/mcp' || path === '/mcp/') {
       const auth = await gate(request, profileEnv, now);
-      return auth.refusal ?? handleMcp(auth.request, SERVER, await contextOf(env, request, auth));
+      return auth.refusal ?? handleMcp(auth.request, SERVER, await contextOf(env, request, auth, execution));
     }
     // These handlers own their method and privacy rules, including POST; keep them before static routing and GET-only mirrors.
     if (isOAuthPath(path)) return handleOAuth(request, profileEnv, now);
@@ -86,18 +96,18 @@ export default {
 
     const started = Date.now();
     const trace: Trace = { route: 'other' };
-    const res = await answer(request, url, env, documents, trace);
+    const res = await answer(request, url, env, documents, trace, execution);
     console.log(JSON.stringify({ http: request.method === 'HEAD' ? 'HEAD' : request.method === 'GET' ? 'GET' : 'other', route: trace.route, status: res.status, ms: Date.now() - started }));
     return res;
   },
 };
 
-async function answer(request: Request, url: URL, env: WorkerEnv, documents: boolean, trace: Trace): Promise<Response> {
+async function answer(request: Request, url: URL, env: WorkerEnv, documents: boolean, trace: Trace, execution?: AnalyticsExecutionContext): Promise<Response> {
   if (documents) return discovery(request, url.pathname, env, trace);
   if (request.method !== 'GET' && request.method !== 'HEAD') return methodNotAllowed();
   const head = request.method === 'HEAD';
   try {
-    const res = await route(request, url, env, head, trace);
+    const res = await route(request, url, env, head, trace, execution);
     if (!head) return res;
     await res.body?.cancel();
     return new Response(null, { status: res.status, headers: res.headers });
@@ -108,13 +118,13 @@ async function answer(request: Request, url: URL, env: WorkerEnv, documents: boo
   }
 }
 
-async function route(request: Request, url: URL, env: WorkerEnv, head: boolean, trace: Trace): Promise<Response> {
+async function route(request: Request, url: URL, env: WorkerEnv, head: boolean, trace: Trace, execution?: AnalyticsExecutionContext): Promise<Response> {
   const path = url.pathname;
   if (path === '/api/ask') {
     trace.route = path;
     const auth = await bearer(request, env as ProfileEnv, () => Date.now());
     if (auth.refusal) return auth.refusal;
-    return mirror(SERVER.tools[0], { question: query(url, 'q'), timezone: query(url, 'tz') }, request, env, auth.caller);
+    return mirror(SERVER.tools[0], { question: query(url, 'q'), timezone: query(url, 'tz') }, request, env, auth.caller, execution);
   }
   if (path === '/api/sources') {
     trace.route = path;
@@ -125,17 +135,17 @@ async function route(request: Request, url: URL, env: WorkerEnv, head: boolean, 
       query: query(url, 'query'),
       include_unusable: boolean(query(url, 'unusable')),
       limit: integer(query(url, 'limit')),
-    }, request, env);
+    }, request, env, null, execution);
   }
   const one = SOURCE_ONE.exec(path);
   if (one) {
     trace.route = '/api/sources/{id}';
-    return mirror(findSportsSources, { source: segment(one[1]) }, request, env);
+    return mirror(findSportsSources, { source: segment(one[1]) }, request, env, null, execution);
   }
   const read = SOURCE_READ.exec(path);
   if (read) {
     trace.route = '/api/source/{id}/{endpoint}';
-    return mirror(readSportsSource, readArgsOf(url, segment(read[1]), segment(read[2])), request, env);
+    return mirror(readSportsSource, readArgsOf(url, segment(read[1]), segment(read[2])), request, env, null, execution);
   }
 
   if (path === '/api/health') {
@@ -173,7 +183,7 @@ async function route(request: Request, url: URL, env: WorkerEnv, head: boolean, 
 }
 
 /** The same plain context over MCP and HTTP; spreads inside ask_sports retain the whole personal layer. */
-async function contextOf(env: WorkerEnv, request: Request, auth?: { caller: Caller | null; surface?: Surface }): Promise<PersonalContext> {
+async function contextOf(env: WorkerEnv, request: Request, auth?: { caller: Caller | null; surface?: Surface }, execution?: AnalyticsExecutionContext): Promise<PersonalContext> {
   const mcpEnv = env as McpEnv;
   const now = (): number => Date.now();
   const caller = auth?.caller ?? null;
@@ -181,9 +191,11 @@ async function contextOf(env: WorkerEnv, request: Request, auth?: { caller: Call
   const base = personal({ env: mcpEnv, now, registry: () => loadRegistry(mcpEnv), admit: toolAdmit(env as ProfileEnv, request, now), client: await readerTag(request) });
   return {
     ...base, caller, surface,
+    onUsage: createUsageObserver({ env, request, surface, execution, caller,
+      connected: (event, info) => dispatchConnectedAnalytics(env, event, info) }),
     choose: (req) => chooseForm(req, caller?.prefs ?? null, surface),
     draw,
-    profiles: env.PROFILES?.getByName(PROFILES_OBJECT) ?? base.profiles,
+    profiles: env.PROFILES ? withProfileAnalytics(env.PROFILES.getByName(PROFILES_OBJECT), request, env, surface.route) : base.profiles,
     odds: env.ODDS?.getByName(ODDS_OBJECT) ?? base.odds,
     forget: () => { if (caller) forget(caller.profileId); },
   };
@@ -196,9 +208,10 @@ async function engineAdmission(request: Request, env: WorkerEnv, name: string, w
   return null;
 }
 
-function tooMany(now: number): Response {
+function tooMany(now: number, observe?: (result: ToolResult) => void): Response {
   const refused = fail('busy', 'Too many calls came from this address in the last minute.', 'Calls are limited per address per minute.',
     `make the same request again in ${BUSY_S} seconds.`, now, BUSY_S);
+  try { observe?.(refused); } catch { /* analytics is optional */ }
   return json(refused.structuredContent, CACHE.none, 429, { 'retry-after': String(BUSY_S) });
 }
 
@@ -228,10 +241,12 @@ async function profilesHealth(env: WorkerEnv, now: number): Promise<ProfileHealt
  * A tool over GET: one admission, one run, the tool's structuredContent as JSON. A tool error answers with the
  * status its code means; over the per-client limit it is 429 with Retry-After, as a plain HTTP client expects.
  */
-async function mirror(tool: Tool, args: Record<string, unknown>, request: Request, env: WorkerEnv, caller: Caller | null = null): Promise<Response> {
-  const ctx = await contextOf(env, request, { caller });
+async function mirror(tool: Tool, args: Record<string, unknown>, request: Request, env: WorkerEnv, caller: Caller | null = null, execution?: AnalyticsExecutionContext): Promise<Response> {
+  const ctx = await contextOf(env, request, { caller }, execution);
+  const requestedAt = ctx.now();
   if (!(await ctx.admit(tool.def.name))) {
-    return tooMany(ctx.now());
+    const finished = ctx.now();
+    return tooMany(finished, (result) => { ctx.onUsage?.({ tool: tool.def.name, started: requestedAt, finished, status: 429, result }); });
   }
   let result: ToolResult;
   const started = ctx.now();
@@ -248,11 +263,14 @@ async function mirror(tool: Tool, args: Record<string, unknown>, request: Reques
       ctx.now(),
     );
   }
-  result = guardToolResult(result, ctx.now(), { started, tool: tool.def.name, allowOneShot: true });
+  const finished = ctx.now();
+  result = guardToolResult(result, finished, { started, tool: tool.def.name, allowOneShot: true });
   const error = result.isError ? result.structuredContent.error : undefined;
+  const status = error ? STATUS[error.code] ?? 502 : 200;
+  try { ctx.onUsage?.({ tool: tool.def.name, started: requestedAt, finished, status, result }); } catch { /* analytics is optional */ }
   if (!error) return json(result.structuredContent, CACHE.none);
   const extra: Record<string, string> = error.code === 'busy' ? { 'retry-after': String(error.retry_after_s ?? BUSY_S) } : {};
-  return json(result.structuredContent, CACHE.none, STATUS[error.code] ?? 502, extra);
+  return json(result.structuredContent, CACHE.none, status, extra);
 }
 
 /** read_sports_source's arguments from /api/source/{id}/{endpoint}?<name>=<value>&pick=&offset=&max_chars= */

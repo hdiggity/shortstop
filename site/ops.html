@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>Ops · Shortstop</title>
+  <link rel="stylesheet" href="/css/ops.css?v=1">
+  <link rel="preload" href="/fonts/shortstop-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+</head>
+<body class="ops-page">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="/" aria-label="Shortstop home">
+      <img class="logo-dark" src="/assets/lockup-silver.svg" width="266" height="64" alt="Shortstop">
+      <img class="logo-light" src="/assets/lockup-ink.svg" width="266" height="64" alt="Shortstop">
+    </a>
+    <nav aria-label="Site">
+      <a href="/">Site</a>
+      <a href="/ops" aria-current="page">Ops</a>
+      <button id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+    </nav>
+  </header>
+  <main id="content" class="ops" tabindex="-1">
+    <div class="ops-heading">
+      <div>
+        <p class="eyebrow">Shortstop / Measure</p>
+        <h1>Usage, in view.</h1>
+        <p class="ops-intro">Answers, connections and the quality behind them.</p>
+      </div>
+      <span class="owner-label">Owner access</span>
+    </div>
+
+    <form id="report-filters" class="report-filters" aria-label="Report filters">
+      <div class="filter-field">
+        <label for="period">Period</label>
+        <select id="period" name="period"><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select>
+      </div>
+      <div class="filter-field">
+        <label for="scope">Traffic</label>
+        <select id="scope" name="scope"><option value="internal">Internal</option><option value="production">Production</option><option value="all">All traffic</option></select>
+      </div>
+      <button id="refresh" class="btn-main" type="submit" disabled>Refresh report</button>
+      <a id="mixpanel-link" class="vendor-link" rel="noopener noreferrer" target="_blank" hidden>Open in Mixpanel <span aria-hidden="true">↗</span><span class="sr"> (opens a new tab)</span></a>
+    </form>
+    <p class="filter-note">Internal traffic is selected during private access. It includes owner activity, not customer usage. UTC days; background polls, recorded playback, ops and tests are excluded.</p>
+
+    <div id="report-message" class="report-message" role="status" aria-live="polite" aria-atomic="true">
+      <span class="status-mark" aria-hidden="true"></span>
+      <div><p id="report-status" class="status-title">Loading report</p><p id="report-explanation">Requesting the selected period from Mixpanel.</p></div>
+    </div>
+    <noscript><p class="report-message">JavaScript is required to load this private report. No analytics are loaded by this page.</p></noscript>
+
+    <dl id="report-meta" class="report-meta" hidden></dl>
+    <div class="ops-layout">
+      <nav class="report-nav" aria-label="Report sections">
+        <a href="#overview">Overview</a><a href="#volume">Volume</a><a href="#mix">Usage mix</a><a href="#activation">Activation</a><a href="#retention">Returning profiles</a><a href="#quality">Quality</a><a href="#context">Context</a><a href="#delivery">Delivery</a>
+      </nav>
+      <div id="report-content" class="report-content" aria-busy="true">
+        <section id="overview" class="report-section" aria-labelledby="overview-title">
+          <div class="section-heading"><div><p class="eyebrow">01 / Overview</p><h2 id="overview-title">The useful work</h2></div></div>
+          <div id="overview-body" class="section-body"><p class="section-placeholder">Loading qualifying product usage…</p></div>
+        </section>
+        <section id="volume" class="report-section" aria-labelledby="volume-title">
+          <div class="section-heading"><div><p class="eyebrow">02 / Volume</p><h2 id="volume-title">Requests over time</h2></div><p>Qualifying requests, by UTC day.</p></div>
+          <div id="daily-body" class="section-body"><p class="section-placeholder">Loading daily totals…</p></div>
+        </section>
+        <section id="mix" class="report-section" aria-labelledby="mix-title">
+          <div class="section-heading"><div><p class="eyebrow">03 / Usage mix</p><h2 id="mix-title">Where the work happens</h2></div></div>
+          <div id="breakdowns-body" class="section-body"><p class="section-placeholder">Loading tools, surfaces and hosts…</p></div>
+        </section>
+        <section id="activation" class="report-section" aria-labelledby="activation-title">
+          <div class="section-heading"><div><p class="eyebrow">04 / Activation</p><h2 id="activation-title">From connection to answer</h2></div></div>
+          <p class="section-intro">Website sessions and connected profiles use separate funnels. A session or anonymous request is never counted as a person.</p>
+          <div class="two-up">
+            <div class="subsection"><h3>Website sessions</h3><div id="websiteFunnel-body" class="section-body"><p class="section-placeholder">Loading the website funnel…</p></div></div>
+            <div class="subsection"><h3>Connected profiles</h3><div id="profileFunnel-body" class="section-body"><p class="section-placeholder">Loading the profile funnel…</p></div></div>
+          </div>
+        </section>
+        <section id="retention" class="report-section" aria-labelledby="retention-title">
+          <div class="section-heading"><div><p class="eyebrow">05 / Returning profiles</p><h2 id="retention-title">A reason to come back</h2></div></div>
+          <div id="retention-body" class="section-body"><p class="section-placeholder">Loading eligible connected-profile cohorts…</p></div>
+        </section>
+        <section id="quality" class="report-section" aria-labelledby="quality-title">
+          <div class="section-heading"><div><p class="eyebrow">06 / Quality</p><h2 id="quality-title">Never stale, always clear</h2></div></div>
+          <div id="quality-body" class="section-body"><p class="section-placeholder">Loading freshness, failures and latency…</p></div>
+        </section>
+        <section id="context" class="report-section" aria-labelledby="context-title">
+          <div class="section-heading"><div><p class="eyebrow">07 / Context</p><h2 id="context-title">Continuity that helps</h2></div></div>
+          <p class="section-intro">Aggregate use of learning, follow-ups and connected context. Questions and inferred interests are never shown or sent to analytics.</p>
+          <div id="context-body" class="section-body"><p class="section-placeholder">Loading context-use totals…</p></div>
+        </section>
+        <section id="delivery" class="report-section" aria-labelledby="delivery-title">
+          <div class="section-heading"><div><p class="eyebrow">08 / Delivery</p><h2 id="delivery-title">Trust the measurement</h2></div></div>
+          <div id="setup-body"></div>
+          <div id="delivery-body" class="section-body"><p class="section-placeholder">Loading analytics delivery state…</p></div>
+        </section>
+      </div>
+    </div>
+    <p class="privacy-note">Aggregate, first-party events. No raw questions, profile interests, email addresses or IP addresses. Opening ops does not generate product analytics.</p>
+  </main>
+  <footer class="foot ops-foot"><p>Shortstop · Owner operations</p><div class="foot-links"><a href="/privacy">Privacy</a><a href="/">Back to site</a></div></footer>
+  <script src="/js/theme.js" defer></script>
+  <script src="/js/ops.js" type="module"></script>
+</body>
+</html>

@@ -29,6 +29,12 @@ import {
   validControl, validFocus, validTurn,
 } from './memory.ts';
 import type { ConversationContext, LearnedInterest, MemoryState, MemoryView } from './memory.ts';
+import { ANALYTICS_SCHEMA, AnalyticsDelivery, enqueueAnalyticsErasure } from './analytics.ts';
+import { createProfileAnalyticsId } from '../analytics/identity.ts';
+import { analyticsCollectionStatus, analyticsProfileStatus, sendAnalyticsEvents } from '../analytics/mixpanel.ts';
+import type { AnalyticsEnv, AnalyticsDependencies } from '../analytics/mixpanel.ts';
+import { sanitizeAnalyticsEvent } from '../analytics/schema.ts';
+import type { AnalyticsEvent } from '../analytics/schema.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -124,6 +130,7 @@ CREATE TABLE IF NOT EXISTS counters (
 CREATE INDEX IF NOT EXISTS counters_exp ON counters(exp);
 CREATE TABLE IF NOT EXISTS hour_keys (hour TEXT PRIMARY KEY, key BLOB) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
+${ANALYTICS_SCHEMA}
 `;
 
 // ---- small helpers ----
@@ -371,7 +378,7 @@ async function byAddress<T>(sql: Sql, address: string, now: number, random: Rand
 
 // ---- what a profile holds ----
 
-const PREF_KEYS = ['timezone', 'locale', 'odds', 'units', 'spoilers', 'charts', 'card', 'width', 'charset', 'color'] as const;
+const PREF_KEYS = ['timezone', 'locale', 'odds', 'units', 'spoilers', 'charts', 'card', 'width', 'charset', 'color', 'analytics'] as const;
 type PrefKey = (typeof PREF_KEYS)[number];
 const isPrefKey = (key: unknown): key is PrefKey => typeof key === 'string' && (PREF_KEYS as readonly string[]).includes(key);
 const FAVORITE_OF: Readonly<Record<string, FavoriteKind>> = Object.freeze({ team: 'teams', player: 'players', league: 'leagues', sport: 'sports' });
@@ -597,6 +604,11 @@ export interface ProfileExport {
   };
   apps: Array<AppView & { client: string; profileChangedAt: string | null }>; // each app/key, client and last profile move
   linkCodes: Array<{ expires: string }>;             // link codes made and not yet used; the codes are kept only as hashes
+  analytics: {
+    subject: { distinct_id: string; created_at: number } | null;
+    erasures: Array<{ distinct_id: string; created_at: number; updated_at: number; tracking_id: string | null; state: string; error: string | null }>;
+    note: string;
+  };
   alsoKept: string[];
 }
 
@@ -610,6 +622,11 @@ function exportOf(w: Writes, g: GrantRow, now: number): ProfileExport {
     exported: new Date(now).toISOString(),
     profile: { id: p.id, how: p.how, created: p.created_day, lastUsed: p.seen_day, changesToday: p.writes_day === dayOf(now) ? p.writes : 0 },
     preferences: readPrefs(p.prefs),
+    analytics: {
+      subject: w.one('SELECT distinct_id, created_at FROM analytics_subjects WHERE profile_id = ?', p.id),
+      erasures: w.all('SELECT distinct_id, created_at, updated_at, tracking_id, state, error FROM analytics_erasures WHERE profile_id = ? ORDER BY created_at', p.id),
+      note: 'Local analytics consent, pseudonym and erasure receipts. This file does not include the vendor event archive; contact support for an analytics data export.',
+    },
     memory: memoryView(memory, now),
     memoryDetails: {
       interests: memory.learning.interests, context: memory.context,
@@ -659,7 +676,8 @@ function dropGrants(w: Writes, ids: string[]): void {
 }
 
 /** A profile with no grant left is deleted at once, with its link codes: nobody can read, export or delete it any more. */
-function dropIfOrphan(w: Writes, profileId: string): void {
+function dropIfOrphan(w: Writes, profileId: string, now: number): void {
+  if (!w.one('SELECT id FROM grants WHERE profile_id = ? LIMIT 1', profileId)) enqueueAnalyticsErasure(w, profileId, now, true);
   w.run('DELETE FROM profile_memory WHERE profile_id = ? AND NOT EXISTS (SELECT 1 FROM grants WHERE profile_id = ?)', profileId, profileId);
   w.run('DELETE FROM counters WHERE name = ? AND NOT EXISTS (SELECT 1 FROM grants WHERE profile_id = ?)', `observe:${profileId}`, profileId);
   w.run('DELETE FROM link_codes WHERE profile_id = ? AND NOT EXISTS (SELECT 1 FROM grants WHERE profile_id = ?)', profileId, profileId);
@@ -691,6 +709,7 @@ const OPS = new Set([
   'verify', 'authorize', 'approve', 'exchange', 'refresh', 'register', 'client', 'count', 'revoke', 'create', 'claim',
   'health', 'get', 'export', 'set', 'link-make', 'link-use', 'delete', 'disconnect',
   'observe', 'memory-control', 'remember-context',
+  'analytics-record',
 ]);
 
 /** The op's name when it is one the store knows, else 'unknown': the only part of an op a log line may hold. */
@@ -721,6 +740,8 @@ function checkOp(op: unknown): string | null {
     case 'create': return address ? null : 'create takes address.';
     case 'claim': return text('code', 100, true) && address ? null : 'claim takes code and address.';
     case 'health': return null;
+    case 'analytics-record': return text('grantId', 64) && typeof op.started === 'number' && Number.isFinite(op.started) &&
+      sanitizeAnalyticsEvent(op.event) !== null ? null : 'analytics-record takes a bounded event and grant.';
     case 'set': return text('grantId', 64) && op.change !== undefined ? null : 'set takes grantId and change.';
     case 'observe': return text('grantId', 64) && validTurn(op.turn) ? null : 'observe takes grantId and a bounded user turn.';
     case 'memory-control': return text('grantId', 64) && validControl(op.change) ? null : 'memory-control takes grantId and a checked control change.';
@@ -784,6 +805,7 @@ export async function handleOp(sql: Sql, op: ProfileOp, now: number, random: Ran
     case 'create': return create(sql, op, now, random, key);
     case 'claim': return claim(sql, op, now, random, key);
     case 'health': return health(sql, now);
+    case 'analytics-record': return fail('refused', 'Analytics delivery requires the configured runtime.');
     case 'get': return transact(sql, now, (w) => {
       const g = grantById(w, op.grantId, now);
       return g ? ok(viewOf(w, g.profile_id, g.id, now)) : noGrant();
@@ -903,7 +925,7 @@ async function refresh(sql: Sql, op: Op<'refresh'>, now: number, random: Random,
     if (g.refresh_hash !== hash && g.refresh_prev !== hash) {
       // Retired once its successor was used, and back again: one of two copies was stolen. The connection ends.
       dropGrants(w, [g.id]);
-      dropIfOrphan(w, g.profile_id);
+      dropIfOrphan(w, g.profile_id, now);
       return fail('invalid_grant', 'This refresh token was already replaced, so the connection has ended. Connect again.');
     }
     if (!isLive(g, now)) return fail('invalid_grant', 'The connection has expired. Connect again.');
@@ -984,7 +1006,7 @@ async function revoke(sql: Sql, op: Op<'revoke'>, now: number, key: CryptoKey): 
     ) ?? retiredGrant(w, hash);
     if (g) {
       dropGrants(w, [g.id]);
-      dropIfOrphan(w, g.profile_id);
+      dropIfOrphan(w, g.profile_id, now);
     }
     return ok({});
   });
@@ -1043,16 +1065,27 @@ async function health(sql: Sql, now: number): Promise<ProfileReply<{ lastSweep: 
 async function set(sql: Sql, op: Op<'set'>, now: number): Promise<ProfileReply<ProfileView>> {
   const change = checkChange(op.change);
   if (typeof change === 'string') return fail('bad-argument', change);
+  const optingOut = change.set.analytics === 'off' && Object.keys(change.set).length === 1 &&
+    change.add.length === 0 && change.remove.length === 0 && change.clear.length === 0;
   return transact(sql, now, (w) => {
     const g = grantById(w, op.grantId, now);
     if (!g) return noGrant();
-    ceiling(w, now);
+    if (!optingOut) ceiling(w, now);
     const p = profileRow(w, g.profile_id);
     if (!p) return noGrant();
     const next = applyChange(readPrefs(p.prefs), change);
     if (typeof next === 'string') return fail('bad-argument', next);
     const text = JSON.stringify(next);
-    if (text !== JSON.stringify(readPrefs(p.prefs))) changeCounted(w, p.id, now, text); // the same choices again write nothing
+    if (change.set.analytics !== undefined || change.clear.includes('analytics')) {
+      if (readPrefs(p.prefs).analytics !== next.analytics) {
+        enqueueAnalyticsErasure(w, p.id, now);
+        w.run('INSERT INTO analytics_controls (profile_id, changed_at) VALUES (?, ?) ON CONFLICT(profile_id) DO UPDATE SET changed_at = excluded.changed_at', p.id, now);
+      }
+    }
+    if (text !== JSON.stringify(readPrefs(p.prefs))) {
+      if (optingOut) w.run('UPDATE profiles SET prefs = ? WHERE id = ?', text, p.id);
+      else changeCounted(w, p.id, now, text);
+    } // the same choices again write nothing
     return ok(viewOf(w, p.id, g.id, now));
   });
 }
@@ -1186,7 +1219,7 @@ async function linkUse(sql: Sql, op: Op<'link-use'>, now: number): Promise<Profi
     w.run('DELETE FROM link_codes WHERE hash = ?', codeHash);
     w.run('UPDATE grants SET profile_id = ? WHERE id = ?', target.id, g.id);
     keepTransition(w, g.id, target.id, now);
-    dropIfOrphan(w, g.profile_id);
+    dropIfOrphan(w, g.profile_id, now);
     return ok(viewOf(w, target.id, g.id, now));
   });
 }
@@ -1197,6 +1230,8 @@ async function remove(sql: Sql, op: Op<'delete'>, now: number, random: Random): 
     const g = grantById(w, op.grantId, now);
     if (!g) return noGrant();
     const old = g.profile_id;
+    const oldPrefs = profileRow(w, old);
+    const optedOut = oldPrefs !== null && readPrefs(oldPrefs.prefs).analytics === 'off';
     const kept = g.kind === 'oauth';
     if (kept) {
       const row = w.one<{ state: string }>('SELECT state FROM profile_memory WHERE profile_id = ?', old);
@@ -1204,6 +1239,7 @@ async function remove(sql: Sql, op: Op<'delete'>, now: number, random: Random): 
       // The app stays connected, to a new empty profile made now, so its next sports call still answers.
       const today = dayOf(now);
       newProfile(w, fresh, 'silent', now);
+      if (optedOut) w.run('UPDATE profiles SET prefs = ? WHERE id = ?', JSON.stringify({ ...EMPTY_PREFS, analytics: 'off' }), fresh);
       w.run('UPDATE grants SET profile_id = ?, created_day = ?, seen_day = ? WHERE id = ?', fresh, today, today, g.id);
       const cleared = emptyMemory(!keepPaused);
       cleared.controlAt = now; // turns already hashing for this retained grant cannot undo deletion
@@ -1211,6 +1247,7 @@ async function remove(sql: Sql, op: Op<'delete'>, now: number, random: Random): 
       keepTransition(w, g.id, fresh, now);
     }
     dropGrants(w, w.all<{ id: string }>('SELECT id FROM grants WHERE profile_id = ?', old).map((r) => r.id));
+    enqueueAnalyticsErasure(w, old, now, true);
     w.run('DELETE FROM profile_memory WHERE profile_id = ?', old);
     w.run('DELETE FROM counters WHERE name = ?', `observe:${old}`);
     w.run('DELETE FROM link_codes WHERE profile_id = ?', old);
@@ -1228,7 +1265,7 @@ async function disconnect(sql: Sql, op: Op<'disconnect'>, now: number): Promise<
       : null;
     if (!target) return fail('no-match', 'No such app is connected to this profile.');
     dropGrants(w, [target.id]);
-    dropIfOrphan(w, g.profile_id);
+    dropIfOrphan(w, g.profile_id, now);
     return ok({});
   });
 }
@@ -1250,6 +1287,7 @@ export function sweep(sql: Sql, now: number): number {
     w.run("DELETE FROM retired_refresh WHERE grant_id IN (SELECT id FROM grants WHERE seen_day <= ? OR (kind = 'key' AND created_day <= ?))", ...liveArgs(now));
     w.run("DELETE FROM grants WHERE seen_day <= ? OR (kind = 'key' AND created_day <= ?)", ...liveArgs(now));
     w.run("DELETE FROM meta WHERE k LIKE ? AND NOT EXISTS (SELECT 1 FROM grants WHERE grants.id = substr(meta.k, ?))", TRANSITION_KEY + '%', TRANSITION_KEY.length + 1);
+    for (const p of w.all<{ id: string }>('SELECT id FROM profiles WHERE NOT EXISTS (SELECT 1 FROM grants WHERE grants.profile_id = profiles.id)')) enqueueAnalyticsErasure(w, p.id, now, true);
     w.run('DELETE FROM profiles WHERE NOT EXISTS (SELECT 1 FROM grants WHERE grants.profile_id = profiles.id)');
     w.run('DELETE FROM profile_memory WHERE NOT EXISTS (SELECT 1 FROM profiles WHERE profiles.id = profile_memory.profile_id)');
     w.run("DELETE FROM counters WHERE name LIKE 'observe:%' AND NOT EXISTS (SELECT 1 FROM profiles WHERE 'observe:' || profiles.id = counters.name)");
@@ -1265,6 +1303,50 @@ export function sweep(sql: Sql, now: number): number {
 
 // ---- the Durable Object ----
 
+/** Resolve consent and identity at delivery time, after any link/delete/control that raced the answer. */
+export async function recordProfileAnalytics(sql: Sql, env: AnalyticsEnv, op: Op<'analytics-record'>,
+  clock: () => number = Date.now, deps: AnalyticsDependencies = {}, expectedProfileId?: string): Promise<ProfileReply> {
+  const initialNow = clock();
+  if (analyticsCollectionStatus(env).status !== 'ready') return ok({ status: 'disabled' });
+  if (checkOp(op) || op.event.identityKind !== 'request' || op.event.event === 'shortstop_web' ||
+      op.started <= 0 || op.started > initialNow + 5000 || initialNow - op.started > 600000) return fail('bad-argument', 'Invalid analytics event.');
+  const resolve = (w: Writes, now: number): { profileId: string; subject: string | null } | null => {
+    const g = grantById(w, op.grantId, now);
+    if (!g) return null;
+    const p = profileRow(w, g.profile_id);
+    if (!p || readPrefs(p.prefs).analytics === 'off') return null;
+    const moved = transitionAt(w, g.id, p.id);
+    const barrier = w.one<{ changed_at: number }>('SELECT changed_at FROM analytics_controls WHERE profile_id = ?', p.id);
+    if (expectedProfileId !== undefined && expectedProfileId !== p.id) return null;
+    if ((expectedProfileId === undefined && moved !== null && op.started <= moved) || (barrier && op.started <= barrier.changed_at)) return null;
+    return { profileId: p.id, subject: w.one<{ distinct_id: string }>('SELECT distinct_id FROM analytics_subjects WHERE profile_id = ?', p.id)?.distinct_id ?? null };
+  };
+  let before: { profileId: string; subject: string | null } | null = null;
+  const first = transact(sql, initialNow, w => { before = resolve(w, initialNow); return ok({}); });
+  if (!first.ok || !before) return ok({ status: 'suppressed' });
+  const snapshot = before as { profileId: string; subject: string | null };
+  const stable = analyticsProfileStatus(env).status === 'ready';
+  const generated = stable && !snapshot.subject ? await createProfileAnalyticsId(env, snapshot.profileId, crypto.randomUUID()) : null;
+  let outgoing: AnalyticsEvent | null = null;
+  const now = clock();
+  const final = transact(sql, now, w => {
+    const current = resolve(w, now);
+    if (!current || current.profileId !== snapshot.profileId) return ok({ status: 'suppressed' });
+    let subject = stable ? current.subject : null;
+    if (stable && !subject) {
+      if (!generated) return ok({ status: 'suppressed' });
+      ceiling(w, now);
+      w.run('INSERT INTO analytics_subjects (profile_id, distinct_id, created_at) VALUES (?, ?, ?)', current.profileId, generated, now);
+      memoryCeiling(w, now); subject = generated;
+    }
+    outgoing = { ...op.event, distinctId: subject ?? op.event.distinctId,
+      identityKind: subject ? 'connected_profile' : 'request' } as AnalyticsEvent;
+    return ok({});
+  });
+  if (!final.ok || !outgoing) return ok({ status: 'suppressed' });
+  return ok(await sendAnalyticsEvents(env, [outgoing], deps));
+}
+
 /** The part of a SQLite-backed Durable Object's ctx.storage the store uses. */
 export interface ProfilesStorage extends SqlStorage {
   getAlarm(): Promise<number | null>;
@@ -1274,9 +1356,10 @@ export interface ProfilesStorage extends SqlStorage {
 export interface ProfilesState {
   storage: ProfilesStorage;
   blockConcurrencyWhile<T>(fn: () => Promise<T>): Promise<T>;
+  waitUntil?(work: Promise<unknown>): void;
 }
 /** For tests: a clock and a source of random bytes. */
-export interface ProfilesDeps { now?: () => number; random?: Random }
+export interface ProfilesDeps { now?: () => number; random?: Random; fetch?: typeof fetch }
 
 const MAX_OP_BYTES = 16_384;
 
@@ -1292,6 +1375,10 @@ export class Profiles {
   private readonly random: Random;
   private readonly key: Promise<CryptoKey | null>;
   private readonly ready: Promise<void>;
+  private readonly analyticsEnv: AnalyticsEnv;
+  private readonly analyticsDeps: AnalyticsDependencies;
+  private readonly delivery: AnalyticsDelivery;
+  private readonly keepAlive: ((work: Promise<unknown>) => void) | null;
 
   // The platform hands a Durable Object its ctx and the Worker's env.
   constructor(state: unknown, env: unknown, deps: ProfilesDeps = {}) {
@@ -1300,6 +1387,10 @@ export class Profiles {
     this.sql = storageSql(ctx.storage);
     this.now = deps.now ?? Date.now;
     this.random = deps.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
+    this.analyticsEnv = isObject(env) ? env as AnalyticsEnv : {};
+    this.analyticsDeps = { now: this.now, fetch: deps.fetch };
+    this.delivery = new AnalyticsDelivery(this.sql, this.analyticsEnv, rows => tally(this.sql, this.now(), rows), this.analyticsDeps);
+    this.keepAlive = ctx.waitUntil ? work => ctx.waitUntil!(work) : null;
     const secret = isObject(env) && typeof env.TOKEN_MAC_KEY === 'string' ? env.TOKEN_MAC_KEY : '';
     // Imported once per object. Without a usable key every op answers busy; the reason is logged, never the value.
     this.key = macKey(secret).catch((err: unknown) => {
@@ -1330,7 +1421,15 @@ export class Profiles {
     const key = await this.key;
     if (!key) return reply(503, fail('busy', 'The profile store is not configured.'));
     try {
-      return reply(200, await handleOp(this.sql, op as ProfileOp, this.now(), this.random, key, arrivedAt));
+      if (isObject(op) && op.op === 'analytics-record') {
+        const delivered = await this.delivery.publish(() => recordProfileAnalytics(this.sql, this.analyticsEnv, op as unknown as Op<'analytics-record'>, this.now, this.analyticsDeps));
+        return reply(200, delivered ?? ok({ status: 'busy' }));
+      }
+      const result = await handleOp(this.sql, op as ProfileOp, this.now(), this.random, key, arrivedAt);
+      if (result.ok && this.keepAlive) this.keepAlive(this.recordLifecycle(op as ProfileOp, result.value, arrivedAt).catch(() => undefined));
+      // The outbox was persisted by the same transaction as the control; this callback only accelerates its alarm retry.
+      if (this.keepAlive) this.keepAlive(this.flushAnalytics());
+      return reply(200, result);
     } catch (err) {
       console.error(`profiles: op ${opName(op)} failed (${errorName(err)})`);
       return reply(500, fail('busy', 'The profile store failed on this op.'));
@@ -1342,6 +1441,13 @@ export class Profiles {
     const now = this.now();
     // The next alarm first, so a sweep that throws still leaves one set.
     await this.storage.setAlarm(now + L.sweepEveryMs);
+    const last = this.sql.one<{ v: string | null }>("SELECT v FROM meta WHERE k = 'last_sweep'");
+    if (last?.v) {
+      try {
+        const at = (JSON.parse(last.v) as { at?: unknown }).at;
+        if (typeof at === 'number' && now - at >= 0 && now - at < L.sweepEveryMs) { await this.flushAnalytics(); return; }
+      } catch { /* malformed sweep state is repaired by a real sweep below */ }
+    }
     let deleted: number;
     try {
       deleted = sweep(this.sql, now);
@@ -1354,5 +1460,50 @@ export class Profiles {
       this.sql.run("INSERT INTO meta (k, v) VALUES ('last_sweep', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v", JSON.stringify({ at: now, deleted }));
       tally(this.sql, now, 2); // the alarm set above, and last_sweep
     });
+    await this.flushAnalytics();
+  }
+
+  private async flushAnalytics(): Promise<void> {
+    try {
+      await this.delivery.flush();
+      const pending = this.sql.one<{ due: number | null }>("SELECT MIN(next_attempt) AS due FROM analytics_erasures WHERE state <> 'SUCCESS'");
+      if (pending?.due !== null && pending?.due !== undefined) {
+        const slot = this.sql.one<{ v: string }>("SELECT v FROM meta WHERE k = 'analytics-privacy-at'");
+        const due = Math.max(this.now() + 1100, pending.due, Number(slot?.v ?? 0)), current = await this.storage.getAlarm();
+        if (current === null || due < current) await this.storage.setAlarm(due);
+      }
+    } catch { console.error('profiles: analytics erasure retry failed'); }
+  }
+
+  private async recordLifecycle(op: ProfileOp, value: unknown, started: number): Promise<void> {
+    const admission = op.analytics;
+    if (analyticsCollectionStatus(this.analyticsEnv).status !== 'ready' || !isObject(value) || admission?.enabled !== true ||
+      !['internal', 'test', 'production'].includes(admission.traffic) || !['api', 'mcp', 'oauth'].includes(admission.surface)) return;
+    let action: 'create' | 'connect' | 'link' | 'clear' | 'pause' | 'resume' | 'export' | null = null;
+    let view: unknown = null;
+    if (op.op === 'create' || op.op === 'claim') { action = op.op === 'create' ? 'create' : 'connect'; view = value.view; }
+    else if (op.op === 'exchange' && typeof value.access_token === 'string') {
+      const digest = await sha256hex(value.access_token);
+      const grant = this.sql.one<{ id: string; profile_id: string }>('SELECT id, profile_id FROM grants WHERE access_hash = ?', digest);
+      if (!grant) return;
+      action = 'connect'; view = { profileId: grant.profile_id, apps: [{ id: grant.id, self: true }] };
+    }
+    else if (op.op === 'link-use') { action = 'link'; view = value; }
+    else if (op.op === 'memory-control') {
+      action = op.change.enabled === false ? 'pause' : op.change.enabled === true ? 'resume' : 'clear'; view = value;
+    } else if (op.op === 'export') {
+      action = 'export';
+      if (isObject(value.profile)) view = { profileId: value.profile.id, apps: value.apps };
+    }
+    if (!action || !isObject(view) || typeof view.profileId !== 'string' || !Array.isArray(view.apps)) return;
+    const self = view.apps.find(app => isObject(app) && app.self === true);
+    if (!isObject(self) || typeof self.id !== 'string') return;
+    const traffic = admission.traffic;
+    const event: AnalyticsEvent = { event: 'shortstop_profile', distinctId: `r_${crypto.randomUUID()}`,
+      identityKind: 'request', insertId: crypto.randomUUID(), time: this.now(), traffic,
+      properties: { action, surface: admission.surface, host: 'unknown', outcome: 'success' } };
+    const expected = op.op === 'link-use' ? view.profileId : undefined;
+    this.keepAlive!(this.delivery.publish(() => recordProfileAnalytics(this.sql, this.analyticsEnv,
+      { op: 'analytics-record', grantId: self.id as string, started, event }, this.now, this.analyticsDeps, expected)).catch(() => undefined));
   }
 }

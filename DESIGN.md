@@ -88,3 +88,9 @@ Owned body and controls are 16px, supporting copy 14px, reading headings 32px, p
 Host-supplied colours and fonts remain host-owned. A human VoiceOver and physical-device pass cannot be performed on the headless server. Raw API responses and GitHub documents keep their hosts' presentation. Owner-only Access remains required on both hostnames; rendering under authenticated owner access is separate from artifact and unauthenticated denial verification.
 
 Section anchors use native smooth scrolling only without reduced motion. The live summary reserves two lines on desktop and three on phones; longer text remains fully visible. Agent output has a stable 16rem viewport with internal scrolling across formats. Play rows retain their event identity through updates so unchanged text selection and browser scroll anchors survive; corrections and withdrawals still update immediately.
+
+## Owner operations
+
+`site/ops.html` is a Measure/Control surface in the approved identity. It imports `tokens.css` and `ui.css`, uses tabular numbers and the same original lockup, and retains both themes and 44px controls. Counts carry UTC date ranges, traffic scope, denominators and immutable query/cache times. Anonymous requests, ephemeral website sessions and linked profiles remain distinct. Internal traffic is the default during the private phase. Missing capabilities, empty data, partial errors, expiry and failures have explicit states; no fixture values reach the deployed page. Tables scroll within a named focusable region at narrow widths. Ops data additionally validates the signed owner Access assertion, issuer and application audience.
+
+Privacy uses a native, labelled browser analytics control with a consent-only local preference; DNT/GPC overrides it. This adds no identity, palette or material variant.

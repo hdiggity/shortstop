@@ -56,6 +56,7 @@ const SET_DEF: ToolDef = {
       width: { type: 'string', enum: ['auto', 'narrow', 'wide'], description: "Text pictures 34 columns ('narrow') or 72 ('wide')." },
       charset: { type: 'string', enum: ['unicode', 'ascii'], description: 'Characters of text pictures: Unicode box drawing or plain ASCII.' },
       color: { type: 'string', enum: ['auto', 'off'], description: 'Kept for later: answers carry no colour yet.' },
+      analytics: { type: 'string', enum: ['on', 'off'], description: 'Usage analytics, separate from sports learning. Off stops connected usage events and queues erasure of its analytics pseudonym. Turning on starts a new pseudonym.' },
       learning: LEARNING_SCHEMA,
     },
     additionalProperties: false,
@@ -89,7 +90,7 @@ const DELETE_DEF: ToolDef = {
   name: 'delete_profile',
   title: 'Delete your Shortstop profile',
   description:
-    "Deletes the connected Shortstop profile: favourites, settings, learned interests, recent context and every other app's connection and key. This app stays connected to a new, empty profile with the learning on/off choice preserved, so sports answers keep working; removing Shortstop in this app's settings ends that too. It cannot be undone. Needs confirm: true.",
+    "Deletes the connected Shortstop profile: favourites, settings, learned interests, recent context and every other app's connection and key. This app stays connected to a new, empty profile with learning and analytics on/off choices preserved, so sports answers keep working; removing Shortstop in this app's settings ends that too. It cannot be undone. Needs confirm: true.",
   inputSchema: { type: 'object', properties: { confirm: { type: 'boolean', description: 'Must be true.' } }, required: ['confirm'], additionalProperties: false },
   outputSchema: PROFILE_OUTPUT,
   annotations: writeAnnotations('Delete your Shortstop profile', true),
@@ -267,7 +268,7 @@ async function deleteRun(args: Record<string, unknown>, ctx: ToolContext): Promi
   p.forget();
   const kept = reply.value?.kept === true;
   const text = kept
-    ? "Deleted: favourites, settings, learned interests, recent context and every other app's connection. This app stays connected to a new, empty profile with its learning on/off choice preserved; to end that too, remove Shortstop in this app's settings."
+    ? "Deleted: favourites, settings, learned interests, recent context and every other app's connection. This app stays connected to a new, empty profile with learning and analytics on/off choices preserved; to end that too, remove Shortstop in this app's settings."
     : "Deleted: favourites, settings, learned interests, recent context and every app's connection, the key this call used included. This app is no longer connected.";
   return answer(`${text}\n${PRIVACY_LINE}`, { deleted: true, kept }, now);
 }
