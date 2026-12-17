@@ -7,6 +7,19 @@ already exists is in [landscape.md](landscape.md).
 
 The coverage below is a first sketch. It is not ranked or final; research and use will reorder it.
 
+## Select what is relevant and new to the person
+
+The model serving the answer supplies the reasoning. Shortstop should supply content selected for that person:
+relevant to their interests, fresh for the question, and likely to be new and exciting to them. Selection should use
+what the person has discussed and the content already supplied to estimate what they are familiar with and find
+useful updates, meaningful changes and discoveries.
+
+Novelty is personal. A newly published item can repeat something the person already knows; an older fact can be a
+new discovery for them when its historical context is clear. Keep content supplied, confirmed viewing and inferred
+familiarity distinct. Missing exposure evidence remains unknown, and supplying content alone does not prove it was
+read or understood. Use only evidence available from the connected host and permitted profile memory, with explicit
+preferences and corrections authoritative. This selection principle does not extend source freshness deadlines.
+
 ## Never stale
 
 Current answers require an actual successful source check and an unexpired freshness deadline. An expired,
