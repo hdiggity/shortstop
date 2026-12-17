@@ -1,139 +1,88 @@
 # Shortstop design
 
-## Overview
+The approved titanium/silver/navy/electric-blue identity uses Studio as the default composition. Field and Rail are structural variants within the same system.
 
-Shortstop is sports data for AI agents. The first action is connecting an AI app to the MCP address; the game is a working example of what that connection reads. This advertising surface combines a lit arena with readable source facts. Reading and consent pages stay plain, and the embedded game view follows its host's theme.
+## Identity and variation
 
-The signature is one source event reaching the score, newest-play ribbon, field mark and machine-readable text together. The rink and ballpark are coordinate diagrams of real plays, not decorative pictures. Circle and diamond shapes, position and words distinguish the two teams as well as colour.
+One original folded-S mark, one outlined wordmark, one type family and one semantic role map. The same source event still agrees in score, play, field position and agent answer. Studio, Field and Rail vary composition; owned reading and permission pages vary density. Shape, colour meaning, font, source disclosure and control behaviour stay consistent.
 
-The front page uses Arena's scoreboard, field and typography with the earlier agent connection placement tested in Scoresheet. Glass's delayed connection action did not fit the agent-first purpose. A dated recording is always labelled Replay and opens only through an explicit link.
+The public site, hockey/baseball, connection section, missing page, bot information, privacy, OAuth consent/notice/error, connector/plugin icon and embedded fallback belong to the rollout. Raw JSON/API responses and GitHub-rendered documents keep their host's presentation. The actual embedded MCP view must respect its host's supplied font, colours and radius, retain its self-contained30KiB budget and keep the current freshness/lifecycle guarantees. The static embedded studies in this folder demonstrate the intended treatment; they do not prove a real MCP bridge change.
 
-## Colors
+## Colour
 
-The complete advertising palette is in `site/css/arena.css`. Both the system dark preference and the explicit theme button use the same night-game values. Scoreboard devices remain dark and the playing surface remains lit in both modes.
-
-| Token | Light | Dark | Purpose |
-|---|---|---|---|
-| `stands` | `#e3e6ea` | `#0b0d11` | Page building |
-| `concourse` | `#f5f7f9` | `#151920` | Text and input ground |
-| `rail` | `#bfc6cf` | `#2c323c` | Dividers and seats |
-| `rail-strong` | `#75808f` | `#6e7887` | Control boundary |
-| `ink` | `#12151a` | `#eef0f3` | Headings, copy, primary controls |
-| `ink-2` | `#3d4652` | `#b7bec9` | Supporting copy |
-| `ink-3` | `#5c6673` | `#8c95a3` | Dates and play times |
-| `blackout` | `#c5cad2` | `#010102` | Brief goal reaction ground |
-| `steel` | `#15181d` | `#040506` | Scoreboard device |
-| `steel-2` | `#20242b` | `#0f1216` | Newest play device |
-| `steel-edge` | `#30353e` | `#262b34` | Device boundary |
-| `lamp` | `#ffc247` | `#ffc247` | Live board figures |
-| `lamp-2` | `#d2ac66` | `#d2ac66` | Board labels |
-| `lamp-off` | `#3b3324` | `#2a2417` | Unstarted figure |
-| `lamp-dead` | `#8a8272` | `#8a8272` | Stopped feed figure |
-| `ice` | `#ffffff` | `#f3f7fa` | Rink ground |
-| `ice-red` | `#e59a9a` | `#e59a9a` | Rink line |
-| `ice-blue` | `#98b3e6` | `#98b3e6` | Rink line |
-| `crease` | `#dce8fa` | `#dce8fa` | Goal crease |
-| `boards` | `#7b8694` | `#c2cad4` | Rink edge |
-| `on-ice` | `#12151a` | `#12151a` | Play annotations |
-| `grass` | `#3d9159` | `#2f7a4c` | Field ground |
-| `grass-2` | `#368452` | `#2a6f45` | Field zone |
-| `clay` | `#c88b56` | `#b77945` | Base paths |
-| `chalk` | `#f6f4ea` | `#f6f4ea` | Ballpark labels |
-| `chalk-2` | `#c4d3c6` | `#c4d3c6` | Ballpark secondary labels |
-| `board-green` | `#17503a` | `#0e3a2a` | Baseball scoreboard |
-| `board-slot` | `#0d3324` | `#072418` | Inning number ground |
-| `home` | `#1565c0` | `#1565c0` | Home circle mark |
-| `away` | `#c2255c` | `#c2255c` | Away diamond mark |
-| `home-lamp` | `#5596ee` | `#5596ee` | Home shape on device |
-| `away-lamp` | `#f0608f` | `#f0608f` | Away shape on device |
-| `home-ground` | `#1565c0` | `#5596ee` | Home shape on page |
-| `away-ground` | `#c2255c` | `#f0608f` | Away shape on page |
-| `horn` | `#a61c14` | `#a61c14` | Scoring play |
-| `horn-off` | `#6b2a24` | `#4d1b16` | Unlit goal lamp |
-| `on-horn` | `#fff7f3` | `#fff7f3` | Scoring label |
-| `caution` | `#ffd21e` | `#ffd21e` | Stopped feed warning |
-| `on-caution` | `#1b1500` | `#1b1500` | Warning text |
-| `focus` | `#12151a` | `#ffd98a` | Keyboard focus on page |
-| `focus-device` | `#ffd98a` | `#ffd98a` | Focus on device |
-
-`--horn-light` is `#E2322699`, a translucent wash within the scoring end of the field. It carries no text or sole source information. Gradients are limited to this event reaction. The page has no gradient headline or ambient animation.
-
-Reading pages use `site/css/doc.css`. The one-click OAuth page uses the same reading palette and adds an inverted button label. They are intentionally quiet Read and Consent surfaces, distinct from the advertising arena.
+The single source is `site/css/tokens.css`. The static owned UI imports that file; OAuth projects its roles into its hashed style. Primary roles are:
 
 | Token | Light | Dark | Purpose |
 |---|---|---|---|
-| `read-paper` | `#fbfaf7` | `#121312` | paper |
-| `read-ink` | `#1d1d1b` | `#e8e6e1` | ink |
-| `read-muted` | `#5c5b57` | `#a3a19b` | muted |
-| `read-rule` | `#dedcd5` | `#2e2f2d` | rule |
-| `read-well` | `#f1efe9` | `#1c1d1b` | well |
-| `read-link` | `#0b5c3b` | `#7fd3a8` | link |
-| `read-focus` | `#0b5c3b` | `#7fd3a8` | focus |
+| `page` | `#F1F4F9` | `#080C14` | page |
+| `surface` | `#FFFFFF` | `#111824` | surface |
+| `surface-raised` | `#E8EEF6` | `#182334` | surface raised |
+| `surface-shine` | `#F8FAFE` | `#202C41` | surface shine |
+| `text` | `#102036` | `#F1F6FF` | text |
+| `muted` | `#46566E` | `#AAB9CE` | muted |
+| `subtle` | `#53647C` | `#95A7C1` | subtle |
+| `line` | `#D0D9E6` | `#2A384D` | line |
+| `control-line` | `#7B8A9F` | `#687D9B` | control line |
+| `accent` | `#164BC1` | `#83B1FF` | accent |
+| `accent-ink` | `#FFFFFF` | `#102036` | accent ink |
+| `warning` | `#785300` | `#F5CE82` | warning |
+| `warning-surface` | `#FFF6E3` | `#2B241A` | warning surface |
+| `danger` | `#AC2E47` | `#FFA4B5` | Unavailable status |
+| `success` | `#176B52` | `#8AE0BF` | success |
+| `sheen` | `#FFFFFF` | `#364966` | sheen |
+| `ice` | `#EEF4FC` | `#101F33` | ice |
+| `ice-red` | `#AD5B7E` | `#B68EA5` | ice red |
+| `ice-blue` | `#4C70A8` | `#7498CF` | ice blue |
+| `crease` | `#D4E3F7` | `#1D3B5F` | crease |
+| `boards` | `#657B96` | `#7A95B8` | boards |
+| `on-ice` | `#102036` | `#F1F6FF` | on ice |
+| `home` | `#164BC1` | `#91BFFF` | home |
+| `away` | `#AA2E65` | `#F2B1D0` | away |
+| `grass` | `#D8EAE3` | `#18382F` | grass |
+| `grass-2` | `#C9DFD6` | `#1C4136` | grass 2 |
+| `clay` | `#CBB8A4` | `#6B5C4B` | clay |
+| `chalk` | `#15392D` | `#E4F4EB` | chalk |
 
-OAuth `--on-link` equals the reading paper value in each theme. The MCP App's `worker/src/mcp/view.ts` inherits host colours, font and radius. Its fallbacks are reading ink/muted/rule, an accent of `#0b5c3b` / `#7fd3a8`, warning `#8a4b00` / `#f0b35a`, and rink lines `#c8102e` / `#ff6b6b` and `#1d4ed8` / `#6ea8ff`. Only those fallback values can be measured here; the host owns its supplied theme and transparent ground.
+Titanium and silver carry structure. Blue identifies the principal action, links, focus and selection. Goal/event success, unavailable warnings and failures have separate named roles and words. The accent never certifies freshness. Home and away have independent data colours plus circles/diamonds and explicit team labels. The field is a data plane with source coordinates, not decoration or player tracking.
 
-Contrast is measured from the actual source tokens. Body copy meets 4.5:1, labels over the goal ribbon meet 7:1, and control boundaries and focus meet 3:1. Team identity also has shapes and words. Gate contracts measure both appearances, the reading pages, OAuth button labels and the MCP host fallbacks.
+The design gate recomputes 48 intended opaque pairs from actual tokens, including both endpoints of the satin surface. All pass the declared WCAG thresholds. This measures declared pairs, not arbitrary host-supplied colours. The host owns its supplied theme. No APCA or human colour-vision pass is claimed.
 
-## Typography
+## Typeface
 
-The advertising page uses self-hosted Barlow Semi Condensed at 500 and 700 for headings, copy and controls, and Doto at 900 for the arena's scoreboard and event kind. The only third family is the system monospace stack for addresses, API text and tool identifiers. Three Latin WOFF2 files load from `site/fonts/arena/`; their OFL licenses ship beside them. Doto never sets body copy or actions. Numbers use tabular figures; a game clock is the source clock, not a locally guessed countdown.
+The face is Mona Sans VF2.027, locally subset and internally renamed **Shortstop Sans** to respect the upstream Reserved Font Name. Its full SIL Open Font License is at `site/fonts/OFL.txt`. The original is the OFL-licensed Mona Sans from the upstream Mona Sans repository. This subset preserves the license and changes the internal font name.
 
-The core copy sizes are 13px source metadata, 14px supporting copy, 15px controls and play rows, 16px body and 18px section headings, all expressed in rem. The connection heading is 24px on phone and 30px on desktop. Doto figures are 68px on phone and 100px on desktop; the small-screen layout lowers the score to 60px and moves the game clock below the teams. The existing diagrams, reading pages and host view also use the declared steps 11.5, 12, 17, 19, 20, 21, 22, 26, 28, 32, 34, 36, 40, 44, 48, 76, 88 and 132 where those sources already set them. These roles remain local to their surface; the host view follows a supplied host font.
+One148,328-byte WOFF2 contains weights400–600, widths100–112.5 and optical sizes12–72. The UI uses400 and600; large marketing copy uses500. Controls use normal width, the display and outlined wordmark a small width expansion. Numeric scores, clocks and comparable figures use tabular lining numbers. System mono is reserved for code, URLs and tool identifiers. Owned body and inputs use16px; source/output roles use14px. Fonts are self-hosted and preloaded, with no runtime third-party font request.
 
-## Layout
+The lockup is real vector outlines with a265.9288×64 viewBox, not a runtime font. Every rendering keeps that aspect ratio. The mark keeps its8..56 ink bounds in a64×64 master. Source vectors and reproducible raster/icon builders are included; native OS presentation and trademark clearance are not claimed.
 
-A maximum 85rem frame contains the masthead, connection row, native game selector and flat score device. The MCP address, Copy MCP address and Install action appear before the game on phone and desktop. No fixed overlays compete with them. At 60rem the field and text sit beside each other, then controls and recent plays. Below it they stack in reading order. At 22rem the clock moves below the two teams. The lower connection section lists the actual twelve tools and links to installation, the API and privacy.
+## Material and geometry
 
-Spacing follows 4, 8, 12, 16, 24 and 32px steps, with 16px phone and 24px desktop page padding. Controls have at least 44px height. Long addresses scroll inside their readonly inputs; terminal diagrams scroll within a named, keyboard-focusable preformatted region. The page itself reflows at 320px and 200% text size.
+The page is flat titanium. The single game shell uses a bounded satin gradient and a slight inset edge reflection. Text remains on neutral tones measured at the lightest and darkest endpoint. Inputs, controls and utility surfaces are quiet; there is no ambient glow, moving shine or glass stack. The material is strongest in the game shell, where it helps the sports example feel like one object.
 
-## Elevation and Depth
+The shared radius ladder is10px controls,16px modules and24px shell. A phone shell uses20px with16px padding. All controls retain at least44px height, primary connection fields/actions48px. Space uses a4px base with8/12/16/20/24/32/40/48/64 zones. The original article copy remains readable in one column; wide reading screens gain an on-page index without turning the document into a dashboard.
 
-The page uses three materials: building, dark score device and lit playing field. Borders and space separate content. The rink's three seat outlines belong to that coordinate surface. There are no floating cards, glass panels, fixed action bars or parallax. Inset shadows indicate selected controls and scoreboard cells rather than elevation.
+## Responsive and states
 
-## Shapes
+Connection appears before the game. Replay-only introductory repetition is reduced; actual recording and read dates remain. Loading, unavailable, partial-data, explicit replay and actual score/field/play states retain their original semantics. Expired current facts stay withheld. A pitch location that was never reported remains unavailable rather than receiving a fabricated strike zone.
 
-Device edges are 2px, controls 6px and the text well 8px. Native selects retain their keyboard and platform behavior. Home is a circle and away a diamond; filled marks are shots on goal or hits, hollow marks are misses or blocks, and ringed marks are scores. The text key explains each chart. Source coordinates are used without invented tracking paths. Pitch positions use the adapter’s canonical feet, preserve an estimated-location label when supplied, and expand the plot to fit rather than clamping a pitch to an invented edge. Legacy-only recordings show an unavailable-location message instead of a calibration borrowed from another game.
+Score and play-list containers use computed-font em queries, so enlarged text changes composition when necessary: one team per row, clock/strength below, timestamp above each full-width play. Tabs and principal actions wrap by their content. Long machine identifiers can wrap without losing characters. Inning tables keep a named, focusable scroll region and a visible narrow-screen cue.
 
-## Motion and Micro-interaction
+The reading title uses a compact1.25rem role only when its actual reading container is narrower than12em. This preserves the full ShortstopBot name and a headline larger than body copy at320px with200% text. It does not reduce all text or break the brand name into letters.
 
-The character is brisk. A new source scoring event lights its end and the ribbon for 2.4 seconds; the pulse follows a real new event id, never an ordinary re-render or corrected sequence number. A located arriving event gets a 0.9-second expanding ring and a short name indication. Existing score figures change atomically. Text is visible throughout; newest-play copy has no clipping reveal. Buttons shift down 1px on press, and pointer hover strengthens the boundary. No page-load or scroll animation delays reading.
+## Interaction and truth
 
-Reduced motion removes transitions, rings and movement and opens the explicitly requested recording paused at a dated score. A static mark still identifies the newest play. Pause live view captures only a currently verified state, closes the stream and labels it a dated snapshot, not current. Play/Pause, pace and restart govern recorded playback. Hidden tabs close EventSource, abort board reads and stop timers; a visible tab opens at most one stream. A new game closes the prior stream first. Only a newer, valid server-reported successful-read timestamp and exact `freshUntil` deadline can renew freshness on a heartbeat; transport alone cannot. Deadline checks continue in still mode and for upcoming, postponed and final games. Failed board reads have a 15-second deadline and a visible retry; source refusals never turn into fabricated examples.
+Buttons give120ms feedback; actual data-event rings retain a static counterpart. No delayed entrance, simulated activity, ticker or guessed game countdown is introduced. Reduced motion leaves all information and actions usable. A theme switch names its new state/destination. Blocked copying selects the whole MCP address and explains how to copy it.
 
-## Voice and Content
+OAuth pages retain the actual destination, same-origin form protections, no-script consent flow and recomputed CSP style hash when the approved styling changes. Privacy retains its actual current data-handling and contact wording.
 
-Lead with the real utility: sports data for AI agents, a copyable MCP address and installation. Name every source and read time in UTC. Never stale is a serving requirement: current facts need a successful unexpired source check. At expiry, disconnection or unknown/future validity, hide scores, fields, plays and text and show Unavailable with a retry. Upcoming, postponed and final phases cannot bypass validity. Game-list entries expire at their earliest constituent deadline. Known source publication delay remains named or unknown; a fresh check promises no zero-delay venue feed. Loading shows dashes. Empty and failed states keep connection and API actions available and offer reading again or a clearly dated recording.
+## Components and contracts
 
-The field, score and text derive from one state. Corrected event ids replace their old rows; withdrawn ids disappear from all views. A recording keeps its original observed date. Copy game link on live data is labelled Current game API and warns that it updates; on a recording it copies the actual replay position with `still=1`. A blocked clipboard selects the address and explains the device's copy command. No current attendance, users, latency claim, odds, score or endorsement is invented.
+`site/index.html` retains the real game control IDs, source modules and agent connection routes. `site/css/arena.css` imports shared tokens, UI, game and layout rules. `site/css/doc.css` imports the same tokens/UI and reading rules for bot, privacy and missing pages. `site/js/theme.js` shares the saved explicit theme with the game. OAuth in `worker/src/profile/page.ts` has one hashed style, the same role values, self-hosted font and inline original mark; it retains no-script consent and exact form origins. The MCP view keeps transparent host-owned presentation and its self-contained 30 KiB limit. Connector PNG and plugin PNG use the approved folded S at 96 and 512 pixels respectively.
 
-## Components
+## Typography scale
 
-| Component | Source and contract |
-|---|---|
-| Masthead and early MCP connection | `site/index.html`, `site/css/arena.css`; actual remote MCP address, real install and API links |
-| Game selector | `site/js/arena/main.js`; real board, native select, retry and manual recording link |
-| Score and ribbon | `site/js/arena/views.js`; one state, explicit freshness and source, no clipped text |
-| Rink / ballpark | `site/js/arena/rink.js`, `park.js`; source coordinates, redundant shapes and text key |
-| Machine text and copy | `site/js/arena/wire.js`, `main.js`; same facts, labelled current state versus recorded position |
-| Stream state | `site/js/arena/state.js`; event-id corrections, withdrawals, ordered bounded history |
-| Recording | `site/js/arena/recording.js`, `site/recordings/`; source events, original dates, explicit playback controls |
-| Reading, privacy, missing page | `site/css/doc.css`, `site/bot.html`, `privacy.html`, `404.html`; readable document flow |
-| OAuth consent, notice and error | `worker/src/profile/page.ts`; one hashed style, clear destination, actual Allow action |
-| MCP embedded game | `worker/src/mcp/view.ts`; host theme, inline source facts, visible-only stream and tool fallback |
+Owned body and controls are 16px, supporting copy 14px, reading headings 32px, permission headings 26px, display 72px and scores 88px (56px on phones). Existing diagram/host roles retain the declared steps 11.5, 12, 13, 15, 17, 18, 19, 20, 21, 22, 24, 28, 30, 34, 36, 40, 44, 48, 60, 68, 76, 100 and 132 where used. UI weights are 400/600, display 500. Code uses system mono; host UI uses its supplied sans.
 
-The embedded game is `ui://shortstop/game-v2.html` with app version 2.0.0, so hosts request the view that enforces deadlines. It withholds expired `_meta` snapshots, clears facts after teardown and ignores delayed or older results. A fresh score-only bridge reply never renews old plays or other absent details. Visible active final results can revalidate on demand without holding a final stream. Network requests bypass earlier browser copies, and polling respects next/retry waits. The published page remains under 30 KiB; source comments/indentation and redundant SVG line markup are omitted without changing controls, text or geometry.
+## Known gaps
 
-The code-design configuration enrolls every real surface above, both theme paths, the test host fixture and the Markdown/HTML entry points. No real surface is excluded. Its primary token parity compares the complete advertising palette against this table; separate source contracts read and measure the actual reading, OAuth and embedded-host palettes.
-
-## Do and Don't
-
-- Put the connection first and make the game prove what an agent can read.
-- Preserve source dates, source refusals and the difference between live and recording.
-- Keep state, event identity, diagram and text in agreement.
-- Keep a real keyboard path, visible focus, touch targets and reduced motion.
-- Do not add metrics, a card grid, a scroll reveal, another source request per view or a decorative blinking state.
-- Do not brand consent or embedded host settings as a sports arena.
-
-## Known Gaps
-
-The MCP host may supply arbitrary theme colours; local measurement covers the declared fallbacks, and the host remains responsible for the pair it supplies. The field shows located plays in the current feed window, not an invented full history. It covers hockey and baseball. Other sports are reached through the source registry and agent tools. Source lag is reported only when the feed supplies a measurable basis. Native control names and text regions are checked in the browser accessibility tree, with a real Tab walk and visible focus. A human VoiceOver reading pass has not been performed on this headless host.
+Host-supplied colours and fonts remain host-owned. A human VoiceOver and physical-device pass cannot be performed on the headless server. Raw API responses and GitHub documents keep their hosts' presentation. Owner-only Access remains required on both hostnames; rendering under authenticated owner access is separate from artifact and unauthenticated denial verification.

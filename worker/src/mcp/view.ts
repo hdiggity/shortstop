@@ -10,14 +10,14 @@ import type { ResourceContent, ResourceDef } from './types.ts';
 
 const STYLE = String.raw`
 :root{color-scheme:light dark;
---ink:var(--color-text-primary,#1d1d1b);--muted:var(--color-text-secondary,#5c5b57);--rule:var(--color-border-primary,#dedcd5);
---accent:#0b5c3b;--warn:var(--color-text-warning,#8a4b00);--line-red:#c8102e;--line-blue:#1d4ed8;
+--ink:var(--color-text-primary,#102036);--muted:var(--color-text-secondary,#46566e);--rule:var(--color-border-primary,#d0d9e6);
+--accent:#164bc1;--warn:var(--color-text-warning,#805000);--line-red:#a83b57;--line-blue:#164bc1;
 --tint:color-mix(in srgb,var(--ink) 7%,transparent);
---sans:var(--font-sans,ui-sans-serif,-apple-system,"Segoe UI",sans-serif);--radius:var(--border-radius-md,6px)}
-:root[data-mode=dark]{color-scheme:dark;--ink:var(--color-text-primary,#e8e6e1);--muted:var(--color-text-secondary,#a3a19b);
---rule:var(--color-border-primary,#2e2f2d);--accent:#7fd3a8;--warn:var(--color-text-warning,#f0b35a);--line-red:#ff6b6b;--line-blue:#6ea8ff}
-@media (prefers-color-scheme:dark){:root:not([data-mode]){--ink:var(--color-text-primary,#e8e6e1);--muted:var(--color-text-secondary,#a3a19b);
---rule:var(--color-border-primary,#2e2f2d);--accent:#7fd3a8;--warn:var(--color-text-warning,#f0b35a);--line-red:#ff6b6b;--line-blue:#6ea8ff}}
+--sans:var(--font-sans,ui-sans-serif,-apple-system,"Segoe UI",sans-serif);--radius:var(--border-radius-md,10px)}
+:root[data-mode=dark]{color-scheme:dark;--ink:var(--color-text-primary,#f1f6ff);--muted:var(--color-text-secondary,#aab9ce);
+--rule:var(--color-border-primary,#2a384d);--accent:#83b1ff;--warn:var(--color-text-warning,#efc376);--line-red:#e5a0b2;--line-blue:#83b1ff}
+@media (prefers-color-scheme:dark){:root:not([data-mode]){--ink:var(--color-text-primary,#f1f6ff);--muted:var(--color-text-secondary,#aab9ce);
+--rule:var(--color-border-primary,#2a384d);--accent:#83b1ff;--warn:var(--color-text-warning,#efc376);--line-red:#e5a0b2;--line-blue:#83b1ff}}
 :root[data-mode=light]{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}

@@ -1,0 +1,33 @@
+/* Structural variation, with the identity and component recipes held constant. */
+@media (min-width: 64.001rem) {
+  .layout-field .agent-entry { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); text-align: left; justify-items: start; align-items: center; gap: 20px 48px; padding-top: 32px; padding-bottom: 36px; }
+  .layout-field .entry-copy { grid-row: 1; }
+  .layout-field .entry-copy h1 { margin: 0; font-size: 3.5rem; max-width: 15ch; }
+  .layout-field .entry-copy p { margin-top: 16px; }
+  .layout-field .connect-bar { display: grid; grid-template-columns: 1fr; margin: 0; gap: 12px; }
+  .layout-field .entry-actions { justify-content: start; }
+  .layout-field .floor { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "controls" "wire" "plays"; }
+  .layout-field .stage { max-width: 900px; width: 100%; margin: 0 auto; }
+  .layout-field .wire { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; padding: 24px 0 0; border-left: none; border-top: 1px solid var(--line); }
+  .layout-field .wire-head { grid-column: 1; grid-row: 1 / 2; }
+  .layout-field .seg { grid-column: 1; grid-row: 2; margin: 8px 0; }
+  .layout-field #wire-text { grid-column: 1; grid-row: 3 / 7; }
+  .layout-field .link-row { grid-column: 2; align-self: end; }
+  .layout-field .wire-url, .layout-field #copy-say { grid-column: 2; }
+  .layout-rail .workbench { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; width: calc(100% - 64px); max-width: 1200px; margin: 36px auto 56px; align-items: start; }
+  .layout-rail .agent-entry { padding: 20px 0; text-align: left; justify-items: start; gap: 20px; }
+  .layout-rail .entry-copy h1 { font-size: 3rem; line-height: 1.08; margin: 0; max-width: 10ch; font-stretch: 100%; }
+  .layout-rail .entry-copy p { font-size: 1rem; margin-top: 20px; }
+  .layout-rail .connect-bar { display: grid; margin: 0; gap: 12px; }
+  .layout-rail .entry-actions { display: flex; flex-wrap: wrap; }
+  .layout-rail .entry-actions button, .layout-rail .entry-actions .btn { padding-inline: 12px; }
+  .layout-rail .game-shell { width: 100%; margin: 0; padding: 24px; }
+  .layout-rail .programme > div { flex-basis: 100%; }
+  .layout-rail #game-select { flex: 1 1 50%; }
+  .layout-rail .team { grid-template-columns: 1fr; grid-template-areas: "code" "digits" "name" "sub"; gap: 4px; }
+  .layout-rail .team.home { grid-template-areas: "code" "digits" "name" "sub"; justify-items: end; }
+  .layout-rail .digits { font-size: 4.5rem; }
+  .layout-rail .code { font-size: 1.25rem; }
+  .layout-rail .floor { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "controls" "wire" "plays"; }
+  .layout-rail .wire { padding: 24px 0 0; border-left: none; border-top: 1px solid var(--line); }
+}

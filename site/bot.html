@@ -7,15 +7,14 @@
 <meta name="description" content="What ShortstopBot is, how to recognise its signed requests, what it reads, and how to keep it out.">
 <link rel="stylesheet" href="/css/doc.css?v=2">
 <link rel="alternate" type="text/markdown" href="/bot.md">
+<link rel="preload" href="/fonts/shortstop-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
-<body>
-<main>
-<header><a class="home" href="/">Shortstop</a></header>
-
+<body class="reading-page"><a class="skip" href="#content">Skip to content</a><header class="top page-top"><a class="brand" href="/" aria-label="Shortstop home"><img class="logo-dark" src="/assets/lockup-silver.svg" width="266" height="64" alt="Shortstop"><img class="logo-light" src="/assets/lockup-ink.svg" width="266" height="64" alt="Shortstop"></a><nav aria-label="Site"><a href="/bot">About</a><button id="theme" type="button" aria-label="Switch colour theme">Theme</button></nav></header><main class="doc-layout" id="content"><aside class="doc-index"><p>On this page</p><nav aria-label="On this page"><a href="#how-to-recognise-it">How to recognise it</a><a href="#what-it-reads">What it reads</a><a href="#what-stops-it">What stops it</a><a href="#where-requests-come-from">Where requests come from</a><a href="#questions-or-a-mistake">Questions or a mistake</a></nav></aside><article class="doc-copy"><details class="mobile-index"><summary>On this page</summary><nav aria-label="On this page"><a href="#how-to-recognise-it">How to recognise it</a><a href="#what-it-reads">What it reads</a><a href="#what-stops-it">What stops it</a><a href="#where-requests-come-from">Where requests come from</a><a href="#questions-or-a-mistake">Questions or a mistake</a></nav></details>
 <h1>ShortstopBot</h1>
 <p class="lead">ShortstopBot is the reader behind Shortstop, open-source sports data for AI agents. When someone asks their AI assistant about a game, Shortstop looks the answer up at a sports source, live, and names that source in its answer. It is a live lookup for one person's question: not a training crawler, and not a bulk scraper.</p>
 
-<h2>How to recognise it</h2>
+<h2 id="how-to-recognise-it">How to recognise it</h2>
 <pre><code>User-Agent: ShortstopBot/0.1 (+https://shortstop.sh/bot)</code></pre>
 <p>One name, never a browser's. It never signs in, and never changes its name to get past a refusal. It runs on Cloudflare Workers, which add <code>CF-Worker: shortstop.sh</code> to every request it makes. There is no list of addresses: Workers share theirs with other services. Trust the name and the signature, not the address.</p>
 <p><strong>Signed requests.</strong> Once its signing key is set, every page or API request it makes is signed with Web Bot Auth (HTTP message signatures, RFC 9421):</p>
@@ -30,7 +29,7 @@ Signature-Input: sig1=("@authority" "signature-agent")
 Signature: sig1=:…:</code></pre>
 <p><code>Signature-Input</code> is sent as one line, folded here to fit. Each signature covers your host name and the <code>Signature-Agent</code> header, is made with an Ed25519 key named by its thumbprint, and expires a minute after it is made. The public keys are at <a href="/.well-known/http-message-signatures-directory">shortstop.sh/.well-known/http-message-signatures-directory</a>. Until that address lists a key, requests are unsigned. Requests for robots.txt are never signed.</p>
 
-<h2>What it reads</h2>
+<h2 id="what-it-reads">What it reads</h2>
 <p>Only addresses written down in its <a href="/data/sources.json">public source list</a> (also <a href="https://github.com/hdiggity/shortstop/tree/main/sources">on GitHub</a>), and only when a question needs one. It does not crawl or follow links. Nothing it reads is used to train a model, and nothing is resold.</p>
 <ul>
 <li><strong>Live games.</strong> One reader serves everyone following a game, only while someone is asking. Default refresh intervals are 3 seconds during play, 10 in a break and 30 before the start; a schedule defaults to 15 seconds. A shorter freshness deadline can bring a healthy refresh forward where your source policy permits. Your cache lifetime, explicit waits and robots.txt minimums still govern access. Schedule reads of one site are at least 2 seconds apart.</li>
@@ -38,7 +37,7 @@ Signature: sig1=:…:</code></pre>
 </ul>
 <p>Freshness never overrides a refusal or a required wait. Copies are reused only within their remaining source freshness window, with source age and read time counted. If no valid copy remains, Shortstop answers unavailable instead of serving expired facts.</p>
 
-<h2>What stops it</h2>
+<h2 id="what-stops-it">What stops it</h2>
 <ul>
 <li><strong>robots.txt.</strong> A path disallowed for <code>*</code> or for <code>ShortstopBot</code> is not read. Shortstop reads a site's robots.txt before reading the site, and keeps what it said for up to a day, one copy shared by every part of the service, so your file is read about once a day however many games or questions need your site. If the file cannot be had (a server error, no answer), nothing else on the site is read until it can be, unless an earlier copy is held; it is asked for again after a minute. Any other 4xx means there is no file.</li>
 <li><strong>Agents that fetch for a person, named.</strong> A robots.txt that disallows a path by name to the agents that fetch a page for a person's AI question (ChatGPT-User, Claude-User, Perplexity-User and the like) from three or more makers refuses ShortstopBot that path too, though it is not named: reading under a name you did not list would get around a refusal aimed at this kind of reader. One or two makers named is about those makers, and a group of training crawlers only is not about Shortstop.</li>
@@ -51,13 +50,12 @@ Signature: sig1=:…:</code></pre>
 Disallow: /</code></pre>
 <p>That stops every read, calls to an API whose documentation invites programs included. A 403 to ShortstopBot stops them as well, or open an issue and the source comes out of the list.</p>
 
-<h2>Where requests come from</h2>
+<h2 id="where-requests-come-from">Where requests come from</h2>
 <p>Live reads come from Cloudflare Workers. The source list is checked now and then from a maintainer's computer, a few requests per source, with the same user agent.</p>
 
-<h2>Questions or a mistake</h2>
+<h2 id="questions-or-a-mistake">Questions or a mistake</h2>
 <p>Open an issue at <a href="https://github.com/hdiggity/shortstop/issues">github.com/hdiggity/shortstop</a>.</p>
 
 <footer>Shortstop is open source under the Apache 2.0 licence.</footer>
-</main>
-</body>
+</article></main><script src="/js/theme.js" defer></script></body>
 </html>

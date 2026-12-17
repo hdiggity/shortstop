@@ -7,32 +7,32 @@
 <meta name="color-scheme" content="light dark">
 <title>Shortstop — sports data for AI agents</title>
 <meta name="description" content="Open-source sports search for AI agents. Live games, current odds and sports answers from named sources, over MCP and HTTP. Optional profiles remember your teams across apps.">
-<link rel="preload" href="/fonts/arena/doto-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/arena.css?v=1">
+<link rel="preload" href="/fonts/shortstop-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/arena.css?v=2">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
 <link rel="alternate" type="text/markdown" href="/index.md">
 <link rel="describedby" href="/llms.txt">
 <link rel="canonical" href="https://shortstop.sh/">
 <script type="module" src="/js/arena/main.js?v=1"></script>
 </head>
-<body>
+<body class="layout-studio">
 <a class="skip" href="#game">Skip to the game</a>
 
 <header class="top">
-  <div class="identity"><h1><a href="/">shortstop</a></h1><p class="tagline">Sports data for AI agents.</p></div>
-  <nav class="links" aria-label="Site">
-    <a href="#connect">Connect</a><a href="/openapi.json">API</a><button id="theme" type="button" aria-label="Switch colour theme">Theme</button>
-  </nav>
+  <a class="brand" href="/" aria-label="Shortstop home"><img class="logo-dark" src="/assets/lockup-silver.svg" width="266" height="64" alt="Shortstop"><img class="logo-light" src="/assets/lockup-ink.svg" width="266" height="64" alt="Shortstop"></a>
+  <nav class="links" aria-label="Site"><a href="#connect">Connect</a><a href="/openapi.json">API</a><button id="theme" type="button" aria-label="Switch colour theme">Theme</button></nav>
 </header>
 
-<section class="agent-entry" aria-labelledby="entry-h">
-  <div class="entry-copy"><h2 id="entry-h">Every play, in your AI.</h2><p>Scores, odds and sports answers. From the source.</p></div>
-  <label class="sr" for="mcp-address">MCP server address</label>
+<div class="workbench"><section class="agent-entry" aria-labelledby="entry-h">
+  <div class="entry-copy"><h1 id="entry-h">Every play.<br>In your AI.</h1><p>Scores, odds and sports answers. From the source.</p></div>
+  <div class="connect-bar"><label class="sr" for="mcp-address">MCP server address</label>
   <input id="mcp-address" class="mcp-address" value="https://shortstop.sh/mcp" readonly spellcheck="false">
-  <div class="entry-actions"><button type="button" class="btn-main" id="copy-mcp">Copy MCP address</button><a href="#connect" class="btn">Install</a></div>
+  <div class="entry-actions"><button type="button" class="btn-main" id="copy-mcp">Copy MCP</button><a href="#connect" class="btn">Install</a></div></div>
   <p id="mcp-say" class="said" role="status" aria-live="polite"></p>
 </section>
 
-<main id="game" tabindex="-1">
+<div class="game-shell"><main id="game" tabindex="-1">
   <section class="programme" aria-label="Choose a game">
     <div><h2 id="board-day">On the field</h2><p id="board-status" role="status">Reading today’s games…</p></div>
     <label class="sr" for="game-select">Game</label><select id="game-select" disabled><option>Reading games…</option></select>
@@ -68,7 +68,8 @@
         <p class="sub only-hockey">Shots <b id="home-shots"></b></p>
       </div>
     </div>
-    <div class="line-wrap only-ball">
+    <p class="line-hint only-ball">Scroll the innings to see every column.</p>
+    <div class="line-wrap only-ball" tabindex="0" role="region" aria-label="Inning scores; scroll horizontally for every column">
       <table class="line" id="line"></table>
     </div>
   </section>
@@ -151,6 +152,7 @@
 
   </div>
 
+</main></div></div>
 <section class="connect" id="connect" aria-labelledby="connect-h">
   <div class="connect-copy"><h2 id="connect-h">Put Shortstop in your AI.</h2><p>One MCP address. Eight sports tools need no sign-in. Four optional profile tools remember your teams and settings across apps.</p><p><a href="https://github.com/hdiggity/shortstop/blob/main/docs/install.md">Installation for your app</a> · <a href="/privacy">What a profile keeps</a></p></div>
   <div class="install"><p id="install-label" class="install-label">For an agent that accepts a remote MCP server</p><pre id="install-command" tabindex="0" role="region" aria-labelledby="install-label">https://shortstop.sh/mcp</pre><p>Or read game states and plays over plain HTTP. <a href="/openapi.json">Read the API</a>.</p></div>
@@ -163,7 +165,6 @@
     <div><dt><code>get_profile</code> <code>set_profile</code> <code>link_profile</code> <code>delete_profile</code></dt><dd>Remember preferences, share them between apps, or delete them.</dd></div>
   </dl>
 </section>
-</main>
 
 <footer class="foot">
   <p>Sources name the facts. Shortstop says when they were read. Live game coverage: NHL and baseball on MLB’s feed; other sports through the source registry.</p>

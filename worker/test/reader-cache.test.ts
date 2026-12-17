@@ -53,6 +53,8 @@ function world(t: TestContext, setup: Setup = {}) {
       : setup.page?.(url) ?? new Response(JSON.stringify(SCORES), { headers: { 'content-type': 'application/json', 'cache-control': 'max-age=1200' } });
   };
   t.mock.method(globalThis, 'fetch', fake);
+  // The binding protocol validates expiry with Date.now too; keep it on the Reader's clock.
+  t.mock.method(Date, 'now', () => now);
   const make = () => new Reader({ storage: { kv } }, {}, { fetch: fake, now: () => now,
     sleep: async (ms) => { now += ms; }, openCache: setup.openCache ?? (async () => stored.api) });
   let reader = make();

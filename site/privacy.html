@@ -7,23 +7,22 @@
 <meta name="description" content="Everything a Shortstop profile stores, what each id is for, how long each thing is kept, and how to see, export and delete it.">
 <link rel="stylesheet" href="/css/doc.css?v=2">
 <link rel="alternate" type="text/markdown" href="/privacy.md">
+<link rel="preload" href="/fonts/shortstop-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 </head>
-<body>
-<main>
-<header><a class="home" href="/">Shortstop</a></header>
-
+<body class="reading-page"><a class="skip" href="#content">Skip to content</a><header class="top page-top"><a class="brand" href="/" aria-label="Shortstop home"><img class="logo-dark" src="/assets/lockup-silver.svg" width="266" height="64" alt="Shortstop"><img class="logo-light" src="/assets/lockup-ink.svg" width="266" height="64" alt="Shortstop"></a><nav aria-label="Site"><a href="/bot">About</a><button id="theme" type="button" aria-label="Switch colour theme">Theme</button></nav></header><main class="doc-layout" id="content"><aside class="doc-index"><p>On this page</p><nav aria-label="On this page"><a href="#without-a-profile">Without a profile</a><a href="#a-profile">A profile</a><a href="#everything-stored">Everything stored</a><a href="#what-the-ids-are-for">What the ids are for</a><a href="#logs">Logs</a><a href="#how-long">How long</a><a href="#seeing-exporting-and-deleting">Seeing, exporting and deleting</a><a href="#linking-apps">Linking apps</a><a href="#where-it-is-kept">Where it is kept</a><a href="#not-yet-in-place">Not yet in place</a></nav></aside><article class="doc-copy"><details class="mobile-index"><summary>On this page</summary><nav aria-label="On this page"><a href="#without-a-profile">Without a profile</a><a href="#a-profile">A profile</a><a href="#everything-stored">Everything stored</a><a href="#what-the-ids-are-for">What the ids are for</a><a href="#logs">Logs</a><a href="#how-long">How long</a><a href="#seeing-exporting-and-deleting">Seeing, exporting and deleting</a><a href="#linking-apps">Linking apps</a><a href="#where-it-is-kept">Where it is kept</a><a href="#not-yet-in-place">Not yet in place</a></nav></details>
 <h1>What Shortstop keeps</h1>
 <p class="lead">Shortstop answers sports questions for AI apps, and needs nothing from you to do it. If you choose to keep a Shortstop profile, it stores the favourite teams and settings you chose and the apps you connected to it. This page lists everything it keeps, exactly.</p>
 
-<h2>Without a profile</h2>
+<h2 id="without-a-profile">Without a profile</h2>
 <p>Your app sends Shortstop a question or a tool call, and Shortstop answers it. It stores nothing from it: not the question, not your network address. So that one program in a loop cannot crowd out everyone else, recent calls are counted by address, or by a hash of it, in memory only, never written to storage or logged. Nothing is ever learned from what you ask, with a profile or without one.</p>
 
 <p>The source reader also keeps an overall count for the current UTC day and at most 20 recent read times to enforce its shared budget after a restart. These aggregate records have no caller address, tag, question or source address.</p>
 
-<h2>A profile</h2>
+<h2 id="a-profile">A profile</h2>
 <p>You get one when an app you use connects to Shortstop: the first time you ask it to remember something, the app asks you to connect, with one click and no account, password or email. A program can also ask for one over Shortstop's HTTP API. A profile holds only what you gave or chose.</p>
 
-<h2>Everything stored</h2>
+<h2 id="everything-stored">Everything stored</h2>
 <ul>
 <li><strong>Your choices:</strong> favourite teams, leagues and sports; a time zone; a language; and eight settings for odds, units, spoilers and how answers are drawn. Also whether the profile was made by connecting an app or by asking over the HTTP API.</li>
 <li><strong>For each app or key connected to it:</strong> a one-way hash (SHA-256) of its tokens, never the tokens themselves; a label ("Claude", "ChatGPT", "Claude Code", "API key", or the web host the app chose to return to); and the days it was connected and last used.</li>
@@ -34,13 +33,13 @@
 </ul>
 <p>Nothing else: no question, no email, no name, no address, no payment details.</p>
 
-<h2>What the ids are for</h2>
+<h2 id="what-the-ids-are-for">What the ids are for</h2>
 <p>Shortstop keeps a profile id, an id for each app's connection, and the hourly counters' numbers for the internal operations of the service only: to tie your choices to the apps you connected, to let one app be refused, refreshed or disconnected, and to stop one network from crowding out everyone else. They are not used for advertising or to build a picture of you, and nothing is sold or shared.</p>
 
-<h2>Logs</h2>
+<h2 id="logs">Logs</h2>
 <p>Shortstop's server writes one line for each request: the kind of request, the tool or route, an error code if there was one, and how long it took. A line never holds your question, your address, a token, an id, an app's label or a setting. Cloudflare's own request logs, which would keep addresses, are turned off.</p>
 
-<h2>How long</h2>
+<h2 id="how-long">How long</h2>
 <ul>
 <li><strong>One-time codes:</strong> 10 minutes.</li>
 <li><strong>A connected app:</strong> until it goes unused for 180 days, or until you disconnect it or delete the profile.</li>
@@ -51,7 +50,7 @@
 </ul>
 <p>A clean-up runs every hour.</p>
 
-<h2>Seeing, exporting and deleting</h2>
+<h2 id="seeing-exporting-and-deleting">Seeing, exporting and deleting</h2>
 <p>You never need to ask anyone: each of these is yours to do.</p>
 <ul>
 <li><strong>See it:</strong> ask your AI app "what's my Shortstop profile" (<code>get_profile</code>). Over the HTTP API, <code>GET /api/profile</code>, or <code>GET /api/profile/export</code> for a file of everything held.</li>
@@ -61,19 +60,18 @@
 </ul>
 <p>Deleted data leaves Shortstop's live store at once. The hosting platform keeps a recovery copy of the whole store for 30 days, deleted profiles included, and whoever holds the deploy rights to Shortstop's Cloudflare account could restore it during that time. After 30 days it is gone.</p>
 
-<h2>Linking apps</h2>
+<h2 id="linking-apps">Linking apps</h2>
 <p>A link code (<code>link_profile</code>) lets another app use the same profile. Anyone who has the code within its 10 minutes gets lasting access to read, change and delete your profile until you disconnect them, so give it only to your own apps. Whenever a code is used, and in <code>get_profile</code>, Shortstop lists every app sharing your profile.</p>
 
-<h2>Where it is kept</h2>
+<h2 id="where-it-is-kept">Where it is kept</h2>
 <p>Profiles are kept with Cloudflare, which runs Shortstop, in one store that only Shortstop's own server can reach. Every connection between your app and Shortstop is encrypted. The code is public: <a href="https://github.com/hdiggity/shortstop">github.com/hdiggity/shortstop</a>.</p>
 
-<h2>Not yet in place</h2>
+<h2 id="not-yet-in-place">Not yet in place</h2>
 <ul>
 <li>No representative in the EU or the UK has been appointed yet.</li>
 <li>There is no contact address yet. Until there is, ask a question by opening an issue at <a href="https://github.com/hdiggity/shortstop/issues">github.com/hdiggity/shortstop/issues</a>, and keep anything personal out of it: everything above can be seen, exported and deleted without asking anyone.</li>
 </ul>
 
 <footer>Last changed 2026-12-16. Shortstop is open source under the Apache 2.0 licence.</footer>
-</main>
-</body>
+</article></main><script src="/js/theme.js" defer></script></body>
 </html>

@@ -761,7 +761,7 @@ test('the style hash is the SHA-256 of the one style block, and the pages carry 
   assert.equal(html.match(/<style>/g)?.length, 1);
   assert.ok(html.includes(`<style>${STYLE}</style>`));
   assert.ok(!/<script|\son[a-z]+=|<img|<iframe|https?:\/\/(?!app\.example\.com)/i.test(html.replace(/<style>[\s\S]*<\/style>/, '')));
-  assert.equal(pageCsp('https://app.example.com'), `default-src 'none'; style-src '${STYLE_HASH}'; form-action 'self' https://app.example.com; frame-ancestors 'none'; base-uri 'none'`);
+  assert.equal(pageCsp('https://app.example.com'), `default-src 'none'; style-src '${STYLE_HASH}'; font-src 'self'; form-action 'self' https://app.example.com; frame-ancestors 'none'; base-uri 'none'`);
   assert.ok(pageCsp(null).includes("form-action 'none'"));
   const injected = pageHtml('<b>x</b>', '"><script>', 'https://a.example');
   assert.ok(!injected.includes('<b>x</b>') && !injected.includes('"><script>'));

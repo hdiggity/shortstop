@@ -308,6 +308,8 @@ test('an explicit source refusal is held a day, across room eviction, while ordi
   const first = room();
   const stream = await listen(await first.get('stream'));
   await tick(60_000);
+  // Await the ordinary read itself; crypto-backed refusal checks can outlast a timer tick.
+  await first.get('state');
   assert.equal(opens.length, 1);
   assert.ok(feedCalls.length >= 2);
   assert.equal(first.store.rows.get('push-refused-until'), START + 86_400_000);

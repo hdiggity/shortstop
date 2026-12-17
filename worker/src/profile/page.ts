@@ -1,35 +1,39 @@
 // worker/src/profile/page.ts
 // The pages sign-in shows on shortstop.sh: the one-click approval, the error page with a plain link back to the app,
-// and a notice with no link for a request whose destination is not yet known good. No script, no cookie, no image and
+// and a notice with no link for a request whose destination is not yet known good. No script, no cookie, no remote image and
 // no outside request: one style block, allowed by its hash, and on the approval page one form.
 
 /** The one style block. Any change to it changes STYLE_HASH; a test recomputes the hash. */
 export const STYLE = [
-  ':root{color-scheme:light dark;--paper:#fbfaf7;--ink:#1d1d1b;--muted:#5c5b57;--rule:#dedcd5;--well:#f1efe9;--link:#0b5c3b;--on-link:#fbfaf7;--focus:#0b5c3b}',
-  '@media (prefers-color-scheme:dark){:root{--paper:#121312;--ink:#e8e6e1;--muted:#a3a19b;--rule:#2e2f2d;--well:#1c1d1b;--link:#7fd3a8;--on-link:#121312;--focus:#7fd3a8}}',
+  ':root{color-scheme:light dark;--paper:#F1F4F9;--ink:#102036;--muted:#46566E;--rule:#D0D9E6;--well:#FFFFFF;--link:#164BC1;--on-link:#FFFFFF;--focus:#164BC1}',
+  '@media (prefers-color-scheme:dark){:root{--paper:#080C14;--ink:#F1F6FF;--muted:#AAB9CE;--rule:#2A384D;--well:#111824;--link:#83B1FF;--on-link:#102036;--focus:#83B1FF}}',
+  '@font-face{font-family:Shortstop Sans;src:url(/fonts/shortstop-sans-latin.woff2) format("woff2");font-weight:400 600;font-display:swap}',
   '*{box-sizing:border-box}',
   'html{-webkit-text-size-adjust:100%;text-size-adjust:100%}',
-  'body{margin:0;background:var(--paper);color:var(--ink);caret-color:var(--link);font:1.0625rem/1.6 ui-sans-serif,-apple-system,"Segoe UI",sans-serif}',
+  'body{margin:0;background:var(--paper);color:var(--ink);caret-color:var(--link);font:1rem/1.6 "Shortstop Sans",ui-sans-serif,-apple-system,"Segoe UI",sans-serif}',
   '::selection{background:var(--link);color:var(--on-link)}',
-  'main{max-width:30rem;margin:0 auto;padding:clamp(2rem,10vh,6rem) 1.25rem 3rem}',
-  '.mark{margin:0 0 2.5rem;font-weight:650;letter-spacing:.01em}',
-  'h1{margin:0 0 1rem;font-size:1.625rem;line-height:1.25;font-weight:650;text-wrap:balance}',
+  'main{max-width:34rem;margin:clamp(1rem,6vh,4rem) auto;padding:2rem;background:var(--well);border:1px solid var(--rule);border-radius:1.5rem;container-type:inline-size}',
+  '.mark{margin:0 0 2.5rem;font-weight:600;letter-spacing:.01em}',
+  'h1{margin:0 0 1rem;font-size:1.625rem;line-height:1.25;font-weight:600;text-wrap:balance}',
+  '@container (max-width:12em){h1{font-size:1.25rem}}',
+  '@media (max-width:40rem){main{margin:1rem;padding:1.25rem}}',
+  '.mark{display:flex;align-items:center;gap:.5rem}.mark svg{flex:none}',
   'p{margin:0 0 1rem}',
   '.host{overflow-wrap:anywhere}',
-  '.keeps{margin:1.5rem 0;padding:1rem 1.125rem;background:var(--well);border:1px solid var(--rule);border-radius:.5rem}',
+  '.keeps{margin:1.5rem 0;padding:1rem 1.125rem;background:var(--well);border:1px solid var(--rule);border-radius:1rem}',
   '.keeps p:last-child{margin:0}',
   '.note{color:var(--muted);font-size:.9375rem}',
   '.code{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}',
   'a{color:var(--link);text-underline-offset:.15em}',
   'form{margin:2rem 0 1.25rem}',
-  'button{display:block;width:100%;min-height:3rem;padding:.75rem 1rem;border:0;border-radius:.5rem;background:var(--link);color:var(--on-link);font:inherit;font-weight:650;cursor:pointer}',
-  '.back{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:650}',
+  'button{display:block;width:100%;min-height:3rem;padding:.75rem 1rem;border:0;border-radius:.625rem;background:var(--link);color:var(--on-link);font:inherit;font-weight:600;cursor:pointer}',
+  '.back{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}',
   ':focus-visible{outline:2px solid var(--focus);outline-offset:2px}',
   '@media (forced-colors:active){button{border:1px solid ButtonText}}',
 ].join('');
 
 /** 'sha256-' and the base64 SHA-256 of STYLE: what the CSP allows. */
-export const STYLE_HASH = 'sha256-EkAwNzMP9474aaOUzz5WOSEI6J5PTCcgGeHuHJBKuA8=';
+export const STYLE_HASH = 'sha256-GkAzu+yzAcrLCMJKa4Hqf6TKJFIYtAH+O/kEmMvCxO0=';
 
 const LOOPBACK = /^(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
 const EXACT_ORIGIN = /^(https:\/\/[a-z0-9.-]+|http:\/\/(localhost|127\.0\.0\.1))(:\d{1,5})?$/;
@@ -50,7 +54,7 @@ export function pageCsp(formOrigin: string | null): string {
     else if (formOrigin.startsWith('http://')) target = ' http:';
   }
   const formAction = formOrigin === null ? "'none'" : `'self'${target}`;
-  return `default-src 'none'; style-src '${STYLE_HASH}'; form-action ${formAction}; frame-ancestors 'none'; base-uri 'none'`;
+  return `default-src 'none'; style-src '${STYLE_HASH}'; font-src 'self'; form-action ${formAction}; frame-ancestors 'none'; base-uri 'none'`;
 }
 
 const HEADERS = {
@@ -71,14 +75,14 @@ function frame(title: string, body: string): string {
     '<meta name="referrer" content="no-referrer">',
     '<meta name="robots" content="noindex">',
     '<meta name="color-scheme" content="light dark">',
-    '<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">',
-    '<meta name="theme-color" content="#121312" media="(prefers-color-scheme: dark)">',
+    '<meta name="theme-color" content="#F1F4F9" media="(prefers-color-scheme: light)">',
+    '<meta name="theme-color" content="#080C14" media="(prefers-color-scheme: dark)">',
     `<title>${escape(title)}</title>`,
     `<style>${STYLE}</style>`,
     '</head>',
     '<body>',
     '<main>',
-    '<p class="mark">Shortstop</p>',
+    '<p class="mark"><svg width="32" height="32" aria-hidden="true" viewBox="0 0 64 64"><path fill="currentColor" d="M20 8H56L44 20H24L20 24L24 28H44L56 40V44L44 56H8L20 44H40L44 40L40 36H20L8 24V20Z"/></svg> Shortstop</p>',
     body,
     '</main>',
     '</body>',
