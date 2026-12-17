@@ -168,14 +168,26 @@ function row(ev, s, isNew) {
 const ROWS = 14;
 export function drawPlays(ctx) {
   const list = $('plays');
-  const { state: s, events, fresh } = ctx;
+  const { state: s, events } = ctx;
   $('plays-none').hidden = events.length > 0;
-  if (fresh.length && list.children.length && !ctx.reset) {
-    for (const ev of fresh) list.prepend(row(ev, s, !ctx.still));
-    while (list.children.length > ROWS) list.lastElementChild.remove();
-    return;
-  }
-  list.replaceChildren(...events.slice(-ROWS).reverse().map((ev) => row(ev, s, false)));
+  // Keep unchanged rows mounted so browser scroll anchoring and text selection survive updates.
+  const existing = new Map([...list.children].map((node) => [node.dataset.eventId, node]));
+  const wanted = events.slice(-ROWS).reverse().map((ev) => {
+    const id = String(ev.id);
+    const signature = JSON.stringify([ev, s.sport, s.home.code, s.away.code]);
+    let node = existing.get(id);
+    if (!node) node = row(ev, s, false);
+    else if (node.dataset.signature !== signature) node.replaceChildren(...row(ev, s, false).childNodes);
+    node.className = ev.scoring ? 'score' : '';
+    node.dataset.eventId = id;
+    node.dataset.signature = signature;
+    return node;
+  });
+  const retained = new Set(wanted);
+  for (const node of [...list.children]) if (!retained.has(node)) node.remove();
+  wanted.forEach((node, i) => {
+    if (list.children[i] !== node) list.insertBefore(node, list.children[i] || null);
+  });
 }
 
 const SPORTS = { 'ice-hockey': 'Hockey', baseball: 'Baseball', basketball: 'Basketball', 'american-football': 'Football', soccer: 'Soccer' };

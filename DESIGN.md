@@ -86,3 +86,5 @@ Owned body and controls are 16px, supporting copy 14px, reading headings 32px, p
 ## Known gaps
 
 Host-supplied colours and fonts remain host-owned. A human VoiceOver and physical-device pass cannot be performed on the headless server. Raw API responses and GitHub documents keep their hosts' presentation. Owner-only Access remains required on both hostnames; rendering under authenticated owner access is separate from artifact and unauthenticated denial verification.
+
+Section anchors use native smooth scrolling only without reduced motion. The live summary reserves two lines on desktop and three on phones; longer text remains fully visible. Agent output has a stable 16rem viewport with internal scrolling across formats. Play rows retain their event identity through updates so unchanged text selection and browser scroll anchors survive; corrections and withdrawals still update immediately.

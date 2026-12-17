@@ -81,3 +81,8 @@ input:focus-visible, select:focus-visible { outline-offset: 2px; }
 }
 
 [data-mode="unavailable"] #rb-kind { color: var(--danger); }
+
+/* Native anchor navigation; ordinary touch/wheel scrolling stays browser-owned. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}

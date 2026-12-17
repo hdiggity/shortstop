@@ -42,7 +42,7 @@ html[data-sport="hockey"] .only-ball, html[data-sport="baseball"] .only-hockey {
 .rb-kind { grid-area: kind; color: var(--accent); font-size: 1rem; font-weight: 600; }
 .rb-state { grid-area: state; display: flex; align-items: center; flex-wrap: wrap; justify-content: end; gap: 10px; color: var(--muted); font-size: .875rem; }
 .rb-tag { color: var(--text); background: var(--surface-raised); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
-.rb-call { grid-area: call; font-size: 1.125rem; max-width: 65ch; line-height: 1.5; overflow-wrap: break-word; }
+.rb-call { grid-area: call; min-block-size: 3em; font-size: 1.125rem; max-width: 65ch; line-height: 1.5; overflow-wrap: break-word; }
 .rb-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--muted); font-size: .875rem; }
 .rb-retry { grid-area: retry; justify-self: end; }
 html[data-score] .rb-kind { color: var(--success); }
@@ -105,7 +105,7 @@ html[data-score="away"] .lamp.left, html[data-score="home"] .lamp.right { fill: 
 .seg span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px; border-radius: 8px; color: var(--muted); font-size: .875rem; font-weight: 600; overflow-wrap: break-word; }
 .seg input:checked + span { color: var(--text); background: var(--surface-raised); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--sheen) 50%, transparent); }
 .seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
-#wire-text { min-height: 8rem; max-height: 24rem; margin: 0; padding: 8px 0 20px; overflow: auto; font: 400 .875rem/1.7 var(--font-code); white-space: pre; color: var(--text); }
+#wire-text { block-size: 16rem; min-height: 8rem; max-height: 24rem; margin: 0; padding: 8px 0 20px; overflow: auto; font: 400 .875rem/1.7 var(--font-code); white-space: pre; color: var(--text); }
 .wire[data-format="line"] #wire-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .link-row { font-size: .875rem; display: block; margin: 12px 0 8px; color: var(--muted); }
 .wire-url { display: block; width: 100%; }
@@ -199,6 +199,7 @@ html[data-mode="loading"] .sub, html[data-has-game="false"] .sub { visibility: h
   .clock { font-size: 1.5rem; }
   .period, .strength { font-size: .875rem; }
   .ribbon { padding: 16px 0; }
+  .rb-call { min-block-size: 4.5em; }
   .ribbon-in { grid-template-areas: "kind" "state" "call" "meta" "retry"; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .rb-state { justify-content: start; }
   .rb-call { font-size: 1rem; }
