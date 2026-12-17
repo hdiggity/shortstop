@@ -162,6 +162,10 @@ test('cross-connection continuation resolves a reference/cursor and never return
   const state = withFocus();
   assert.deepEqual(continuationOf('and then what?', state.context, NOW + 2000), { tool: 'get_plays', arguments: { game: focus.game, after_seq: 12 } });
   assert.deepEqual(continuationOf("what's the score now?", state.context, NOW + 2000), { tool: 'get_game', arguments: { game: focus.game } });
+  for (const question of ['score?', 'and now?', 'who is winning?', 'is it over?']) {
+    assert.deepEqual(continuationOf(question, state.context, NOW + 2000), { tool: 'get_game', arguments: { game: focus.game } });
+    assert.equal(observe(state, question, 2, NOW + 2000).state.context?.game, focus.game);
+  }
   assert.deepEqual(continuationOf('and the odds?', state.context, NOW + 2000), { tool: 'get_odds', arguments: { game: focus.game } });
   assert.equal('score' in state.context!, false);assert.equal('answer' in state.context!, false);
   assert.equal(continuationOf('and then what?', undefined, NOW), null);

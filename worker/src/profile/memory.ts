@@ -281,6 +281,7 @@ function continuationKind(question: string): 'plays' | 'game' | 'drawing' | 'odd
   if (text.length > 140) return null;
   if (/^(?:and |so )?(?:then what|what then|what happened(?: next| since(?: then)?)?|what happened in the last (?:few )?seconds|whats happened(?: since(?: then)?)?|any updates|anything (?:new|changed)|what changed|and then|continue|go on)(?: now| next| please)?$/.test(text)) return 'plays';
   if (/^(?:and )?(?:whats|what is) (?:the )?(?:score|score now|score now please|situation|situation now)$/.test(text) || /^(?:and )?what about now$/.test(text)) return 'game';
+  if (/^(?:and |so )?(?:the score|score|score now|current score|whos winning|who is winning|is it over|how about now|now)(?: please)?$/.test(text)) return 'game';
   if (/^(?:and )?(?:the odds|odds now|what about the odds|what are the odds|whats the line|what is the line)$/.test(text)) return 'odds';
   if (/^(?:and )?(?:show me|show it|show the game|draw it|show it now)$/.test(text)) return 'drawing';
   return null;
