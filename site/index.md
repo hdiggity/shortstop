@@ -1,5 +1,7 @@
 # Shortstop
 
+Every moment. In your AI.
+
 Open-source sports search for AI agents. Live games, odds, stats and news, read from the source while you ask, with the source named in every answer.
 
 Give your AI this MCP server address:
