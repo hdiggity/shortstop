@@ -68,3 +68,16 @@ test('current reporting ranks before analysis, historical features and old publi
   assert.ok(newsPriority(item('report'), now) < newsPriority(item('analysis'), now));
   assert.ok(newsPriority(item('analysis'), now) < newsPriority(item('report', '2026-01-01T00:00:00Z'), now));
 });
+
+test('article detail selects the actual event sentence over a clipped introduction', () => {
+  const text = [
+    'Example Batter hits walk-off grand slam in Boston 1998 home opener',
+    'BOSTON – Example Batter provided some foreshadowing for what fans would see years later. He was an imposing hitter in the middle of the',
+    'Boston Red Sox', 'Tickets', 'Schedule',
+    "Example Batter smashed a walk-off grand slam to complete Boston's comeback, turning a late deficit into a 9-7 win in the 1998 home opener.",
+  ].join('\n');
+  const detail = newsDetail(text, 'A monster rally ends with a walk-off slam')!;
+  assert.match(detail, /grand slam.*9-7 win/);
+  assert.doesNotMatch(detail, /middle of the$/);
+  assert.equal(newsKind(text.split('\n')[0], detail), 'historical');
+});

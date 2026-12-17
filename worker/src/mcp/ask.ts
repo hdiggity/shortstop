@@ -1170,6 +1170,7 @@ async function newsAnswer(feed: ToolResult, body: string, terms: Terms | null, x
     if (stories.length === 3) break;
     let summary = newsDetail(item.summary, item.headline);
     let basis: 'feed' | 'article' = 'feed';
+    let contextHeadline = item.headline;
     if (!summary && source && articleReads < 3) {
       const call = articleCall(source, item.url);
       if (call) {
@@ -1178,6 +1179,7 @@ async function newsAnswer(feed: ToolResult, body: string, terms: Terms | null, x
         if (!read.isError) {
           const article = bodyOf(read.content[0].text);
           if (article !== null) {
+            contextHeadline += ` ${article.split('\n')[0] ?? ''}`;
             // A league-wide feature in a team's feed needs the team's own paragraph, not another club's lead.
             const lines = article.split('\n');
             const relevant = terms ? lines.flatMap((line, i) => names(line, terms) ? lines.slice(i, i + 3) : []) : [];
@@ -1197,7 +1199,7 @@ async function newsAnswer(feed: ToolResult, body: string, terms: Terms | null, x
       unavailable.push({ url: item.url, reason: 'Article details unavailable; no event inferred from its headline.' });
       continue;
     }
-    stories.push({ ...item, summary, kind: newsKind(item.headline, summary, x.now), summary_basis: basis });
+    stories.push({ ...item, summary, kind: newsKind(contextHeadline, summary, x.now), summary_basis: basis });
   }
   stories.sort((a, b) => newsPriority(a, x.now) - newsPriority(b, x.now));
   const freshness = reads.map((sc) => ({ readAt: sc.as_of, expiresAt: sc.fresh_until as string,

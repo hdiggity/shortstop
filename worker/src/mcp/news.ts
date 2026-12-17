@@ -16,6 +16,7 @@ export function newsKind(headline: string, summary = '', now = Date.now()): News
   const text = `${headline} ${summary}`;
   const datedLead = /^(?:(?:back )?in|during)\s+(?:the )?((?:19|20)\d{2})\b/i.exec(summary);
   if ((datedLead && Number(datedLead[1]) < new Date(now).getUTCFullYear()) ||
+      /\b(?:19\d{2}|20[01]\d) (?:home opener|season|world series|game|uniforms?|jerseys?)\b/i.test(headline) ||
       /\b(?:reliving|retrospective|revisits?|flashback|years ago|all.time|in (?:the )?(?:19\d0s|['’]\d0s)|history of)\b/i.test(text) ||
       /(?:19\d0s|['’]\d0s)\b|\b(?:uniforms? history|career moments|debut seasons|retired numbers)\b/i.test(headline)) return 'historical';
   if (/\b(?:rumou?rs?|reportedly|could|might|would|expected|pending|subject to|not (?:yet )?official|potential deal|trade targets?|linked to|in talks)\b/i.test(text)) return 'rumor';
@@ -83,10 +84,12 @@ export function articleCall(source: RegistrySource, address: string): ArticleCal
 /** A source description or article lead, kept as an excerpt; never a guessed paraphrase of the headline. */
 export function newsDetail(body: string, headline: string): string | null {
   const title = normalized(headline);
+  const topic = new Set(title.split(' ').filter((w) => w.length >= 4 && !['this', 'that', 'with', 'from', 'their', 'what', 'news', 'boston'].includes(w)));
+  const candidates: Array<{ excerpt: string; score: number }> = [];
   for (const raw of body.split('\n').slice(0, 250)) {
     const line = cleanOutside(raw, 1200);
     const words = line.split(/\s+/);
-    if (line.length < 55 || words.length < 9 || !/[.!?…]/.test(line) || normalized(line) === title ||
+    if (line.length < 55 || words.length < 9 || !/[.!?…]["'’”)]?$/.test(line) || normalized(line) === title ||
         line.includes(' | ') || /^https?:|^(?:sign in|subscribe|skip to|buy tickets|all rights|copyright|cookie|privacy policy)\b/i.test(line) ||
         /\bofficial (?:web)?site\b|\bsign up for (?:our|the) newsletter\b|\b(?:get|view|find) the latest\b.*\b(?:tickets|scores|schedule|roster)\b|\bexplore .{0,30}packages\b|\bwatch your favou?rite team\b/i.test(line)) continue;
     // Strip a repeated title only when a feed puts it immediately before the substantive description.
@@ -105,9 +108,13 @@ export function newsDetail(body: string, headline: string): string | null {
       lead = lead.slice(0, boundary > 0 ? boundary : budget).trimEnd() + '…';
       excerpt = [lead, tail].filter(Boolean).join(' ');
     }
-    return excerpt;
+    const tokens = normalized(prose).split(' ');
+    const overlap = new Set(tokens.filter((word) => topic.has(word))).size;
+    const actions = prose.match(/\b(?:announced?|signed?|acquired?|traded?|released?|hired?|fired?|introduced?|unveiled?|switched?|returned?|wore|wearing|won|beat|hit|smashed?|homered?|died|injured?)\b/gi)?.length ?? 0;
+    candidates.push({ excerpt, score: Math.min(4, actions) * 3 + overlap * 2 });
   }
-  return null;
+  candidates.sort((a, b) => b.score - a.score);
+  return candidates[0]?.excerpt ?? null;
 }
 
 export function newsPriority(item: NewsItem, now: number): number {
