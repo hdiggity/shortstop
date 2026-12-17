@@ -14,6 +14,12 @@ relevant to their interests, fresh for the question, and likely to be new and ex
 what the person has discussed and the content already supplied to estimate what they are familiar with and find
 useful updates, meaningful changes and discoveries.
 
+Personalization should work hands-off. People should be able to ask about sports naturally without filling out
+preference forms, choosing favourites or maintaining a profile. Infer interests from their questions, follow-ups,
+recurring topics and corrections as those inputs arrive. Start with tentative inferences, strengthen or revise them
+with evidence, and adapt as interests change. Explicit preferences remain optional controls for steering or
+correcting selection; useful personalization must not depend on people stating everything they want.
+
 Novelty is personal. A newly published item can repeat something the person already knows; an older fact can be a
 new discovery for them when its historical context is clear. Keep content supplied, confirmed viewing and inferred
 familiarity distinct. Missing exposure evidence remains unknown, and supplying content alone does not prove it was
