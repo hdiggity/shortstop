@@ -100,9 +100,24 @@ export function guardToolResult(result: ToolResult, now: number, window: SendWin
     (source.id === 'shortstop-registry' || readTime(source.read_at, now) !== null));
   let valid = sc.stale === false && readTime(sc.as_of, now) !== null && cited;
   let reads: Record<string, unknown>[] = [];
+  const aggregateRead = sc.type === 'read' && (sc.news !== undefined || sc.freshness !== undefined);
   if (sc.type === 'read') {
-    reads = [{ readAt: sc.as_of, expiresAt: sc.fresh_until, reusable: sc.reusable, ageS: sc.cache_age_s, stale: sc.stale }];
-    valid &&= validRead(reads[0]);
+    if (aggregateRead) {
+      valid &&= Array.isArray(sc.freshness) && sc.freshness.length > 0 && sc.freshness.every(validRead);
+      if (valid) reads = sc.freshness as Record<string, unknown>[];
+      // Timestamp membership alone cannot attach an invented article to a real feed read.
+      const sameCitation = (a: { id?: unknown; url?: unknown; read_at?: unknown }, b: { id?: unknown; url?: unknown; read_at?: unknown }) =>
+        a.id === b.id && a.url === b.url && isoTime(a.read_at) === isoTime(b.read_at);
+      valid &&= reads.length > 0 && sc.sources.length > 0 && reads.every((read) =>
+        Array.isArray(read.sources) && read.sources.length > 0 && read.sources.every((source) =>
+          isObject(source) && typeof source.id === 'string' && typeof source.url === 'string' &&
+          isoTime(source.read_at) === isoTime(read.readAt) && sc.sources.some((citation) => sameCitation(source, citation))));
+      valid &&= sc.sources.every((citation) => reads.some((read) =>
+        Array.isArray(read.sources) && read.sources.some((source) => isObject(source) && sameCitation(source, citation))));
+    } else {
+      reads = [{ readAt: sc.as_of, expiresAt: sc.fresh_until, reusable: sc.reusable, ageS: sc.cache_age_s, stale: sc.stale }];
+      valid &&= validRead(reads[0]);
+    }
   } else if (sc.type === 'odds') {
     valid &&= Array.isArray(sc.freshness) && sc.freshness.length > 0 && sc.freshness.every(validRead);
     if (valid) reads = sc.freshness as Record<string, unknown>[];
@@ -119,6 +134,10 @@ export function guardToolResult(result: ToolResult, now: number, window: SendWin
     valid &&= until !== null && until === earliest && sc.reusable === reads.every((read) => read.reusable === true)
       && reads.some((read) => isoTime(read.readAt) === isoTime(sc.as_of))
       && sc.sources.every((source) => source.id === 'shortstop-registry' || reads.some((read) => isoTime(read.readAt) === isoTime(source.read_at)));
+  }
+  if (aggregateRead && reads.length) {
+    valid &&= isoTime(sc.as_of) === Math.min(...reads.map((read) => isoTime(read.readAt) ?? Infinity))
+      && sc.cache_age_s === Math.max(...reads.map((read) => read.ageS as number));
   }
   if (sc.game !== undefined) valid &&= isFresh(sc.game, now);
   if (sc.games !== undefined) valid &&= Array.isArray(sc.games) && (sc.games.every((game) => typeof game === 'string') || sc.games.every((game) => isFresh(game, now)));

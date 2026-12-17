@@ -28,6 +28,8 @@ import { personal } from './contracts.ts';
 import type { PersonalContext, Picture, Prefs, QuestionType, RoutePlan } from './contracts.ts';
 import { SPORTS as LIVE_SPORTS, currentSlate, getGame, getPlays, listGames, matchTeam, showGame } from './games.ts';
 import { freshReadReply, readSportsSource } from './read.ts';
+import { articleCall, feedNews, newsDetail, newsKind, newsPriority } from './news.ts';
+import type { NewsItem } from './news.ts';
 import { isFresh, readTime } from '../freshness.ts';
 import { REGISTRY_CITE, makeFindSportsSources } from './sources.ts';
 import type { AnswerLag, McpEnv, Next, Registry, Tool, ToolContext, ToolDef, ToolResult } from './types.ts';
@@ -55,7 +57,7 @@ const DEF: ToolDef = {
   name: 'ask_sports',
   title: TITLE,
   description:
-    "Answers a plain-language sports question: a score, what is happening in a game, whether and when a team plays and its next game, who won, standings, stats, injuries, news, history, odds for one game, a venue. It reads team names and words like 'tonight' or 'tomorrow' itself, so no game key is needed. Live games come from the live feed; other questions are read from the registry source that covers them, standings as a table; odds for one game go to get_odds. The answer says when it was true, how far behind it is, and the source's name and address; when nothing readable covers a question, it names the sources that do with a ready call. With a Shortstop profile, a question that names no team ('score?', 'when do we play') is about the profile's favourite team, and the answer says so. It states facts only: no picks or predictions. It takes no web address.",
+    "Answers sports questions about scores, game state, plays, schedules, results, standings, stats, injuries, news, history, venues and one-game odds. Reads team names and dates such as 'tonight' itself; no game key needed. Live games use league feeds; other answers use registered sources. News supplies source-supported event details, labels historical features, analysis and uncertainty, and never infers changes from headlines or publication dates. Returns sources, read time and lag, or an honest unavailable answer and next call. Connected favourites answer questions naming no team, with attribution. Facts only: no picks or predictions. No free URL.",
   inputSchema: {
     type: 'object',
     properties: {
@@ -78,6 +80,7 @@ const DEF: ToolDef = {
     answered: { type: 'boolean' },
     route: { type: 'string', enum: ['game', 'plays', 'slate', 'drawing', 'sources', 'refused', 'odds', 'read', 'next'] },
     games: { type: 'array', items: { type: 'string' } },
+    news: { type: 'object' },
   }),
   annotations: annotations(TITLE),
 };
@@ -649,6 +652,7 @@ function finish(r: ToolResult, route: RouteName, games: string[], answered: bool
       ...freshFields(sc),
       ...(sc.lag ? { lag: sc.lag } : {}), ...(sc.conflicts ? { conflicts: sc.conflicts } : {}),
       ...(sc.next ? { next: sc.next } : {}), ...(sc.error ? { error: sc.error } : {}),
+      ...(sc.news ? { news: sc.news } : {}),
       // Final freshness validation checks each quote against its source read.
       ...(sc.type === 'odds' && sc.board !== undefined ? { board: sc.board } : {}),
       answered: answered && !r.isError, route, games,
@@ -676,8 +680,13 @@ function currentAnswer(r: ToolResult, started: number, ctx: ToolContext, dynamic
   if (dynamic && Array.isArray(sc.games)) valid &&= sc.games.every((game) => isFresh(game, now));
   if (sc.game !== undefined) valid &&= isFresh(sc.game, now);
   if (sc.type === 'read') {
-    valid &&= freshReadReply({ readAt: sc.as_of, expiresAt: sc.fresh_until as string | undefined, reusable: sc.reusable as boolean | undefined,
-      stale: sc.stale, ageS: sc.cache_age_s as number }, started, now);
+    if (sc.news && Array.isArray(sc.freshness)) {
+      valid &&= sc.freshness.length > 0 && sc.freshness.every((value) =>
+        !!value && typeof value === 'object' && freshReadReply(value as Parameters<typeof freshReadReply>[0], started, now));
+    } else {
+      valid &&= freshReadReply({ readAt: sc.as_of, expiresAt: sc.fresh_until as string | undefined, reusable: sc.reusable as boolean | undefined,
+        stale: sc.stale, ageS: sc.cache_age_s as number }, started, now);
+    }
   } else if (sc.type === 'odds') {
     valid &&= Array.isArray(sc.freshness) && sc.freshness.length > 0 && sc.freshness.every((value) =>
       !!value && typeof value === 'object' && freshReadReply(value as Parameters<typeof freshReadReply>[0], started, now));
@@ -1115,10 +1124,13 @@ async function readAnswer(rp: RoutePlan, x: Run, notes: string[]): Promise<ToolR
   const recipe = type ? recipeOf({ source: String(a.source), endpoint: String(a.endpoint), params: null, type, competition: x.named.competition }) : null;
   const terms = type === 'injuries' || type === 'news' ? termsOf(x.named) : null;
   const all = [...dayNote(x, a), ...notes];
-  if (recipe || terms) {
+  if (recipe || terms || type === 'news') {
     const r = await readSportsSource.run(readCall(a, WIDE_READ), x.inner);
     if (r.isError) return finish(r, 'read', [], false, all);
     const body = bodyOf(r.content[0].text);
+    if (body !== null && type === 'news' && ['rss', 'atom'].includes(String(r.structuredContent.format))) {
+      return newsAnswer(r, body, terms, x, all, a);
+    }
     if (body !== null && recipe) {
       const table = recipeTable(recipe, body);
       if (table && table.rows.length >= 3) return tableAnswer(r, recipe, table, x, all);
@@ -1139,6 +1151,77 @@ async function readAnswer(rp: RoutePlan, x: Run, notes: string[]): Promise<ToolR
     r = ok({ ...r.structuredContent, lag: { basis: 'none', seconds: null } }, `${r.content[0].text}\nHow far behind the play: not measured.`);
   }
   return finish(r, 'read', [], !r.isError, all);
+}
+
+/** At most three article reads, through registered typed endpoints; a headline alone is never an event summary. */
+async function newsAnswer(feed: ToolResult, body: string, terms: Terms | null, x: Run, notes: string[], args: Record<string, unknown>): Promise<ToolResult> {
+  const source = x.registry.byId.get(String(args.source));
+  const given = args.params && typeof args.params === 'object' ? Object.keys(args.params) : [];
+  const scoped = given.some((key) => /^(?:club|team|teamname|team_name|teamabbr|abbr)$/i.test(key));
+  const items = feedNews(body).filter((item) => scoped || !terms || names(`${item.headline} ${item.summary}`, terms));
+  items.sort((a, b) => newsPriority(a, x.now) - newsPriority(b, x.now) ||
+    (Date.parse(b.published_at ?? '') || 0) - (Date.parse(a.published_at ?? '') || 0));
+  const stories: Array<NewsItem & { summary_basis: 'feed' | 'article' }> = [];
+  const unavailable: Array<{ url: string; reason: string }> = [];
+  const reads = [feed.structuredContent];
+  let articleReads = 0;
+  let next: Next | undefined;
+  for (const item of items.slice(0, 8)) {
+    if (stories.length === 3) break;
+    let summary = newsDetail(item.summary, item.headline);
+    let basis: 'feed' | 'article' = 'feed';
+    if (!summary && source && articleReads < 3) {
+      const call = articleCall(source, item.url);
+      if (call) {
+        articleReads++;
+        const read = await readSportsSource.run({ ...call }, x.inner);
+        if (!read.isError) {
+          const article = bodyOf(read.content[0].text);
+          if (article !== null) {
+            // A league-wide feature in a team's feed needs the team's own paragraph, not another club's lead.
+            const lines = article.split('\n');
+            const relevant = terms ? lines.flatMap((line, i) => names(line, terms) ? lines.slice(i, i + 3) : []) : [];
+            summary = (relevant.length ? newsDetail(relevant.join('\n'), item.headline) : null) ??
+              (!terms || names(item.headline, terms) ? newsDetail(article, item.headline) : null);
+            if (summary) { reads.push(read.structuredContent); basis = 'article'; }
+          }
+        }
+        if (!summary && !next && read.structuredContent.error?.code !== 'refused') next = {
+          tool: 'read_sports_source', arguments: { ...call },
+          ...(typeof read.structuredContent.error?.retry_after_s === 'number' ? { after_s: read.structuredContent.error.retry_after_s } : {}),
+          why: 'The article details could not be verified in this answer.',
+        };
+      }
+    }
+    if (!summary) {
+      unavailable.push({ url: item.url, reason: 'Article details unavailable; no event inferred from its headline.' });
+      continue;
+    }
+    stories.push({ ...item, summary, kind: newsKind(item.headline, summary, x.now), summary_basis: basis });
+  }
+  stories.sort((a, b) => newsPriority(a, x.now) - newsPriority(b, x.now));
+  const freshness = reads.map((sc) => ({ readAt: sc.as_of, expiresAt: sc.fresh_until as string,
+    reusable: sc.reusable as boolean, ageS: sc.cache_age_s as number, stale: sc.stale, sources: sc.sources }));
+  const asOf = new Date(Math.min(...freshness.map((f) => Date.parse(f.readAt)))).toISOString();
+  const until = new Date(Math.min(...freshness.map((f) => Date.parse(f.expiresAt)))).toISOString();
+  const sources = reads.flatMap((sc) => sc.sources).filter((s, i, all) => all.findIndex((one) => one.id === s.id && one.url === s.url && one.read_at === s.read_at) === i);
+  const label = terms ? [...new Set(terms.label)].join(' or ') : 'Sports';
+  const labels = { report: 'Reported development', historical: 'Historical feature', analysis: 'Analysis or explainer', rumor: 'Unconfirmed report or possibility' };
+  const explain = () => stories.map((story) => [labels[story.kind] + ':', story.summary,
+    ...(story.published_at ? [`Published ${story.published_at} (publication date).`] : ['Publication time not supplied.']), story.url].join('\n')).join('\n\n');
+  // Leave room for complete source frames, provenance and host/profile notes under the outer 4,000-character cap.
+  while (explain().length > 2600 && stories.length > 1) stories.pop();
+  const detail = explain();
+  const text = [stories.length ? `${label} news: what the sources report.` : `No article details could be verified for ${label} news.`,
+    ...(stories.some((story) => story.kind === 'historical') ? ['Historical features describe past events; a new publication does not establish a new team change.'] : []),
+    ...(detail ? [sourceText(detail)] : []),
+    ...(unavailable.length ? [`Details were unavailable for ${unavailable.length} additional ${unavailable.length === 1 ? 'story' : 'stories'}; their headlines were not treated as verified events.`] : []),
+    ...(!items.length ? ['The checked feed contained no matching story.'] : []),
+    sourceLineOf(feed.content[0].text)].filter(Boolean).join('\n');
+  return finish(ok({ type: 'read', as_of: asOf, stale: false, sources, fresh_until: until,
+    reusable: freshness.every((f) => f.reusable), cache_age_s: Math.max(...freshness.map((f) => f.ageS)), freshness,
+    news: { stories, unavailable, publication_dates_are_not_event_dates: true },
+    ...(unavailable.length ? { partial: true } : {}), ...(next ? { next } : {}) }, text), 'read', [], stories.length > 0, notes);
 }
 
 /** A recipe's rows: a first line in words, then the table, drawn through ctx.draw when the form draws, else as text. */

@@ -17,7 +17,7 @@ import { recipeFor } from './recipes.ts';
  * a team named (a team parameter can be filled); a person named (an endpoint that takes the question as words answers
  * a player's question best); sources the question names by name ('polymarket'), which are tried alone.
  */
-export interface Place { competition?: string; sport?: string; futures?: boolean; noPrices?: boolean; team?: boolean; words?: boolean; sources?: readonly string[] }
+export interface Place { competition?: string; sport?: string; futures?: boolean; noPrices?: boolean; team?: boolean; teamValues?: readonly string[]; words?: boolean; sources?: readonly string[] }
 
 // ---- the type predicates (coverage-matrix.mjs QTYPES) ----
 
@@ -86,6 +86,15 @@ export function asksWords(name: string, p: RegistryParam, ep: RegistryEndpoint):
 /** A text parameter that takes a team's name ('team', 'Team name or part of it'): filled when the question names a team. */
 export function takesTeam(name: string, p: RegistryParam): boolean {
   return p.type === 'text' && (/^(?:team|club|teamname|team_name)$/i.test(name) || /\bteam(?:'s)? name\b/i.test(p.about ?? ''));
+}
+
+/** A catalogued team's exact code/name/alias, allowing feed slugs such as Red Sox -> redsox. */
+export function teamParamValue(name: string, p: RegistryParam, words: readonly string[]): string | null {
+  if (!/^(?:team|club|teamabbr|abbr)$/i.test(name) || !['enum', 'slug'].includes(p.type)) return null;
+  const compact = (value: string) => fold(value).replace(/[ _-]/g, '');
+  const wanted = new Set(words.filter(Boolean).map(compact));
+  const hit = p.values?.find((value) => wanted.has(compact(String(value))));
+  return hit === undefined ? null : String(hit);
 }
 
 /** One required parameter, of words as typed, and nothing else required: a question can be asked of it as it is. */
@@ -209,11 +218,15 @@ const tierRank = (tier: string) => {
 };
 
 /** Whether every parameter without a default can be given by a question, a profile or the slate. */
-export function fillable(ep: RegistryEndpoint, keys: Set<string>, sport: string | null, team = false): boolean {
+export function fillable(ep: RegistryEndpoint, keys: Set<string>, sport: string | null, team = false, teamValues: readonly string[] = []): boolean {
   for (const [name, p] of Object.entries(ep.params ?? {})) {
     if (p.default !== undefined) continue;
     if (p.type === 'date' || p.type === 'year' || asksWords(name, p, ep) || (team && takesTeam(name, p))) continue;
     if (p.type === 'enum' || p.type === 'slug') {
+      if (team && teamValues.length && /^(?:team|club|teamabbr|abbr)$/i.test(name)) {
+        if (teamParamValue(name, p, teamValues) !== null) continue;
+        return false;
+      }
       const values = (p.values ?? []).map((v) => fold(String(v)));
       const wants = [...keys, ...(sport ? [fold(sport.replace(/-/g, ' ')), fold(SPORT_BOOK.name(sport))] : [])];
       if (values.some((v) => wants.includes(v) || wants.includes(v.replace(/ /g, '-')))) continue;
@@ -229,7 +242,7 @@ export function fillable(ep: RegistryEndpoint, keys: Set<string>, sport: string 
 const callableSource = (s: RegistrySource) => s.status === 'verified' && s.auth === 'none' && !s.env.length;
 const readableEndpoint = (ep: RegistryEndpoint) => READABLE_FORMATS.has(ep.format) && /^https:\/\//.test(ep.url) && !!ep.params;
 
-interface Candidate { src: RegistrySource; ep: RegistryEndpoint; comp: number; fill: number; fit: number; words: number; breadth: number }
+interface Candidate { src: RegistrySource; ep: RegistryEndpoint; comp: number; fill: number; fit: number; words: number; breadth: number; team: number }
 
 // The competition is a filter first (another league's source never answers); among the sources that cover it, an
 // endpoint the question can fill outranks one it cannot, whatever its tier, because an endpoint nobody can fill is a
@@ -237,7 +250,7 @@ interface Candidate { src: RegistrySource; ep: RegistryEndpoint; comp: number; f
 // season' to statmuse ask), since no player id can be given; then the sources that name the competition before those
 // that cover every one.
 function better(a: Candidate, b: Candidate): number {
-  return b.fill - a.fill || b.words - a.words || b.comp - a.comp || b.fit - a.fit || b.breadth - a.breadth || tierRank(a.src.tier) - tierRank(b.src.tier) ||
+  return b.fill - a.fill || b.words - a.words || b.comp - a.comp || b.fit - a.fit || b.breadth - a.breadth || tierRank(a.src.tier) - tierRank(b.src.tier) || b.team - a.team ||
     (a.src.latency_s ?? Infinity) - (b.src.latency_s ?? Infinity) || (a.src.id < b.src.id ? -1 : a.src.id > b.src.id ? 1 : 0) ||
     (a.ep.name < b.ep.name ? -1 : a.ep.name > b.ep.name ? 1 : 0);
 }
@@ -258,7 +271,7 @@ const CELLS = new WeakMap<Registry, Map<string, CoverageCell>>();
  */
 export function coverageCell(registry: Registry, type: QuestionType, place: Place): CoverageCell {
   const key = `${type}|${place.futures ? 'f' : ''}|${place.noPrices ? 'n' : ''}|${place.team ? 't' : ''}|${place.words ? 'w' : ''}|` +
-    `${place.sources?.length ? place.sources.join(',') : ''}|${place.competition ? fold(place.competition) : ''}|${place.competition ? '' : (place.sport ?? '')}`;
+    `${place.teamValues?.join(',') ?? ''}|${place.sources?.length ? place.sources.join(',') : ''}|${place.competition ? fold(place.competition) : ''}|${place.competition ? '' : (place.sport ?? '')}`;
   let cells = CELLS.get(registry);
   if (!cells) CELLS.set(registry, (cells = new Map()));
   const hit = cells.get(key);
@@ -317,7 +330,9 @@ function build(registry: Registry, type: QuestionType, place: Place): CoverageCe
       // a regional feed. Once a place is known, only that place decides: breadth never overrides its competition.
       const breadth = !competition && !sport && src.sports.includes('all')
         ? src.competitions.filter((c) => competitionTier(c, null) === 'T1').length : 0;
-      found.push({ src, ep, comp, fill: fillable(ep, keys, sport, place.team) ? 1 : 0, fit, words: place.words && freeText(ep) ? 1 : 0, breadth });
+      const team = type === 'news' && place.team && Object.entries(ep.params).some(([name, p]) =>
+        takesTeam(name, p) || teamParamValue(name, p, place.teamValues ?? []) !== null) ? 1 : 0;
+      found.push({ src, ep, comp, fill: fillable(ep, keys, sport, place.team, place.teamValues) ? 1 : 0, fit, words: place.words && freeText(ep) ? 1 : 0, breadth, team });
     }
   }
   if (!found.length) {

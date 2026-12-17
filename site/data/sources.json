@@ -23521,7 +23521,7 @@
    "public_display": "no",
    "checked": "2026-12-15",
    "basis": "public-endpoint",
-   "callable": 2
+   "callable": 4
   },
   {
    "id": "mlb-stats-api",

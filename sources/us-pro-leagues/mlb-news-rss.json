@@ -29,14 +29,14 @@
   "endpoints": [
     {
       "name": "news",
-      "about": "Latest MLB news from MLB.com (trades, signings, injuries, awards, game stories): headline, link, publication time and image of each of the newest 25 stories",
+      "about": "Latest MLB news feed: publication times, article links and source summaries when supplied. Read the registered article endpoint for event details when a feed item has only a headline.",
       "url": "https://www.mlb.com/feeds/news/rss.xml",
       "format": "rss",
       "params": {}
     },
     {
       "name": "team-news",
-      "about": "Latest news about one MLB club from MLB.com's team site: headline, link and publication time of each story",
+      "about": "Latest news feed for one MLB club: publication times, article links and source summaries when supplied. Read team-article for the actual story when a feed item has no summary.",
       "url": "https://www.mlb.com/{club}/feeds/news/rss.xml",
       "format": "rss",
       "params": {
@@ -78,6 +78,69 @@
           "about": "The club's name as in its MLB.com address (mlb.com/yankees), one word, lower case"
         }
       }
+    },
+    {
+      "name": "article",
+      "about": "Full source text of one MLB news article discovered in its news feed; explain the reported event and retain historical or conditional context. A publication date is not an event date.",
+      "url": "https://www.mlb.com/news/{slug}",
+      "format": "html",
+      "params": {
+        "slug": {
+          "type": "slug",
+          "example": "red-sox-1970s-pullover-uniforms-history",
+          "about": "The final article slug from an MLB feed link; no URL, slash or query string."
+        }
+      }
+    },
+    {
+      "name": "team-article",
+      "about": "Full source text of one club news article discovered in its news feed; read what happened rather than infer an event from its title.",
+      "url": "https://www.mlb.com/{club}/news/{slug}",
+      "format": "html",
+      "params": {
+        "club": {
+          "type": "enum",
+          "values": [
+            "angels",
+            "astros",
+            "athletics",
+            "bluejays",
+            "braves",
+            "brewers",
+            "cardinals",
+            "cubs",
+            "dbacks",
+            "dodgers",
+            "giants",
+            "guardians",
+            "mariners",
+            "marlins",
+            "mets",
+            "nationals",
+            "orioles",
+            "padres",
+            "phillies",
+            "pirates",
+            "rangers",
+            "rays",
+            "reds",
+            "redsox",
+            "rockies",
+            "royals",
+            "tigers",
+            "twins",
+            "whitesox",
+            "yankees"
+          ],
+          "example": "yankees",
+          "about": "The club's name as in its MLB.com address (mlb.com/yankees), one word, lower case"
+        },
+        "slug": {
+          "type": "slug",
+          "example": "red-sox-1970s-pullover-uniforms-history",
+          "about": "The final article slug from a club feed link; no URL, slash or query string."
+        }
+      }
     }
   ],
   "robots": {
@@ -111,5 +174,5 @@
     ]
   },
   "status": "verified",
-  "notes": "RSS feeds MLB.com serves for feed readers; robots.txt allows them (no rule matches, group *; no usage preference stated) and they answered the declared agent on 2026-12-15 with no login. The league feed returned HTTP 200 (text/xml, 15,884 bytes): 25 items, each with title, link, guid, pubDate, mlb:display-date-epoch and an image, and a lastBuildDate seven seconds before the request (cache-control max-age=180); the recorded probe passed again at 22:27Z. The Yankees feed (/yankees/feeds/news/rss.xml) returned HTTP 200 with 25 club stories and the Athletics feed (/athletics/feeds/news/rss.xml) HTTP 200 with 16, at 22:28 and 22:29Z. The other 28 club names in team-news follow the same mlb.com/<club> pattern but were not each requested. Most items carry no summary text (2 of the league feed's 25 had a one-line description): the story is at the link."
+  "notes": "RSS feeds MLB.com serves for feed readers; robots.txt allows them (no rule matches, group *; no usage preference stated) and they answered the declared agent on 2026-12-15 with no login. The league feed returned HTTP 200 (text/xml, 15,884 bytes): 25 items, each with title, link, guid, pubDate, mlb:display-date-epoch and an image, and a lastBuildDate seven seconds before the request (cache-control max-age=180); the recorded probe passed again at 22:27Z. The Yankees feed (/yankees/feeds/news/rss.xml) returned HTTP 200 with 25 club stories and the Athletics feed (/athletics/feeds/news/rss.xml) HTTP 200 with 16, at 22:28 and 22:29Z. The other 28 club names in team-news follow the same mlb.com/<club> pattern but were not each requested. Most items carry no summary text (2 of the league feed's 25 had a one-line description): the story is at the link. Article endpoints use fixed MLB hosts and bounded typed slugs discovered from feed links. Each read still checks current robots/usage preferences and server refusals. Adding these templates does not claim every article is readable; an unreadable story cannot be summarized as an event."
 }

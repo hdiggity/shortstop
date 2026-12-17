@@ -159,7 +159,7 @@ const tagText = (raw: string): string => collapse(decodeEntities(stripTags(raw))
  * except inside pre. The title first, then the page's og:description, else its description meta, which some
  * sources fill with the answer itself (at most 300 characters).
  */
-function htmlText(src: string): string {
+function htmlText(src: string, decode = true): string {
   const input = src.replaceAll(CELL, '');
   const n = input.length;
   const out: string[] = [];
@@ -176,7 +176,7 @@ function htmlText(src: string): string {
   };
   let pre = 0;
   const text = (raw: string): void => {
-    const decoded = decodeEntities(raw).replaceAll(CELL, '');
+    const decoded = (decode ? decodeEntities(raw) : raw).replaceAll(CELL, '');
     out.push(pre > 0 ? decoded.replace(/[^\S\n]+/g, ' ') : decoded.replace(/\s+/g, ' '));
   };
   let i = 0;
@@ -213,7 +213,7 @@ function htmlText(src: string): string {
     if (!tag.close && shut && !tag.selfClosing) {
       shut.lastIndex = i;
       const end = shut.exec(input);
-      if (name === 'title' && !title) title = collapse(decodeEntities(stripTags(input.slice(i, end ? end.index : n))));
+      if (decode && name === 'title' && !title) title = collapse(decodeEntities(stripTags(input.slice(i, end ? end.index : n))));
       if (!end) break;
       i = end.index + end[0].length;
       out.push(' ');
@@ -222,9 +222,9 @@ function htmlText(src: string): string {
     if (name === 'pre') pre = Math.max(0, pre + (tag.close ? -1 : 1));
     if (name === 'td' || name === 'th') out.push(tag.close ? ' ' : CELL);
     else if (BLOCK.has(name)) out.push('\n');
-    else if (name === 'img') out.push(` ${parseAttrs(tag.attrs).alt ?? ''} `);
+    else if (name === 'img') out.push(` ${parseAttrs(tag.attrs, decode).alt ?? ''} `);
     else if (name === 'meta') {
-      if (!tag.close) meta(parseAttrs(tag.attrs, false));
+      if (decode && !tag.close) meta(parseAttrs(tag.attrs, false));
       out.push(' ');
     } else if (!INLINE.has(name)) out.push(' ');
   }
@@ -299,25 +299,27 @@ interface XmlNode {
   attrs: Record<string, string>;
   kids: XmlNode[];
   text: string[];
+  parts: Array<string | XmlNode>; // text and child elements in source order, for feed summaries
 }
 
 /** A forgiving XML reader: a close tag closes up to its open tag, or nothing when none is open. */
 function parseXml(input: string): XmlNode {
-  const root: XmlNode = { name: '', key: '', attrs: {}, kids: [], text: [] };
+  const root: XmlNode = { name: '', key: '', attrs: {}, kids: [], text: [], parts: [] };
   const stack: XmlNode[] = [root];
   const n = input.length;
   let i = 0;
+  const text = (node: XmlNode, value: string): void => { node.text.push(value); node.parts.push(value); };
   while (i < n) {
     const top = stack[stack.length - 1] ?? root;
     const lt = input.indexOf('<', i);
     if (lt < 0) {
-      top.text.push(decodeEntities(input.slice(i)));
+      text(top, decodeEntities(input.slice(i)));
       break;
     }
-    if (lt > i) top.text.push(decodeEntities(input.slice(i, lt)));
+    if (lt > i) text(top, decodeEntities(input.slice(i, lt)));
     if (input.startsWith('<![CDATA[', lt)) {
       const end = input.indexOf(']]>', lt + 9);
-      top.text.push(input.slice(lt + 9, end < 0 ? n : end));
+      text(top, input.slice(lt + 9, end < 0 ? n : end));
       i = end < 0 ? n : end + 3;
       continue;
     }
@@ -330,7 +332,7 @@ function parseXml(input: string): XmlNode {
     }
     const tag = readTag(input, lt);
     if (!tag) {
-      top.text.push('<');
+      text(top, '<');
       i = lt + 1;
       continue;
     }
@@ -346,8 +348,9 @@ function parseXml(input: string): XmlNode {
       }
       continue;
     }
-    const node: XmlNode = { name: tag.name, key, attrs: parseAttrs(tag.selfClosing ? tag.attrs.replace(/\/\s*$/, '') : tag.attrs), kids: [], text: [] };
+    const node: XmlNode = { name: tag.name, key, attrs: parseAttrs(tag.selfClosing ? tag.attrs.replace(/\/\s*$/, '') : tag.attrs), kids: [], text: [], parts: [] };
     top.kids.push(node);
+    top.parts.push(node);
     if (!tag.selfClosing && stack.length < MAX_DEPTH) stack.push(node);
   }
   return root;
@@ -401,7 +404,40 @@ function feedTitle(root: XmlNode): string {
   return '';
 }
 
-/** title · date · link, leaving out what an item lacks. */
+const FEED_SUMMARY_MAX = 700;
+
+/** A feed's own synopsis, not a summary invented from its headline. */
+function itemSummary(item: XmlNode, title: string): string {
+  const sameWords = (value: string): string => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  for (const key of ['description', 'summary', 'content:encoded', 'content']) {
+    const node = child(item, key);
+    if (!node) continue;
+    const markup: string[] = [];
+    const walk = (at: XmlNode): void => {
+      for (const part of at.parts) {
+        if (typeof part === 'string') markup.push(part);
+        else {
+          const tag = part.key.slice(part.key.lastIndexOf(':') + 1);
+          if (SKIP.has(tag)) { markup.push(' '); continue; }
+          markup.push(`<${tag}>`);
+          walk(part);
+          markup.push(`</${tag}>`);
+        }
+      }
+    };
+    walk(node);
+    // XML-escaped HTML and CDATA HTML both occur in feeds. Drop non-reading elements before taking their words.
+    // A final non-decoding pass drops markup exposed by entity decoding without exposing another layer.
+    const summary = collapse(htmlText(htmlText(decodeEntities(markup.join(''))), false))
+      .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '');
+    if (!summary || sameWords(summary) === sameWords(title)) continue;
+    const chars = [...summary];
+    return chars.length > FEED_SUMMARY_MAX ? `${chars.slice(0, FEED_SUMMARY_MAX - 1).join('').trimEnd()}…` : summary;
+  }
+  return '';
+}
+
+/** title · date · link · Summary: source synopsis, leaving out what an item lacks. */
 function itemLine(item: XmlNode): string {
   const title = inner(child(item, 'title'));
   const date = isoDate(inner(child(item, 'pubdate', 'dc:date', 'updated', 'published', 'date')));
@@ -409,7 +445,8 @@ function itemLine(item: XmlNode): string {
   const href = (links.find((l) => (l.attrs.rel ?? 'alternate') === 'alternate' && l.attrs.href) ?? links.find((l) => l.attrs.href))?.attrs.href;
   const guid = inner(child(item, 'guid', 'id'));
   const link = inner(links[0]) || href || (/^https?:\/\//.test(guid) ? guid : '');
-  return [title, date, link].filter(Boolean).join(' · ');
+  const summary = itemSummary(item, title);
+  return [title, date, link, ...(summary ? [`Summary: ${summary}`] : [])].filter(Boolean).join(' · ');
 }
 
 function xmlText(src: string, format: BodyFormat): string {

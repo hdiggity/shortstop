@@ -9,7 +9,7 @@ import { TEAMS, TEAM_LEAGUES, teamsNamed } from '../teams.ts';
 import type { Team, TeamLeague } from '../teams.ts';
 import type { Prefs, QuestionType, RoutePlan, RouteTool, SearchKind } from '../mcp/contracts.ts';
 import type { Registry, RegistryEndpoint, RegistryParam, RegistrySource } from '../mcp/types.ts';
-import { asksWords, competitionZone, coverageCell, takesTeam } from './coverage.ts';
+import { asksWords, competitionZone, coverageCell, takesTeam, teamParamValue } from './coverage.ts';
 import { recipeParams } from './recipes.ts';
 import { COMPARE_WORDS, FOLLOW, FUTURES, HOW_DOING, MODE, MOVE, NEXT, OURS, RULES, SLATE_ASK, WHY, pictureHint } from './words.ts';
 
@@ -392,6 +392,8 @@ function valueFor(ep: RegistryEndpoint, name: string, p: RegistryParam, question
       return p.default === undefined ? String(new Date(now).getUTCFullYear()) : null;
     case 'enum':
     case 'slug': {
+      const teamValue = teamParamValue(name, p, named.teams.flatMap((t) => [t.code, t.name, t.nickname ?? '', ...t.alt]));
+      if (teamValue !== null) return teamValue;
       const values = p.values ?? [];
       const want = [
         ...named.teams.map((t) => t.code),
@@ -499,7 +501,7 @@ export function plan(question: string, ctx: PlanContext): RoutePlan {
     ...(named.sport ? { sport: named.sport } : {}),
     ...(c.futures ? { futures: true } : {}),
     ...(oddsOff && type !== 'odds' && type !== 'markets' ? { noPrices: true } : {}),
-    ...(team ? { team: true } : {}),
+    ...(team ? { team: true, ...(type === 'news' ? { teamValues: [team.code, team.name, team.nickname ?? '', ...team.alt] } : {}) } : {}),
     ...(words ? { words: true } : {}),
   };
   // A source named by name is tried alone first; when it gives nothing for this type, the map's choice.

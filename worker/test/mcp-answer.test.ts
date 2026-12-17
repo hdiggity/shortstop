@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  ANSWER_SCHEMA, DATA_LINE, addressLine, annotations, cleanBody, cleanOutside, cutText, fail, looksLikeAddress, ok,
+  ANSWER_SCHEMA, DATA_LINE, addressLine, annotations, guardToolResult, cleanBody, cleanOutside, cutText, fail, looksLikeAddress, ok,
   outputSchema, readArgs, sourceText, stamp,
 } from '../src/mcp/answer.ts';
 import type { ErrorCode, JsonSchema, ToolDef, ToolResult } from '../src/mcp/types.ts';
@@ -446,4 +446,69 @@ test('as_of and source read times preserve exact precision, including future and
   assert.equal(ok({ type: 'feed', as_of: future, stale: false, sources: [] }, 'T.').structuredContent.as_of, future);
   // Existing second-resolution source strings stay unchanged.
   assert.equal(ok({ type: 'feed', as_of: '2026-12-16T00:38:58Z', stale: false, sources: [] }, 'T.').structuredContent.as_of, '2026-12-16T00:38:58Z');
+});
+
+// ---- News aggregate serialization ----
+
+function newsAggregate(noCacheArticle = false): ToolResult {
+  const at = (delta: number) => new Date(NOW + delta).toISOString();
+  const feed = { readAt: at(-10_000), expiresAt: at(50_000), reusable: true, stale: false, ageS: 10,
+    sources: [{ id: 'news-wire', name: 'Wire', url: 'https://example.com/feed', read_at: at(-10_000) }] };
+  const article = { readAt: at(0), expiresAt: at(noCacheArticle ? 0 : 30_000), reusable: !noCacheArticle, stale: false, ageS: 0,
+    sources: [{ id: 'news-wire', name: 'Wire', url: 'https://example.com/article', read_at: at(0) }] };
+  return ok({ type: 'read', as_of: feed.readAt, fresh_until: article.expiresAt, reusable: !noCacheArticle,
+    stale: false, cache_age_s: 10, sources: [...feed.sources, ...article.sources], freshness: [feed, article],
+    news: { stories: [{ summary: 'event-fact-sentinel' }] } }, sourceText('event-fact-sentinel', '12345678'));
+}
+
+test('news aggregate guard preserves distinct feed/article reads and source quote framing', () => {
+  const input = newsAggregate();
+  const output = guardToolResult(input, NOW, { started: NOW - 100, tool: 'ask_sports' });
+  assert.equal(output, input);
+  assert.match(output.content[0].text, /Source text begins \[12345678\]/);
+  assert.equal(output.structuredContent.as_of, new Date(NOW - 10_000).toISOString());
+  assert.equal(output.structuredContent.fresh_until, new Date(NOW + 30_000).toISOString());
+  assert.equal(output.structuredContent.cache_age_s, 10);
+});
+
+test('news aggregate permits a cached feed with a newly read no-cache article only in its send window', () => {
+  const input = newsAggregate(true);
+  assert.equal(guardToolResult(input, NOW, { started: NOW - 100, tool: 'ask_sports' }), input);
+  assert.equal(input.structuredContent.reusable, false);
+  assert.equal(input.structuredContent.cache_age_s, 10, 'aggregate age retains the cached feed age');
+  assert.equal(guardToolResult(input, NOW, { started: NOW - 100, allowOneShot: false }).isError, true);
+  assert.equal(guardToolResult(input, NOW + 61_000, { started: NOW - 100 }).isError, true);
+});
+
+test('news aggregate rejects invalid constituent reads, invented citations and inconsistent aggregate metadata', () => {
+  const at = (delta: number) => new Date(NOW + delta).toISOString();
+  const mutations: Array<(sc: Record<string, any>) => void> = [
+    sc => { sc.freshness = []; },
+    sc => { delete sc.freshness; },
+    sc => { sc.freshness = [null]; },
+    sc => { sc.freshness[1].expiresAt = at(0); },
+    sc => { sc.freshness[1].stale = true; },
+    sc => { sc.freshness[1].readAt = at(1); },
+    sc => { sc.freshness[1].ageS = -1; },
+    sc => { sc.freshness[1].reusable = undefined; },
+    sc => { delete sc.freshness[1].sources; },
+    sc => { sc.sources[1].url = 'https://example.com/invented'; },
+    sc => { sc.sources[1].read_at = at(-5000); },
+    sc => { sc.freshness[1].sources[0].read_at = at(-5000); },
+    sc => { sc.sources = sc.sources.slice(0, 1); },
+    sc => { sc.as_of = at(0); },
+    sc => { sc.fresh_until = at(50_000); },
+    sc => { sc.reusable = false; },
+    sc => { sc.cache_age_s = 0; },
+  ];
+  for (const mutate of mutations) {
+    const input = newsAggregate();
+    // JSON copying breaks aliases so mutating a citation cannot silently mutate its read metadata too.
+    input.structuredContent = JSON.parse(JSON.stringify(input.structuredContent));
+    mutate(input.structuredContent);
+    const output = guardToolResult(input, NOW, { started: NOW - 100, tool: 'ask_sports' });
+    assert.equal(output.isError, true, mutate.toString());
+    assert.deepEqual(output.structuredContent.sources, []);
+    assert.ok(!JSON.stringify(output).includes('event-fact-sentinel'));
+  }
 });

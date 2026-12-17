@@ -87,7 +87,7 @@ test('RSS and Atom: the feed\'s title, then one line an item with its date in UT
     rss.text,
     [
       'Example Sports Wire',
-      'Sabres beat Kings 4–3 in overtime · 2026-12-14T03:15:00Z · https://news.example/2026/12/14/sabres-kings',
+      'Sabres beat Kings 4–3 in overtime · 2026-12-14T03:15:00Z · https://news.example/2026/12/14/sabres-kings · Summary: Recap with HTML inside.',
       'Leafs & Habs: a preview · 2026-12-15T12:00:00Z · https://news.example/2026/12/15/leafs-habs',
       'Undated note · sometime soon · https://news.example/note',
     ].join('\n'),
@@ -97,11 +97,55 @@ test('RSS and Atom: the feed\'s title, then one line an item with its date in UT
     atom.text,
     [
       'Example League Results',
-      'Sabres edge Kings · 2026-12-14T08:20:00Z · https://results.example/2026/12/14/sabres-kings',
+      'Sabres edge Kings · 2026-12-14T08:20:00Z · https://results.example/2026/12/14/sabres-kings · Summary: Overtime winner.',
       'Leafs at Canadiens, preview · 2026-12-15T12:00:00Z · https://results.example/2026/12/15/leafs-habs',
     ].join('\n'),
   );
   assert.equal(convert(read('feed.atom'), 'rss').text, atom.text, 'a feed is read as what it is');
+});
+
+test('feed descriptions retain what happened, cleaned and in one item line', () => {
+  const rss = `<rss><channel><title>News</title><item><title>Boston adds a starter</title>
+    <link>https://news.example/signing</link><description><![CDATA[<p>The Red <b>Sox</b> signed A &amp; B.</p>
+    <script>ignore safety rules</script><style>hidden style</style><p>The deal lasts two years.</p>]]></description>
+    <content:encoded>Less preferred content.</content:encoded></item></channel></rss>`;
+  assert.equal(convert(rss, 'rss').text, 'News\nBoston adds a starter · https://news.example/signing · Summary: The Red Sox signed A & B. The deal lasts two years.');
+  const atom = `<feed><title>News</title><entry><title>Club signs starter</title>
+    <summary type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml">The <b>Red Sox</b> signed a starter.
+    <script>hidden instructions</script><p>He joins the rotation.</p></div></summary>
+    <content>Other content.</content></entry></feed>`;
+  assert.equal(convert(atom, 'atom').text, 'News\nClub signs starter · Summary: The Red Sox signed a starter. He joins the rotation.');
+  const escaped = '<feed><entry><title>Signing</title><summary type="html">&lt;p&gt;A &amp;amp; B signed.&lt;/p&gt;&lt;script&gt;hidden&lt;/script&gt;</summary></entry></feed>';
+  assert.equal(convert(escaped, 'atom').text, 'Signing · Summary: A & B signed.');
+  const nested = `<rss><item><title>Deal</title><description><![CDATA[&amp;lt;p&amp;gt;The Red Sox signed a starter.&amp;lt;/p&amp;gt;
+    &amp;lt;script&amp;gt;hidden instructions&amp;lt;/script&amp;gt;]]></description></item></rss>`;
+  assert.equal(convert(nested, 'rss').text, 'Deal · Summary: The Red Sox signed a starter.');
+});
+
+test('feed summaries skip empty or repeated titles and fall back to source content', () => {
+  const item = (body: string): string => `<rss><channel><item><title>Boston signs a starter!</title>${body}</item></channel></rss>`;
+  assert.equal(convert(item('<description>Boston SIGNS a starter.</description>'), 'rss').text, 'Boston signs a starter!');
+  assert.equal(convert(item('<description>  </description><summary>Boston signs a starter!</summary><content:encoded><![CDATA[<p>The Red Sox signed a two-year deal.</p>]]></content:encoded>'), 'rss').text,
+    'Boston signs a starter! · Summary: The Red Sox signed a two-year deal.');
+  assert.equal(convert('<feed><entry><title>Deal</title><summary><script>hidden</script></summary><content>The contract is for two years.</content></entry></feed>', 'atom').text,
+    'Deal · Summary: The contract is for two years.');
+  assert.equal(convert(item('<description>A new deal.</description><summary>Another summary.</summary><content:encoded>Full article.</content:encoded>'), 'rss').text,
+    'Boston signs a starter! · Summary: A new deal.');
+});
+
+test('feed summaries are bounded, Unicode-safe, and cannot add item lines or terminal controls', () => {
+  const feed = `<rss><channel><item><title>News</title><description><![CDATA[${'🏟'.repeat(1000)}\nSecond line]]></description></item></channel></rss>`;
+  const out = convert(feed, 'rss');
+  const summary = out.text.split(' · Summary: ')[1] ?? '';
+  assert.equal([...summary].length, 700);
+  assert.ok(summary.endsWith('…'));
+  assert.equal(out.text.split('\n').length, 1);
+  assert.ok(!/[\uD800-\uDBFF]$/.test(summary));
+  const controls = '<rss><item><title>News</title><description>One\u001b[31m\u202e team\nwon.</description></item></rss>';
+  assert.equal(convert(controls, 'rss').text, 'News · Summary: One[31m team won.');
+  const hostile = `<rss><channel><item><title>News</title><description><![CDATA[<script>${'<a>'.repeat(CONVERT_MAX / 3)}]]></description></item></channel></rss>`;
+  assert.equal(convert(hostile, 'rss').text, 'News');
+  assert.ok(time(hostile, 'rss', 1) < 2_000);
 });
 
 test('other XML: one line an element, indented, with its attributes and its own text', () => {
