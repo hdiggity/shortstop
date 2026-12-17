@@ -1182,7 +1182,7 @@ async function newsAnswer(feed: ToolResult, body: string, terms: Terms | null, x
             contextHeadline += ` ${article.split('\n')[0] ?? ''}`;
             // A league-wide feature in a team's feed needs the team's own paragraph, not another club's lead.
             const lines = article.split('\n');
-            const relevant = terms ? lines.flatMap((line, i) => names(line, terms) ? lines.slice(i, i + 3) : []) : [];
+            const relevant = terms ? lines.filter((line) => names(line, terms)) : [];
             summary = (relevant.length ? newsDetail(relevant.join('\n'), item.headline) : null) ??
               (!terms || names(item.headline, terms) ? newsDetail(article, item.headline) : null);
             if (summary) { reads.push(read.structuredContent); basis = 'article'; }

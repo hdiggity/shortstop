@@ -259,6 +259,20 @@ test('source feed prose can explain a reported signing without a redundant artic
   assert.equal((result.structuredContent.news as { stories: any[] }).stories[0].summary_basis, 'feed');
 });
 
+test('a team section cannot borrow a more action-packed paragraph from the next team', async () => {
+  const feed = 'Red Sox News\nThe youngest ranked pitching prospect in each farm system · 2026-12-14T19:30:00Z · https://www.mlb.com/redsox/news/fixture-prospects';
+  const article = [
+    'The youngest ranked pitching prospect in each farm system', 'Boston Red Sox',
+    'Example Prospect received the largest bonus the Red Sox paid for a pitcher that year. He now throws 96 mph.',
+    'New York Yankees',
+    'The Yankees signed, traded and acquired several pitchers and announced a $5 million deal. The new pitcher hit 100 mph.',
+  ].join('\n');
+  const w = world({ registry: newsRegistry(), body: (req) => req.format === 'html' ? article : feed });
+  const result = await makeAskSports().run({ question: 'Red Sox news' }, w.ctx);
+  assert.match(result.content[0].text, /Example Prospect.*Red Sox/);
+  assert.doesNotMatch(result.content[0].text, /Yankees|\$5 million/);
+});
+
 test('unavailable article details do not turn a headline into an answered event', async () => {
   const w = world({ registry: newsRegistry(), body: NEWS_FEED,
     reply: (req, reply) => req.format === 'html' ? { ok: false, code: 'source-down', reason: 'Fixture article unavailable.' } : reply });
