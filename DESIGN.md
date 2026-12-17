@@ -6,7 +6,7 @@ The approved titanium/silver/navy/electric-blue identity uses Studio as the defa
 
 One original folded-S mark, one outlined wordmark, one type family and one semantic role map. The same source event still agrees in score, play, field position and agent answer. Studio, Field and Rail vary composition; owned reading and permission pages vary density. Shape, colour meaning, font, source disclosure and control behaviour stay consistent.
 
-The public site, hockey/baseball, connection section, missing page, bot information, privacy, OAuth consent/notice/error, connector/plugin icon and embedded fallback belong to the rollout. Raw JSON/API responses and GitHub-rendered documents keep their host's presentation. The actual embedded MCP view must respect its host's supplied font, colours and radius, retain its self-contained30KiB budget and keep the current freshness/lifecycle guarantees. The static embedded studies in this folder demonstrate the intended treatment; they do not prove a real MCP bridge change.
+The public site, hockey/baseball, connection section, missing page, bot information, privacy, OAuth consent/notice/error, connector/plugin icon and embedded fallback belong to the rollout. Raw JSON/API responses and GitHub-rendered documents keep their host's presentation. The actual embedded MCP view must respect its host's supplied font, colours and radius, retain its self-contained30KiB budget and keep the current freshness/lifecycle guarantees. The deployed embedded view uses the same fallback roles while preserving host-supplied presentation.
 
 ## Colour
 
@@ -53,7 +53,7 @@ The face is Mona Sans VF2.027, locally subset and internally renamed **Shortstop
 
 One148,328-byte WOFF2 contains weights400–600, widths100–112.5 and optical sizes12–72. The UI uses400 and600; large marketing copy uses500. Controls use normal width, the display and outlined wordmark a small width expansion. Numeric scores, clocks and comparable figures use tabular lining numbers. System mono is reserved for code, URLs and tool identifiers. Owned body and inputs use16px; source/output roles use14px. Fonts are self-hosted and preloaded, with no runtime third-party font request.
 
-The lockup is real vector outlines with a265.9288×64 viewBox, not a runtime font. Every rendering keeps that aspect ratio. The mark keeps its8..56 ink bounds in a64×64 master. Source vectors and reproducible raster/icon builders are included; native OS presentation and trademark clearance are not claimed.
+The lockup is real vector outlines with a265.9288×64 viewBox, not a runtime font. Every rendering keeps that aspect ratio. The mark keeps its8..56 ink bounds in a64×64 master. Vector masters and PNG/ICO exports ship in `site/assets/`; native OS presentation and trademark clearance are not claimed.
 
 ## Material and geometry
 
@@ -77,7 +77,7 @@ OAuth pages retain the actual destination, same-origin form protections, no-scri
 
 ## Components and contracts
 
-`site/index.html` retains the real game control IDs, source modules and agent connection routes. `site/css/arena.css` imports shared tokens, UI, game and layout rules. `site/css/doc.css` imports the same tokens/UI and reading rules for bot, privacy and missing pages. `site/js/theme.js` shares the saved explicit theme with the game. OAuth in `worker/src/profile/page.ts` has one hashed style, the same role values, self-hosted font and inline original mark; it retains no-script consent and exact form origins. The MCP view keeps transparent host-owned presentation and its self-contained 30 KiB limit. Connector PNG and plugin PNG use the approved folded S at 96 and 512 pixels respectively.
+`site/index.html` retains the real game control IDs, source modules and agent connection routes. `site/css/arena.css` is generated from shared tokens, UI, game and layout rules by `node scripts/build-design.mjs`. `site/css/doc.css` imports the same tokens/UI and reading rules for bot, privacy and missing pages. `site/js/theme.js` shares the saved explicit theme with the game. OAuth in `worker/src/profile/page.ts` has one hashed style, the same role values, self-hosted font and inline original mark; it retains no-script consent and exact form origins. The MCP view keeps transparent host-owned presentation and its self-contained 30 KiB limit. Connector PNG and plugin PNG use the approved folded S at 96 and 512 pixels respectively.
 
 ## Typography scale
 
