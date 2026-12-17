@@ -32,7 +32,8 @@ that tell the model when to use it.
 
 Thirteen tools. Eight answer sports questions:
 
-- `ask_sports`: a plain sports question, answered in one to three lines with its source and time.
+- `ask_sports`: a plain sports question, answered inline with its source and time. News explains source-supported
+  events and labels historical features, analysis and uncertainty; a headline alone is insufficient.
 - `list_games`: one day's games for the leagues followed live, with the game key the other game tools take.
 - `get_game`: one game as it stands now: score, period, clock, the sport's situation and the newest plays.
 - `get_plays`: the plays of one game in order, or only the plays since the last answer.
