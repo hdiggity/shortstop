@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>Shortstop — sports data for AI agents</title>
-<meta name="description" content="Open-source sports search for AI agents. Live games, current odds and sports answers from named sources, over MCP and HTTP. Optional profiles remember your teams across apps.">
+<meta name="description" content="Open-source sports search for AI agents. Live games, current odds and sports answers from named sources, over MCP and HTTP. Connected profiles learn sports interests across linked apps.">
 <link rel="preload" href="/fonts/shortstop-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/arena.css?v=2">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -154,7 +154,7 @@
 
 </main></div></div>
 <section class="connect" id="connect" aria-labelledby="connect-h">
-  <div class="connect-copy"><h2 id="connect-h">Put Shortstop in your AI.</h2><p>One MCP address. Eight sports tools need no sign-in. Four optional profile tools remember your teams and settings across apps.</p><p><a href="https://github.com/hdiggity/shortstop/blob/main/docs/install.md">Installation for your app</a> · <a href="/privacy">What a profile keeps</a></p></div>
+  <div class="connect-copy"><h2 id="connect-h">Put Shortstop in your AI.</h2><p>One MCP address. Eight sports tools need no sign-in. Five connected profile tools learn sports interests and carry recent context across linked apps.</p><p><a href="https://github.com/hdiggity/shortstop/blob/main/docs/install.md">Installation for your app</a> · <a href="/privacy">What a profile keeps</a></p></div>
   <div class="install"><p id="install-label" class="install-label">For an agent that accepts a remote MCP server</p><pre id="install-command" tabindex="0" role="region" aria-labelledby="install-label">https://shortstop.sh/mcp</pre><p>Or read game states and plays over plain HTTP. <a href="/openapi.json">Read the API</a>.</p></div>
   <dl class="tool-list">
     <div><dt><code>ask_sports</code></dt><dd>A sports question in your own words.</dd></div>
@@ -162,7 +162,7 @@
     <div><dt><code>get_game</code> <code>get_plays</code> <code>show_game</code></dt><dd>The score, each play, and an inline view.</dd></div>
     <div><dt><code>get_odds</code></dt><dd>Current prices with sources and times. No picks.</dd></div>
     <div><dt><code>find_sports_sources</code> <code>read_sports_source</code></dt><dd>Find a source, then read its listed endpoint.</dd></div>
-    <div><dt><code>get_profile</code> <code>set_profile</code> <code>link_profile</code> <code>delete_profile</code></dt><dd>Remember preferences, share them between apps, or delete them.</dd></div>
+    <div><dt><code>get_profile</code> <code>set_profile</code> <code>link_profile</code> <code>delete_profile</code> <code>observe_user_turn</code></dt><dd>Learn sports interests, share recent context across linked apps, control or delete memory.</dd></div>
   </dl>
 </section>
 

@@ -249,6 +249,25 @@ function problemOf(value: unknown, schema: JsonSchema, label: string): { says: s
       }
     }
   }
+  if (isObject(value)) {
+    const props = isObject(schema.properties) ? schema.properties : {};
+    if (Array.isArray(schema.required)) {
+      for (const name of schema.required) {
+        if (typeof name === 'string' && !Object.hasOwn(value, name)) return { says: `${label} needs property ${quoted(name)}.` };
+      }
+    }
+    for (const [name, item] of Object.entries(value)) {
+      if (!Object.hasOwn(props, name)) {
+        if (schema.additionalProperties === false) {
+          const address = looksLikeAddress(item);
+          return { says: `${label} has no property ${quoted(name)}${address ? ', and it holds a web address' : ''}.`, address };
+        }
+      } else {
+        const inner = problemOf(item, isObject(props[name]) ? props[name] : {}, `${label} property ${quoted(name)}`);
+        if (inner) return inner;
+      }
+    }
+  }
   return null;
 }
 

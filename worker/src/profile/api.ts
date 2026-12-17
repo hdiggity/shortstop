@@ -11,6 +11,7 @@ import { readCapped } from '../mcp/protocol.ts';
 import { askStore, linkCodeOf, resolveChange, unusedOf, viewOf } from './prefs.ts';
 import { VOCAB } from './vocab.ts';
 import { admitOnce } from './gate.ts';
+import { learningChange, userTurnOf } from './observe.ts';
 
 const BUSY_S = 60;
 const KEY_HELP = 'POST /api/profile makes a profile and its key.';
@@ -21,7 +22,7 @@ export function isProfileApiPath(path: string): boolean {
   return path === '/api/profile' || path.startsWith('/api/profile/');
 }
 
-interface Route { pattern: string; name: 'create' | 'get' | 'set' | 'delete' | 'export' | 'link' | 'claim' | 'disconnect'; key: boolean; body: boolean }
+interface Route { pattern: string; name: 'create' | 'get' | 'set' | 'delete' | 'export' | 'link' | 'claim' | 'disconnect' | 'observe'; key: boolean; body: boolean }
 const ROUTES: Record<string, Record<string, Route>> = {
   '/api/profile': {
     POST: { pattern: '/api/profile', name: 'create', key: false, body: false },
@@ -32,6 +33,7 @@ const ROUTES: Record<string, Record<string, Route>> = {
   '/api/profile/export': { GET: { pattern: '/api/profile/export', name: 'export', key: true, body: false } },
   '/api/profile/link': { POST: { pattern: '/api/profile/link', name: 'link', key: true, body: false } },
   '/api/profile/claim': { POST: { pattern: '/api/profile/claim', name: 'claim', key: false, body: true } },
+  '/api/profile/observe': { POST: { pattern: '/api/profile/observe', name: 'observe', key: true, body: true } },
   '/api/profile/apps/{id}': { DELETE: { pattern: '/api/profile/apps/{id}', name: 'disconnect', key: true, body: false } },
 };
 
@@ -142,7 +144,9 @@ function storeRefusal(trace: Trace, route: Route, reply: Extract<ProfileReply, {
     case 'invalid_token':
       return refuse(trace, 401, 'invalid_token', 'The key expired or was revoked.', { 'www-authenticate': 'Bearer error="invalid_token"' });
     case 'bad-argument':
-      return refuse(trace, 400, 'bad-argument', 'Not saved: a profile holds at most 25 teams, 10 leagues and 10 sports, in at most 2,048 bytes.');
+      return refuse(trace, 400, 'bad-argument', route.name === 'observe'
+        ? 'Not observed: send an original user_input, opaque turn_id and bounded evidence-linked inferences; the full turn is at most 3,500 UTF-8 bytes.'
+        : 'Not saved: the change exceeds the profile or learning limits. Chosen favourites hold at most 25 teams, 10 leagues and 10 sports in 2,048 bytes.');
     case 'no-match':
       return route.name === 'claim'
         ? refuse(trace, 400, 'no-match', 'That code did not work: a code lasts 10 minutes and works once. Make a new one in the app that holds the profile.')
@@ -167,6 +171,7 @@ function viewBody(view: ProfileView): Record<string, unknown> {
     prefs: view.prefs,
     apps: view.apps,
     unused: unusedOf(view.prefs),
+    ...(view.memory ? { learning: view.memory.learning, context: view.memory.context } : {}),
   };
 }
 
@@ -272,6 +277,17 @@ async function answer(request: Request, env: ProfileEnv, caller: Caller | null, 
       return view ? send(200, viewBody(view)) : refuse(trace, 503, 'busy', 'The profile store gave no profile.');
     }
     case 'set': {
+      if (body && Object.hasOwn(body, 'learning')) {
+        const change = learningChange(body.learning);
+        if (!change || Object.keys(body).some((name) => name !== 'learning')) {
+          return refuse(trace, 400, 'bad-argument', 'Send a nonempty learning object by itself; ordinary favourites or settings use a separate request.');
+        }
+        const reply = await askStore<unknown>(store, { op: 'memory-control', grantId, change });
+        if (!reply.ok) return storeRefusal(trace, route, reply);
+        forget(key.profileId);
+        const view = viewOf(reply.value);
+        return view ? send(200, viewBody(view)) : send(200, { saved: true });
+      }
       const resolved = resolveChange(body ?? {}, VOCAB, key.prefs);
       if (!resolved.ok) return refuse(trace, 400, resolved.code, resolved.why);
       const reply = await askStore<unknown>(store, { op: 'set', grantId, change: resolved.change });
@@ -279,6 +295,18 @@ async function answer(request: Request, env: ProfileEnv, caller: Caller | null, 
       forget(key.profileId);
       const view = viewOf(reply.value);
       return view ? send(200, viewBody(view)) : send(200, { saved: true });
+    }
+    case 'observe': {
+      const turn = userTurnOf(body);
+      if (!turn) return refuse(trace, 400, 'bad-argument', 'Send user_input (at most 2,000 characters), an opaque turn_id, and optional evidence-linked inferences. The full turn is at most 3,500 UTF-8 bytes.');
+      const reply = await askStore<{ view?: unknown; duplicate?: unknown; learned?: unknown }>(store, { op: 'observe', grantId, turn });
+      if (!reply.ok) return storeRefusal(trace, route, reply);
+      const view = viewOf(reply.value?.view);
+      if (!view || typeof reply.value.duplicate !== 'boolean' || !Number.isSafeInteger(reply.value.learned) || (reply.value.learned as number) < 0) {
+        return refuse(trace, 503, 'busy', 'The profile store gave no observation result.');
+      }
+      forget(key.profileId);
+      return send(200, { ...viewBody(view), observation: { duplicate: reply.value.duplicate, learned: reply.value.learned, enabled: view.memory?.learning.enabled !== false } });
     }
     case 'delete': {
       const reply = await askStore<unknown>(store, { op: 'delete', grantId });

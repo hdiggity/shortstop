@@ -9,7 +9,7 @@ https://shortstop.sh/mcp
 ```
 
 [Installation for your app](https://github.com/hdiggity/shortstop/blob/main/docs/install.md).
-Eight sports tools need no sign-in. Four optional profile tools remember your teams and settings across apps.
+Eight sports tools need no sign-in. Five connected profile tools learn sports interests and carry recent context across linked apps.
 
 **Never stale.** Current answers need a successful, unexpired source check. Expired or unverified facts are withheld,
 and partial answers contain only fresh coverage. This allows fresh cache reuse; source publication lag can still be
@@ -31,11 +31,11 @@ What answers over HTTP:
 - `get_game`, `get_plays`, `show_game`: the score, plays and an inline view.
 - `get_odds`: current prices, with sources and times; no picks.
 - `find_sports_sources`, `read_sports_source`: find a source and read its listed endpoint.
-- `get_profile`, `set_profile`, `link_profile`, `delete_profile`: remember preferences, share them between apps, or delete them.
+- `get_profile`, `set_profile`, `link_profile`, `delete_profile`, `observe_user_turn`: learn sports interests, share recent context across linked apps, control or delete memory.
 
 ## Connection
 
-- MCP server: `https://shortstop.sh/mcp` (Streamable HTTP; eight sports tools need no sign-in, four optional profile tools remember favourites and settings).
+- MCP server: `https://shortstop.sh/mcp` (Streamable HTTP; eight sports tools need no sign-in, five connected profile tools learn sports interests and share recent context).
 - HTTP API: [`/openapi.json`](https://shortstop.sh/openapi.json).
 - An index of all of it: [`/llms.txt`](https://shortstop.sh/llms.txt).
 

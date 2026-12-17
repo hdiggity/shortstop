@@ -6,8 +6,9 @@ one game, and a registry of hundreds of sports data sources for everything else,
 news. Every answer says when it was true, how far behind the play it is, and the source's name and address. It states
 facts only: no picks or predictions.
 
-An optional Shortstop profile keeps your favourite teams and settings, so answers put your teams first, print start
-times in your time zone and prices in your odds format, in every app you connect to it.
+A connected Shortstop profile learns sports interests from the original user turns the host forwards, and remembers
+recent game or topic references across apps you link to the same profile. Chosen favourites and display settings stay
+authoritative. Learning starts enabled and can be paused or cleared; no raw questions or transcripts are retained.
 
 This plugin connects your app to the Shortstop MCP server at `https://shortstop.sh/mcp` and adds two skills,
 `live-game` and `sports-lookup`, that tell the model when to use it.
@@ -23,11 +24,12 @@ This plugin connects your app to the Shortstop MCP server at `https://shortstop.
 - `read_sports_source`: reads one endpoint a registry source lists, with typed parameters only.
 - `get_odds`: one game's moneyline from sportsbooks and prediction markets that publish prices openly, each with its source and the time it was read. Spread and total markets are not covered yet. Prices only, no picks.
 - `get_profile`: everything your Shortstop profile keeps, and the apps connected to it.
-- `set_profile`: follow or stop following teams, leagues and sports, and set your time zone, language, odds format, spoilers and display settings.
+- `set_profile`: change chosen favourites and settings, or separately pause, reset, forget or suppress learned interests and clear recent context.
 - `link_profile`: one profile in several apps: a one-use code made in one app and used in the other.
-- `delete_profile`: deletes the profile, its settings and every other app's connection to it.
+- `delete_profile`: deletes the profile, its preferences, learning memory and every other app's connection to it.
+- `observe_user_turn`: learn from the current original user input with a stable opaque logical turn id, without needing a sports read.
 
-The eight sports tools need no sign-in. The four profile tools need your app connected to a profile: the first time,
+The eight sports tools need no sign-in. The five profile tools need your app connected to a profile: the first time,
 your app shows its own sign-in, one click, with no account and no password, and connecting makes an empty profile.
 
 ## Install
@@ -48,7 +50,16 @@ allows sign-in when needed, so the profile tools can connect later.
 
 ## What it sends
 
-Each tool call sends its arguments to `https://shortstop.sh/mcp`, and nothing else from your machine or conversation.
+Each tool call sends its arguments to `https://shortstop.sh/mcp`. For learning, the skills forward the current original
+user message and an opaque logical turn id, reused for tools and retries on that turn. Deduplication lasts while the
+app-scoped fingerprint remains in the latest 96 entries. Inference evidence must identify the canonical entity or
+fixed content-topic concept; arbitrary substrings and ambiguous everyday team aliases without sports context are
+insufficient. The skills do not send the full
+conversation, assistant replies or source text as evidence. Hosts must relay turns; Shortstop cannot see turns they
+withhold. When a turn has no sports read, the host calls `observe_user_turn` once. A linked profile can supply the
+recent subject and event cursor for “and then what?”. Topic-only turns keep canonical references without source
+facts or an invented read time. Automatic continuation remains game/odds-only. Each lookup validates source
+deadlines and cache policy, reusing valid source copies when allowed; publication lag can still be unknown.
 The plugin holds no secret. Once you connect a profile, your app keeps the token Shortstop gave it and sends it with
 each call; Shortstop keeps only a hash of it. The server logs only the method, the route, the tool name, an error code
 and the time taken: never the arguments, a question's words, a token or an address. Everything a profile keeps, and

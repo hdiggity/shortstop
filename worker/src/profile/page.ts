@@ -107,7 +107,7 @@ export function pageHtml(host: string, handle: string, formOrigin: string): stri
     `<h1>${heading}</h1>`,
     asks,
     '<div class="keeps">',
-    '<p>Connecting keeps your favourite teams and settings, and which apps are connected. Nothing else: no email, no password.</p>',
+    '<p>Connecting keeps your chosen favourites and settings, learns sports interests from user turns your app sends, and remembers recent game or topic context across apps you link. Learning starts on; you can pause or clear it. No full questions, transcripts, email or password are stored.</p>',
     '<p><a href="/privacy">What Shortstop keeps</a></p>',
     '</div>',
     '<form method="post" action="/oauth/approve">',

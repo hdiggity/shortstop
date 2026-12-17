@@ -1,69 +1,80 @@
 # What Shortstop keeps
 
-Shortstop answers sports questions for AI apps, and needs nothing from you to do it. If you choose to keep a Shortstop profile, it stores the favourite teams and settings you chose and the apps you connected to it. This page lists everything it keeps, exactly.
+Shortstop answers sports questions for AI apps. A connected profile learns which sports content interests you from the original user turns your app sends, and carries recent game or topic context across apps you explicitly link. It also keeps your chosen favourites and settings. Learning starts enabled and you can pause or clear it. This page lists what is kept.
 
 ## Without a profile
 
-Your app sends Shortstop a question or a tool call, and Shortstop answers it. It stores nothing from it: not the question, not your network address. So that one program in a loop cannot crowd out everyone else, recent calls are counted by address, or by a hash of it, in memory only, never written to storage or logged. Nothing is ever learned from what you ask, with a profile or without one.
+Your app sends a question or tool call, and Shortstop answers without personal memory. It does not retain the question or your network address. Recent calls are counted by address, or by a hash of it, in memory only, to stop one program crowding out everyone else. These counts are not written to storage or logged.
 
 The source reader also keeps an overall count for the current UTC day and at most 20 recent read times to enforce its shared budget after a restart. These aggregate records have no caller address, tag, question or source address.
 
-## A profile
+## A connected profile
 
-You get one when an app you use connects to Shortstop: the first time you ask it to remember something, the app asks you to connect, with one click and no account, password or email. A program can also ask for one over Shortstop's HTTP API. A profile holds only what you gave or chose.
+Connecting an app creates a profile without an account form, password or email. Programs can also create one over the HTTP API. Learning is enabled for new and existing connected profiles. Shortstop learns only from turns a host forwards; it cannot read the rest of your chat. It uses the original user input and bounded inferences supported by that input, never assistant replies or source text as evidence. It does not train a model or build a profile shared with other people.
+
+Learned interests are labelled stated or inferred, and tentative or established. An inferred interest is not a favourite you chose. Chosen favourites and settings remain authoritative. A turn can remember its canonical topic, team, league or sport even without a selected game; it invents no source facts or read time. A returned game or source reference keeps that turn's topic. Game/odds context and a returned event sequence can support “and then what?” in another linked app. Each lookup validates source freshness deadlines and cache policy, reusing valid source copies when allowed. Publication lag is named when known and otherwise remains unknown. Memory holds no saved score or answer and cannot know events a source has not published.
 
 ## Everything stored
 
-- **Your choices:** favourite teams, leagues and sports; a time zone; a language; and eight settings for odds, units, spoilers and how answers are drawn. Also whether the profile was made by connecting an app or by asking over the HTTP API.
-- **For each app or key connected to it:** a one-way hash (SHA-256) of its tokens, never the tokens themselves; a label ("Claude", "ChatGPT", "Claude Code", "API key", or the web host the app chose to return to); and the days it was connected and last used.
-- **For 10 minutes:** hashes of the one-time codes used while connecting or linking an app.
-- **Apps that registered themselves:** the addresses they return to and the name they gave, until 30 days unused. These describe an app, not you.
-- **For 2 hours:** counters for the hourly limits, each filed under a 16-bit number made from a network address with a key that changes every hour. About 65,000 IPv4 addresses share each number, so it names no one, and the address itself is never stored.
-- **Counts:** the day's number of new profiles and of changes written, and when the last clean-up ran.
+- **Your choices:** favourite teams, leagues and sports; a time zone; a language; eight settings for odds, units, spoilers and how answers are drawn; and whether the profile was made by connecting an app or through the HTTP API.
+- **Sports learning:** whether learning is enabled; up to 64 known team, league, sport or content-topic ids with evidence scores, stated or inferred basis, counts and dates; and up to 64 ids you suppressed. No raw questions, transcripts or player profiles are saved.
+- **Recent context:** one typed game, slate, odds, source or topic reference, with relevant canonical topic/team/league/sport ids and any returned source, endpoint or event cursor. A source read time is kept only after a successful lookup; update/expiry times also accompany focus. Automatic continuation is game/odds-only and ignores focus after 24 hours. Last metadata may remain until replaced, cleared, reset or deleted.
+- **Control barrier:** the latest time a clear, correction or pause must take precedence over already queued turns. A retained OAuth profile after deletion keeps the deletion-time barrier and the prior learning on/off choice.
+- **Duplicate protection:** at most 96 recent hashed opaque turn ids, scoped to an app connection, with recent observation times and counts. Raw turn ids are not saved. Token hashes and turn fingerprints are never included in an export.
+- **Connected apps or keys:** a one-way hash (SHA-256) of tokens, never the tokens themselves; an app label or return host; the days connected and last used; and the last successful profile-move time tied to the destination profile. That transition time prevents turns queued before a relink from teaching the new profile.
+- **For 10 minutes:** hashes of one-time codes used while connecting or linking an app.
+- **Self-registered apps:** their return addresses and the name they gave, until 30 days unused. These describe an app, not you.
+- **For 2 hours:** hourly-limit counters under a 16-bit number made from a network address with a key that changes every hour. Many addresses share each number; the address itself is not stored.
+- **Service counts:** the day's profile, observation and write counts, and the last clean-up time.
 
-Nothing else: no question, no email, no name, no address, no payment details.
+No full question, transcript, email, personal name, network address or payment details are retained in your profile. The current user text is processed to extract bounded sports interests, rather than saved as chat history.
 
 ## What the ids are for
 
-Shortstop keeps a profile id, an id for each app's connection, and the hourly counters' numbers for the internal operations of the service only: to tie your choices to the apps you connected, to let one app be refused, refreshed or disconnected, and to stop one network from crowding out everyone else. They are not used for advertising or to build a picture of you, and nothing is sold or shared.
+Profile and connection ids tie sports memory and preferences to the apps you connected, and let a connection be refreshed or removed. Hourly buckets enforce limits. Opaque turn fingerprints prevent duplicate learning; they are not device fingerprints. Shortstop does not identify you by an address, client name or device, and separate apps must be linked explicitly to share a profile. These records serve sports personalization and the service's operations, not advertising, sale or model training. Apps you link can read and change the same profile; unrelated profiles do not share it.
 
 ## Logs
 
-Shortstop's server writes one line for each request: the kind of request, the tool or route, an error code if there was one, and how long it took. A line never holds your question, your address, a token, an id, an app's label or a setting. Cloudflare's own request logs, which would keep addresses, are turned off.
+Shortstop's server writes one line for each request: the kind of request, the tool or route, an error code if there was one, and how long it took. A line never holds your question, address, token, id, app label, learning evidence or setting value. Cloudflare's own request logs, which would keep addresses, are turned off.
 
 ## How long
 
+- **Learned interests and suppression:** until forgotten, reset or profile deletion. Inferred evidence scores decay with a 30-day half-life; this does not automatically delete the underlying metadata.
+- **Recent context:** used for automatic game/odds continuation for up to 24 hours, with last stored metadata retained until replaced, cleared, reset or profile deletion.
+- **Turn duplicate protection:** bounded to the latest 96 entries and removed when the profile is deleted. Reset keeps these entries; a retry is deduplicated only while its fingerprint remains in that ring.
+- **Control barrier:** retained with the profile until full deletion; a retained OAuth connection gets a deletion-time barrier on its fresh profile.
+- **Connection transition:** the last profile move, removed when that connection ends.
 - **One-time codes:** 10 minutes.
-- **A connected app:** until it goes unused for 180 days, or until you disconnect it or delete the profile.
-- **A key made over the HTTP API:** until it goes unused for 180 days, and never more than 180 days after it was made.
-- **A self-registered app's details:** 30 days after it was last used.
+- **A connected app:** until 180 days unused, or until disconnected or profile deletion.
+- **An HTTP API key:** until 180 days unused, and at most 180 days after it was made.
+- **Self-registered app details:** 30 days after last use.
 - **Hourly counters and their key:** 2 hours.
-- **A profile:** until you delete it, or until its last app or key is gone. It is deleted then, since no one could reach it any more.
+- **The profile:** until you delete it or its last app or key ends; then it is deleted because no one could reach it.
 
 A clean-up runs every hour.
 
-## Seeing, exporting and deleting
+## Seeing, pausing, exporting and deleting
 
-You never need to ask anyone: each of these is yours to do.
+- **See it:** ask “what's my Shortstop profile” (`get_profile`), or use `GET /api/profile`. Interests show their basis and strength separately from favourites. Expired recent focus is hidden from the ordinary view.
+- **Export it:** `GET /api/profile/export` downloads preferences, connected apps, public memory and `memoryDetails`: raw bounded interests, retained context, `controlAt` (ISO time or null), the current UTC day's `observationsToday`, and up to 96 `recentTurnTimes`. Each app has `profileChangedAt`: its last relink or retained-OAuth deletion move as an ISO time, or null. There is no lifetime observation total. Token hashes and turn fingerprints are excluded.
+- **Pause learning:** ask to pause, or send `{ "learning": { "enabled": false } }` with `set_profile` or `PATCH /api/profile`. This stops new learning and automatic continuation, including in-flight writes. Existing interests remain visible.
+- **Forget or suppress:** send a `learning` object with `remove` ids to forget them, `suppress` ids to prevent their relearning, or `clear_context: true` to clear recent focus. Send these controls separately from ordinary favourite or setting changes.
+- **Reset learning:** `learning: { reset: true }` clears learned interests, suppressions and recent context, but keeps the enabled/paused choice and bounded duplicate protection. A durable control time prevents already queued turns from restoring older memory after a clear, correction or pause. Your chosen favourites remain.
+- **Delete it:** `delete_profile` with confirmation, or `DELETE /api/profile` with a key, deletes preferences, learning and all linked connections. Over MCP, the calling app remains connected to a fresh empty profile; if learning was paused, it stays paused. Over HTTP the calling key is deleted too.
+- **Remove the connector too if wanted:** deleting a profile does not remove Shortstop from your app, and the app can reconnect. Remove it in the app's settings to end that connection.
 
-- **See it:** ask your AI app "what's my Shortstop profile" (`get_profile`). Over the HTTP API, `GET /api/profile`, or `GET /api/profile/export` for a file of everything held.
-- **Change it:** ask (`set_profile`), or `PATCH /api/profile`.
-- **Delete it:** ask (`delete_profile`; your app asks you to confirm), or `DELETE /api/profile` with your key. Deleting through an AI app removes your favourites, your settings and every other app's connection, and the app you asked from stays connected to a new, empty profile, so its sports answers keep working. Deleting over the HTTP API removes the key you used as well.
-- **Deleting a profile does not remove Shortstop from your app.** The app can connect again and get a new, empty profile. To stop that, remove Shortstop in the app's settings.
-
-Deleted data leaves Shortstop's live store at once. The hosting platform keeps a recovery copy of the whole store for 30 days, deleted profiles included, and whoever holds the deploy rights to Shortstop's Cloudflare account could restore it during that time. After 30 days it is gone.
+Deleted data leaves the live store at once. The hosting platform keeps a recovery copy of the whole store for 30 days, including deleted profiles; whoever holds deploy rights to Shortstop's Cloudflare account could restore it during that time.
 
 ## Linking apps
 
-A link code (`link_profile`) lets another app use the same profile. Anyone who has the code within its 10 minutes gets lasting access to read, change and delete your profile until you disconnect them, so give it only to your own apps. Whenever a code is used, and in `get_profile`, Shortstop lists every app sharing your profile.
+Separate connections start with separate profiles. A link code (`link_profile`) gives another app the same preferences, learned interests and recent context. Anyone with the code during its 10 minutes gets lasting access to read, change and delete the profile until disconnected, so give it only to your own apps. Replacing a profile that has preferences, learning, context or a paused setting requires explicit replacement. Using a code and `get_profile` list every connected app.
 
 ## Where it is kept
 
-Profiles are kept with Cloudflare, which runs Shortstop, in one store that only Shortstop's own server can reach. Every connection between your app and Shortstop is encrypted. The code is public: [github.com/hdiggity/shortstop](https://github.com/hdiggity/shortstop).
+Profiles are kept with Cloudflare in one store only Shortstop's server can reach. Connections between your app and Shortstop are encrypted. The code is public: [github.com/hdiggity/shortstop](https://github.com/hdiggity/shortstop).
 
-## Not yet in place
+## Contact
 
-- No representative in the EU or the UK has been appointed yet.
-- There is no contact address yet. Until there is, ask a question by opening an issue at [github.com/hdiggity/shortstop/issues](https://github.com/hdiggity/shortstop/issues), and keep anything personal out of it: everything above can be seen, exported and deleted without asking anyone.
+For help or privacy questions, email [support@shortstop.sh](mailto:support@shortstop.sh). You can view, export, pause and delete your profile directly without emailing. No representative in the EU or UK has been appointed yet.
 
 Last changed 2026-12-16. Shortstop is open source under the Apache 2.0 licence.

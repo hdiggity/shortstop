@@ -174,6 +174,8 @@ test('a later robots refusal at the redirect destination overrides a persisted c
 });
 
 test('live-adapter address holds and host pauses override warm and restored Cache API redirect copies', async (t) => {
+  // The refusal bridge and the injected Reader clock must agree on whether the hold has expired.
+  t.mock.timers.enable({ apis: ['Date'], now: START });
   const host = 'statsapi.mlb.com';
   for (const kind of ['http-refusal', 'rate-limit'] as const) {
     const w = world(t, { page: (url) => url.pathname === '/start'

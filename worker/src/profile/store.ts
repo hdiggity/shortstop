@@ -24,6 +24,11 @@ import { storageSql } from '../sql.ts';
 import type { Sql, SqlStorage, SqlValue } from '../sql.ts';
 import { mintCode, mintId, mintLinkCode, mintToken, pkceChallenge, readLinkCode, sha256hex } from './tokens.ts';
 import type { Random } from './tokens.ts';
+import {
+  MEMORY_LIMITS, controlMemory, emptyMemory, hasMemory, memoryView, observeMemory, parseMemory, rememberMemory,
+  validControl, validFocus, validTurn,
+} from './memory.ts';
+import type { ConversationContext, LearnedInterest, MemoryState, MemoryView } from './memory.ts';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -49,6 +54,7 @@ export const STORE_LIMITS = Object.freeze({
   guessesPerBucket: 20,                // per address bucket an hour (claim)
   lowered: 2,                          // a bucket's hourly allowance past three quarters of a daily cap
   changesPerDay: CAPS.changesPerDay,   // per profile: set and link-make
+  observationsPerDay: 1000,            // separate from chosen preferences and privacy controls
   rowsPerDay: CAPS.storeRowsPerDay,    // the object's own write ceiling
 });
 const L = STORE_LIMITS;
@@ -63,6 +69,10 @@ CREATE TABLE IF NOT EXISTS profiles (
   seen_day TEXT NOT NULL,              -- the last day one of its grants was used
   writes INTEGER NOT NULL DEFAULT 0,   -- changes made on writes_day, for the per-profile daily cap
   writes_day TEXT NOT NULL DEFAULT ''
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS profile_memory (
+  profile_id TEXT PRIMARY KEY,
+  state TEXT NOT NULL CHECK (length(CAST(state AS BLOB)) <= 24576) -- interests, controls, turn hashes and semantic references only
 ) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS grants (
   id TEXT PRIMARY KEY,                 -- grt_ and 26 characters: one connected app, or one key
@@ -518,6 +528,51 @@ function retiredGrant(w: Writes, hash: string): GrantRow | null {
 
 const profileRow = (w: Writes, id: string): ProfileRow | null => w.one<ProfileRow>('SELECT * FROM profiles WHERE id = ?', id);
 
+const TRANSITION_KEY = 'grant-transition:';
+
+/** A grant's profile move rejects only its own work started before the move. */
+function transitionAt(w: Writes, grantId: string, profileId: string): number | null {
+  const row = w.one<{ v: string | null }>('SELECT v FROM meta WHERE k = ?', TRANSITION_KEY + grantId);
+  if (!row) return null;
+  try {
+    const value: unknown = JSON.parse(row.v ?? 'null');
+    if (isObject(value) && Number.isSafeInteger(value.at) && (value.at as number) >= 0 && value.profileId === profileId) return value.at as number;
+  } catch { /* refusal below never includes stored metadata */ }
+  throw new Refusal(fail('busy', 'This connection\'s profile transition could not be read.'));
+}
+
+function keepTransition(w: Writes, grantId: string, profileId: string, now: number): void {
+  w.run('INSERT INTO meta (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v', TRANSITION_KEY + grantId, JSON.stringify({ at: now, profileId }));
+}
+
+/** Missing state is the new default; malformed stored state never silently reenables learning. */
+function memoryOf(w: Writes, profileId: string): MemoryState {
+  const row = w.one<{ state: string }>('SELECT state FROM profile_memory WHERE profile_id = ?', profileId);
+  if (!row) return emptyMemory();
+  const held = parseMemory(row.state);
+  if (!held) throw new Refusal(fail('busy', 'This profile memory could not be read. Reset it or delete the profile.'));
+  return held;
+}
+
+function memoryText(state: MemoryState): string {
+  const text = JSON.stringify(state);
+  if (bytesOf(text) > MEMORY_LIMITS.bytes || !parseMemory(state)) {
+    throw new Refusal(fail('busy', 'This profile memory is full. Clear some learned interests or recent context.'));
+  }
+  return text;
+}
+
+function keepMemory(w: Writes, profileId: string, state: MemoryState): void {
+  w.run('INSERT INTO profile_memory (profile_id, state) VALUES (?, ?) ON CONFLICT (profile_id) DO UPDATE SET state = excluded.state', profileId, memoryText(state));
+}
+
+/** New automatic writes count actual billed rows and the pending tally, or roll back the entire op. */
+function memoryCeiling(w: Writes, now: number): void {
+  if (rowsHeld(w.sql, now) + w.written + 1 > L.rowsPerDay) {
+    throw new Refusal(fail('busy', 'Shortstop is not learning more turns today. Try again after 00:00 UTC.', secondsUntil(nextMidnight(now), now)));
+  }
+}
+
 function appsOf(w: Writes, profileId: string, self: string, now: number): AppView[] {
   return w
     .all<GrantRow>(`SELECT id, kind, label, created_day, seen_day FROM grants WHERE profile_id = ? AND ${LIVE} ORDER BY created_day, id`, profileId, ...liveArgs(now))
@@ -527,7 +582,7 @@ function appsOf(w: Writes, profileId: string, self: string, now: number): AppVie
 function viewOf(w: Writes, profileId: string, self: string, now: number): ProfileView {
   const p = profileRow(w, profileId);
   if (!p) throw new Error('a view of a profile that is not there');
-  return { profileId: p.id, how: p.how, created: p.created_day, prefs: readPrefs(p.prefs), apps: appsOf(w, p.id, self, now) };
+  return { profileId: p.id, how: p.how, created: p.created_day, prefs: readPrefs(p.prefs), apps: appsOf(w, p.id, self, now), memory: memoryView(memoryOf(w, p.id), now) };
 }
 
 /** Everything the store keeps about one profile, as `GET /api/profile/export` hands it over. */
@@ -536,7 +591,11 @@ export interface ProfileExport {
   exported: string;                                   // ISO time of this export
   profile: { id: string; how: 'silent' | 'explicit'; created: string; lastUsed: string; changesToday: number };
   preferences: Prefs;                                 // every favourite as an id, every setting as saved
-  apps: Array<AppView & { client: string }>;         // each connected app or key, with the app's own client id
+  memory: MemoryView;
+  memoryDetails: {
+    interests: LearnedInterest[]; context: ConversationContext | null; controlAt: string | null; observationsToday: number; recentTurnTimes: string[];
+  };
+  apps: Array<AppView & { client: string; profileChangedAt: string | null }>; // each app/key, client and last profile move
   linkCodes: Array<{ expires: string }>;             // link codes made and not yet used; the codes are kept only as hashes
   alsoKept: string[];
 }
@@ -545,12 +604,23 @@ function exportOf(w: Writes, g: GrantRow, now: number): ProfileExport {
   const p = profileRow(w, g.profile_id);
   if (!p) throw new Error('an export of a profile that is not there');
   const clients = new Map(w.all<{ id: string; client: string }>('SELECT id, client FROM grants WHERE profile_id = ?', p.id).map((r) => [r.id, r.client]));
+  const memory = memoryOf(w, p.id);
   return {
     format: 'shortstop-profile/1',
     exported: new Date(now).toISOString(),
     profile: { id: p.id, how: p.how, created: p.created_day, lastUsed: p.seen_day, changesToday: p.writes_day === dayOf(now) ? p.writes : 0 },
     preferences: readPrefs(p.prefs),
-    apps: appsOf(w, p.id, g.id, now).map((app) => ({ ...app, client: clients.get(app.id) ?? '' })),
+    memory: memoryView(memory, now),
+    memoryDetails: {
+      interests: memory.learning.interests, context: memory.context,
+      controlAt: memory.controlAt === null ? null : new Date(memory.controlAt).toISOString(),
+      observationsToday: counted(w, `observe:${p.id}`, dayOf(now)),
+      recentTurnTimes: memory.learning.recentTurns.map((turn) => new Date(turn.at).toISOString()),
+    },
+    apps: appsOf(w, p.id, g.id, now).map((app) => {
+      const moved = transitionAt(w, app.id, p.id);
+      return { ...app, client: clients.get(app.id) ?? '', profileChangedAt: moved === null ? null : new Date(moved).toISOString() };
+    }),
     linkCodes: w
       .all<{ exp: number }>('SELECT exp FROM link_codes WHERE profile_id = ? AND exp > ? ORDER BY exp', p.id, now)
       .map((c) => ({ expires: new Date(c.exp).toISOString() })),
@@ -558,6 +628,7 @@ function exportOf(w: Writes, g: GrantRow, now: number): ProfileExport {
       "The SHA-256 of each app's tokens and of each key, never the tokens or keys themselves.",
       'Retired refresh-token hashes, tied to their connection until it ends, so an old token can end a copied connection.',
       'For each connection, a count of wrong link codes in the current hour, deleted 2 hours after the hour starts.',
+      'Bounded hashes of opaque turn ids for deduplication, never the input text; the hashes themselves are not exported.',
     ],
   };
 }
@@ -583,11 +654,14 @@ function dropGrants(w: Writes, ids: string[]): void {
     w.run('DELETE FROM retired_refresh WHERE grant_id = ?', id);
     w.run('DELETE FROM grants WHERE id = ?', id);
     w.run('DELETE FROM counters WHERE name = ?', `guess:${id}`);
+    w.run('DELETE FROM meta WHERE k = ?', TRANSITION_KEY + id);
   }
 }
 
 /** A profile with no grant left is deleted at once, with its link codes: nobody can read, export or delete it any more. */
 function dropIfOrphan(w: Writes, profileId: string): void {
+  w.run('DELETE FROM profile_memory WHERE profile_id = ? AND NOT EXISTS (SELECT 1 FROM grants WHERE profile_id = ?)', profileId, profileId);
+  w.run('DELETE FROM counters WHERE name = ? AND NOT EXISTS (SELECT 1 FROM grants WHERE profile_id = ?)', `observe:${profileId}`, profileId);
   w.run('DELETE FROM link_codes WHERE profile_id = ? AND NOT EXISTS (SELECT 1 FROM grants WHERE profile_id = ?)', profileId, profileId);
   w.run('DELETE FROM profiles WHERE id = ? AND NOT EXISTS (SELECT 1 FROM grants WHERE profile_id = ?)', profileId, profileId);
 }
@@ -616,6 +690,7 @@ function changeCounted(w: Writes, profileId: string, now: number, prefs: string 
 const OPS = new Set([
   'verify', 'authorize', 'approve', 'exchange', 'refresh', 'register', 'client', 'count', 'revoke', 'create', 'claim',
   'health', 'get', 'export', 'set', 'link-make', 'link-use', 'delete', 'disconnect',
+  'observe', 'memory-control', 'remember-context',
 ]);
 
 /** The op's name when it is one the store knows, else 'unknown': the only part of an op a log line may hold. */
@@ -647,6 +722,10 @@ function checkOp(op: unknown): string | null {
     case 'claim': return text('code', 100, true) && address ? null : 'claim takes code and address.';
     case 'health': return null;
     case 'set': return text('grantId', 64) && op.change !== undefined ? null : 'set takes grantId and change.';
+    case 'observe': return text('grantId', 64) && validTurn(op.turn) ? null : 'observe takes grantId and a bounded user turn.';
+    case 'memory-control': return text('grantId', 64) && validControl(op.change) ? null : 'memory-control takes grantId and a checked control change.';
+    case 'remember-context': return text('grantId', 64) && typeof op.turnKey === 'string' && /^[a-f0-9]{64}$/.test(op.turnKey) && validFocus(op.focus)
+      ? null : 'remember-context takes grantId, a turn hash and checked semantic references.';
     case 'link-use': return text('grantId', 64) && text('code', 100, true) && typeof op.replace === 'boolean' && address ? null : 'link-use takes grantId, code, replace and address.';
     case 'disconnect': return text('grantId', 64) && text('target', 64) ? null : 'disconnect takes grantId and target.';
     default: return text('grantId', 64) ? null : `${op.op} takes grantId.`;
@@ -685,10 +764,10 @@ const VERIFIER = /^[A-Za-z0-9._~-]{43,128}$/;
 // ---- the ops ----
 
 /**
- * Runs one op against the store's tables (SCHEMA already applied). `now` is ms; `random` gives bytes; `key` is
- * macKey(TOKEN_MAC_KEY). Every await happens before the op's one transaction.
+ * Runs one op against the store's tables (SCHEMA already applied). `now` checks grants and allowances; `arrivedAt`
+ * orders observations against privacy changes even when the request body is slow. Every await precedes the transaction.
  */
-export async function handleOp(sql: Sql, op: ProfileOp, now: number, random: Random, key: CryptoKey): Promise<ProfileReply> {
+export async function handleOp(sql: Sql, op: ProfileOp, now: number, random: Random, key: CryptoKey, arrivedAt = now): Promise<ProfileReply> {
   const wrong = checkOp(op);
   if (wrong) return fail('bad-argument', wrong);
   if (!Number.isFinite(now)) throw new TypeError('now must be a time in ms');
@@ -714,6 +793,9 @@ export async function handleOp(sql: Sql, op: ProfileOp, now: number, random: Ran
       return g ? ok(exportOf(w, g, now)) : noGrant();
     });
     case 'set': return set(sql, op, now);
+    case 'observe': return observe(sql, op, now, arrivedAt);
+    case 'memory-control': return memoryControl(sql, op, now);
+    case 'remember-context': return rememberContext(sql, op, now);
     case 'link-make': return linkMake(sql, op, now, random);
     case 'link-use': return linkUse(sql, op, now);
     case 'delete': return remove(sql, op, now, random);
@@ -736,7 +818,7 @@ async function verify(sql: Sql, op: Op<'verify'>, now: number, key: CryptoKey): 
     const p = profileRow(w, g.profile_id);
     if (!p) return denied();
     touch(w, g, p, now);
-    return ok<Caller>({ profileId: p.id, grantId: g.id, app: g.label, via: g.kind, prefs: readPrefs(p.prefs) });
+    return ok<Caller>({ profileId: p.id, grantId: g.id, app: g.label, via: g.kind, prefs: readPrefs(p.prefs), memory: memoryView(memoryOf(w, p.id), now) });
   });
 }
 
@@ -975,6 +1057,94 @@ async function set(sql: Sql, op: Op<'set'>, now: number): Promise<ProfileReply<P
   });
 }
 
+interface Observed { view: ProfileView; turnKey: string; duplicate: boolean; learned: number }
+
+async function observe(sql: Sql, op: Op<'observe'>, now: number, arrivedAt: number): Promise<ProfileReply<Observed>> {
+  const turnKey = await sha256hex(`${op.grantId}:${op.turn.turnId}`);
+  return transact(sql, now, (w) => {
+    const g = grantById(w, op.grantId, now);
+    if (!g) return noGrant();
+    const p = profileRow(w, g.profile_id);
+    if (!p) return noGrant();
+    const current = memoryOf(w, p.id);
+    const moved = transitionAt(w, g.id, p.id);
+    if (moved !== null && arrivedAt <= moved) {
+      return ok({ view: viewOf(w, p.id, g.id, now), turnKey,
+        duplicate: current.learning.recentTurns.some(turn => turn.key === turnKey), learned: 0 });
+    }
+    const observed = observeMemory(current, op.turn, turnKey, arrivedAt);
+    if (observed.changed) {
+      // Deduplication and pause checks happen before either allowance or any write.
+      memoryText(observed.state);
+      ceiling(w, now);
+      limits(w, now, null, [{
+        name: `observe:${p.id}`, span: 'day', cap: L.observationsPerDay,
+        why: 'This profile is not learning more turns today. Its sports answers and privacy controls still work.',
+      }]);
+      keepMemory(w, p.id, observed.state);
+      touch(w, g, p, now);
+      memoryCeiling(w, now);
+    }
+    return ok({ view: viewOf(w, p.id, g.id, now), turnKey, duplicate: observed.duplicate, learned: observed.learned });
+  });
+}
+
+async function memoryControl(sql: Sql, op: Op<'memory-control'>, now: number): Promise<ProfileReply<ProfileView>> {
+  return transact(sql, now, (w) => {
+    const g = grantById(w, op.grantId, now);
+    if (!g) return noGrant();
+    const p = profileRow(w, g.profile_id);
+    if (!p) return noGrant();
+    const row = w.one<{ state: string }>('SELECT state FROM profile_memory WHERE profile_id = ?', p.id);
+    const held = row ? parseMemory(row.state) : emptyMemory();
+    // An explicit reset can recover malformed memory; it never guesses an old opt-out was enabled.
+    if (!held && !op.change.reset) return fail('busy', 'This profile memory could not be read. Reset it or delete the profile.');
+    const current = held ?? emptyMemory(false);
+    let controlled: ReturnType<typeof controlMemory>;
+    try {
+      controlled = controlMemory(current, op.change, now);
+    } catch (err) {
+      if (err instanceof Error && (err.message === 'Suppression capacity reached' || err.message === 'Memory capacity reached')) {
+        return fail('bad-argument', 'This profile has reached its memory limit. Remove some learned interests or suppressions first.');
+      }
+      throw err;
+    }
+    if (controlled.changed || !held) {
+      memoryText(controlled.state);
+      const reducing = op.change.enabled !== true && !op.change.suppress?.length;
+      // Pause, reset and removal still work after the daily write ceiling has been reached.
+      if (!reducing) ceiling(w, now);
+      keepMemory(w, p.id, controlled.state);
+      if (!reducing) memoryCeiling(w, now);
+    }
+    return ok(viewOf(w, p.id, g.id, now));
+  });
+}
+
+async function rememberContext(sql: Sql, op: Op<'remember-context'>, now: number): Promise<ProfileReply<{ view: ProfileView; remembered: boolean }>> {
+  return transact(sql, now, (w) => {
+    const g = grantById(w, op.grantId, now);
+    if (!g) return noGrant();
+    const p = profileRow(w, g.profile_id);
+    if (!p) return noGrant();
+    const held = memoryOf(w, p.id);
+    const moved = transitionAt(w, g.id, p.id);
+    const turnAt = held.learning.recentTurns.find(turn => turn.key === op.turnKey)?.at;
+    if (!held.learning.enabled || held.activeTurn !== op.turnKey || moved !== null && (turnAt === undefined || turnAt <= moved)) {
+      return ok({ view: viewOf(w, p.id, g.id, now), remembered: false });
+    }
+    const remembered = rememberMemory(held, op.focus, op.turnKey, now);
+    if (remembered.changed) {
+      memoryText(remembered.state);
+      ceiling(w, now);
+      keepMemory(w, p.id, remembered.state);
+      touch(w, g, p, now);
+      memoryCeiling(w, now);
+    }
+    return ok({ view: viewOf(w, p.id, g.id, now), remembered: remembered.remembered });
+  });
+}
+
 async function linkMake(sql: Sql, op: Op<'link-make'>, now: number, random: Random): Promise<ProfileReply<{ code: string; expiresIn: number }>> {
   const code = mintLinkCode(random);
   const hash = await sha256hex(code.replace('-', ''));
@@ -1010,11 +1180,12 @@ async function linkUse(sql: Sql, op: Op<'link-use'>, now: number): Promise<Profi
       return ok(viewOf(w, target.id, g.id, now));
     }
     const own = profileRow(w, g.profile_id);
-    if (own && holdsSettings(readPrefs(own.prefs)) && !op.replace) {
-      return fail('refused', "This app's own profile holds favourites or settings. Call again with replace: true to leave them and join the other profile.");
+    if (own && !op.replace && (holdsSettings(readPrefs(own.prefs)) || hasMemory(memoryOf(w, own.id)))) {
+      return fail('refused', "This app's own profile holds favourites or settings, learned interests or recent context. Call again with replace: true to leave them and join the other profile.");
     }
     w.run('DELETE FROM link_codes WHERE hash = ?', codeHash);
     w.run('UPDATE grants SET profile_id = ? WHERE id = ?', target.id, g.id);
+    keepTransition(w, g.id, target.id, now);
     dropIfOrphan(w, g.profile_id);
     return ok(viewOf(w, target.id, g.id, now));
   });
@@ -1028,12 +1199,20 @@ async function remove(sql: Sql, op: Op<'delete'>, now: number, random: Random): 
     const old = g.profile_id;
     const kept = g.kind === 'oauth';
     if (kept) {
+      const row = w.one<{ state: string }>('SELECT state FROM profile_memory WHERE profile_id = ?', old);
+      const keepPaused = row !== null && parseMemory(row.state)?.learning.enabled !== true;
       // The app stays connected, to a new empty profile made now, so its next sports call still answers.
       const today = dayOf(now);
       newProfile(w, fresh, 'silent', now);
       w.run('UPDATE grants SET profile_id = ?, created_day = ?, seen_day = ? WHERE id = ?', fresh, today, today, g.id);
+      const cleared = emptyMemory(!keepPaused);
+      cleared.controlAt = now; // turns already hashing for this retained grant cannot undo deletion
+      keepMemory(w, fresh, cleared);
+      keepTransition(w, g.id, fresh, now);
     }
     dropGrants(w, w.all<{ id: string }>('SELECT id FROM grants WHERE profile_id = ?', old).map((r) => r.id));
+    w.run('DELETE FROM profile_memory WHERE profile_id = ?', old);
+    w.run('DELETE FROM counters WHERE name = ?', `observe:${old}`);
     w.run('DELETE FROM link_codes WHERE profile_id = ?', old);
     w.run('DELETE FROM profiles WHERE id = ?', old);
     return ok({ kept });
@@ -1070,7 +1249,10 @@ export function sweep(sql: Sql, now: number): number {
     w.run('DELETE FROM link_codes WHERE exp <= ?', now);
     w.run("DELETE FROM retired_refresh WHERE grant_id IN (SELECT id FROM grants WHERE seen_day <= ? OR (kind = 'key' AND created_day <= ?))", ...liveArgs(now));
     w.run("DELETE FROM grants WHERE seen_day <= ? OR (kind = 'key' AND created_day <= ?)", ...liveArgs(now));
+    w.run("DELETE FROM meta WHERE k LIKE ? AND NOT EXISTS (SELECT 1 FROM grants WHERE grants.id = substr(meta.k, ?))", TRANSITION_KEY + '%', TRANSITION_KEY.length + 1);
     w.run('DELETE FROM profiles WHERE NOT EXISTS (SELECT 1 FROM grants WHERE grants.profile_id = profiles.id)');
+    w.run('DELETE FROM profile_memory WHERE NOT EXISTS (SELECT 1 FROM profiles WHERE profiles.id = profile_memory.profile_id)');
+    w.run("DELETE FROM counters WHERE name LIKE 'observe:%' AND NOT EXISTS (SELECT 1 FROM profiles WHERE 'observe:' || profiles.id = counters.name)");
     w.run('DELETE FROM link_codes WHERE NOT EXISTS (SELECT 1 FROM profiles WHERE profiles.id = link_codes.profile_id)');
     w.run('DELETE FROM clients WHERE seen_day <= ?', cutoff(now, L.clientIdleDays));
     w.run('DELETE FROM counters WHERE exp <= ?', now);
@@ -1132,6 +1314,7 @@ export class Profiles {
   }
 
   async fetch(request: Request): Promise<Response> {
+    const arrivedAt = this.now();
     if (request.method !== 'POST' || request.url !== PROFILES_OP) {
       return reply(404, fail('refused', 'The profile store answers POST https://profiles/op only.'));
     }
@@ -1147,7 +1330,7 @@ export class Profiles {
     const key = await this.key;
     if (!key) return reply(503, fail('busy', 'The profile store is not configured.'));
     try {
-      return reply(200, await handleOp(this.sql, op as ProfileOp, this.now(), this.random, key));
+      return reply(200, await handleOp(this.sql, op as ProfileOp, this.now(), this.random, key, arrivedAt));
     } catch (err) {
       console.error(`profiles: op ${opName(op)} failed (${errorName(err)})`);
       return reply(500, fail('busy', 'The profile store failed on this op.'));

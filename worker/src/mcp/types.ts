@@ -18,7 +18,7 @@ export const VIEW_META_KEY = 'shortstop/view';
 export const MCP_URL = 'https://shortstop.sh/mcp';
 
 export type JsonSchema = { [key: string]: unknown };
-// 'sign-in': the tool needs a connected Shortstop profile (the four profile tools).
+// 'sign-in': the tool needs a connected Shortstop profile (the five profile tools).
 export type ErrorCode = 'bad-argument' | 'no-match' | 'not-covered' | 'source-down' | 'busy' | 'refused' | 'sign-in';
 export interface SourceCite { id: string; name: string; url: string; tier?: string; read_at?: string }
 export interface AnswerLag { basis: 'event-wall' | 'source-stamp' | 'none' | 'cache'; seconds: number | null }
@@ -46,12 +46,14 @@ export interface ToolResult {
 // A tool that reads, and one that changes only the caller's own profile (the three profile writes).
 export interface ReadAnnotations { title: string; readOnlyHint: true; destructiveHint: false; idempotentHint: true; openWorldHint: boolean }
 export interface WriteAnnotations { title: string; readOnlyHint: false; destructiveHint: true; idempotentHint: boolean; openWorldHint: false }
+/** Bounded learning writes accompany reads without deleting user data. */
+export interface LearningAnnotations { title: string; readOnlyHint: false; destructiveHint: false; idempotentHint: boolean; openWorldHint: boolean }
 // How a tool may be called: with no sign-in, or with a token for the profile scope.
 export type SecurityScheme = { type: 'noauth' } | { type: 'oauth2'; scopes: string[] };
 export interface ToolDef {
   name: string; title: string; description: string;
   inputSchema: JsonSchema; outputSchema: JsonSchema;
-  annotations: ReadAnnotations | WriteAnnotations;
+  annotations: ReadAnnotations | WriteAnnotations | LearningAnnotations;
   securitySchemes?: readonly SecurityScheme[];   // tools mirror it in _meta.securitySchemes
   _meta?: Record<string, unknown>;
 }

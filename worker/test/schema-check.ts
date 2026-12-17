@@ -114,41 +114,54 @@ const INPUT_KEYS: Record<string, Set<string>> = {
   integer: new Set(['type', 'description', 'minimum', 'maximum']),
   boolean: new Set(['type', 'description']),
   array: new Set(['type', 'description', 'items', 'maxItems', 'minItems']),
+  object: new Set(['type', 'description', 'properties', 'required', 'additionalProperties']),
 };
 
 /**
  * Every way a tool's inputSchema leaves the dialect: an object with additionalProperties false; each property a
- * string (with enum, pattern, minLength, maxLength), an integer (minimum, maximum), a boolean, or a list of strings,
- * each with a description; no unions, oneOf or $ref; required names that exist. [] when it keeps to it.
+ * scalar, a list of strings, a bounded closed object, or a bounded list of closed objects, each named argument
+ * with a description; no unions, oneOf or $ref; required names that exist. Nested values remain bounded.
  */
 export function dialectErrors(schema: Schema): string[] {
   const out: string[] = [];
-  if (schema.type !== 'object') out.push('$: type must be "object"');
-  if (schema.additionalProperties !== false) out.push('$: additionalProperties must be false');
-  for (const key of Object.keys(schema)) {
-    if (!['type', 'properties', 'required', 'additionalProperties'].includes(key)) out.push(`$: keyword "${key}" is outside the dialect`);
-  }
-  const props = isObject(schema.properties) ? schema.properties : {};
-  if (!isObject(schema.properties)) out.push('$: properties must be an object');
-  for (const [name, prop] of Object.entries(props)) {
-    const at = `$.properties.${name}`;
-    if (!isObject(prop)) { out.push(`${at}: not a schema`); continue; }
-    const allowed = typeof prop.type === 'string' ? INPUT_KEYS[prop.type] : undefined;
-    if (!allowed) { out.push(`${at}: type must be one of string, integer, boolean, array`); continue; }
-    for (const key of Object.keys(prop)) if (!allowed.has(key)) out.push(`${at}: keyword "${key}" is outside the dialect for ${prop.type}`);
-    if (typeof prop.description !== 'string' || !prop.description.trim()) out.push(`${at}: needs a description`);
-    if (prop.enum !== undefined && (!Array.isArray(prop.enum) || !prop.enum.length || !prop.enum.every((v) => typeof v === 'string'))) out.push(`${at}: enum must be a list of strings`);
-    if (prop.pattern !== undefined) {
-      try { new RegExp(String(prop.pattern), 'u'); } catch { out.push(`${at}: pattern does not compile`); }
+  function objectInput(inner: Schema, at: string, depth: number): void {
+    if (depth > 4) { out.push(`${at}: at most four nested object levels`); return; }
+    if (inner.type !== 'object') out.push(`${at}: type must be "object"`);
+    if (inner.additionalProperties !== false) out.push(`${at}: additionalProperties must be false`);
+    for (const key of Object.keys(inner)) {
+      if (!['type', 'properties', 'required', 'additionalProperties', ...(depth ? ['description'] : [])].includes(key)) out.push(`${at}: keyword "${key}" is outside the dialect`);
     }
-    if (prop.type === 'array') {
-      const items = prop.items;
-      if (!isObject(items) || items.type !== 'string' || Object.keys(items).some((k) => !INPUT_KEYS.string.has(k))) out.push(`${at}: items must be a string schema`);
+    const props = isObject(inner.properties) ? inner.properties : {};
+    if (!isObject(inner.properties)) out.push(`${at}: properties must be an object`);
+    if (Object.keys(props).length > 64) out.push(`${at}: at most 64 declared properties`);
+    for (const [name, prop] of Object.entries(props)) {
+      const where = `${at}.properties.${name}`;
+      if (!isObject(prop)) { out.push(`${where}: not a schema`); continue; }
+      const allowed = typeof prop.type === 'string' ? INPUT_KEYS[prop.type] : undefined;
+      if (!allowed) { out.push(`${where}: type must be one of string, integer, boolean, array, object`); continue; }
+      if (typeof prop.description !== 'string' || !prop.description.trim()) out.push(`${where}: needs a description`);
+      if (prop.type === 'object') { objectInput(prop, where, depth + 1); continue; }
+      for (const key of Object.keys(prop)) if (!allowed.has(key)) out.push(`${where}: keyword "${key}" is outside the dialect for ${prop.type}`);
+      if (prop.enum !== undefined && (!Array.isArray(prop.enum) || !prop.enum.length || !prop.enum.every((v) => typeof v === 'string'))) out.push(`${where}: enum must be a list of strings`);
+      if (prop.pattern !== undefined) {
+        try { new RegExp(String(prop.pattern), 'u'); } catch { out.push(`${where}: pattern does not compile`); }
+      }
+      if (depth && prop.type === 'string' && !(Number.isSafeInteger(prop.maxLength) && (prop.maxLength as number) >= 0) && !Array.isArray(prop.enum)) out.push(`${where}: nested strings need maxLength or enum`);
+      if (depth && prop.type === 'integer' && (!Number.isSafeInteger(prop.minimum) || !Number.isSafeInteger(prop.maximum))) out.push(`${where}: nested integers need minimum and maximum`);
+      if (prop.type === 'array') {
+        const items = prop.items;
+        const objectItems = isObject(items) && items.type === 'object';
+        if ((objectItems || depth > 0) && !(Number.isSafeInteger(prop.maxItems) && (prop.maxItems as number) >= 0 && (prop.maxItems as number) <= 128)) out.push(`${where}: nested or object arrays need maxItems from 0 to 128`);
+        if (objectItems) objectInput(items, `${where}.items`, depth + 1);
+        else if (!isObject(items) || items.type !== 'string' || Object.keys(items).some((k) => !INPUT_KEYS.string.has(k))) out.push(`${where}: items must be a string schema or a closed object schema`);
+        else if (depth && !(Number.isSafeInteger(items.maxLength) && (items.maxLength as number) >= 0) && !Array.isArray(items.enum)) out.push(`${where}.items: nested strings need maxLength or enum`);
+      }
+    }
+    if (inner.required !== undefined) {
+      if (!Array.isArray(inner.required)) out.push(`${at}: required must be a list`);
+      else for (const name of inner.required) if (typeof name !== 'string' || !Object.hasOwn(props, name)) out.push(`${at}: required names "${String(name)}", which is not a property`);
     }
   }
-  if (schema.required !== undefined) {
-    if (!Array.isArray(schema.required)) out.push('$: required must be a list');
-    else for (const name of schema.required) if (typeof name !== 'string' || !Object.hasOwn(props, name)) out.push(`$: required names "${String(name)}", which is not a property`);
-  }
+  objectInput(schema, '$', 0);
   return out;
 }

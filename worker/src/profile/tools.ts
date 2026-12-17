@@ -1,4 +1,4 @@
-// The four profile tools (PLAN E3): get_profile, set_profile, link_profile and delete_profile. Each needs a connected
+// Profile settings and explicit turn observation. Each tool needs a connected
 // profile, whose caller the gate puts on the context; with none it answers `sign-in`, and on ChatGPT its result carries
 // the header ChatGPT reads to show its own connect step. Every op names this connection's grant, never a profile id,
 // and the store re-checks the grant in the same transaction. A change that succeeds calls ctx.forget() once, so the
@@ -11,8 +11,9 @@ import { CONNECTED, PRM_URL, personal } from '../mcp/contracts.ts';
 import type { PersonalContext, ProfileReply, ProfileView } from '../mcp/contracts.ts';
 import type { Tool, ToolContext, ToolDef, ToolResult } from '../mcp/types.ts';
 import {
-  PRIVACY_LINE, PROFILE_CITE, appsLine, askStore, changeWords, describePrefs, linkCodeOf, othersWords, profileData, resolveChange, said, viewOf,
+  PRIVACY_LINE, PROFILE_CITE, appsLine, askStore, changeWords, describeMemory, describePrefs, linkCodeOf, othersWords, profileData, resolveChange, said, viewOf,
 } from './prefs.ts';
+import { LEARNING_SCHEMA, learningChange, observeUserTurn } from './observe.ts';
 import { VOCAB } from './vocab.ts';
 
 const PROFILE_OUTPUT = outputSchema({ profile: { type: 'object' } });
@@ -26,7 +27,7 @@ const GET_DEF: ToolDef = {
   name: 'get_profile',
   title: 'Your Shortstop profile',
   description:
-    'Returns what Shortstop keeps for the person whose profile this app is connected to: favourite teams, leagues and sports, time zone, language, odds format, spoiler and display settings, and the apps connected to it. That is everything the profile holds. With no connected profile it says how to connect one.',
+    'Returns the connected person\'s chosen favourites and settings, learned sports interests with their basis and strength, learning on/off choice, recent shared game/event context, and connected apps. Learned interests stay separate from chosen favourites; context is a reference, never a saved current score. With no connected profile it says how to connect one.',
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
   outputSchema: PROFILE_OUTPUT,
   annotations: annotations('Your Shortstop profile', false),
@@ -38,7 +39,7 @@ const SET_DEF: ToolDef = {
   name: 'set_profile',
   title: 'Change your Shortstop profile',
   description:
-    'Changes the connected Shortstop profile: adds or removes favourite teams, leagues and sports by name or id, and sets the time zone, language, odds format, units, spoilers and display settings. Answers then use them: favourite teams first in lists, start times in that zone, prices in that format. Only what is passed changes. Returns the profile as saved, and says which settings no answer uses yet.',
+    'Changes chosen favourites and settings in the connected Shortstop profile. Answers use favourite teams first, the chosen time zone and odds format. learning controls pause automatic interests and context, remove or suppress interests, reset learning, or clear recent shared context. Send learning by itself, without ordinary settings, so a refused change cannot partially save. Returns the profile as saved.',
   inputSchema: {
     type: 'object',
     properties: {
@@ -55,6 +56,7 @@ const SET_DEF: ToolDef = {
       width: { type: 'string', enum: ['auto', 'narrow', 'wide'], description: "Text pictures 34 columns ('narrow') or 72 ('wide')." },
       charset: { type: 'string', enum: ['unicode', 'ascii'], description: 'Characters of text pictures: Unicode box drawing or plain ASCII.' },
       color: { type: 'string', enum: ['auto', 'off'], description: 'Kept for later: answers carry no colour yet.' },
+      learning: LEARNING_SCHEMA,
     },
     additionalProperties: false,
   },
@@ -68,12 +70,12 @@ const LINK_DEF: ToolDef = {
   name: 'link_profile',
   title: 'Link apps to one profile',
   description:
-    "Joins this app to a Shortstop profile made in another app, so both share the same favourites and settings. With no code it makes a one-use code, good for 10 minutes, to give the other app: whoever uses it gets lasting access to read, change and delete the profile until they are disconnected. With a code it moves this app's connection to the profile that made the code and lists every app now sharing it. If this app's own profile holds settings, they are replaced only with replace: true.",
+    "Joins this app to a Shortstop profile made in another app, sharing favourites, settings, learned interests and recent question context. With no code it makes a one-use code, good for 10 minutes: whoever uses it gets lasting access to read, change and delete the profile until disconnected. With a code it moves this app to the profile that made the code. Existing settings, learned interests, context or a paused-learning choice are replaced only with replace: true.",
   inputSchema: {
     type: 'object',
     properties: {
       code: { type: 'string', maxLength: 20, description: "A code such as 'EP9K-WAFV' from the other app." },
-      replace: { type: 'boolean', description: "Allow this app's current settings to be dropped. Default false." },
+      replace: { type: 'boolean', description: "Allow this app's current settings, learning and context to be replaced by the other profile. Default false." },
     },
     additionalProperties: false,
   },
@@ -87,7 +89,7 @@ const DELETE_DEF: ToolDef = {
   name: 'delete_profile',
   title: 'Delete your Shortstop profile',
   description:
-    "Deletes the connected Shortstop profile and everything tied to it: favourites, settings, and every other app's connection and key. This app stays connected to a new, empty profile, so sports answers keep working; removing Shortstop in this app's settings ends that too. It cannot be undone. Needs confirm: true.",
+    "Deletes the connected Shortstop profile: favourites, settings, learned interests, recent context and every other app's connection and key. This app stays connected to a new, empty profile with the learning on/off choice preserved, so sports answers keep working; removing Shortstop in this app's settings ends that too. It cannot be undone. Needs confirm: true.",
   inputSchema: { type: 'object', properties: { confirm: { type: 'boolean', description: 'Must be true.' } }, required: ['confirm'], additionalProperties: false },
   outputSchema: PROFILE_OUTPUT,
   annotations: writeAnnotations('Delete your Shortstop profile', true),
@@ -128,8 +130,8 @@ function refusal(tool: string, reply: Extract<ProfileReply, { ok: false }>, p: P
       return fail('no-match', 'That code did not work: a code lasts 10 minutes and works once.',
         'A code made by link_profile, with no code, in the app that holds the profile.', 'make a new code in the other app, then call link_profile with it.', now);
     case 'refused':
-      return fail('refused', "Not linked: this app's own profile holds favourites or settings.",
-        "replace: true drops them and joins the other profile; leave it out to keep this app's own.",
+      return fail('refused', "Not linked: this app's own profile holds settings or learning data.",
+        "replace: true replaces its settings, learning and context with the other profile; leave it out to keep this app's own.",
         'ask the person whether to drop them; only if so, call link_profile again with the code and replace: true.', now);
     default:
       return fail('source-down', `${tool} could not finish: the profile store refused the call.`, 'Nothing was changed.', '', now);
@@ -143,7 +145,7 @@ function answer(text: string, profile: Record<string, unknown>, now: number): To
 /** The opening lines, then the profile's lines, then the apps and where everything kept is listed. */
 function profileAnswer(view: ProfileView, opening: string[], now: number): ToolResult {
   const lines = describePrefs(view.prefs, VOCAB);
-  const text = [...opening, ...(lines.length ? lines : [NOTHING_SAVED]), appsLine(view), PRIVACY_LINE].join('\n');
+  const text = [...opening, ...(lines.length ? lines : [NOTHING_SAVED]), ...describeMemory(view), appsLine(view), PRIVACY_LINE].join('\n');
   return answer(text, profileData(view, VOCAB), now);
 }
 
@@ -178,6 +180,17 @@ async function setRun(args: Record<string, unknown>, ctx: ToolContext): Promise<
   if (!p.caller) return signIn(p, now);
   const read = readArgs<Record<string, unknown>>(args, SET_DEF, now);
   if (!read.ok) return read.result;
+  if (Object.hasOwn(read.value, 'learning')) {
+    const change = learningChange(read.value.learning);
+    if (!change || Object.keys(args).some((key) => key !== 'learning')) {
+      return fail('bad-argument', 'Send learning controls by themselves.', 'Use a nonempty learning object; change ordinary favourites or settings in a separate call.', 'set_profile {"learning":{"enabled":false}}', now);
+    }
+    const reply = await askStore<ProfileView>(p.profiles, { op: 'memory-control', grantId: p.caller.grantId, change });
+    if (!reply.ok) return refusal('set_profile', reply, p, now);
+    p.forget();
+    const view = viewOf(reply.value);
+    return view ? profileAnswer(view, ['Saved learning controls.'], now) : answer(`Saved learning controls.\n${PRIVACY_LINE}`, {}, now);
+  }
   const resolved = resolveChange(read.value, VOCAB, p.caller.prefs);
   if (!resolved.ok) {
     return fail(resolved.code, resolved.why, SETTINGS_HELP, 'set_profile {"add":["<team, league or sport, or its id>"]}', now);
@@ -246,7 +259,7 @@ async function deleteRun(args: Record<string, unknown>, ctx: ToolContext): Promi
   if (!read.ok) return read.result;
   if (read.value.confirm !== true) {
     return fail('bad-argument', 'delete_profile deletes only with confirm: true.',
-      "It deletes favourites, settings and every other app's connection, and cannot be undone.",
+      "It deletes favourites, settings, learned interests, recent context and every other app's connection, and cannot be undone.",
       'ask the person to confirm, then call delete_profile with confirm: true.', now);
   }
   const reply = await askStore<{ kept?: unknown }>(p.profiles, { op: 'delete', grantId: p.caller.grantId });
@@ -254,8 +267,8 @@ async function deleteRun(args: Record<string, unknown>, ctx: ToolContext): Promi
   p.forget();
   const kept = reply.value?.kept === true;
   const text = kept
-    ? "Deleted: favourites, settings and every other app's connection. This app stays connected to a new, empty profile, so sports answers keep working; to end that too, remove Shortstop in this app's settings."
-    : "Deleted: favourites, settings and every app's connection, the key this call used included. This app is no longer connected.";
+    ? "Deleted: favourites, settings, learned interests, recent context and every other app's connection. This app stays connected to a new, empty profile with its learning on/off choice preserved; to end that too, remove Shortstop in this app's settings."
+    : "Deleted: favourites, settings, learned interests, recent context and every app's connection, the key this call used included. This app is no longer connected.";
   return answer(`${text}\n${PRIVACY_LINE}`, { deleted: true, kept }, now);
 }
 
@@ -263,5 +276,5 @@ export const getProfile: Tool = { def: GET_DEF, run: getRun };
 export const setProfile: Tool = { def: SET_DEF, run: setRun };
 export const linkProfile: Tool = { def: LINK_DEF, run: linkRun };
 export const deleteProfile: Tool = { def: DELETE_DEF, run: deleteRun };
-/** The four, in the order tools/list gives them (E0). */
-export const PROFILE_TOOL_LIST: readonly Tool[] = Object.freeze([getProfile, setProfile, linkProfile, deleteProfile]);
+/** Profile tools, with the observer appended after the original four. */
+export const PROFILE_TOOL_LIST: readonly Tool[] = Object.freeze([getProfile, setProfile, linkProfile, deleteProfile, observeUserTurn]);

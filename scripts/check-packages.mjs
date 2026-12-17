@@ -11,9 +11,9 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const MCP_URL = 'https://shortstop.sh/mcp';
-// The twelve tools, in the server's order: eight sports tools, then the four that read or change the caller's profile.
+// The thirteen tools: eight sports tools, four profile tools, then the authenticated turn observer.
 export const TOOL_NAMES = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source',
-  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile'];
+  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile', 'observe_user_turn'];
 // Argument and answer fields of those tools, which a skill or a context file may name beside them.
 export const TOOL_FIELDS = ['question', 'timezone', 'date', 'league', 'sport', 'team', 'phase', 'limit', 'game', 'format',
   'after_seq', 'last', 'only', 'period', 'data', 'competition', 'query', 'source', 'include_unusable', 'endpoint', 'params',
@@ -22,7 +22,8 @@ export const TOOL_FIELDS = ['question', 'timezone', 'date', 'league', 'sport', '
   'returned_chars', 'truncated', 'next_offset', 'fields', 'cache_age_s', 'retry_after_s', 'after_s', 'total', 'shown',
   // get_odds and show_game's display arguments, the profile tools' arguments and the profile's setting names.
   'market', 'odds_format', 'movement', 'width', 'charset', 'add', 'remove', 'code', 'replace', 'confirm', 'locale', 'odds',
-  'units', 'spoilers', 'charts', 'card', 'color', 'board', 'profile'];
+  'units', 'spoilers', 'charts', 'card', 'color', 'board', 'profile', 'user_input', 'turn_id', 'inferences', 'learning',
+  'clear_context', 'enabled', 'reset', 'suppress'];
 
 const PLUGIN = 'plugins/shortstop';
 const REFERENCE = `${PLUGIN}/plugin.json`;   // the portable Agent Plugins manifest: every other one agrees with it

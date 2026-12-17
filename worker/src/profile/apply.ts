@@ -145,6 +145,25 @@ function favouritesIn(game: Json, teams: ReadonlySet<string>): string[] {
 const teamsOf = (caller: Caller | null): Set<string> =>
   new Set(Array.isArray(caller?.prefs?.favorites?.teams) ? caller.prefs.favorites.teams.filter((id) => typeof id === 'string') : []);
 
+/** Learned interests can order a slate, but never become a declared favourite or remove a requested game. */
+function learnedWeights(caller: Caller | null): Map<string, number> {
+  if (!caller?.memory?.learning.enabled) return new Map();
+  return new Map(caller.memory.learning.interests.map(interest => [interest.id,
+    (interest.direction === 'avoid' ? -1 : 1) * (interest.basis === 'stated' ? 4 : interest.strength === 'established' ? 2 : 1)]));
+}
+
+function learnedRank(game: Json, weights: ReadonlyMap<string, number>): number {
+  if (typeof game.key !== 'string') return 0;
+  const [adapter, league] = game.key.split('.');
+  let rank = (weights.get(`league:${adapter}.${league}`) ?? 0) * 0.25;
+  if (typeof game.sport === 'string') rank += (weights.get(`sport:${game.sport}`) ?? 0) * 0.125;
+  for (const side of ['away', 'home'] as const) {
+    const code = sideOf(game, side).code;
+    if (typeof code === 'string') rank += weights.get(`team:${adapter}.${league}.${code}`) ?? 0;
+  }
+  return rank;
+}
+
 // ---- Results ----
 
 /** The same result with a new answer (content[0].text and structuredContent.answer, always the same) and fields. */
@@ -192,10 +211,11 @@ function shownLine(args: Json, shown: number, total: number, limit: number): str
 async function slate(tool: Tool, args: Json, ctx: ToolContext, p: PersonalContext): Promise<ToolResult> {
   const { args: filled, zone } = zoned(tool.def, args, p);
   const teams = teamsOf(p.caller);
+  const learned = args.team == null ? learnedWeights(p.caller) : new Map<string, number>();
   const spoilers = p.caller?.prefs?.spoilers;
   const hideFor = (mine: string[]) => spoilers === 'hide-all' || (spoilers === 'hide-favorites' && mine.length > 0);
   // A followed team's game past Part A's cut still comes first: ask for every game Part A will give, then cut.
-  const reorder = teams.size > 0 && validLimit(args.limit);
+  const reorder = (teams.size > 0 || learned.size > 0) && validLimit(args.limit);
   const asked: Json = { ...filled, ...(reorder ? { limit: SLATE_MOST } : {}) };
   const result = await tool.run(asked, ctx);
   if (result.isError || (!reorder && spoilers !== 'hide-all' && spoilers !== 'hide-favorites' && teams.size === 0)) return sayZone(result, zone);
@@ -212,18 +232,22 @@ async function slate(tool: Tool, args: Json, ctx: ToolContext, p: PersonalContex
     return sayZone(reorder ? await tool.run(filled, ctx) : result, zone);
   }
 
-  const marked = games.map((game) => ({ game, mine: favouritesIn(game, teams) }));
-  const ordered = reorder ? [...marked.filter((one) => one.mine.length), ...marked.filter((one) => !one.mine.length)] : marked;
+  const marked = games.map((game) => ({ game, mine: favouritesIn(game, teams), rank: learnedRank(game, learned) }));
+  const ordered = reorder ? [...marked].sort((a, b) => {
+    const favourite = Number(b.mine.length > 0) - Number(a.mine.length > 0);
+    return favourite || (a.mine.length && b.mine.length ? 0 : b.rank - a.rank);
+  }) : marked;
   const limit = reorder ? ((args.limit as number | undefined) ?? SLATE_DEFAULT) : ordered.length;
   const kept = ordered.slice(0, limit);
   let hidAny = false;
   const gameLines: string[] = [];
   const out: Json[] = [];
-  for (const { game, mine } of kept) {
+  for (const { game, mine, rank } of kept) {
     const hide = hideFor(mine);
     const drawn = lineOf(game, printed, hide);
     hidAny ||= hide && (drawn.hid || sideOf(game, 'home').score != null || sideOf(game, 'away').score != null);
-    gameLines.push(mine.length ? `${drawn.line}  ${mine.join(' and ')}, your team${mine.length > 1 ? 's' : ''}` : drawn.line);
+    gameLines.push(mine.length ? `${drawn.line}  ${mine.join(' and ')}, your team${mine.length > 1 ? 's' : ''}`
+      : rank > 0 ? `${drawn.line}  recent interest` : drawn.line);
     out.push(hide ? { ...game, home: { ...sideOf(game, 'home'), score: null }, away: { ...sideOf(game, 'away'), score: null } } : game);
   }
 
@@ -236,7 +260,8 @@ async function slate(tool: Tool, args: Json, ctx: ToolContext, p: PersonalContex
   const after = lines.slice(end);
   const shownNote = reorder ? (kept.length < total ? [shownLine(args, kept.length, total, limit)] : []) : hadShown ? [lines[start + games.length]] : [];
   const text = [...before, ...gameLines, ...shownNote, ...after, ...(hidAny ? [HIDDEN_NOTE] : [])].join('\n');
-  return sayZone(withText(result, text, { shown: kept.length, games: out }), zone);
+  return sayZone(withText(result, text, { shown: kept.length, games: out,
+    ...(learned.size && marked.some(one => one.rank !== 0) ? { profile_order: 'chosen-favourites-then-learned-interests' } : {}) }), zone);
 }
 
 // ---- get_game and show_game ----

@@ -14,7 +14,7 @@ import type { Route } from '../src/mcp/ask.ts';
 import { REGISTRY_CITE } from '../src/mcp/sources.ts';
 import type { McpEnv, Registry, Tool, ToolContext, ToolResult } from '../src/mcp/types.ts';
 import { getGame } from '../src/mcp/games.ts';
-import { ok } from '../src/mcp/answer.ts';
+import { guardToolResult, ok } from '../src/mcp/answer.ts';
 import type { GameRef, GameState } from '../src/model.ts';
 import { loadRegistry, makeSportBook, resetRegistryCache } from '../src/registry.ts';
 import type { SportsVocab } from '../src/registry.ts';
@@ -458,6 +458,22 @@ test('ask_sports multi-game partial results contain only fresh games and fixed m
   assert.deepEqual(r.structuredContent.missing, [VAN_SJS]);
   assert.match(r.content[0].text, /Unavailable games:/);
   assert.ok(!r.content[0].text.includes('expired-game-body'));
+});
+
+test('ask_sports retains each odds quote and its source validation through final freshness checks', async () => {
+  const w = world(), at = new Date(NOW).toISOString(), until = new Date(NOW + 60_000).toISOString();
+  const board = { game: { key: NHL_LIVE.key }, quotes: [{ source: 'quoted-book', readAt: at, decimal: 2.1 }] };
+  const injected: Tool = { def: getGame.def, run: async () => ok({ type: 'odds', as_of: at, fresh_until: until,
+    stale: false, reusable: true, freshness: [{ readAt: at, expiresAt: until, reusable: true, stale: false, ageS: 0 }],
+    sources: [{ id: 'quoted-book', name: 'Quoted book', url: 'https://example.org', read_at: at }], board }, 'Fresh price +110') };
+  const result = await makeAskSports(BOOK, { getOdds: injected }).run({ question: 'what are the odds on the Flyers game' }, w.ctx);
+  assert.equal(result.isError, undefined);
+  assert.equal(result.structuredContent.route, 'odds');
+  assert.deepEqual(result.structuredContent.board, board);
+  assert.equal(guardToolResult(result, NOW, { started: NOW, tool: 'ask_sports' }).isError, undefined);
+  const expired = guardToolResult(result, NOW + 60_000, { started: NOW, tool: 'ask_sports' });
+  assert.equal(expired.structuredContent.error?.code, 'source-down');
+  assert.equal(JSON.stringify(expired).includes('Fresh price +110'), false);
 });
 
 test('ask_sports preserves zero-cache source validation through a standings recipe and its final answer', async () => {

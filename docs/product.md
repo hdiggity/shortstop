@@ -19,6 +19,28 @@ A source can publish late or give no measurable publication time; the source, ac
 lag remain explicit. Historical event dates are valid when their source is freshly checked. Explicit paused
 snapshots and dated replays remain historical material and are never called current or live.
 
+## Learn the question, carry the context
+
+A connected Shortstop profile learns which sports content a person wants from each original user turn the host
+sends, including bounded inferences grounded in that input. It keeps known team, league, sport and content-topic ids,
+with stated or inferred evidence and tentative or established interest. It never treats an inferred interest as a
+chosen favourite. Explicit favourites and settings stay authoritative, and learning can be paused, forgotten or reset.
+Inferred evidence fades with a 30-day half-life. There is no model training or shared profile across people.
+
+Recent context travels with that same profile across linked app connections. After a question about a game, “and then
+what?” in another linked app can use its game reference and the last returned event sequence to ask the source for
+what followed. Turns without a selected game still retain a bounded topic/team/league/sport reference, without
+inventing a source read time. A successful game or source lookup keeps that turn's topic alongside its returned
+reference. Automatic continuation remains game/odds-only and ignores focus after 24 hours. Each lookup validates
+source deadlines and cache policy, reusing valid source copies when allowed. Context is never a saved score or
+answer: if a source has not published the event yet, Shortstop cannot know it. Separate connections
+must be linked explicitly; network addresses, device fingerprints and app labels never identify a person.
+
+This depends on client delivery. Hosts forward the current original user message and a stable opaque logical turn id,
+reuse that id across tools and retries, and call `observe_user_turn` when there is no sports read. Shortstop cannot see
+turns a host does not relay. It saves bounded canonical evidence and focus metadata, not raw questions or transcripts.
+The exact fields and controls are in [profiles.md](profiles.md).
+
 ## Coverage
 
 | Kind | What it covers |

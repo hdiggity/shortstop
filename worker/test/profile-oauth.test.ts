@@ -299,7 +299,9 @@ test('an unknown https redirect gets the one-click page, with its CSP and framin
   assert.ok(html.includes('app.example.com'));
   assert.ok(html.includes(`name="handle" value="${HANDLE}"`));
   assert.ok(html.includes('action="/oauth/approve"'));
-  assert.ok(html.includes('favourite teams and settings, and which apps are connected'));
+  assert.ok(html.includes('chosen favourites and settings, learns sports interests from user turns your app sends'));
+  assert.ok(html.includes('Learning starts on; you can pause or clear it.'));
+  assert.ok(html.includes('No full questions, transcripts, email or password are stored.'));
   assert.ok(html.includes('href="/privacy"'));
   assert.ok(!/<script/i.test(html));
   const asked = ops.at(-1) as Extract<ProfileOp, { op: 'authorize' }>;

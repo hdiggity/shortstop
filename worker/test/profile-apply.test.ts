@@ -18,6 +18,7 @@ import { VIEW_META_KEY } from '../src/mcp/types.ts';
 import type { McpEnv, Tool, ToolContext, ToolDef, ToolResult } from '../src/mcp/types.ts';
 import type { GameRef, GameState } from '../src/model.ts';
 import { personalize, slateLine } from '../src/profile/apply.ts';
+import { emptyMemory, memoryView, observeMemory } from '../src/profile/memory.ts';
 import { loadRegistry, makeSportBook } from '../src/registry.ts';
 import type { SportsVocab } from '../src/registry.ts';
 import { renderLine, renderMarkdown, renderText } from '../src/text.ts';
@@ -248,6 +249,42 @@ test('favourite teams come first, Part A order kept among them, each line saying
   // Both teams followed: one note names both.
   const both = await run(personalize(listGames), {}, personalCtx(base, caller({}, ['team:nhl.nhl.FLA', 'team:nhl.nhl.PHI'])));
   assert.ok(both.lines.some((line) => line.endsWith('nhl.nhl.2026020532  FLA and PHI, your teams')));
+});
+
+test('learned interests order games without becoming favourites or removing other games', async () => {
+  const { base } = world();
+  const who = caller();
+  who.memory = memoryView(observeMemory(emptyMemory(), { turnId: 'turn-1', text: 'Canadiens score?' }, 'a'.repeat(64), NOW).state, NOW);
+  const result = await run(personalize(listGames), {}, personalCtx(base, who));
+  assert.ok([result.sc.games[0].home.code, result.sc.games[0].away.code].includes('MTL'));
+  assert.deepEqual(new Set(result.sc.games.map((game: Json) => game.key)), new Set(SLATE.games.map(game => game.key)));
+  assert.match(result.text, /recent interest/);
+  assert.doesNotMatch(result.text, /your team/);
+  assert.deepEqual(who.prefs.favorites.teams, []);
+  assert.equal(result.sc.profile_order, 'chosen-favourites-then-learned-interests');
+});
+
+test('chosen favourites remain ahead of learned interests; explicit team requests stay explicit', async () => {
+  const { base } = world();
+  const who = caller({}, ['team:nhl.nhl.FLA']);
+  who.memory = memoryView(observeMemory(emptyMemory(), { turnId: 'turn-1', text: 'I love the Canadiens' }, 'a'.repeat(64), NOW).state, NOW);
+  const all = await run(personalize(listGames), {}, personalCtx(base, who));
+  assert.equal(all.sc.games[0].key, NHL_LIVE.key);
+  const explicit = await run(personalize(listGames), { team: 'COL' }, personalCtx(base, who));
+  assert.equal(explicit.sc.profile_order, undefined);
+  assert.ok(explicit.sc.games.every((game: Json) => [game.home.code, game.away.code].includes('COL')));
+});
+
+test('paused learning retains its profile view but does not reorder a sports slate', async () => {
+  const { base } = world();
+  const who = caller();
+  const memory = observeMemory(emptyMemory(), { turnId: 'turn-1', text: 'Canadiens score?' }, 'a'.repeat(64), NOW).state;
+  memory.learning.enabled = false;
+  who.memory = memoryView(memory, NOW);
+  const result = await run(personalize(listGames), {}, personalCtx(base, who));
+  assert.deepEqual(result.sc.games.map((game: Json) => game.key), SLATE.games.map(game => game.key));
+  assert.equal(result.sc.profile_order, undefined);
+  assert.doesNotMatch(result.text, /recent interest/);
 });
 
 /** A 40-game slate: the 7 recorded games again and again under new keys, with Toronto at home only in the 30th. */

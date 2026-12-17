@@ -33,8 +33,11 @@ holds is listed on [the privacy page](https://shortstop.sh/privacy).
 
 ## Profiles and sign-in
 
-Sign-in is optional, and only the four profile tools and `/api/profile` need it. Shortstop is its own OAuth 2.1
-server, with no login page, no password and no cookie.
+Of thirteen MCP tools, eight sports tools allow anonymous calls and five profile tools require a connection.
+HTTP profile operations use keys, except creation and claiming a link code. Connected sports calls may learn or
+update recent context; bare sports HTTP GET/HEAD requests remain read-only. A deployment access gate can restrict
+every route independently of this application authentication. Shortstop is its own OAuth 2.1 server, without an
+account form, password or cookie.
 
 - **Tokens.** Access tokens (`sst_a_`, an hour), refresh tokens (`sst_r_`) and HTTP API keys (`sst_k_`) carry a MAC
   under `TOKEN_MAC_KEY`, checked before any lookup, so a made-up token costs no store read. The store keeps only each
@@ -51,11 +54,20 @@ server, with no login page, no password and no cookie.
   redirect, and redirects matched exactly except a loopback port. Only the redirects of known apps get an automatic
   redirect; any other app's gets the one-click page, under a content security policy that names that one redirect,
   and every error there stays on a Shortstop page rather than redirecting.
-- **Writes.** `set_profile`, `link_profile` and `delete_profile` are annotated as writes, so hosts ask before them
-  unless the person allowed it. `delete_profile` needs `confirm: true`; `link_profile` never drops a profile's settings
-  without `replace: true`, and its answers say that a code gives lasting access and list every app sharing the
-  profile. A link code is 40 bits, good for 10 minutes and one use, and wrong codes are capped (5 per connection and
+- **Writes.** The eight connected sports tools declare non-destructive memory side effects and are not read-only
+  or idempotent. `observe_user_turn` declares an idempotent, non-destructive store write: retries are deduplicated
+  while their app-scoped hash remains in the latest 96 entries. The three manual tools `set_profile`, `link_profile`
+  and `delete_profile` retain destructive hints. `delete_profile` needs `confirm: true`; `link_profile` never drops
+  existing preferences, learned interests, suppression, context or a paused choice without `replace: true`. Its
+  answers say that a code gives lasting access and list every app sharing the profile. A link code is 40 bits, good for 10 minutes and one use, and wrong codes are capped (5 per connection and
   20 per address bucket an hour). The Skills tell a model to use a code only when the person asked for one.
+- **Sports memory.** Learning defaults on for connected profiles and can be paused, cleared or selectively
+  suppressed. Only original relayed user words count as evidence; hints require supporting text that identifies the
+  canonical entity or a fixed sports-content concept. An arbitrary substring does not support an unrelated id, and
+  ambiguous everyday team aliases are ignored without sports context. No full questions or transcripts are retained,
+  and interests are not used for model training. Recent focus is a typed reference and event cursor, never an old
+  answer; automatic continuation requires fresh sources and expires after 24 hours. Only explicitly linked apps share a profile,
+  never apps joined by address or device fingerprint. [profiles.md](docs/profiles.md) lists exact bounds and controls.
 - **Counting without addresses.** Per-hour limits count a 16-bit bucket of a keyed hash of the address (IPv4, or an
   IPv6 /48), never the address; the key is new every hour, and both go after 2 hours.
 - **The HTTP API** takes JSON only, gives no cross-site permission (no `Access-Control-Allow-Origin`), and answers

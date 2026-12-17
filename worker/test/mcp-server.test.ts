@@ -1,6 +1,6 @@
 // The whole Worker under node with the MCP server wired in: fake Board and Room objects answering from the game
 // fixtures, a fake Reader that records every read it is asked for, a fake assets binding holding the fixture
-// registry and the site's 404 page, and a fake CALLS rate limiter. Through worker.fetch: the twelve tools and their
+// registry and the site's 404 page, and a fake CALLS rate limiter. Through worker.fetch: the thirteen tools and their
 // definitions, one golden call per tool, the GET mirrors and their status codes, the per-client limit on /mcp and
 // /api/, the discovery documents, wrangler.jsonc, every path site/openapi.json names, the routes that were already
 // here, real SQLite-backed Profiles and PKCE sign-in, what reaches the log, and scripts/mcp-smoke.mjs end to end.
@@ -51,7 +51,7 @@ const KEY = NHL_LIVE.key; // nhl.nhl.2026020532, Florida at Philadelphia, live
 const STANDINGS = 'https://api-web.nhle.com/v1/standings/now';
 const NOT_FOUND_PAGE = '<!doctype html><title>Not found</title>';
 const ORDER = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source',
-  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile'];
+  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile', 'observe_user_turn'];
 const WRITES = new Set(['set_profile', 'link_profile', 'delete_profile']);
 const RENDER: Record<string, (state: GameState) => string> = { line: renderLine, text: renderText, md: renderMarkdown };
 const NOT_FOUND = { error: 'not_found', message: 'No such route or game. Game keys come from /api/board.' };
@@ -288,7 +288,7 @@ afterEach(() => {
 
 // ---- The server as clients see it ----
 
-test('tools/list: twelve tools in order, with schemes, write hints and the small input dialect', async () => {
+test('tools/list: thirteen tools in order, with schemes, write hints and the small input dialect', async () => {
   const w = world();
   const lists = [];
   for (let i = 0; i < 3; i++) lists.push((await rpc(w, 'tools/list')).body.result.tools as Json[]);
@@ -302,10 +302,11 @@ test('tools/list: twelve tools in order, with schemes, write hints and the small
     assert.equal(typeof t.title, 'string');
     assert.ok(t.title.length > 0, t.name);
     assert.deepEqual(t.annotations, {
-      title: t.title, readOnlyHint: !WRITES.has(t.name), destructiveHint: WRITES.has(t.name), idempotentHint: t.name !== 'link_profile',
-      openWorldHint: t.name !== 'find_sports_sources' && !t.name.endsWith('_profile'),
+      title: t.title, readOnlyHint: t.name === 'get_profile', destructiveHint: WRITES.has(t.name),
+      idempotentHint: !ORDER.slice(0, 8).includes(t.name) && t.name !== 'link_profile',
+      openWorldHint: ORDER.slice(0, 8).includes(t.name),
     }, t.name);
-    const scheme = t.name.endsWith('_profile') ? CONNECTED : OPEN;
+    const scheme = ORDER.slice(8).includes(t.name) ? CONNECTED : OPEN;
     assert.deepEqual(t.securitySchemes, scheme, t.name);
     assert.deepEqual(t._meta?.securitySchemes, scheme, `${t.name} metadata`);
     assert.ok(t.outputSchema && t.outputSchema.type === 'object', `${t.name} has an outputSchema`);

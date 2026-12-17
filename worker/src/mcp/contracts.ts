@@ -3,6 +3,7 @@
 // pictures, odds and the question router's plan. Types, constants and small helpers; nothing here does I/O.
 
 import type { McpEnv, ReadAnnotations, SecurityScheme, ToolContext, WriteAnnotations } from './types.ts';
+import type { ConversationFocus, LearningControl, MemoryView, UserTurn } from '../profile/memory.ts';
 
 /** Frozen all the way down, so no caller can change a shared constant by accident. */
 function frozen<T>(value: T): T {
@@ -26,7 +27,7 @@ export const PRM_URL = 'https://shortstop.sh/.well-known/oauth-protected-resourc
 export const SCOPE = 'profile';
 export const OPEN: readonly SecurityScheme[] = frozen<SecurityScheme[]>([{ type: 'noauth' }, { type: 'oauth2', scopes: [SCOPE] }]);
 export const CONNECTED: readonly SecurityScheme[] = frozen<SecurityScheme[]>([{ type: 'oauth2', scopes: [SCOPE] }]);
-export const PROFILE_TOOLS: readonly string[] = Object.freeze(['get_profile', 'set_profile', 'link_profile', 'delete_profile']);
+export const PROFILE_TOOLS: readonly string[] = Object.freeze(['get_profile', 'set_profile', 'link_profile', 'delete_profile', 'observe_user_turn']);
 export type { ReadAnnotations, SecurityScheme, WriteAnnotations };
 
 /** `sst_a_` access (1 h), `sst_r_` refresh (rotating), `sst_k_` key: 32 random bytes base64url (43) + 11 base64url
@@ -146,6 +147,7 @@ export interface Caller {
   app: string;                                        // the label the person sees
   via: 'oauth' | 'key';
   prefs: Prefs;
+  memory?: MemoryView;
 }
 
 // ---- the surface and the form ----
@@ -260,7 +262,7 @@ export interface CodeRequest {
 export interface ClientDoc { redirectUris: string[]; name: string | null }
 export interface TokenSet { access_token: string; token_type: 'Bearer'; expires_in: number; refresh_token: string; scope: string }
 export interface AppView { id: string; label: string; via: 'oauth' | 'key'; created: string; seen: string; self: boolean }
-export interface ProfileView { profileId: string; how: 'silent' | 'explicit'; created: string; prefs: Prefs; apps: AppView[] }
+export interface ProfileView { profileId: string; how: 'silent' | 'explicit'; created: string; prefs: Prefs; apps: AppView[]; memory?: MemoryView }
 export type ProfileOp =
   | { op: 'verify'; token: string; resource: string; where: 'mcp' | 'api' }   // 'api' takes keys only
   | { op: 'authorize'; request: CodeRequest; address: string; pending: boolean }
@@ -280,6 +282,9 @@ export type ProfileOp =
   | { op: 'get'; grantId: string }
   | { op: 'export'; grantId: string }
   | { op: 'set'; grantId: string; change: IdChange }
+  | { op: 'observe'; grantId: string; turn: UserTurn }
+  | { op: 'memory-control'; grantId: string; change: LearningControl }
+  | { op: 'remember-context'; grantId: string; turnKey: string; focus: ConversationFocus }
   | { op: 'link-make'; grantId: string }
   | { op: 'link-use'; grantId: string; code: string; replace: boolean; address: string }
   | { op: 'delete'; grantId: string }                 // keeps this grant, on a new empty profile, when it is OAuth (E3)

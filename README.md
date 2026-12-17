@@ -5,9 +5,10 @@ game state, schedules and play by play for the leagues it follows live, and a re
 sources for everything else, such as standings, stats, odds, injuries and news. Every answer says when it was true, how
 far behind the play it is, and the source's name and address. It states facts only: no picks or predictions.
 
-It is one MCP server, `https://shortstop.sh/mcp`. Sports tools need no sign-in or key. An optional profile remembers
-favourite teams and display settings across apps; only its four tools need a connection. The same functionality is
-available over plain HTTP.
+It is one MCP server, `https://shortstop.sh/mcp`. Sports tools need no sign-in or key. A connected profile learns sports
+interests from the user turns your app sends and remembers recent game or topic context across linked apps, alongside
+chosen favourites and display settings. Five profile tools need a connection.
+Sports reads and profile controls are also available over plain HTTP; key clients observe turns explicitly.
 
 **Never stale.** Current sports answers require a successful source check and an unexpired freshness deadline.
 If freshness is expired, unknown or invalid, Shortstop returns a safe unavailable answer instead of old facts.
@@ -29,7 +30,7 @@ that tell the model when to use it.
 
 ## Tools
 
-Twelve tools. Eight answer sports questions:
+Thirteen tools. Eight answer sports questions:
 
 - `ask_sports`: a plain sports question, answered in one to three lines with its source and time.
 - `list_games`: one day's games for the leagues followed live, with the game key the other game tools take.
@@ -41,8 +42,12 @@ Twelve tools. Eight answer sports questions:
 - `read_sports_source`: reads one endpoint a registry source lists, with typed parameters only.
 - `get_odds`: moneyline prices for one game from named books and prediction markets, with optional movement.
 
-Four manage the connected person’s profile: `get_profile`, `set_profile`, `link_profile` and `delete_profile`.
-Profiles hold chosen favourites and settings, never question history. [What is kept](https://shortstop.sh/privacy),
+Five work with the connected person’s profile: `get_profile`, `set_profile`, `link_profile`, `delete_profile` and
+`observe_user_turn`. Learning is enabled when connected, can be paused or cleared, and keeps bounded sports interests
+and recent focus references rather than raw questions or transcripts. Explicit favourites stay authoritative.
+A follow-up such as “and then what?” can use the same profile’s recent game and event cursor in another linked app,
+with a fresh lookup that validates source deadlines and cache policy. Valid source copies can be reused; upstream
+publication lag may remain unknown. Shortstop cannot learn turns the host does not send. [What is kept](https://shortstop.sh/privacy),
 [connecting and managing a profile](docs/profiles.md).
 
 Followed live today: the NHL, and baseball on MLB's feed. Everything else comes through the registry.

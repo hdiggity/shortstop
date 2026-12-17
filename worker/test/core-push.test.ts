@@ -85,6 +85,12 @@ async function settle(): Promise<void> {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
 }
 
+async function settleUntil(done: () => boolean): Promise<void> {
+  // Native WebCrypto completes on real I/O turns, independently of the mocked timers.
+  const deadline = performance.now() + 2000;
+  while (!done() && performance.now() < deadline) await new Promise((resolve) => setImmediate(resolve));
+}
+
 async function tick(ms: number): Promise<void> {
   await settle();
   mock.timers.tick(ms);
@@ -308,8 +314,7 @@ test('an explicit source refusal is held a day, across room eviction, while ordi
   const first = room();
   const stream = await listen(await first.get('stream'));
   await tick(60_000);
-  // Await the ordinary read itself; crypto-backed refusal checks can outlast a timer tick.
-  await first.get('state');
+  await settleUntil(() => feedCalls.length >= 2);
   assert.equal(opens.length, 1);
   assert.ok(feedCalls.length >= 2);
   assert.equal(first.store.rows.get('push-refused-until'), START + 86_400_000);

@@ -78,7 +78,7 @@ test('the tools in docs/mcp.md, in order, are the server\'s tools', { skip: SERV
   const names = (await server()).tools.map((t) => t.def.name);
   assert.deepEqual(documentedTools(), names, 'the "### `name`" headings under "## The tools"');
   // The contents at the top of the page and the list under "Connecting" name them in the same order, and count them.
-  const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'][names.length];
+  const count = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen'][names.length];
   for (const start of ['- [The tools](#the-tools):', `- **${count} tools**, in this order:`]) {
     const at = MCP_DOC.indexOf(start);
     assert.ok(at >= 0, `docs/mcp.md has no list beginning "${start}"`);
@@ -107,7 +107,7 @@ function documentedAnnotations(): Array<{ name: string; hints: Record<string, bo
   }));
 }
 
-test('the annotations table is every tool\'s annotations and sign-in, and only the three profile writes write', { skip: SERVER_WAIT || false }, async () => {
+test('the annotations table is every tool\'s annotations and sign-in, and connected sports tools declare memory side effects', { skip: SERVER_WAIT || false }, async () => {
   const tools = (await server()).tools;
   const table = documentedAnnotations();
   assert.deepEqual(table.map((r) => r.name), tools.map((t) => t.def.name), 'the rows of the table under "### Annotations"');
@@ -118,10 +118,12 @@ test('the annotations table is every tool\'s annotations and sign-in, and only t
     assert.deepEqual(hints, row.hints, `${def.name}: its row in the table`);
     const profile = PROFILE_TOOLS.includes(def.name);
     if (!profile) {
-      // The eight sports tools keep the read-only values; only the registry search stays inside Shortstop.
-      assert.deepEqual(hints, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: def.name !== 'find_sports_sources' }, `${def.name}: a sports tool only reads`);
+      // Outer sports tools can observe a user turn and save recent focus, in addition to source reads.
+      assert.deepEqual(hints, { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }, `${def.name}: a sports tool may update bounded memory`);
     } else if (def.name === 'get_profile') {
       assert.deepEqual(hints, { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, 'get_profile only reads Shortstop\'s own store');
+    } else if (def.name === 'observe_user_turn') {
+      assert.deepEqual(hints, { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }, 'stable turn ids make observation idempotent');
     } else {
       assert.deepEqual(hints, { readOnlyHint: false, destructiveHint: true, idempotentHint: def.name !== 'link_profile', openWorldHint: false }, `${def.name}: a write to the caller's own profile`);
     }
@@ -129,7 +131,38 @@ test('the annotations table is every tool\'s annotations and sign-in, and only t
     assert.deepEqual(def.securitySchemes, profile ? CONNECTED : OPEN, `${def.name}: securitySchemes`);
     assert.deepEqual((def._meta ?? {}).securitySchemes, def.securitySchemes, `${def.name}: _meta.securitySchemes mirrors securitySchemes`);
   }
-  assert.deepEqual(tools.map((t) => t.def.name).filter((n) => PROFILE_TOOLS.includes(n)), [...PROFILE_TOOLS], 'the four profile tools, in order');
+  assert.deepEqual(tools.map((t) => t.def.name).filter((n) => PROFILE_TOOLS.includes(n)), [...PROFILE_TOOLS], 'the five profile tools, in order');
+});
+
+test('OpenAPI documents the observer fields and limits and the separate learning controls', { skip: SERVER_WAIT || false }, async () => {
+  const api = JSON.parse(readFileSync(join(ROOT, 'site', 'openapi.json'), 'utf8'));
+  const schemas = api.components.schemas;
+  const tools = (await server()).tools;
+  const observer = tools.find((tool) => tool.def.name === 'observe_user_turn')!.def.inputSchema as {
+    properties: Record<string, { type?: string; minLength?: number; maxLength?: number; maxItems?: number }>;
+    required: string[];
+  };
+  const documented = schemas.UserTurn;
+  assert.deepEqual(Object.keys(documented.properties), Object.keys(observer.properties));
+  assert.deepEqual(documented.required, observer.required);
+  for (const name of Object.keys(observer.properties)) {
+    for (const limit of ['type', 'minLength', 'maxLength', 'maxItems'] as const) {
+      assert.equal(documented.properties[name][limit], observer.properties[name][limit], `UserTurn.${name}.${limit}`);
+    }
+  }
+  assert.deepEqual(documented.properties.inferences.items.required, ['id', 'evidence']);
+  assert.equal(documented.additionalProperties, false);
+  const set = tools.find((tool) => tool.def.name === 'set_profile')!.def.inputSchema as {
+    properties: { learning: { properties: Record<string, unknown> } };
+  };
+  assert.deepEqual(Object.keys(schemas.LearningControl.properties), Object.keys(set.properties.learning.properties));
+  assert.equal(schemas.LearningControl.minProperties, 1);
+  assert.equal(schemas.ProfileChange.oneOf[0].maxProperties, 1, 'learning controls cannot mix with preferences');
+  assert.deepEqual(schemas.ProfileChange.oneOf[0].required, ['learning']);
+  assert.deepEqual(api.paths['/api/profile/observe'].post.security, [{ key: [] }]);
+  assert.equal(api.paths['/api/profile/observe'].post.requestBody.content['application/json'].schema.$ref, '#/components/schemas/UserTurn');
+  assert.ok(schemas.Profile.required.includes('learning'));
+  assert.ok(schemas.Profile.required.includes('context'));
 });
 
 test('the instructions quoted in docs/mcp.md are the server\'s, word for word', { skip: SERVER_WAIT || false }, async () => {
@@ -260,7 +293,7 @@ test('every sign-in and profile route the documents name is answered by the Work
   // The routes docs/profiles.md and site/openapi.json describe must all be among them.
   for (const want of ['GET /oauth/authorize', 'POST /oauth/approve', 'POST /oauth/token', 'POST /oauth/register', 'POST /oauth/revoke',
     'POST /api/profile', 'GET /api/profile', 'PATCH /api/profile', 'DELETE /api/profile', 'GET /api/profile/export',
-    'POST /api/profile/link', 'POST /api/profile/claim', 'DELETE /api/profile/apps/app-1']) {
+    'POST /api/profile/link', 'POST /api/profile/claim', 'POST /api/profile/observe', 'DELETE /api/profile/apps/app-1']) {
     assert.ok(named.has(want), `no document names ${want}`);
   }
   const { ask, networkCalls, restore } = await fakeWorker();

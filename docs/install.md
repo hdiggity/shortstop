@@ -4,17 +4,18 @@ Shortstop is one MCP server at `https://shortstop.sh/mcp`, and every app below c
 it exactly so, with no `www` and no trailing slash: apps that draw MCP App views tie them to the exact address, and
 another spelling of it is another origin.
 
-It has twelve tools. Eight answer sports questions and only read: `ask_sports`, `list_games`, `get_game`, `get_plays`,
-`show_game`, `find_sports_sources`, `read_sports_source` and `get_odds`. Four keep a person's optional profile of
-favourite teams and settings: `get_profile` reads it, and `set_profile`, `link_profile` and `delete_profile` change
-only the caller's own profile. What each one answers is in [plugins/shortstop/README.md](../plugins/shortstop/README.md).
+It has thirteen tools. Eight answer sports questions: `ask_sports`, `list_games`, `get_game`, `get_plays`,
+`show_game`, `find_sports_sources`, `read_sports_source` and `get_odds`. When connected, these can also learn from a
+relayed user turn and remember recent focus. Five work with a profile: `get_profile`, `set_profile`, `link_profile`,
+`delete_profile` and `observe_user_turn`. What each answers is in
+[plugins/shortstop/README.md](../plugins/shortstop/README.md).
 
-Sign-in is optional: the eight sports tools answer with none, and only the four profile tools need the app connected.
-No app needs a key or a token in its settings. Where an app asks how to sign in, choose the option that allows sign-in
-when needed. An app that follows MCP's sign-in (OAuth) runs it itself when a profile tool first needs it, with one
-click and no account or password, and connecting makes an empty profile. An app added with no sign-in keeps the sports
-tools; a program reaches a profile over HTTP with a key instead ([docs/profiles.md](profiles.md)). Everything a
-profile keeps, and for how long: [shortstop.sh/privacy](https://shortstop.sh/privacy).
+Sign-in is optional for sports answers; the five profile tools need the app connected. Where an app asks how to sign
+in, choose OAuth with sign-in when needed. Connecting creates a profile with learning enabled, without an account
+form or password. No app needs a key or token pasted into its settings. An app configured with no sign-in keeps
+sports tools and has no personal memory; programs can use a profile key over HTTP. Everything kept, its controls
+and retention:
+[shortstop.sh/privacy](https://shortstop.sh/privacy).
 
 Apps move their settings pages from time to time; if a step below has moved, the address is all any of them needs.
 
@@ -32,6 +33,27 @@ Apps move their settings pages from time to time; if a step below has moved, the
 - [Skills on their own](#skills-on-their-own)
 - [Not packaged](#not-packaged)
 
+
+### Forwarding turns and continuing across apps
+
+For a connected profile to learn each turn, the host must send only the current original user message as
+`user_input`, together with an opaque stable logical `turn_id`. All eight sports tools accept these fields;
+`ask_sports` uses its question when `user_input` is omitted. Reuse one id across multiple tools and retries on that
+turn; do not use an RPC id or question hash. When no sports read is needed, call `observe_user_turn` once. Its optional
+inferences must cite evidence in the original user input that identifies the canonical entity or fixed content-topic
+concept, never assistant or source text. Arbitrary substrings and ambiguous everyday team aliases without sports
+context are insufficient. Retry deduplication lasts only while the app-scoped hash remains in the latest 96 entries.
+Shortstop cannot learn turns the host does not forward. See [the client contract](profiles.md#client-delivery) for field bounds.
+
+Learned interests stay separate from chosen favourites. Give a brief actual profile summary when relevant or asked;
+do not interrupt each inference with a “remember this?” prompt. Explicit favourite/settings changes, linking,
+learning controls and deletion still follow the person's instruction or confirmation. Recent context is shared only
+between connections explicitly linked to the same profile. A follow-up such as “and then what?” can read fresh plays
+after the saved sequence. Topic-only turns retain canonical references without inventing source facts or read times;
+automatic continuation remains game/odds-only. It expires after 24 hours. A lookup validates source deadlines and
+cache policy, reusing valid copies when allowed. Source publication lag can still be unknown. For key-authenticated HTTP clients, observe with `POST /api/profile/observe`
+separately; sports `GET` and `HEAD` routes remain read-only.
+
 ## Claude
 
 claude.ai, Claude Desktop, the iOS and Android apps and Cowork take Shortstop as a custom connector, on any plan (a
@@ -48,7 +70,7 @@ then Add ([Claude's current setup steps](https://support.claude.com/en/articles/
 Changing the connector's details requires removing and adding it again: a connector added with
 **No sign-in** keeps the sports tools but can never connect a profile, and has to be removed and added again.
 
-The first time a profile tool is called ("remember that I follow the Bruins"), Claude shows a Connect card. One click
+The first time a connected profile tool is called, Claude shows a Connect card. One click
 connects, with no Shortstop page, account or password, and makes an empty profile; the call then runs.
 
 `show_game` draws a live scoreboard and field in the web app, Desktop, the phone apps and Cowork. Until Shortstop is

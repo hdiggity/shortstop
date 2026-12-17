@@ -1,4 +1,4 @@
-// The four profile tools (worker/src/profile/tools.ts) against an in-memory stand-in for the Profiles store that
+// The five profile tools (worker/src/profile/tools.ts) against an in-memory stand-in for the Profiles store that
 // answers the ops they send and records every one: the definitions, sign-in, names resolved before any op, the
 // answers' words and data, forget() once after each change that succeeds and never after a refusal, and a stand-in
 // for the gate's caller cache, through which a change is seen by the next call.
@@ -10,6 +10,7 @@ import { EMPTY_PREFS, NO_SURFACE, PRM_URL, PROFILE_TOOLS, PROFILES_OP } from '..
 import type { Caller, DoStub, IdChange, Prefs, ProfileOp, ProfileReply, ProfileView } from '../src/mcp/contracts.ts';
 import type { McpEnv, Tool, ToolContext, ToolResult } from '../src/mcp/types.ts';
 import { PRIVACY_LINE, PROFILE_CITE } from '../src/profile/prefs.ts';
+import { observeUserTurn } from '../src/profile/observe.ts';
 import { CHATGPT_CHALLENGE, PROFILE_TOOL_LIST, deleteProfile, getProfile, linkProfile, setProfile } from '../src/profile/tools.ts';
 import { assertSchema, dialectErrors } from './schema-check.ts';
 
@@ -191,11 +192,11 @@ const profileOf = (result: ToolResult): Record<string, unknown> => result.struct
 
 // ---- definitions ----
 
-test('the four definitions: names, titles and annotations as E3, the profile scope in both places, inputs in the dialect', () => {
+test('the five definitions: names, titles and annotations as E3, the profile scope in both places, inputs in the dialect', () => {
   assert.deepEqual(PROFILE_TOOL_LIST.map((t) => t.def.name), [...PROFILE_TOOLS]);
-  assert.deepEqual(PROFILE_TOOL_LIST, [getProfile, setProfile, linkProfile, deleteProfile]);
+  assert.deepEqual(PROFILE_TOOL_LIST, [getProfile, setProfile, linkProfile, deleteProfile, observeUserTurn]);
   assert.deepEqual(PROFILE_TOOL_LIST.map((t) => t.def.title),
-    ['Your Shortstop profile', 'Change your Shortstop profile', 'Link apps to one profile', 'Delete your Shortstop profile']);
+    ['Your Shortstop profile', 'Change your Shortstop profile', 'Link apps to one profile', 'Delete your Shortstop profile', 'Learn from this user turn']);
   assert.deepEqual(getProfile.def.annotations,
     { title: 'Your Shortstop profile', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
   assert.deepEqual(setProfile.def.annotations,
@@ -208,12 +209,13 @@ test('the four definitions: names, titles and annotations as E3, the profile sco
     assert.deepEqual(tool.def.securitySchemes, [{ type: 'oauth2', scopes: ['profile'] }], tool.def.name);
     assert.deepEqual(tool.def._meta?.securitySchemes, [{ type: 'oauth2', scopes: ['profile'] }], tool.def.name);
     assert.deepEqual(dialectErrors(tool.def.inputSchema), [], tool.def.name);
-    assert.deepEqual(tool.def.outputSchema, outputSchema({ profile: { type: 'object' } }), tool.def.name);
+    assert.deepEqual(tool.def.outputSchema, outputSchema({ profile: { type: 'object' },
+      ...(tool === observeUserTurn ? { observation: { type: 'object' } } : {}) }), tool.def.name);
     assert.ok(tool.def.description.length > 80);
   }
   assert.deepEqual(getProfile.def.inputSchema, { type: 'object', properties: {}, additionalProperties: false });
   const set = setProfile.def.inputSchema.properties as Record<string, { type: string; enum?: string[]; maxLength?: number; maxItems?: number }>;
-  assert.deepEqual(Object.keys(set), ['add', 'remove', 'timezone', 'locale', 'odds', 'units', 'spoilers', 'charts', 'card', 'width', 'charset', 'color']);
+  assert.deepEqual(Object.keys(set), ['add', 'remove', 'timezone', 'locale', 'odds', 'units', 'spoilers', 'charts', 'card', 'width', 'charset', 'color', 'learning']);
   assert.deepEqual([set.add.maxItems, set.remove.maxItems, set.timezone.maxLength, set.locale.maxLength], [20, 20, 40, 35]);
   assert.deepEqual(set.odds.enum, ['american', 'decimal', 'fractional', 'probability', 'off']);
   assert.deepEqual(set.units.enum, ['imperial', 'metric']);
@@ -232,6 +234,7 @@ test('the four definitions: names, titles and annotations as E3, the profile sco
 
 const ARGS: Record<string, Record<string, unknown>> = {
   get_profile: {}, set_profile: { add: ['Bruins'] }, link_profile: {}, delete_profile: { confirm: true },
+  observe_user_turn: { user_input: 'Bruins score?', turn_id: 'turn-1' },
 };
 
 test('no connected profile: every tool answers sign-in and sends nothing; ChatGPT\'s connect header only on ChatGPT', async () => {
@@ -244,7 +247,7 @@ test('no connected profile: every tool answers sign-in and sends nothing; ChatGP
       const result = await run(tool, ARGS[tool.def.name], context({ store, chatgpt }));
       assert.equal(result.isError, true);
       assert.equal(codeOf(result), 'sign-in', tool.def.name);
-      assert.match(textOf(result), /No Shortstop profile is connected to this app/);
+      assert.match(textOf(result), tool === observeUserTurn ? /Connect a Shortstop profile/ : /No Shortstop profile is connected to this app/);
       assert.equal(store.ops.length, 0, `${tool.def.name} sent an op`);
       if (chatgpt) assert.deepEqual(result._meta, { 'mcp/www_authenticate': [CHATGPT_CHALLENGE] });
       else assert.equal(result._meta, undefined);
@@ -267,9 +270,9 @@ test('a connection the store no longer knows is sign-in again, with the header o
       store.grants.delete(G_SELF); // disconnected after the caller was cached
       const result = await run(tool, ARGS[tool.def.name], ctx);
       assert.equal(codeOf(result), 'sign-in', tool.def.name);
-      assert.match(textOf(result), /connection to its Shortstop profile has ended/);
+      assert.match(textOf(result), tool === observeUserTurn ? /Connect a Shortstop profile/ : /connection to its Shortstop profile has ended/);
       assert.equal(store.ops.length, 1);
-      assert.equal(forgets(), 0);
+      assert.equal(forgets(), tool === observeUserTurn ? 1 : 0);
       assert.equal(result._meta === undefined, !chatgpt);
     }
   }
@@ -516,7 +519,7 @@ test('delete_profile: this app stays connected to a new, empty profile, and says
   assert.deepEqual(store.ops, [{ op: 'delete', grantId: G_SELF }]);
   assert.equal(forgets(), 1);
   assert.equal(textOf(result),
-    "Deleted: favourites, settings and every other app's connection. This app stays connected to a new, empty profile, so sports answers keep working; to end that too, remove Shortstop in this app's settings.\n" + PRIVACY_LINE);
+    "Deleted: favourites, settings, learned interests, recent context and every other app's connection. This app stays connected to a new, empty profile with its learning on/off choice preserved; to end that too, remove Shortstop in this app's settings.\n" + PRIVACY_LINE);
   assert.deepEqual(profileOf(result), { deleted: true, kept: true });
   assert.ok(!store.grants.has(gid('GPT')) && store.grants.get(G_SELF)?.profileId === pid('FRESH'));
   // And the next call sees the empty profile.
@@ -528,7 +531,7 @@ test('delete_profile through a key: the key goes too, and the answer says this a
   const store = new FakeStore().profile(P_OWN).grant(G_SELF, P_OWN, 'API key', 'key');
   const { ctx } = connected(store);
   const result = await run(deleteProfile, { confirm: true }, ctx);
-  assert.match(textOf(result), /^Deleted: favourites, settings and every app's connection, the key this call used included\. This app is no longer connected\./);
+  assert.match(textOf(result), /^Deleted: favourites, settings, learned interests, recent context and every app's connection, the key this call used included\. This app is no longer connected\./);
   assert.deepEqual(profileOf(result), { deleted: true, kept: false });
 });
 
@@ -671,7 +674,7 @@ test('no op any tool sent carries a profileId, and each names a grant', () => {
     assert.deepEqual(profileIdsIn(op), [], JSON.stringify(op));
     assert.match(String((op as { grantId?: unknown }).grantId), /^grt_[A-Za-z0-9]{26}$/);
   }
-  assert.deepEqual(new Set(ALL_OPS.map((op) => (op as { op: string }).op)), new Set(['get', 'set', 'link-make', 'link-use', 'delete']));
+  assert.deepEqual(new Set(ALL_OPS.map((op) => (op as { op: string }).op)), new Set(['get', 'set', 'link-make', 'link-use', 'delete', 'observe']));
 });
 
 test('the tools write no console line', async () => {

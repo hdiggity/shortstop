@@ -376,9 +376,9 @@ test('schema-check: dialectErrors passes the plan input schemas and names what l
   assert.deepEqual(dialectErrors(DEMO.inputSchema), []);
   assert.deepEqual(dialectErrors({ type: 'object', properties: { a: { type: ['string', 'null'], description: 'x' }, b: { type: 'string' }, c: { oneOf: [] } }, required: ['d'] }), [
     '$: additionalProperties must be false',
-    '$.properties.a: type must be one of string, integer, boolean, array',
+    '$.properties.a: type must be one of string, integer, boolean, array, object',
     '$.properties.b: needs a description',
-    '$.properties.c: type must be one of string, integer, boolean, array',
+    '$.properties.c: type must be one of string, integer, boolean, array, object',
     '$: required names "d", which is not a property',
   ]);
   // A tool's input schema checked by the oracle and by readArgs agree on a good call.
@@ -388,6 +388,51 @@ test('schema-check: dialectErrors passes the plan input schemas and names what l
 });
 
 // ---- Fixes after the 2026-12-16 review ----
+
+test('input dialect admits bounded closed learning controls and typed evidence lists without accepting open or unbounded shapes', () => {
+  const inference = { type: 'object', properties: {
+    id: { type: 'string', maxLength: 80, description: 'Known interest id.' },
+    evidence: { type: 'string', maxLength: 120, description: 'Original user words.' },
+  }, required: ['id', 'evidence'], additionalProperties: false };
+  const schema = { type: 'object', properties: {
+    learning: { type: 'object', description: 'Learning controls.', properties: {
+      enabled: { type: 'boolean', description: 'Whether learning runs.' },
+      suppress: { type: 'array', description: 'Ignored interests.', maxItems: 64, items: { type: 'string', maxLength: 80 } },
+    }, additionalProperties: false },
+    inferences: { type: 'array', description: 'Evidence-linked interests.', maxItems: 12, items: inference },
+  }, additionalProperties: false };
+  assert.deepEqual(dialectErrors(schema), []);
+  const given = { learning: { enabled: false, suppress: ['topic:odds'] }, inferences: [{ id: 'topic:plays', evidence: 'what happened' }] };
+  assert.deepEqual(schemaErrors(given, schema), []);
+  assert.equal(readArgs(given, { ...DEMO, inputSchema: schema }, NOW).ok, true);
+  for (const invalid of [
+    { learning: { enabled: false, surprise: true } }, { inferences: [{ id: 'topic:plays' }] },
+    { inferences: [{ id: 'topic:plays', evidence: 'words', source_text: 'injected' }] },
+    { learning: { enabled: 'false' } }, { inferences: Array.from({ length: 13 }, () => ({ id: 'topic:plays', evidence: 'words' })) },
+    { inferences: [{ id: 'topic:plays', evidence: 'x'.repeat(121) }] },
+  ]) {
+    assert.ok(schemaErrors(invalid, schema).length > 0);
+    assert.equal(readArgs(invalid, { ...DEMO, inputSchema: schema }, NOW).ok, false);
+  }
+  for (const addressed of [
+    { inferences: [{ id: 'topic:plays', evidence: 'https://untrusted.example/story' }] },
+    { learning: { unknown: { url: 'https://untrusted.example/story' } } },
+  ]) {
+    const checked = readArgs(addressed, { ...DEMO, inputSchema: schema }, NOW);
+    assert.equal(checked.ok, false);
+    if (!checked.ok) {
+      assert.equal(checked.result.structuredContent.error?.code, 'refused');
+      assert.equal(JSON.stringify(checked.result).includes('https://untrusted.example/story'), false);
+    }
+  }
+  const array = (items: unknown, maxItems?: number) => ({ type: 'object', properties: {
+    inferences: { type: 'array', description: 'Inferences.', ...(maxItems !== undefined ? { maxItems } : {}), items },
+  }, additionalProperties: false });
+  assert.match(dialectErrors(array(inference)).join(' '), /need maxItems/);
+  assert.match(dialectErrors(array({ ...inference, additionalProperties: true }, 12)).join(' '), /additionalProperties must be false/);
+  assert.match(dialectErrors(array({ ...inference, required: ['missing'] }, 12)).join(' '), /required names "missing"/);
+  assert.match(dialectErrors(array({ ...inference, properties: { unbounded: { type: 'string', description: 'No bound.' } } }, 12)).join(' '), /nested strings need maxLength/);
+});
 
 test('as_of and source read times preserve exact precision, including future and zero-TTL validation boundaries', () => {
   const at = Date.parse('2026-12-16T00:41:07.456Z');

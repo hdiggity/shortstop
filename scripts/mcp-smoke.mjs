@@ -16,7 +16,7 @@ import { pathToFileURL } from 'node:url';
 const LEGACY = '2025-11-25';
 const MODERN = '2026-07-28';
 const TOOLS = ['ask_sports', 'list_games', 'get_game', 'get_plays', 'show_game', 'find_sports_sources', 'read_sports_source',
-  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile'];
+  'get_odds', 'get_profile', 'set_profile', 'link_profile', 'delete_profile', 'observe_user_turn'];
 const WRITES = new Set(['set_profile', 'link_profile', 'delete_profile']);
 const VIEW_URI = 'ui://shortstop/game-v2.html';
 const VIEW_MIME = 'text/html;profile=mcp-app';
@@ -118,9 +118,11 @@ export async function smoke(base, { fetch: fetchFn = globalThis.fetch, print = c
     const names = tools.map((t) => t.name);
     if (names.join(',') !== TOOLS.join(',')) throw new Error(`tools are ${names.join(', ')}`);
     for (const t of tools) {
-      const writes = WRITES.has(t.name);
-      if (!t.title || t.annotations?.readOnlyHint !== !writes || t.annotations?.destructiveHint !== writes) throw new Error(`${t.name} has the wrong read/write annotations`);
-      if (t.annotations?.idempotentHint !== (t.name !== 'link_profile')) throw new Error(`${t.name} has the wrong idempotent hint`);
+      const destructive = WRITES.has(t.name);
+      const sports = TOOLS.indexOf(t.name) < 8;
+      if (!t.title || t.annotations?.readOnlyHint !== (t.name === 'get_profile') || t.annotations?.destructiveHint !== destructive) throw new Error(`${t.name} has the wrong read/write annotations`);
+      if (t.annotations?.idempotentHint !== (!sports && t.name !== 'link_profile')) throw new Error(`${t.name} has the wrong idempotent hint`);
+      if (t.annotations?.openWorldHint !== sports) throw new Error(`${t.name} has the wrong open-world hint`);
       if (!Array.isArray(t.securitySchemes) || !t.securitySchemes.some((scheme) => scheme.type === 'oauth2')) throw new Error(`${t.name} has no sign-in scheme`);
       if (JSON.stringify(t.securitySchemes) !== JSON.stringify(t._meta?.securitySchemes)) throw new Error(`${t.name} schemes differ from its metadata`);
       if (!t.outputSchema) throw new Error(`${t.name} has no outputSchema`);
@@ -193,12 +195,17 @@ export async function smoke(base, { fetch: fetchFn = globalThis.fetch, print = c
     const allowed = (res.headers.get('access-control-allow-headers') ?? '').toLowerCase().split(',').map((name) => name.trim());
     if (!allowed.includes('authorization')) throw new Error('Authorization is not explicitly allowed');
   });
-  await check('get_profile without a token is 401 with a discovery challenge', async () => {
-    const reply = await post('tools/call', { name: 'get_profile', arguments: {} }, 'legacy');
-    if (reply.status !== 401) throw new Error(`HTTP ${reply.status}`);
-    if (!reply.headers.get('www-authenticate')?.includes('oauth-protected-resource/mcp')) throw new Error('no protected-resource discovery challenge');
-    if (reply.headers.get('cache-control') !== 'no-store') throw new Error('the challenge could be cached');
-  });
+  for (const [name, args] of [
+    ['get_profile', {}],
+    ['observe_user_turn', { user_input: 'Bruins score?', turn_id: 'smoke-turn-001' }],
+  ]) {
+    await check(`${name} without a token is 401 with a discovery challenge`, async () => {
+      const reply = await post('tools/call', { name, arguments: args }, 'legacy');
+      if (reply.status !== 401) throw new Error(`HTTP ${reply.status}`);
+      if (!reply.headers.get('www-authenticate')?.includes('oauth-protected-resource/mcp')) throw new Error('no protected-resource discovery challenge');
+      if (reply.headers.get('cache-control') !== 'no-store') throw new Error('the challenge could be cached');
+    });
+  }
   for (const path of ['/.well-known/oauth-authorization-server', '/.well-known/oauth-protected-resource/mcp']) {
     await check(`GET ${path}`, async () => {
       const reply = await http('GET', path);

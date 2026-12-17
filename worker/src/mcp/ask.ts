@@ -649,6 +649,8 @@ function finish(r: ToolResult, route: RouteName, games: string[], answered: bool
       ...freshFields(sc),
       ...(sc.lag ? { lag: sc.lag } : {}), ...(sc.conflicts ? { conflicts: sc.conflicts } : {}),
       ...(sc.next ? { next: sc.next } : {}), ...(sc.error ? { error: sc.error } : {}),
+      // Final freshness validation checks each quote against its source read.
+      ...(sc.type === 'odds' && sc.board !== undefined ? { board: sc.board } : {}),
       answered: answered && !r.isError, route, games,
     },
     text,

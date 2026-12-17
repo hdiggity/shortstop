@@ -222,11 +222,11 @@ supports:
 | Terminal | Terminals and coding harnesses | `format: "text"`: a 72-column block with the rink or the diamond |
 | Plain | Everywhere else | `format: "line"`: one line of text |
 
-The server keeps nothing per connection, so a client's level is not what it declared when it connected: it is the
+The transport keeps no session, so a client's level is not what it declared when it connected: it is the
 `format` argument it passes (`line`, the default, `md` or `text`), and a host that draws MCP App views draws the
 widget from `show_game`'s result. Live updates go out on the game's HTTP event stream, `/api/game/{key}/stream`
 ([live.md](live.md#the-stream)), which the view opens itself. A tool call returns a snapshot and `next.after_s`, the
-time to ask again: Claude does not support MCP resource subscriptions, and the server is stateless.
+time to ask again: Claude does not support MCP resource subscriptions, and the MCP transport is stateless. Connected profile memory is stored separately.
 
 Terminal sketches:
 
@@ -290,3 +290,32 @@ A public benchmark, built before the search itself:
 6. News and social, behind the outside-text rules.
 7. Deep search.
 8. Widening the source count through the generic adapters and discovery, measured all the way.
+
+## Connected sports memory
+
+A connected profile has bounded learning state beside its explicit preferences. Original relayed user input and
+evidence-linked hints resolve only to known team, league, sport and content-topic ids. The supporting user phrase
+must identify the entity or a fixed content-topic concept; arbitrary substrings cannot support an unrelated id.
+Ambiguous everyday team aliases are ignored without sports context. The store retains scores,
+stated/inferred basis, counts, dates and suppressed ids; it never retains raw questions or transcripts. Inferred
+evidence decays with a 30-day half-life. Explicit favourites stay authoritative. Learning defaults on and can be
+paused, reset or selectively forgotten. There is no shared cross-user profile or model training.
+
+The same profile also holds a typed recent focus. Observed turns can retain canonical topic/team/league/sport
+references even without a selected game, with `kind: "topic"`; no source facts or read time are invented. Returned
+game/source focus keeps that turn's topic, and an actual returned event cursor when available. Linked connections
+share this state; separate profiles are never joined by network or device identity. Automatic continuation remains
+game/odds-only and ignores focus after 24 hours. A follow-up validates source-specific deadlines and cache policy,
+then looks up plays after the saved cursor, handling sequence resets. It may reuse valid source copies and never
+serves scores from profile memory. Upstream publication lag remains named or unknown.
+
+The eight outer MCP sports tools accept original `user_input` and an opaque logical `turn_id`, and can update memory
+for a connected caller. `observe_user_turn` supplies the turn when no sports read is needed. A bounded ring of 96
+app-scoped hashed turn ids prevents duplicate learning while those ids remain in the ring; evicted ids can be learned
+again. Durable control times prevent already queued turns from undoing a clearing/correction/pause control, including
+a retained-OAuth deletion. Each connection's profile-transition time rejects pre-relink observations without blocking
+other apps already on the destination profile. These times are exported as `memoryDetails.controlAt` and
+`apps[].profileChangedAt` (ISO or null), and end with their profile or connection respectively.
+Key-authenticated HTTP uses `POST /api/profile/observe`; ordinary sports `GET`/`HEAD` requests remain read-only.
+Observation limits or store failures do not authorize stale facts and must not block otherwise valid sports answers.
+See [profiles.md](profiles.md) for the exact retained state, caps, controls and export.

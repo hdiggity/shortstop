@@ -7,6 +7,7 @@
 import { CAPS, ID_SHAPE, PROFILES_OP, SETTINGS, TOKEN_ANYWHERE } from '../mcp/contracts.ts';
 import type { AppView, DoStub, IdChange, Prefs, ProfileErrorCode, ProfileOp, ProfileReply, ProfileView, Setting } from '../mcp/contracts.ts';
 import type { SourceCite } from '../mcp/types.ts';
+import { MEMORY_LIMITS, interestName, validFocus } from './memory.ts';
 import { entryName, NAME_MAX } from './vocab.ts';
 import type { Vocabulary } from './vocab.ts';
 
@@ -235,6 +236,27 @@ export function describePrefs(prefs: Prefs, vocab: Vocabulary): string[] {
   return lines;
 }
 
+/** Learned labels come from the catalogue, never saved user or source prose. */
+export function describeMemory(view: ProfileView): string[] {
+  const memory = view.memory;
+  if (!memory) return [];
+  const interests = memory.learning.interests.flatMap((item) => {
+    const name = interestName(item.id);
+    return name ? [`${name} (${item.direction === 'avoid' ? 'avoid' : 'interested'}, ${item.basis}, ${item.strength})`] : [];
+  });
+  const lines = [memory.learning.enabled ? 'Learning: on.' : 'Learning: paused; new turns do not update interests or recent context.',
+    interests.length ? `Learned interests, separate from chosen favourites: ${interests.join('; ')}.` : 'No learned interests saved.'];
+  const suppressed = memory.learning.suppressed.map(interestName).filter(Boolean);
+  if (suppressed.length) lines.push(`Not learning: ${suppressed.join(', ')}.`);
+  if (memory.context) {
+    const focus = memory.context;
+    const refs = [focus.game, ...[focus.team, focus.league, focus.sport, focus.topic].flatMap(id => id ? [interestName(id) ?? id] : []), focus.source, focus.endpoint].filter(Boolean);
+    lines.push(`Recent context: ${refs.join(', ') || focus.kind}${focus.cursor ? `, ${focus.cursor}` : ''}. Only a reference is saved; follow-ups recheck the source.`);
+  }
+  lines.push('set_profile learning can pause, remove or suppress interests, reset learning, or clear_context. Full question text is not stored.');
+  return lines;
+}
+
 /** The settings a profile holds that no answer reads yet: what the API reply lists as kept but unused. */
 export function unusedOf(prefs: Prefs): string[] {
   return (Object.keys(UNUSED) as Setting[]).filter((key) => isObject(prefs) && settingOk(key, prefs[key]));
@@ -335,12 +357,31 @@ export function profileData(view: ProfileView, vocab: Vocabulary): Record<string
     settings,
     unused: unusedOf(prefs),
     apps: appsData(view),
+    ...(view.memory ? { learning: view.memory.learning, context: view.memory.context } : {}),
   };
 }
 
 /** A ProfileView as the store sent it, when it has the parts an answer reads; else null. */
 export function viewOf(value: unknown): ProfileView | null {
   if (!isObject(value) || !isObject(value.prefs) || !Array.isArray(value.apps)) return null;
+  if (value.memory !== undefined) {
+    const memory = value.memory;
+    if (!isObject(memory) || !isObject(memory.learning)) return null;
+    const learning = memory.learning;
+    if (typeof learning.enabled !== 'boolean' || !Array.isArray(learning.interests) || learning.interests.length > MEMORY_LIMITS.interests
+      || !Array.isArray(learning.suppressed) || learning.suppressed.length > MEMORY_LIMITS.suppressed
+      || !learning.suppressed.every(id => typeof id === 'string' && interestName(id) !== null)
+      || !learning.interests.every(item => isObject(item) && typeof item.id === 'string' && interestName(item.id) !== null
+        && item.name === interestName(item.id) && ['team', 'league', 'sport', 'topic'].includes(item.kind as string)
+        && ['interested', 'avoid'].includes(item.direction as string) && ['stated', 'inferred'].includes(item.basis as string)
+        && ['tentative', 'established'].includes(item.strength as string) && Number.isSafeInteger(item.mentions) && (item.mentions as number) > 0
+        && typeof item.lastAt === 'string' && Number.isFinite(Date.parse(item.lastAt)))) return null;
+    if (memory.context !== null) {
+      if (!isObject(memory.context)) return null;
+      const { updatedAt, expiresAt, ...focus } = memory.context;
+      if (!Number.isSafeInteger(updatedAt) || !Number.isSafeInteger(expiresAt) || (expiresAt as number) - (updatedAt as number) !== MEMORY_LIMITS.contextMs || !validFocus(focus)) return null;
+    }
+  }
   return value as unknown as ProfileView;
 }
 
